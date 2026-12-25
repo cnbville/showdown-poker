@@ -1,0 +1,11 @@
+{
+  "name": "showdown-school",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.js",
+    "test": "node tools/test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
