@@ -162,6 +162,9 @@ static NSString *sha256(NSData *data) {
   NSInteger level = [app isKindOfClass:NSDictionary.class] ? number(app[@"level"]) : 0;
   if (level <= _done) return then();
   _done = level;
+  // what could not be put in its place once is not tried again at every start: a Mac that forbids it says so every time
+  NSUserDefaults *kept = NSUserDefaults.standardUserDefaults;
+  if (level <= [kept integerForKey:@"stuck"]) { note(@"app %ld did not work before", level); _app = @"hand"; return then(); }
   // started from the disk image or from a folder that only an administrator may change, the app can not replace itself
   NSString *mine = NSBundle.mainBundle.bundlePath; NSFileManager *files = NSFileManager.defaultManager;
   if ([mine containsString:@"/AppTranslocation/"] || ![files isWritableFileAtPath:mine] || ![files isWritableFileAtPath:mine.stringByDeletingLastPathComponent]) { note(@"app %ld has to be downloaded by hand", level); _app = @"hand"; return then(); }
@@ -170,7 +173,7 @@ static NSString *sha256(NSData *data) {
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
       NSString *why = [self place:zip level:level];
       dispatch_async(dispatch_get_main_queue(), ^{
-        self->_app = why ? @"hand" : @"next"; note(@"app %ld %@", level, why ?: @"is in its place"); then();
+        self->_app = why ? @"hand" : @"next"; note(@"app %ld %@", level, why ?: @"is in its place"); if (why) [kept setInteger:level forKey:@"stuck"]; then();
       });
     });
   }];

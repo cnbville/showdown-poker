@@ -122,17 +122,24 @@ def main():
         with App(app) as a: a.hears('kept 1.0.4'); a.hears('page: .*this version is broken'); a.never('started 1.0.4'); a.hears('1.0.4 did not start', 40); a.hears(r'started 1\.0\.2[\s\S]*started 1\.0\.2|did not start[\s\S]*started 1\.0\.2'); time.sleep(3); assert a.said().count('kept 1.0.4') == 1
         with App(app) as a:
             a.hears('started 1.0.2'); time.sleep(3); a.never('1.0.4 did not start'); offer('1.0.5', version('1.0.5', page='you')); a.hears('started 1.0.5'); a.hears(r'1\.0\.5 sees no button, The Mac app.*Up to date'); picture('3 the card')
-        # a newer app: it takes the place of the old one and runs from the next start on
-        offer('1.0.6', version('1.0.6', page='you'), 2, copy(version('1.0.6', page='you'), 2, HOME + '/new'))
-        with App(app) as a: a.hears('kept 1.0.6'); a.hears('app 2 is in its place'); a.hears('started 1.0.6')
-        with open(app + '/Contents/Info.plist', 'rb') as f: assert plistlib.load(f)['SchoolLevel'] == 2
+        # a newer app that is damaged: the old one stays, says so, and does not try the same one again
+        broken = copy(version('1.0.5', page='you'), 2, HOME + '/broken')
+        with open(broken + '/Contents/Resources/school.pack', 'ab') as f: f.write(b'x')
+        offer('1.0.5', version('1.0.5', page='you'), 2, broken)
+        with App(app) as a: a.hears('app 2 is damaged'); a.hears('1.0.5 sees .*Download the app')
+        with App(app) as a: a.hears('app 2 did not work before'); a.hears('1.0.5 sees .*Download the app'); a.never('app 2 is damaged')
+        with open(app + '/Contents/Info.plist', 'rb') as f: assert plistlib.load(f)['SchoolLevel'] == 1
+        # a good one takes the place of the old app and runs from the next start on
+        offer('1.0.6', version('1.0.6', page='you'), 3, copy(version('1.0.6', page='you'), 3, HOME + '/new'))
+        with App(app) as a: a.hears('kept 1.0.6'); a.hears('app 3 is in its place'); a.hears('started 1.0.6')
+        with open(app + '/Contents/Info.plist', 'rb') as f: assert plistlib.load(f)['SchoolLevel'] == 3
         subprocess.run(['codesign', '--verify', '--deep', '--strict', app], check=True)
-        with App(app) as a: a.hears('started 1.0.6'); a.hears('newest 1.0.6'); time.sleep(2); a.never('app 2')
+        with App(app) as a: a.hears('started 1.0.6'); a.hears('newest 1.0.6'); time.sleep(2); a.never('app 3')
         # an app that is started from its disk image can not replace itself, but the school in it is kept up to date all the same
         copy(version('1.0.0'), 1, HOME + '/image'); image = HOME + '/test.dmg'; build.image(f'{HOME}/image/{build.NAME}.app', image); mounted = HOME + '/mounted'; os.makedirs(mounted)
         subprocess.run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-quiet', '-mountpoint', mounted, image], check=True)
         try:
-            with App(f'{mounted}/{build.NAME}.app') as a: a.hears('started 1.0.6'); a.hears('app 2 has to be downloaded by hand'); a.hears('1.0.6 sees .*Download the app'); picture('4 from the disk image')
+            with App(f'{mounted}/{build.NAME}.app') as a: a.hears('started 1.0.6'); a.hears('app 3 has to be downloaded by hand'); a.hears('1.0.6 sees .*Download the app'); picture('4 from the disk image')
         finally: subprocess.run(['hdiutil', 'detach', '-force', '-quiet', mounted])
     print('all good')
 
