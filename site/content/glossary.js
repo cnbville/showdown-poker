@@ -1,0 +1,814 @@
+(window.School = window.School || { courses: [], glossary: [] }).glossary = [
+ {
+  "term": "3-bet",
+  "def": "The first re-raise before the flop. The big blind counts as the first bet, the opening raise as the second and the re-raise as the third.",
+  "tag": "betting"
+ },
+ {
+  "term": "3-bet pot",
+  "def": "A pot that was raised and re-raised before the flop. It starts bigger, so there is less left to bet compared with the pot.",
+  "tag": "betting"
+ },
+ {
+  "term": "4-bet",
+  "def": "A raise over a 3-bet before the flop, usually with a very strong hand.",
+  "tag": "betting"
+ },
+ {
+  "term": "Aggressive",
+  "def": "Said of a player who bets and raises often and seldom just calls.",
+  "tag": "strategy"
+ },
+ {
+  "term": "All-in",
+  "def": "Having all of your chips in the pot. You cannot be made to fold after that, and you can win only what you matched from each opponent.",
+  "tag": "betting"
+ },
+ {
+  "term": "Ante",
+  "def": "A small forced bet, added to the blinds before the cards are dealt so that there is more to play for. In many tournaments the big blind pays one ante for the whole table.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Bad beat",
+  "def": "Losing a hand in which you were a big favorite when the chips went in.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Balanced",
+  "def": "Mixed in such a way that the opponent gains nothing by always calling or always folding."
+ },
+ {
+  "term": "Banker",
+  "def": "The one person who sells chips, writes down every buy-in and pays out at the end."
+ },
+ {
+  "term": "Bankroll",
+  "def": "Money set aside only for poker that you could lose without touching rent, bills or savings.",
+  "tag": "basics"
+ },
+ {
+  "term": "Barrel",
+  "def": "To bet again on the next street after your last bet was called. Someone who bets the flop, turn and river fires 3 barrels.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Baseline",
+  "def": "How a person normally acts at the table. A change from it can be a clue about their cards.",
+  "tag": "strategy"
+ },
+ {
+  "term": "BB",
+  "def": "The big blind seat, which acts last before the flop. Written small, as in 100bb, it is a unit: 1bb is the size of one big blind.",
+  "tag": "basics"
+ },
+ {
+  "term": "Bet",
+  "def": "To put the first chips into the pot in a betting round, so others must match them, raise or fold.",
+  "tag": "betting"
+ },
+ {
+  "term": "Betting round",
+  "def": "One turn of betting. It ends when everyone still in has had a turn and has put in the same amount or is all-in. A full hand has 4 of them.",
+  "tag": "basics"
+ },
+ {
+  "term": "Big blind",
+  "def": "The larger forced bet, and the name of the seat that posts it, 2 seats left of the button. Its size is also the unit for counting bets and stacks.",
+  "tag": "basics"
+ },
+ {
+  "term": "Big slick",
+  "def": "A nickname for ace-king as your 2 hole cards.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Blank",
+  "def": "A turn or river card that looks unlikely to help anyone or change who is ahead.",
+  "tag": "cards"
+ },
+ {
+  "term": "Blind",
+  "def": "A forced bet that a player posts before any cards are dealt. There are 2 in each hand, the small blind and the big blind.",
+  "tag": "basics"
+ },
+ {
+  "term": "Blocker",
+  "def": "A card in your hand that makes certain hands less likely for your opponent. If you hold an ace, fewer of the possible A-A and A-K hands are left.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Bluff",
+  "def": "A bet or raise with a weak hand, made so that better hands fold.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Bluff catcher",
+  "def": "A hand that beats only bluffs and loses to every hand an opponent would bet for value.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Board",
+  "def": "The face-up cards in the middle of the table at any point in the hand.",
+  "tag": "cards"
+ },
+ {
+  "term": "Boat",
+  "def": "A nickname for a full house, which is 3 cards of one rank and a pair of another.",
+  "tag": "cards"
+ },
+ {
+  "term": "Bomb pot",
+  "def": "A hand in which everybody pays the same amount and the betting starts on the flop."
+ },
+ {
+  "term": "Break-even",
+  "def": "The point where a choice wins and loses the same amount on average. A bluff of half the pot gets there when it works 1 time in 3.",
+  "tag": "math"
+ },
+ {
+  "term": "Bring-in",
+  "def": "The small bet that one player has to make to open a hand of stud."
+ },
+ {
+  "term": "Broadway",
+  "def": "The highest straight, T-J-Q-K-A, where T is the ten. Any card from ten to ace is also called a broadway card.",
+  "tag": "cards"
+ },
+ {
+  "term": "BTN",
+  "def": "The button seat, which acts last on the flop, turn and river. It is the best seat at the table.",
+  "tag": "basics"
+ },
+ {
+  "term": "Bubble",
+  "def": "The point in a tournament when one more player out means everyone left wins a prize.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Burn card",
+  "def": "The top card of the deck, set aside face down before the flop, the turn and the river to guard against marked or seen cards.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Button",
+  "def": "The disc that marks the dealer's seat, and the name of that seat. It moves one place to the left after every hand, and the player who has it acts last after the flop.",
+  "tag": "basics"
+ },
+ {
+  "term": "Buy-in",
+  "def": "The money you pay to get chips or enter a tournament. In a cash game it is often 100bb.",
+  "tag": "basics"
+ },
+ {
+  "term": "C-bet",
+  "def": "A flop bet by the player who made the last raise before the flop. The C stands for continuation.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Call",
+  "def": "To put in the same amount as the current bet so that you stay in the hand. If you have fewer chips than that, you can call all-in with what you have.",
+  "tag": "betting"
+ },
+ {
+  "term": "Call behind",
+  "def": "To call 1bb before the flop after one or more other players have already just called.",
+  "tag": "betting"
+ },
+ {
+  "term": "Calling station",
+  "def": "A player who calls far too often and hardly ever folds. Bluff this player less and bet your good hands more.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Cash game",
+  "def": "A game where chips are worth real money and the blinds stay the same. You can join, add chips between hands or leave when you like.",
+  "tag": "basics"
+ },
+ {
+  "term": "Check",
+  "def": "To stay in the hand without betting, which is allowed when there is no bet for you to match.",
+  "tag": "betting"
+ },
+ {
+  "term": "Check back",
+  "def": "To check when you act last and everyone before you has checked. It ends the betting on that street.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Check-raise",
+  "def": "To check, wait for an opponent to bet, and then raise in the same betting round.",
+  "tag": "strategy"
+ },
+ {
+  "term": "CO",
+  "def": "The cutoff, the seat just to the right of the button. Only the button acts after it once the flop is dealt.",
+  "tag": "basics"
+ },
+ {
+  "term": "Coin flip",
+  "def": "An all-in where both hands win about half the time, such as Q-Q against A-K.",
+  "tag": "math"
+ },
+ {
+  "term": "Combination",
+  "def": "One exact pair of hole cards, such as the ace of spades and the king of hearts. Any pocket pair can be dealt 6 ways and AK 16 ways.",
+  "tag": "math"
+ },
+ {
+  "term": "Combo",
+  "def": "One exact pair of hole cards, such as the ace of hearts and the king of hearts. Counting them shows which hands an opponent is more likely to hold.",
+  "tag": "math"
+ },
+ {
+  "term": "Commit",
+  "def": "To decide that you will put in your whole stack with this hand if the betting goes that far. The decision is easiest when the pot is large and little is left to bet.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Continuation bet",
+  "def": "A bet on the flop by the player who made the last raise before the flop. It continues the story that this player has a strong hand.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Cowboys",
+  "def": "A nickname for a pair of kings as your 2 hole cards.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Cutoff",
+  "def": "The seat just to the right of the button, written CO. It is the second-best seat at the table because only the button acts later after the flop.",
+  "tag": "basics"
+ },
+ {
+  "term": "Dead cards",
+  "def": "Cards you need that cannot come any more, because you have already seen them."
+ },
+ {
+  "term": "Dealer's choice",
+  "def": "A home game in which the person with the button picks the game."
+ },
+ {
+  "term": "Defend",
+  "def": "To call or raise when someone bets or raises, so that they do not win the pot without a fight. Defending your blind means calling or re-raising when someone raises before the flop."
+ },
+ {
+  "term": "Dominated",
+  "def": "Said of a hand that shares a card with a better hand and has a lower second card, such as AJ against AQ. In that match-up AJ wins only about 1 time in 4.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Double-suited",
+  "def": "Four cards with two of one suit and two of another."
+ },
+ {
+  "term": "Draw",
+  "def": "A hand that needs one more card to become a strong one, such as four cards of the same suit.",
+  "tag": "cards"
+ },
+ {
+  "term": "Drawing dead",
+  "def": "Still in the hand with no card left that could make you win.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Dry",
+  "def": "Said of a board with few possible draws, with different suits and ranks far apart, such as K-7-2 in 3 suits.",
+  "tag": "cards"
+ },
+ {
+  "term": "Dry flop",
+  "def": "A flop with different suits and ranks far apart, where few draws are possible."
+ },
+ {
+  "term": "Effective stack",
+  "def": "The smaller of 2 players' stacks, which is the most either one can win from or lose to the other in a hand.",
+  "tag": "basics"
+ },
+ {
+  "term": "Entry",
+  "def": "The fee that puts you in a tournament. Everyone pays the same and gets the same number of starting chips.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Equity",
+  "def": "How often your hand wins if all the cards come out, with a tie counted as half a win. With 60% equity in a 10bb pot, your average share is 6bb.",
+  "tag": "math"
+ },
+ {
+  "term": "EV",
+  "def": "The average amount a choice wins or loses over many repeats. The letters stand for expected value, and a plus sign means the choice makes chips.",
+  "tag": "math"
+ },
+ {
+  "term": "Expected value",
+  "def": "The average amount a choice wins or loses if you could repeat it many times.",
+  "tag": "math"
+ },
+ {
+  "term": "Exploit",
+  "def": "To change your play to profit from a habit an opponent has, such as bluffing more against someone who folds too often.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Favorite",
+  "def": "The hand that is more likely to win. The other hand is called the underdog.",
+  "tag": "math"
+ },
+ {
+  "term": "Final table",
+  "def": "The last table of a tournament, where the biggest prizes are decided."
+ },
+ {
+  "term": "Fixed limit",
+  "def": "Bets and raises have one set size. In the later rounds that size often doubles."
+ },
+ {
+  "term": "Flop",
+  "def": "The first 3 shared cards, dealt together, and the betting that follows them.",
+  "tag": "basics"
+ },
+ {
+  "term": "Flush draw",
+  "def": "Four cards of the same suit with at least one card still to come. After the flop or turn, 9 unseen cards of that suit complete the flush.",
+  "tag": "cards"
+ },
+ {
+  "term": "Fold",
+  "def": "To give up your cards and any claim to the pot. The chips you already put in stay there.",
+  "tag": "betting"
+ },
+ {
+  "term": "Fold equity",
+  "def": "The part of a bet's value that comes from opponents folding."
+ },
+ {
+  "term": "Gutshot",
+  "def": "A straight draw that only one rank can complete, such as 5-6-8-9, which needs a 7. That gives 4 cards that help.",
+  "tag": "cards"
+ },
+ {
+  "term": "Heads-up",
+  "def": "With only 2 players in the hand or at the table. When only 2 are at the table, the button posts the small blind and acts first before the flop.",
+  "tag": "basics"
+ },
+ {
+  "term": "Hi-lo",
+  "def": "A game in which the best hand and the best low hand share the pot."
+ },
+ {
+  "term": "Hijack",
+  "def": "The seat 2 places to the right of the button, written HJ. It acts just before the cutoff.",
+  "tag": "basics"
+ },
+ {
+  "term": "HJ",
+  "def": "The hijack, the seat 2 places to the right of the button. At a 6-seat table it is the second player to act before the flop.",
+  "tag": "basics"
+ },
+ {
+  "term": "Hole cards",
+  "def": "The 2 private cards dealt to you face down. Only you may use them.",
+  "tag": "cards"
+ },
+ {
+  "term": "ICM",
+  "def": "A model that turns tournament stacks into prize money, using only the stack sizes and the prizes. The letters stand for Independent Chip Model.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Implied odds",
+  "def": "Extra chips you expect to win on later streets when your draw hits. They can make up for a call that looks too expensive now.",
+  "tag": "math"
+ },
+ {
+  "term": "In position",
+  "def": "Acting after your opponent on the flop, turn and river, so you see their decision before you make yours.",
+  "tag": "strategy"
+ },
+ {
+  "term": "In the money",
+  "def": "Having lasted long enough in a tournament to win a prize.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Initiative",
+  "def": "The lead in the betting, held by the last player to bet or raise. Before the flop that is the last raiser, and others tend to check to that player on the flop.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Isolate",
+  "def": "To raise over a player who just called the big blind, hoping everyone else folds so that you play against that one opponent.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Kicker",
+  "def": "A side card that decides who wins when players have the same pair, two pair, three of a kind or four of a kind. With KQ against KJ on a board of K-9-6-4-2, the queen wins.",
+  "tag": "cards"
+ },
+ {
+  "term": "Ladies",
+  "def": "A nickname for a pair of queens as your 2 hole cards.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Level",
+  "def": "A set period in a tournament with fixed blinds. When it ends, the blinds go up.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Light 3-bet",
+  "def": "A re-raise before the flop with a hand that is weaker than your value hands, made to win folds and still do fairly well when called.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Limp",
+  "def": "To enter the pot before the flop by just calling the big blind when nobody has raised.",
+  "tag": "betting"
+ },
+ {
+  "term": "Limper",
+  "def": "A player who enters the pot by just calling the big blind.",
+  "tag": "betting"
+ },
+ {
+  "term": "Loose",
+  "def": "Said of a player who plays many starting hands.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Lowball",
+  "def": "A poker game in which the lowest hand wins."
+ },
+ {
+  "term": "Main pot",
+  "def": "The part of the pot that every player still in the hand can win, including the all-in player with the fewest chips.",
+  "tag": "basics"
+ },
+ {
+  "term": "MDF",
+  "def": "How often you must continue against a bet so that any random bluff does not make money. The letters stand for minimum defense frequency, and against a pot-size bet it is 50%.",
+  "tag": "math"
+ },
+ {
+  "term": "Minimum defense frequency",
+  "def": "The share of your hands to keep playing against a bet so that bluffing with any two cards does not make money. It is the pot before the bet divided by that pot plus the bet.",
+  "tag": "math"
+ },
+ {
+  "term": "Minimum raise",
+  "def": "The smallest legal raise. It adds at least as much as the last bet or raise in this round added."
+ },
+ {
+  "term": "Misdeal",
+  "def": "A deal with a mistake, such as a wrong number of cards. The cards are shuffled and dealt again."
+ },
+ {
+  "term": "Muck",
+  "def": "To throw your cards away face down without showing them. The pile of thrown-away cards has the same name.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Multiway pot",
+  "def": "A pot with 3 or more players still in, where someone is more likely to have a strong hand.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Nut",
+  "def": "The best of its kind. The nut flush is the highest flush anyone can have on this board, and the best possible hand of all is called the nuts.",
+  "tag": "cards"
+ },
+ {
+  "term": "Nut advantage",
+  "def": "You hold more of the very best possible hands on this board than your opponent does."
+ },
+ {
+  "term": "Nut draw",
+  "def": "A draw that becomes the best possible hand of its kind when it hits, such as a flush draw with the ace of that suit.",
+  "tag": "cards"
+ },
+ {
+  "term": "Offsuit",
+  "def": "Said of 2 hole cards of different suits, written with an o, as in AKo.",
+  "tag": "cards"
+ },
+ {
+  "term": "Open",
+  "def": "To be the first player to raise before the flop. The school's standard open is 2.5bb.",
+  "tag": "betting"
+ },
+ {
+  "term": "Open-ended draw",
+  "def": "Four cards in a row, such as 6-7-8-9, where a card at either end makes a straight. That gives 8 cards that help.",
+  "tag": "cards"
+ },
+ {
+  "term": "Out",
+  "def": "An unseen card that would probably give you the best hand. A flush draw has 9 of them.",
+  "tag": "math"
+ },
+ {
+  "term": "Out of position",
+  "def": "Acting before your opponent on the flop, turn and river, so you decide with less information than they have.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Overcard",
+  "def": "A card in your hand that ranks higher than every card on the board, or a card that ranks higher than a pair. A king on the flop is an overcard to a pair of queens.",
+  "tag": "cards"
+ },
+ {
+  "term": "Overpair",
+  "def": "A pair in your hand that is higher than every card on the board, such as Q-Q on J-8-3.",
+  "tag": "cards"
+ },
+ {
+  "term": "Paired flop",
+  "def": "A flop where 2 of the 3 shared cards have the same rank."
+ },
+ {
+  "term": "Passive",
+  "def": "Said of a player who mostly checks and calls and seldom bets or raises.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Pocket pair",
+  "def": "2 hole cards of the same rank, such as 8-8.",
+  "tag": "cards"
+ },
+ {
+  "term": "Pocket rockets",
+  "def": "A nickname for a pair of aces as your 2 hole cards, the best starting hand.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Polarized",
+  "def": "Said of a player's possible hands when they are either very strong or bluffs, with little in between. Very big bets often mean this.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Position",
+  "def": "Where you sit compared with the button, which decides how early or late you act. Acting later is better because you see what others do first.",
+  "tag": "basics"
+ },
+ {
+  "term": "Pot",
+  "def": "All the chips bet so far in a hand, which the winner collects.",
+  "tag": "basics"
+ },
+ {
+  "term": "Pot control",
+  "def": "Checking or calling to keep the pot small when you hold a medium hand.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Pot odds",
+  "def": "The price of a call compared with the pot. Calling 4bb to win 12bb means you put in 4 of the final 16, so you need to win at least 25% of the time.",
+  "tag": "math"
+ },
+ {
+  "term": "Pot-limit",
+  "def": "A bet or raise can be as big as the pot, counted after your own call."
+ },
+ {
+  "term": "Preflop",
+  "def": "The first stage of a hand, when players have their 2 private cards and no shared cards are out yet.",
+  "tag": "basics"
+ },
+ {
+  "term": "Prize jump",
+  "def": "The difference in money between one finishing place and the next."
+ },
+ {
+  "term": "Push",
+  "def": "Moving all-in, usually before the flop with a short stack."
+ },
+ {
+  "term": "Quartered",
+  "def": "To share one half with another player, so that only a quarter is yours."
+ },
+ {
+  "term": "Raise",
+  "def": "To put in more than the current bet, so everyone else must match the new amount, raise again or fold. It has to add at least as much as the last bet or raise did, unless you are all-in for less.",
+  "tag": "betting"
+ },
+ {
+  "term": "Range",
+  "def": "All the hands a player could have here, based on their seat and everything they did in the hand.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Range advantage",
+  "def": "Your range, taken as a whole, is stronger on this board than your opponent's range."
+ },
+ {
+  "term": "Razz",
+  "def": "Seven-card stud in which the lowest five cards win."
+ },
+ {
+  "term": "Rebuy",
+  "def": "Paying again for more tournament chips, usually after losing yours. It is allowed only for a set time and only if the event offers it.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Reverse implied odds",
+  "def": "Extra chips you may lose on later streets when you hit your hand and an opponent has a better one.",
+  "tag": "math"
+ },
+ {
+  "term": "River",
+  "def": "The fifth and last shared card, and the final betting that follows it.",
+  "tag": "basics"
+ },
+ {
+  "term": "Rundown",
+  "def": "Four cards in a row or close to it, such as J-10-9-8."
+ },
+ {
+  "term": "SB",
+  "def": "The small blind seat, just left of the button. It posts half a big blind and is the first to act on the flop, turn and river.",
+  "tag": "basics"
+ },
+ {
+  "term": "Scoop",
+  "def": "To win both halves of the pot."
+ },
+ {
+  "term": "Semi-bluff",
+  "def": "A bet or raise with a hand that is probably behind now and can become the best one. It can win at once by folds or later by hitting.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Set",
+  "def": "Three of a kind made with a pair in your hand and one matching card on the board. It is hard for opponents to see.",
+  "tag": "cards"
+ },
+ {
+  "term": "Set mining",
+  "def": "Calling a raise before the flop with a small or medium pocket pair, hoping to flop three of a kind. It works about 1 time in 8.5.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Shared cards",
+  "def": "The 5 cards dealt face up in the middle that every player can use, also called community cards.",
+  "tag": "cards"
+ },
+ {
+  "term": "Short stack",
+  "def": "A stack that is small compared with the blinds or with the other stacks, or the player who has it.",
+  "tag": "tournament"
+ },
+ {
+  "term": "Short-handed",
+  "def": "Playing with fewer players than a full table, for example three or four."
+ },
+ {
+  "term": "Shove",
+  "def": "Another word for push: to bet or raise all of your chips at once.",
+  "tag": "betting"
+ },
+ {
+  "term": "Showdown",
+  "def": "The end of a hand in which at least 2 players did not fold. They turn over their cards after the river betting, and the best 5-card hand wins.",
+  "tag": "basics"
+ },
+ {
+  "term": "Side pot",
+  "def": "A separate pot for chips that a shorter all-in player could not match. Only the players who paid into it can win it.",
+  "tag": "basics"
+ },
+ {
+  "term": "Slow play",
+  "def": "To check or just call with a very strong hand so that opponents stay in and put in more chips.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Slow roll",
+  "def": "To wait on purpose before showing a hand you know has won, so the opponent thinks they won. It is considered rude.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Small blind",
+  "def": "The smaller forced bet, usually half the big blind, and the name of the seat that posts it, just left of the button.",
+  "tag": "basics"
+ },
+ {
+  "term": "Split pot",
+  "def": "A pot shared equally because the best 5-card hands are exactly equal. Suits never break a tie.",
+  "tag": "basics"
+ },
+ {
+  "term": "SPR",
+  "def": "The stack-to-pot ratio: the smaller stack left to bet divided by the pot on the flop. With 90bb left and a 20.5bb pot it is about 4.4.",
+  "tag": "math"
+ },
+ {
+  "term": "Stack",
+  "def": "All the chips you have in front of you.",
+  "tag": "basics"
+ },
+ {
+  "term": "Stack-to-pot ratio",
+  "def": "The smaller stack still left to bet divided by the pot, usually counted on the flop. A low number means one pair can more often play for all the chips.",
+  "tag": "math"
+ },
+ {
+  "term": "Steal",
+  "def": "A raise from a late seat or the small blind when everyone before you has folded, made mainly to win the blinds without a fight.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Straddle",
+  "def": "An optional extra blind bet, usually 2bb and most often made by the player just left of the big blind, before the cards are dealt. Agree before the game whether it is allowed.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Street",
+  "def": "One stage of the hand with its own betting. The word is used most for the flop, the turn and the river.",
+  "tag": "basics"
+ },
+ {
+  "term": "String bet",
+  "def": "Putting in chips in more than one motion without first saying the amount. It is not allowed, and usually only the first motion counts.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Suited",
+  "def": "Said of 2 hole cards of the same suit, written with an s, as in AKs.",
+  "tag": "cards"
+ },
+ {
+  "term": "Suited connectors",
+  "def": "2 hole cards of the same suit and next to each other in rank, such as 8-7 of hearts. They can make both straights and flushes.",
+  "tag": "cards"
+ },
+ {
+  "term": "Tell",
+  "def": "A habit in how someone acts, talks or bets that gives a clue about their cards.",
+  "tag": "strategy"
+ },
+ {
+  "term": "The nuts",
+  "def": "The best hand anyone could have with the cards on the board.",
+  "tag": "cards"
+ },
+ {
+  "term": "Tight",
+  "def": "Said of a player who plays few starting hands and folds the rest.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Tilt",
+  "def": "Playing worse because you are upset, tired or trying to win money back. The best answer is to take a break.",
+  "tag": "table talk"
+ },
+ {
+  "term": "Top pair",
+  "def": "A pair made with one of your hole cards and the highest card on the board.",
+  "tag": "cards"
+ },
+ {
+  "term": "Trips",
+  "def": "Three of a kind made with one card in your hand and a pair on the board.",
+  "tag": "cards"
+ },
+ {
+  "term": "Turn",
+  "def": "The fourth shared card, and the betting that follows it.",
+  "tag": "basics"
+ },
+ {
+  "term": "Under the gun",
+  "def": "The seat just left of the big blind. It has to act first before the flop, so it plays the fewest hands.",
+  "tag": "basics"
+ },
+ {
+  "term": "UTG",
+  "def": "The seat just left of the big blind, and the first to act before the flop. The letters stand for under the gun.",
+  "tag": "basics"
+ },
+ {
+  "term": "Value bet",
+  "def": "A bet that you want worse hands to call.",
+  "tag": "strategy"
+ },
+ {
+  "term": "Variance",
+  "def": "The ups and downs that luck causes in the short run, even when you play well.",
+  "tag": "math"
+ },
+ {
+  "term": "Wet",
+  "def": "Said of a board with many possible draws, with ranks close together and shared suits, such as J-T-8 with 2 hearts.",
+  "tag": "cards"
+ },
+ {
+  "term": "Wet flop",
+  "def": "A flop with close ranks and a shared suit, where many hands and draws connect."
+ },
+ {
+  "term": "Wheel",
+  "def": "The lowest straight, A-2-3-4-5, where the ace counts as 1.",
+  "tag": "cards"
+ }
+];

@@ -1,0 +1,534 @@
+{
+ "courses": [
+  {
+   "id": "poker-from-zero",
+   "title": "Poker from zero",
+   "level": "Beginner",
+   "tagline": "Never played? Start here.",
+   "about": "Learn Texas Hold'em from the first card to the showdown, one small step at a time. Afterwards you can follow a full hand, name the winner and know what you may do when it is your turn.",
+   "lessons": [
+    {
+     "id": "start-how-you-win",
+     "title": "How you win a hand",
+     "objective": "Name the two ways to win a pot and find the best five cards out of seven.",
+     "covers": "One idea: you take the pot with the best five cards at the showdown, or because everyone else folded. Each player has 2 private cards and shares 5, so the best five come from seven. Bring in the deck right before the widget, where the student first needs it: 4 suits of equal value, 13 ranks from 2 up to ace. Widget: best-five with hero Ah Kh and board Ks 7h 2h 9c Qh (ace-high flush). Define pot, hole cards, shared cards, fold, showdown. Common mistake: thinking both of your own cards must play. The list of hands belongs to start-hand-rankings, the order of the deal to start-one-hand."
+    },
+    {
+     "id": "start-hand-rankings",
+     "title": "Hand rankings",
+     "objective": "Put the ten kinds of hand in order and say which of two hands wins.",
+     "covers": "What beats what, from high card up to royal flush. Use one 10-row table with an example for each hand, then cards blocks only for the mix-ups beginners make: flush beats straight, three of a kind beats two pair, full house beats flush. Rarer hands rank higher, which helps memory. The ace is the top card and can also be the lowest one in A-2-3-4-5. Widget: rank-check. Common mistake: learning the names and never comparing hands, so add a quiz with real cards. Two hands of the same kind belong to start-kickers."
+    },
+    {
+     "id": "start-kickers",
+     "title": "Kickers and split pots",
+     "objective": "Decide who wins when two players hold the same kind of hand.",
+     "covers": "When two players have the same kind of hand, compare its ranks, then the next best card (the kicker). If all five cards match, split the pot. Showdown block 1: Kd Qs against Kc Js on Kh 9s 6d 4c 2h, the queen kicker wins. Showdown block 2: 3c 3d against 8h 2s on As Ks Qd Jc Th, a split because the board plays for both. Widget: best-five with hero Ac 4d and board Ad Kc 9h 9s 4s, where aces and nines play with the king and the pair of 4s drops out. Define kicker, split pot. Common mistake: using suits to break a tie. Folding weak kickers before the flop belongs to pre-facing-a-raise."
+    },
+    {
+     "id": "start-one-hand",
+     "title": "One hand, step by step",
+     "objective": "Follow a full hand from the blinds to the showdown and name each stage.",
+     "covers": "The fixed path of a hand: blinds, two cards each, betting, flop, betting, turn, betting, river, betting, showdown. Blinds are forced bets, so there is always something to win. Widget: hand-flow, followed by a quiz that asks for the next step. Define small blind, big blind, flop, turn, river, betting round. This course counts in chips, so add one line for the decision cards: amounts there are in big blinds, written bb. Common mistake: expecting every hand to reach the showdown; a hand ends the moment one player is left. What fold, call and raise mean belongs to start-five-moves, dealing duties and burn cards to home-table-setup."
+    },
+    {
+     "id": "start-five-moves",
+     "title": "Your five moves",
+     "objective": "Know which moves you have every time the action reaches you.",
+     "covers": "One question decides your choices: has anyone bet in this round? If nobody has, you check or bet. If someone has, you fold, call or raise. The round ends when everyone still in has put in the same amount, and before the flop the big blind may still raise when all the others only called. Widget: moves, then two quizzes with chip amounts. Define fold, check, call, bet, raise. Common mistake: folding when checking is free. Minimum sizes and how to announce a bet belong to home-bets-in-big-blinds, running out of chips to home-side-pots."
+    },
+    {
+     "id": "start-seats",
+     "title": "Seats and the button",
+     "objective": "Name your seat and say when you act before and after the flop.",
+     "covers": "The button moves one seat to the left after every hand and sets the order. The six seats are UTG, HJ, CO, BTN, SB and BB. Before the flop UTG acts first and BB last. After the flop the first player still in to the left of the button acts first and BTN acts last. Acting last means you have seen what everyone else did, which makes the button the best seat. Widget: seats. Quiz: who acts first on this flop? Define button, position. Common mistake: expecting the same order before and after the flop. Which hands to play from each seat belongs to pre-early-seats and pre-late-seats."
+    },
+    {
+     "id": "start-first-hands",
+     "title": "Which hands to play",
+     "objective": "Use one short list of starting hands and fold the rest.",
+     "covers": "Good players fold most starting hands, and when they play they raise. Teach one short list that is fine from every seat when nobody has raised yet: the school's UTG chart, 164 of 1,326 possible hands, about 1 in 8. A memory line that stays inside it: pairs of 5s and up, AJ or better, KQ, and two suited cards from ten up. Explain the shorthand first: T is ten, s is suited, o is offsuit, + means and better. Widget: range-chart UTG, leaving its seat buttons for course 3. Set every quiz and decision in UTG so it agrees with the charts. Common mistake: playing any ace. Adding hands seat by seat belongs to pre-early-seats and pre-late-seats, play after the flop to home-first-night."
+    }
+   ]
+  },
+  {
+   "id": "first-home-game",
+   "title": "Your first home game",
+   "level": "Beginner",
+   "tagline": "Rules, manners, money and hosting",
+   "about": "Get ready for a real evening with friends. You will know the betting rules, handle side pots, set a budget you can afford, follow a simple plan and be able to host a cash game yourself.",
+   "lessons": [
+    {
+     "id": "home-bets-in-big-blinds",
+     "title": "Bets in big blinds",
+     "objective": "Count any stack in bb and make a legal bet or raise.",
+     "covers": "From here on the school counts in big blinds, so set up the unit first: chips divided by the big blind. At 1/2 blinds, 200 chips is 100bb and a raise to 6 is 3bb. Then the size rules in that unit: a bet is at least 1bb, a raise adds at least as much as the last bet or raise, and the most you can bet is everything in front of you. Worked: a raise to 3bb adds 2bb, so the next raise goes to 5bb or more. Say your action before you move chips; facing a bet, one large chip without a word counts as a call. Define string bet. Quizzes on minimum raises. Common mistake: saying call and then raising. Which size is smart belongs to pre-opening-raise and post-value-bets."
+    },
+    {
+     "id": "home-side-pots",
+     "title": "All-in and side pots",
+     "objective": "Divide the chips correctly when players are all-in for different amounts.",
+     "covers": "You can only win or lose what you had in front of you when the hand began, so nobody can bet you out of a pot, and from each opponent you win at most what you put in yourself. Worked table: stacks of 20bb, 50bb and 80bb are all-in. Main pot 60bb for all three, side pot 60bb for the two larger stacks, and 30bb goes back. Showdown block for the same hand: Kh Kd (20bb), Jc Jd (50bb), Ah Qs (80bb) on Ts 7d 2c 4h 3s. Kings take the main pot, jacks the side pot. Define all-in, main pot, side pot, effective stack. Quiz: who can win which chips. Common mistake: giving the short stack everything. When going all-in is wise belongs to tour-push-or-fold and pro-spr."
+    },
+    {
+     "id": "home-table-manners",
+     "title": "Good table manners",
+     "objective": "Play a whole evening without slowing the game or upsetting anyone.",
+     "covers": "Etiquette in one line: be clear, be prompt, be kind. Act in turn, keep your cards on the table and visible, say what you do, do not talk about a hand that is still being played, give no advice mid-hand, no lectures after a lucky river. Who shows first: the last player to bet or raise on the river, or the first player left of the button if nobody bet. Give three questions a new player can always ask: Is it my turn? How much is it to call? May I have a moment? Quiz with table situations. Define muck, slow roll. Common mistake: acting out of turn. The host's agreements belong to home-house-rules, what behavior gives away to read-tells."
+    },
+    {
+     "id": "home-bankroll",
+     "title": "Buy-ins and bankroll",
+     "objective": "Choose stakes and an evening budget you can lose without harm.",
+     "covers": "How money works in a cash game: chips are real money, blinds never rise, you may add chips between hands and leave when you like. A usual buy-in is 100bb. A bankroll is money set aside for poker that you could lose without touching rent or savings. It takes many buy-ins because favorites lose often: an 80% favorite who is all-in 5 times loses at least one of them 67% of the time. Widget: bankroll; match its cash game guide of 15 buy-ins just for fun, 25 standard, 40 careful. Pick a stop point before the first hand, and stop when you are upset (tilt). Define buy-in, bankroll, tilt. Common mistake: raising the stakes to win money back. Tournament entries belong to tour-how-they-work, a results log to pro-review."
+    },
+    {
+     "id": "home-first-night",
+     "title": "A first-night plan",
+     "objective": "Sit down with simple defaults so that no decision rushes you.",
+     "covers": "Choose your defaults before you sit down. Before the flop: the short list from start-first-hands, raise to 2.5bb or 3bb, fold the rest. After the flop: with a pair of the highest shared card or better, bet about half the pot; with a smaller pair or a draw, check and call one small bet at most; with nothing, check and fold to a bet. The habits after the flop match the practice table's coach, so end by sending the student there. Course 2's table decisions hang on this lesson; set them in UTG so the short list and the chart agree (AJo raises, K9o folds). Common mistake: bluffing friends who like to call. This lesson gives habits only; reasons, exceptions and exact sizes belong to courses 3 and 4."
+    },
+    {
+     "id": "home-table-setup",
+     "title": "Set up the table",
+     "objective": "Prepare chips, blinds, seats and the deal for a cash game.",
+     "covers": "The host's work before the first hand. Worked chip table: at 1/2 blinds a 100bb stack is worth 200, for example 20 chips of 1, 16 of 5 and 4 of 25. That is 40 chips each and 240 for six players. Choose blinds so that 100bb is an amount every guest can lose. Draw high card for the button. The deal in steps: small blind first, one card at a time until everyone has two, and one burn card before the flop, the turn and the river. With only two players the button posts the small blind and acts first before the flop. Quiz: count a stack, order the deal. Define burn card. Common mistake: too few small chips. Agreements with guests belong to home-house-rules, blind levels to tour-home-tournament."
+    },
+    {
+     "id": "home-house-rules",
+     "title": "House rules and cashing out",
+     "objective": "Agree the rules before the first hand and settle every chip at the end.",
+     "covers": "Two short lists a host can read out. Before play: stakes and buy-in range, chips added only between hands, finishing time with the last round announced, phones, misdeals and exposed cards, extras such as straddles (simplest is none), and who settles a dispute. At the end: one banker, all stacks counted, and chips out must equal money in before anyone is paid. Worked table with four results that add up to zero: +60, +15, -35, -40. The host takes no cut. Say that laws on home games differ by place and should be checked. Quiz on a count that is off. Common mistake: remembering buy-ins instead of writing them down. How guests behave at the table belongs to home-table-manners."
+    }
+   ]
+  },
+  {
+   "id": "before-the-flop",
+   "title": "Before the flop",
+   "level": "Beginner",
+   "tagline": "Which hands to play from which seat",
+   "about": "Choose your starting hands by seat with the school's charts, and know what to do when others call, raise or re-raise before the flop.",
+   "lessons": [
+    {
+     "id": "pre-opening-raise",
+     "title": "Your opening raise",
+     "objective": "Enter a pot with a raise of the right size when everyone has folded to you.",
+     "covers": "When everyone has folded to you, raise or fold. A raise can win the 1.5bb in the blinds at once, leaves fewer opponents and lets you lead on the flop; only calling 1bb (limping) gives up all three. The school's standard is 2.5bb, and 3bb or more where people call a lot. Define open, limp, initiative. Spot: AJo in the CO after two folds, raise to 2.5bb is best. Common mistake: a big raise with aces and a small one with everything else, which tells the table what you have; use one size. Which hands to open belongs to pre-early-seats and pre-late-seats, players who limped before you to pre-limpers."
+    },
+    {
+     "id": "pre-early-seats",
+     "title": "Opening from early seats",
+     "objective": "Open the right hands from UTG and HJ and fold the tempting ones.",
+     "covers": "The more players still to act, the more likely someone has a better hand, so early seats open few hands: UTG about 12%, HJ about 18%. HJ opens everything UTG opens and adds 44, 33, ATo, KJo, 98s and more. Widget: range-chart UTG, then switch it to HJ with the seat buttons. Worked comparisons: KJo folds in UTG and opens in HJ; A9o folds in both. Home tables are often bigger or smaller than six, so count seats back from the button: with 8 players use the UTG chart or tighter in the extra early seats, with 4 players the first seat plays the CO chart. Common mistake: opening ATo in UTG because it looks big. The wide charts belong to pre-late-seats."
+    },
+    {
+     "id": "pre-late-seats",
+     "title": "Opening from late seats",
+     "objective": "Widen your opening raises on CO, BTN and SB to take the blinds.",
+     "covers": "With few players left to act, more hands are worth a raise, and winning the blinds uncontested (a steal) is a fine result. CO opens about 26%, BTN 42%, SB 31%. BTN is widest because it also acts last after the flop. SB has one opponent left and still opens fewer hands than BTN, because it acts first after the flop. Widget: range-chart BTN, with CO and SB one tap away. Worked comparisons: 76s opens from CO on, A5o from BTN and SB, K8o only on BTN. Common mistake: using the wide BTN chart after someone has already entered the pot; the charts assume everyone folded to you. Answering a steal belongs to pre-big-blind. Hands the BTN raises and the SB folds: A2o to A4o, K8o, Q9o, J9o, T9o and 98o. The school uses 2.5bb from every seat, the SB included, so that the practice table agrees; mention that many players make it 3bb from the SB."
+    },
+    {
+     "id": "pre-limpers",
+     "title": "When others just call",
+     "objective": "Raise over limpers with the right hands and the right size.",
+     "covers": "Home games are full of limpers, players who enter by calling 1bb. With a strong hand, raise so that you play one weaker hand in position: your normal raise plus 1bb for each limper, so 3.5bb over one and 5.5bb over three, a little more from the blinds. With small pairs and suited connectors you may call behind several limpers and hope to hit big. In the BB you can check and see the flop for free. Define limper, isolate, call behind. Spot: AQo on BTN with two limpers, pot 3.5bb, 1bb to call, raise to 4.5bb or a bit more is best. Common mistake: a tiny raise that everyone calls. Play after the flop against these players belongs to read-loose-tables."
+    },
+    {
+     "id": "pre-facing-a-raise",
+     "title": "When someone raises first",
+     "objective": "Choose between fold, call and 3-bet when a player has raised before you.",
+     "covers": "A raise in front of you shows strength, so continue with fewer hands than you would open from the same seat. Fold hands that are often dominated (same high card, worse kicker), such as KJo and ATo against an early raise. Re-raise (3-bet) QQ+ and AK, to about 3 times the raise in position and 4 times out of position: 7.5bb or 10bb against 2.5bb. Call in position with hands like middle pairs, AQs and KQs. From SB mostly 3-bet or fold. Widget: equity with Ah Qs against Ad Jc (74% to 26%) to show domination. Define 3-bet, dominated, in position. Common mistake: treating a UTG raise like a BTN raise. The BB is a special case and belongs to pre-big-blind. Also use: AJo opens from every seat, yet it folds to a UTG raise, because against AQo it wins only about 26%. Bluffing with a 3-bet belongs to adv-light-3bets."
+    },
+    {
+     "id": "pre-big-blind",
+     "title": "Defending the big blind",
+     "objective": "Decide which hands continue when a raise reaches your big blind.",
+     "covers": "BB can defend more hands than any other seat, because 1bb is already paid and a call ends the round. Worked price: against a raise to 2.5bb you add 1.5bb and play for a pot of 5.5bb. The cost comes later: you act before everyone except SB on every street, so weak offsuit hands still fold. Defend wider against BTN than against UTG, and tighter against big raises. 3-bet the top hands as in pre-facing-a-raise. Spots: a BTN raise to 2.5bb and a UTG raise to 4bb. Common mistake: calling with anything to protect your blind; that 1bb belongs to the pot now. Say price in plain words, since percentages belong to odds-pot-odds. Useful comparison for suited, connected hands against ragged big ones: against AKo, 98s wins about 40% and K4o about 24% (equity widget with hero 9h 8h, villain As Kd). The engine has no big blind chart, so teach groups of hands and give no percentages for them."
+    },
+    {
+     "id": "pre-facing-a-3-bet",
+     "title": "When you get re-raised",
+     "objective": "Answer a 3-bet calmly by folding, calling or raising again.",
+     "covers": "You opened and someone raised again. Most of your weaker opens fold now, and that is normal. Worked: you open 2.5bb in the CO and BTN makes it 7.5bb, so you add 5bb and the pot becomes 16.5bb. Raise again (4-bet) with QQ+ and AK to about 2.2 to 2.5 times the 3-bet, so 17bb to 19bb. Call with hands such as TT, JJ and AQs, more often when you will act last. Fold ATo and KJo. Against someone who 3-bets once a night, fold more; against someone who does it every round, continue more. Define 4-bet. Two spots. Common mistake: calling because 2.5bb is already in. Play after the flop in these big pots belongs to pro-spr."
+    }
+   ]
+  },
+  {
+   "id": "after-the-flop",
+   "title": "After the flop",
+   "level": "Intermediate",
+   "tagline": "Bet, check, call or fold with a reason",
+   "about": "See what the flop gave you, read the board, and pick a sensible bet, check, call or fold on the flop, turn and river.",
+   "lessons": [
+    {
+     "id": "post-what-you-have",
+     "title": "What the flop gave you",
+     "objective": "Sort any hand on the flop into strong, good, medium, draw or nothing.",
+     "covers": "The first question on every flop is what you have. Five groups that match the school's engine: strong (two pair or better), good (top pair or a higher pair in your hand), medium (a lower pair), draw (four to a flush, or a straight open at both ends), nothing. Show them all on one flop, Jh 8h 3c: 8s 8c strong, As Jc and Qs Qd good, Tc 8d medium, Ah 5h and Ts 9s draws, Ad Kc nothing. A gutshot alone counts as nothing. Define top pair, overpair, set, flush draw, open-ended draw, gutshot. Use hand blocks and quizzes with cards and board, no betting advice yet. Common mistake: counting a pair on the board as your own. Chances of hitting belong to odds-outs."
+    },
+    {
+     "id": "post-board-texture",
+     "title": "Dry and wet flops",
+     "objective": "Tell a calm flop from a dangerous one at a glance.",
+     "covers": "The shared cards decide how fast hands change. Dry means three suits and ranks far apart, with few draws (Kd 7c 2s). Wet means close ranks and a shared suit, so many hands connect (Jh Th 8c, 9h 8h 7c). Paired flops help few hands (8s 8d 3c). On dry flops the best hand usually stays best; on wet flops a good pair needs care and a free card is costly. Widget: texture, which deals only clear cases, so say in the text that many flops sit in between, such as Kh 8h 3c. Define dry, wet and the nuts (the best hand anyone could have here, trained in the Spot the nuts drill). Common mistake: looking only at your own cards. What to bet on each type belongs to post-value-bets and post-continuation-bet."
+    },
+    {
+     "id": "post-position",
+     "title": "In and out of position",
+     "objective": "Use acting last to win more, and keep the plan simple when you act first.",
+     "covers": "The idea: the player who acts last sees every other decision first and has the final say on the price of each street. In position: bet your good hands when they check, check back to take a free card, keep medium hands cheap. Out of position: check to the player who raised before the flop, then fold weak hands, call with medium ones and check-raise strong ones. Worked comparison: 9h 8h on Kd 9c 4s in a 5.5bb pot, played once from the BTN and once from the BB. Terms: in position, out of position, check back, check-raise. Interactive: two spots, one from each side. No widget is needed, since the seats widget and the order of action belong to start-seats. Bet sizes are post-value-bets. Check-raising a draw is post-draws. The basic order of action was taught in start-seats; here the idea is what to do with it."
+    },
+    {
+     "id": "post-value-bets",
+     "title": "Betting for value",
+     "objective": "Bet when worse hands will call, at a size they will pay.",
+     "covers": "Bet good hands because worse hands will pay. The test: name three worse hands that would call, and if you cannot, check. Worked hand: Ah Qh on Qs 7d 2h gets called by KQ, QJ, QT, 88 and A7. Sizes after the flop are a share of the pot: 5bb into 10bb is half pot. Use about half to three quarters of the pot with good hands, the larger end on wet flops so that draws pay. Define value bet. Spots: top pair that should bet, and a medium pair on the river that should check because only better hands call. Common mistake: checking a strong hand to be tricky and winning a tiny pot. Betting without a good hand belongs to post-continuation-bet, post-draws and read-bluffs. Include the choice of size: small on dry flops, bigger on wet ones and when you want a big pot by the river, and the same size for good hands and bluffs in the same situation so that your size gives nothing away."
+    },
+    {
+     "id": "post-continuation-bet",
+     "title": "The continuation bet",
+     "objective": "Follow up your raise on the right flops and check on the wrong ones.",
+     "covers": "You raised before the flop, so a bet on the flop is believable even when you missed. Opponents miss a lot too: an unpaired hand pairs one of its cards on the flop only 32% of the time. Bet small, about a third of the pot, on dry flops against one opponent. Worked: BTN raises to 2.5bb, BB calls, pot 5.5bb, flop Kd 7c 2s, you hold Ah Js and bet 2bb. Check more on wet flops, against two or more opponents, and against friends who never fold. Define continuation bet. Spots: Ah Js on Kd 7c 2s (bet) and Ac Kd on 9h 8h 7c (check). The practice table's coach prefers a check when you missed, so call this the next step up. Common mistake: betting every flop. Why some flops suit the raiser's whole range belongs to adv-range-advantage."
+    },
+    {
+     "id": "post-draws",
+     "title": "Playing your draws",
+     "objective": "Choose between betting, calling and folding when you need one more card.",
+     "covers": "Betting a draw gives two ways to win: they fold now, or you hit later (a semi-bluff). Checking gives you a free card, and both are fine with a strong draw, meaning a flush draw or an open-ended straight draw. Facing a bet, a strong draw can usually call, while a gutshot alone usually folds. With only the river to come, be careful with big bets. Prefer draws to the best hand: Ah 5h makes the top flush on Kh 9h 4c, while 6h 5h can hit and still lose. Define semi-bluff, nut draw. Two spots: one bet, one fold. Common mistake: chasing every draw at any size. Stay with words like small and big here. Counting the cards belongs to odds-outs and the price of a call to odds-pot-odds. The folds a bet needs are worked out later, in odds-bluffs."
+    },
+    {
+     "id": "post-facing-a-bet",
+     "title": "When someone bets",
+     "objective": "Decide whether to fold, call or raise against a bet.",
+     "covers": "Three questions when an opponent bets: which group is my hand in, how big is the bet, and who still acts after me? With nothing, fold. A medium hand can call one small or half-pot bet and folds when the bets keep coming. A good hand calls and seldom raises. A strong hand raises for value, above all on wet boards. When a quiet player raises on the turn or river, one pair is rarely enough. Spots: Ts 9s on Kd 9c 4h against half pot on the flop (call), and top pair against a big river raise from a quiet player (fold). Common mistake: calling three streets with a small pair to see what they have. Exact prices belong to odds-pot-odds, close river calls to pro-bluff-catching."
+    },
+    {
+     "id": "post-planning-streets",
+     "title": "Planning turn and river",
+     "objective": "Decide on the flop how many bets your hand is worth.",
+     "covers": "Big hand, big pot; medium hand, small pot. Decide on the flop how many bets your hand is worth: strong three, good usually two, medium one. Worked numbers from a 5.5bb pot: three called bets of two thirds of the pot make it 69.9bb, three of one third make it 25.5bb, so the flop size already shapes the river. Checking one street keeps the pot small (pot control). Change the plan when the turn completes an obvious draw, and give up most called bluffs when the turn does not help you. Define street, pot control. Spots: a turn check with top pair, a river value bet. Common mistake: building a huge pot with one pair. How stack size limits the plan belongs to pro-spr."
+    }
+   ]
+  },
+  {
+   "id": "odds-made-simple",
+   "title": "Odds made simple",
+   "level": "Intermediate",
+   "tagline": "Outs, pot odds and expected value",
+   "about": "Count the cards that help you, turn them into a chance and compare it with the price of a call. Simple arithmetic is all you need.",
+   "lessons": [
+    {
+     "id": "odds-equity",
+     "title": "Which hand is ahead",
+     "objective": "Estimate how often one hand beats another before all the cards are out.",
+     "covers": "Equity is how often a hand wins if all the cards come out, with a tie counted as half. It is a gentle start because it works as a guessing game. Widget: equity with Qs Qh against Ac Kc (54% to 46%), then let the student change cards. Table of match-ups to remember: a pair against two higher cards about 55 to 45, a higher pair against a lower pair about 81 to 19, AK against AQ about 74 to 26, AA against 7-2 offsuit about 87 to 13. Define equity, favorite, coin flip. Common mistake: thinking AK is ahead of a small pair. Where equity comes from while cards are still to come belongs to odds-outs."
+    },
+    {
+     "id": "odds-outs",
+     "title": "Counting your outs",
+     "objective": "Count the unseen cards that turn your draw into the best hand.",
+     "covers": "An out is an unseen card that makes your hand the likely winner. Numbers worth knowing: flush draw 9, open-ended straight draw 8, gutshot 4, pocket pair to a set 2. Widgets: outs with Ah 9h on Kh 7h 2c, target Flush, and outs with 9c 8d on 7h 6s Kd, target Straight. Common mistake: counting a card twice. Jh Th on 9h 8h 2c has 15 outs, 9 hearts plus 8 straight cards minus the 2 that do both. Be modest with outs that also help others. Do not use the widget for two overcards, because the engine also counts cards that pair the board. The widget prints the chance to hit as well; explaining that number belongs to odds-two-and-four."
+    },
+    {
+     "id": "odds-two-and-four",
+     "title": "The 2 and 4 rule",
+     "objective": "Turn a number of outs into a percentage in your head.",
+     "covers": "Outs times 2 is roughly your percentage for the next card, outs times 4 for turn and river together. Show estimate against exact: 9 outs give 36% against 35.0% with two cards to come and 18% against 19.6% with one; 4 outs give 16% against 16.5%. With many outs times 4 runs high: 15 outs say 60%, the exact figure is 54.1%. Widget: rule-24 with outs 9. Quiz: pick times 2 or times 4. Common mistake: using times 4 on the flop when more betting can follow; it counts both cards, so it fits an all-in. Comparing the chance with a price belongs to odds-pot-odds."
+    },
+    {
+     "id": "odds-pot-odds",
+     "title": "Pot odds",
+     "objective": "Work out whether a call is cheap enough for your chance of winning.",
+     "covers": "The price of a call as a percentage: call / (pot after the bet + call). Formula block: the pot is 8bb, your opponent bets 4bb, you call 4bb to win 12bb, so 4 / 16 = 25%. Call when your chance is higher than the price. Table by bet size: a third of the pot 20%, half 25%, three quarters 30%, full pot 33%. Decision 1: a flush draw on the turn hits 19.6%, so half pot is too expensive on price alone. Decision 2: the same draw facing a half-pot all-in on the flop has 35% and calls. Widget: pot-odds with pot 8, bet 4. Common mistake: leaving your own call out of the total. Chips won on later streets belong to odds-implied, averages to odds-expected-value."
+    },
+    {
+     "id": "odds-implied",
+     "title": "Implied odds",
+     "objective": "Judge when chips won later make an expensive call right.",
+     "covers": "Chips you win later can pay for a call that is too expensive now. Continue the turn example from odds-pot-odds: pot 8bb, bet 4bb, 9 outs, price 25%, chance 19.6%. You need about 4.5bb more on the river on the times you hit. Then ask: does the opponent have it, and will they pay? Best with hidden draws, deep stacks and friends who hate folding. Set mining: a pocket pair makes a set on the flop 11.8% of the time, about 1 in 8.5, so it needs deep stacks. Define implied odds, set mining, reverse implied odds (hitting and still losing). Spot: 55 against a raise with deep stacks. Common mistake: expecting full payment when the flush is obvious. The plain price of a call belongs to odds-pot-odds."
+    },
+    {
+     "id": "odds-expected-value",
+     "title": "Expected value",
+     "objective": "Compare two choices by their average result.",
+     "covers": "Every choice has an average result: chance to win times what you win, minus chance to lose times what you lose. Worked: win 12bb 35% of the time, lose 4bb 65% of the time, average +1.6bb. At 25% the average is zero, which ties back to pot odds. Folding is 0 from this point on, so a call with a positive average beats it. Widget: ev with win 35, pot 12, cost 4. Quiz: compare two choices by average. Define expected value (EV), break-even. Common mistake: calling a choice bad because it lost tonight. The share of folds a bluff needs belongs to odds-bluffs, prize money to tour-icm."
+    },
+    {
+     "id": "odds-bluffs",
+     "title": "The price of a bluff",
+     "objective": "Find the share of folds a bluff needs to break even.",
+     "covers": "The idea: a bluff buys the pot at a price, so a small bluff needs fewer folds than a big one. Formula: bet / (pot + bet). Half pot 33.3%, 2/3 pot 40%, full pot 50%, double pot 66.7%. Then the practical part: compare that number with how often this opponent really folds, and skip the bluff against people who call too much. Two opponents who each fold 60% of the time both fold only 36% of the time. Warn about mixing it up with pot odds: the caller divides by pot + bet + call, the bluffer by pot + bet. Widget: bluff-math with bet 50, reading the first of its three numbers. Then one worked semi-bluff: on the turn the pot is 10bb and you bet 6bb. With no outs the bet needs 37.5% folds; with 9 outs it breaks even at about 14.5% folds, if no more money goes in on the river. When to bet a draw was taught in post-draws; choosing the opponent, the story and the card belongs to read-bluffs. The second number, how often to defend, is adv-defending. The third, the right share of bluffs, is adv-balance."
+    }
+   ]
+  },
+  {
+   "id": "reading-opponents",
+   "title": "Reading your opponents",
+   "level": "Intermediate",
+   "tagline": "From watching people to reading their cards",
+   "about": "Notice how each friend plays, work out which hands they can have, and adjust your calls, value bets and bluffs to them.",
+   "lessons": [
+    {
+     "id": "read-player-types",
+     "title": "Four kinds of player",
+     "objective": "Place an opponent on two simple scales after a few rounds of watching.",
+     "covers": "Two questions sort most players: do they play many hands or few (loose or tight), and do they bet and raise or mostly call (aggressive or passive)? That gives four types. Table: type, how to spot it, what their big bet usually means. What to count: pots entered, raises before the flop, hands shown at the end. The course starts here because it is about people the student knows. Quiz: name the type from a short description. Define loose, tight, passive, aggressive. Common mistake: deciding after one hand; twenty hands give a first guess, so keep updating it. What to change against each type belongs to read-loose-tables and read-bluffs. Add one adjustment for each type: loose and passive, bet good hands for more and stop bluffing; tight and passive, steal often and believe their raises; loose and aggressive, call down more often with good pairs; tight and aggressive, avoid marginal hands out of position."
+    },
+    {
+     "id": "read-loose-tables",
+     "title": "Beating a loose table",
+     "objective": "Adjust your bets when several friends call too much.",
+     "covers": "The usual home game: four people see each flop and few of them fold a pair. Three changes: bet good hands bigger, bluff less, and prefer hands that can grow very strong. Against three or more opponents, top pair with a weak kicker is only a medium hand. Wait for good hands, since blinds in a cash game never rise. When a passive caller suddenly raises, believe it. Define multiway pot, calling station. Spots: top pair with a strong kicker on a wet flop against three callers (bet big), AK that missed against three callers (check). Common mistake: joining in because everyone else plays every hand. Raising before the flop belongs to pre-limpers, the four types to read-player-types. Numbers and seat order in pots with several players belong to pro-multiway."
+    },
+    {
+     "id": "read-tells",
+     "title": "Tells you can trust",
+     "objective": "Read betting patterns first and body language second.",
+     "covers": "Betting patterns come first (their sizes are the next lesson, read-bet-sizes); then timing, such as an instant call that often means a medium hand or a draw; then the body. Body signs mean something only against how that person normally acts, so learn the baseline. Offer a few as tendencies that vary by person: a show of strength can hide weakness, shaking hands can mean a big hand. A tell only decides close choices. Hide your own by keeping one speed and one way of moving chips. Define tell, baseline. Quiz with table situations. Common mistake: folding a strong hand on a feeling. Manners belong to home-table-manners, logic about their cards to read-ranges."
+    },
+    {
+     "id": "read-bet-sizes",
+     "title": "What bet sizes say",
+     "objective": "Treat the size of a bet as a clue about the hand behind it.",
+     "covers": "The idea: many casual players let their hand choose the size, so the size is a clue. Present these as tendencies to test, with no made-up percentages: a tiny bet is often a weak pair or a draw hoping for a cheap card; a sudden big river bet from a quiet player is usually strong; a minimum raise on the turn or river is usually very strong; any size that breaks a player's own pattern deserves attention. Table with three columns: what you see, what it often means, what to do. Check your reads whenever cards are shown, and expect strong players to mix their sizes. Interactive: a spot with one pair facing a big river bet from a quiet player (fold is best). Choosing your own sizes is post-value-bets. Behavior away from the chips is read-tells."
+    },
+    {
+     "id": "read-ranges",
+     "title": "Think in ranges",
+     "objective": "Replace one guessed hand with the list of hands an opponent can hold.",
+     "covers": "Nobody can name the exact two cards. List every hand this player would play this way, and start with the seat, using the school's charts as the model. Widget: range-chart UTG, then tap BTN, read this time as the opponent's cards: 164 possible hands against 550. Worked: you hold Kh Js on Kd 7c 2s. Of the opening hands that now have a pair of kings or better, 26 beat you and 3 do not when UTG raised; it is 31 against 38 when BTN raised. Same hand, more care against UTG. Adjust the list for the type from read-player-types. Define range. Common mistake: putting someone on AK every time. Later streets belong to read-narrowing, counting to read-combos."
+    },
+    {
+     "id": "read-narrowing",
+     "title": "Narrowing a range",
+     "objective": "Remove hands from an opponent's range after every action.",
+     "covers": "Every action crosses hands off the list, and a hand that is gone never comes back. At each step ask which hands would check, call or raise here. One long worked hand in a table: BTN raises and BB calls, so AA, KK and AK mostly leave BB's list (they would have raised again). Flop Kd 7c 2s, BB calls a small bet: pairs stay, missed hands go. Turn 5h, BB calls again: mostly kings. River 9d, BB suddenly raises: two pair or better. Spot: decide that river with As Kc. Common mistake: starting a fresh guess on each street. Starting lists belong to read-ranges, exact counts to read-combos."
+    },
+    {
+     "id": "read-combos",
+     "title": "Counting combinations",
+     "objective": "Count how many ways an opponent can hold a hand.",
+     "covers": "One box on the chart stands for several card combinations: a pair 6, a suited hand 4, an offsuit hand 12, so AK has 16 in all. Every card you can see removes some. Worked: on Ks 7d 2c you hold Kh Qd. AK has 8 combinations left, 77 and 22 have 3 each, so a better king is more likely than a set, 8 against 6. Widgets: combos AK with dead Ks Kh, and combos 77 with dead 7d. Quiz: compare two hands by count. Define combination. Common mistake: treating every box on the chart as equally likely. Choosing bluffs by the cards you hold belongs to adv-blockers, river calls by count to pro-bluff-catching."
+    },
+    {
+     "id": "read-bluffs",
+     "title": "When a bluff works",
+     "objective": "Pick bluffs that will get enough folds.",
+     "covers": "odds-bluffs gave the share of folds a bluff needs (33% for half pot, 43% for three quarters, 50% for a full-pot bet); repeat it in one line only. This lesson is about who will give you those folds. They come from the right person (able to fold), the right story (your bets fit a strong hand from your seat) and the right card (one that helps the hand you claim). Bluff one opponent, rarely two. No widget is needed; use two spots with cards. Spots: a believable river bluff against a tight player (bet) and the same cards against a caller (check). Common mistake: bluffing because it is the only way to win. Flop bluffs belong to post-continuation-bet and post-draws, mixing bluffs with value to adv-balance."
+    }
+   ]
+  },
+  {
+   "id": "playing-tournaments",
+   "title": "Playing tournaments",
+   "level": "Intermediate",
+   "tagline": "Rising blinds, short stacks and prizes",
+   "about": "Learn how a tournament differs from a cash game, run one at home, and make good all-in decisions as the blinds rise and the prizes get close.",
+   "lessons": [
+    {
+     "id": "tour-how-they-work",
+     "title": "How tournaments work",
+     "objective": "Explain what changes when chips are no longer cash.",
+     "covers": "Everyone pays one entry and gets the same chips, blinds rise on a clock, players who lose all their chips are out, and the last ones left share the prizes. Chips cannot be cashed in and you cannot leave with them. Table: cash game against tournament in five rows. Worked prizes: 8 players at 10 each make 80, and a 50/30/20 split pays 40, 24 and 16. So two things matter at once: staying in and gaining chips. Define entry, level, ante, rebuy, in the money. Quiz. Common mistake: hiding for hours while the blinds eat your stack. A schedule for your own event belongs to tour-home-tournament, chips in prize money to tour-icm."
+    },
+    {
+     "id": "tour-home-tournament",
+     "title": "Run a home tournament",
+     "objective": "Plan stacks, blind levels and prizes for an evening with friends.",
+     "covers": "A host's plan for one table. Worked example for 8 players: 5,000 chips each and 15-minute levels of 25/50, 50/100, 75/150, 100/200, 150/300, 200/400, 300/600, 400/800, 600/1200, 1000/2000. Rule of thumb: it is nearly over when the big blind is about a twentieth of all chips in play, here 2,000 of 40,000. That is level 10, which starts after 2 hours 15 minutes. Shorter levels make a shorter night. Also settle: rebuys and when they stop, a break, swapping out small chips, prizes for 6, 8 and 10 players. Quiz: change one setting, predict the effect. Common mistake: blinds that start too high. Cash game setup belongs to home-table-setup."
+    },
+    {
+     "id": "tour-stack-plans",
+     "title": "Your stack sets your plan",
+     "objective": "Change your style as your stack shrinks in big blinds.",
+     "covers": "The same chips shrink as blinds rise: 5,000 is 100bb at 25/50 and 25bb at 100/200. Three zones as a guide: above 40bb play much like a cash game; from 15bb to 40bb steal more, call less and avoid speculative hands; under 15bb get ready for all-in or fold. Why stealing matters, counting only the folds: a raise to 2.5bb must work 63% of the time to win 1.5bb, and only 50% once a 1bb ante makes it 2.5bb. Widget: ev with win 55, pot 2.5, cost 2.5 (+0.25bb), then slide the win down to 1.5bb and it loses 0.3bb. Spots: the same small pair at 60bb and at 18bb. Common mistake: counting chips and forgetting the blinds. Play under 15bb belongs to tour-push-or-fold."
+    },
+    {
+     "id": "tour-push-or-fold",
+     "title": "All-in or fold",
+     "objective": "Know when a short stack should move all-in before the flop.",
+     "covers": "With about 10bb or less a normal raise uses up too much of your stack, so moving all-in or folding is simpler and better. You win when everyone folds and sometimes when you are called. Worked: with 10bb on BTN and a 1bb ante, the 2.5bb in the middle is worth 25% of your stack. Be the first one in, and move with more hands from late seats. Calling an all-in takes a better hand than making one, because a caller cannot win by folds. Widget: equity with Ad 5c against Kh Qs (58% to 42%), to show that a called ace is alive. Two spots in tournament format. Common mistake: waiting for aces until 3bb is left. Prize pressure belongs to tour-bubble. A rule that agrees with the school's charts: when everyone folds to you with about 10bb, push the hands on the opening chart for your seat. Say it is a simplification that counts chips only. Calling a push takes a stronger hand than pushing."
+    },
+    {
+     "id": "tour-icm",
+     "title": "What your chips are worth",
+     "objective": "Translate a chip stack into prize money.",
+     "covers": "Each extra chip is worth a little less prize money than the one before, because first place gets only part of the prizes. Worked with one widget: four equal stacks of 25 play for prizes of 50, 30 and 20, so each is worth 25. One player knocks another out. Widget: icm with stacks 50, 25, 25 and prizes 50, 30, 20 now shows about 38.3, 30.8 and 30.8. The winner gained 13.3 and risked 25, and the two who only watched gained 5.8 each. That is why calling there needs about 65%. Define ICM. Say that the model counts only stacks and leaves out skill and seats. Common mistake: thinking half the chips earn half the money. Using it under pressure belongs to tour-bubble."
+    },
+    {
+     "id": "tour-bubble",
+     "title": "Bubble and final table",
+     "objective": "Use or avoid pressure when the next player out changes the prizes.",
+     "covers": "The bubble is the moment when one more player out means all the others get paid. Each stack has a job: the big stack raises often, middle stacks stay away from bigger stacks, the short stack picks one good all-in. Widget: icm with stacks 40, 30, 20, 10 and prizes 50, 30, 20. Worked from those numbers: the 30 stack needs about 73% to call all-in against the 40 stack. The same pressure returns at every prize jump at the final table. What changes with two players left belongs to tour-heads-up. Two spots in tournament format. Define bubble. Common mistake: two big stacks clashing while a tiny stack waits. All-in basics belong to tour-push-or-fold, the prize model to tour-icm."
+    },
+    {
+     "id": "tour-heads-up",
+     "title": "Short-handed and heads-up",
+     "objective": "Open more hands as players leave, down to the last two.",
+     "covers": "The idea: with fewer players the blinds reach you more often, so you must play more hands. Count the players behind you and use the matching chart: with 5 players left the first seat uses the HJ chart, with 4 the CO chart, with 3 the BTN chart. The heads-up rule that surprises people: the button posts the small blind, acts first before the flop and last after it. Heads-up, raise more hands than the BTN chart shows, defend the big blind widely and treat top pair as a strong hand. With two players left there is one prize jump, so chips and money move together and you play for chips. Widget: range-chart with pos BTN as the starting point. Interactive: a quiz on who acts first. In a heads-up spot, write the button as pos BTN. Stacks of 10bb or less follow tour-push-or-fold. Pressure from pay jumps is tour-bubble."
+    }
+   ]
+  },
+  {
+   "id": "advanced-strategy",
+   "title": "Advanced strategy",
+   "level": "Advanced",
+   "tagline": "Whole ranges, pressure and balance",
+   "about": "See which player a board favors, bluff and defend at sound frequencies, choose bluffs with blockers and put pressure on good opponents.",
+   "lessons": [
+    {
+     "id": "adv-range-advantage",
+     "title": "Who the flop helps",
+     "objective": "Judge which player's whole range a flop suits and bet accordingly.",
+     "covers": "Compare whole ranges with the flop. A BTN raiser can hold AA, KK and AK; a BB who only called rarely does, because those hands would have raised again. So Ah Kd 4c suits the raiser, who can bet small and often. On 7s 6s 5d the caller holds as many or more sets, two pairs and straights, so the raiser checks more. Two questions: whose average hand is better, and who holds more of the very best hands (nut advantage)? A turn card that helps your range is a good one to bet again. Optional widget: range-chart BTN, to see which opening hands hit each flop. Spots: one on each flop. Common mistake: thinking only about your own two cards. First steps with the flop bet belong to post-continuation-bet. A checked example to use as well: with the UTG chart against a BB who would have 3-bet QQ+ and AK, UTG can hold AA, KK and 9 combinations of AK on As Kd 4c and the caller none of them; on 7h 6d 5c the UTG chart holds no straight and no two pair, while the BB can. Later streets belong to adv-keep-betting."
+    },
+    {
+     "id": "adv-keep-betting",
+     "title": "When to keep betting",
+     "objective": "Pick the turn and river cards that deserve a second or third bet.",
+     "covers": "The idea: bet again when the new card helps your hand or your range more than theirs, and plan the turn before you bet the flop. Worked example: Ks Js on the BTN against Qd Td in the BB, flop Qs 8d 3c. A 5s turn brings a flush draw and 27.3% equity, so bet again. A 5h turn leaves 6.8%, so mostly give up. High cards such as an ace favor the raiser's range. An 8 is poor, because hands that called with a pair of eights now have trips. Three kinds of hands: value that can bet three streets, draws that can improve, medium hands that check. Terms: barrel, blank. Widget: equity with hero Ks Js, villain Qd Td, board Qs 8d 3c 5s, then swap the 5s for the 5h. The first flop bet is post-continuation-bet. The folds a draw needs are post-draws. The river ratio is the next lesson."
+    },
+    {
+     "id": "adv-check-raise",
+     "title": "The check-raise",
+     "objective": "Raise after checking with the right strong hands and draws.",
+     "covers": "Acting first is a handicap, and raising after you checked is the best answer to it. Use two kinds of hands: very strong ones, and good draws that can still improve. Medium and good pairs usually just call. It works best against players who bet most flops, and on flops that suit the caller. Worked: pot 5.5bb, BTN bets 2bb, BB raises to 6.5bb, about three times the bet, so BTN must add 4.5bb to a pot of 14bb. Spots from BB on 8h 6h 3c: 3s 3d (raise), Ah 4h (raise or call), Kc 8c (call). In home games lean toward value, since friends call. Common mistake: check-raising top pair and folding out every worse hand. Which flops suit whom belongs to adv-range-advantage, the mix of bluffs to adv-balance."
+    },
+    {
+     "id": "adv-light-3bets",
+     "title": "Bluffing with a 3-bet",
+     "objective": "Add a few well-chosen bluffs to your 3-bets and plan for a call.",
+     "covers": "The idea: if you re-raise only QQ or better and AK, good players simply fold, so add a few hands that still do well when called. Best candidates are A5s to A2s: the ace cuts AA from 6 combos to 3 and AK from 16 to 12, and A5s still wins about 1 time in 3 against QQ or AK. Aim them at wide openers such as the BTN (about 42%) and rarely at UTG (about 12%). Worked price: the BTN opens 2.5bb and the BB makes it 10bb, risking 9bb more to win 4bb. With no equity that needs 69% folds, and the hand's equity lowers the number. If called, the pot is 20.5bb with 90bb behind, an SPR of 4.4, so one pair can bet for value with some care. Term: light 3-bet. Widgets: equity with hero As 5s, villain Qh Qd, and spr with stack 90, pot 20.5. Value 3-bets are pre-facing-a-raise. Being re-raised is pre-facing-a-3-bet."
+    },
+    {
+     "id": "adv-balance",
+     "title": "Value and bluffs in balance",
+     "objective": "Mix value bets and bluffs so that opponents have no easy answer.",
+     "covers": "If you bet only strong hands, good players fold; if you bluff too often, they call. On the river the bet size sets the mix: the share of bluffs that leaves a caller with no good answer equals the price they get. Full pot gives 33%, two value hands for each bluff. Half pot gives 25%, three for one. Twice the pot gives 40%. Big bets belong to very strong hands and bluffs (polarized), small bets to hands that are good without being great. Widget: bluff-math with bet 100, reading the number for bluffs in a balanced river bet. Say plainly that balance protects you against tough opponents; against friends who call too much, bluff less and bet good hands bigger. Common mistake: bluffing callers for the sake of balance. Which hands become bluffs belongs to adv-blockers. Worked example with combinations: with 12 value combinations and a pot-size bet, add 6 bluffs. The defender's side of the same numbers belongs to adv-defending, and leaving the balance on purpose to pro-exploit."
+    },
+    {
+     "id": "adv-defending",
+     "title": "How often to defend",
+     "objective": "Work out how much of your range should continue against a bet.",
+     "covers": "The idea: if you fold too often, any two cards can bluff you at a profit. Minimum defense frequency (MDF) = pot / (pot + bet): half pot 66.7%, 2/3 pot 60%, full pot 50%, double pot 33.3%. Worked example: you reach the river with 40 combos and face a pot-size bet, so continue with about the best 20. Raises count as continuing. Where the number misleads: players who rarely bluff (fold more), pots with three or more players, and boards that favor the bettor's range. Term: minimum defense frequency. Widget: bluff-math with bet 50, reading its second number, how often a defender continues. A single call decision by price is pro-bluff-catching. The bettor's side of the same numbers is adv-balance. Choosing between close hands is the next lesson."
+    },
+    {
+     "id": "adv-blockers",
+     "title": "Using blockers",
+     "objective": "Pick bluffs and calls using the cards your own hand removes.",
+     "covers": "The idea: every card you hold is one your opponent cannot have. Worked example: the river is Kh Qd Jc 5s 2h and you missed with Ts 8s. The ten in your hand cuts AT and T9, the two possible straights, from 16 combos to 12 each, so this is a better bluff than a missed hand without a ten. Second example: when you hold the ace of the flush suit, nobody else has the best flush. The other half: avoid bluffing with cards that remove the hands you want to fold, such as a missed flush draw. For calls, prefer cards that remove their value hands. Say that blockers settle close decisions and cannot rescue a bad bluff. Term: blocker. Widget: combos with hand AT, dead Ts 8s Kh Qd Jc 5s 2h, which leaves 12. Basic counting is read-combos. How many bluffs you need is adv-balance. A second clear example: the river shows Ks 9s 4s 7d 2c and you hold As Qd; nobody else can hold the ace-high flush, so a big bet is credible. Common mistake: letting a blocker justify a bluff against someone who never folds."
+    }
+   ]
+  },
+  {
+   "id": "the-complete-player",
+   "title": "The complete player",
+   "level": "Advanced",
+   "tagline": "Big decisions, steady nerves, honest review",
+   "about": "Play for whole stacks with a plan, handle deep stacks and crowded pots, make close river calls, adjust to anyone, and keep improving from your own sessions.",
+   "lessons": [
+    {
+     "id": "pro-spr",
+     "title": "Stack-to-pot ratio",
+     "objective": "Decide on the flop whether your hand is ready to play for all the chips.",
+     "covers": "SPR is the smaller stack left to bet divided by the pot on the flop. With 100bb stacks it depends on the raises before the flop: a called open gives 97.5 / 5.5, about 18; a called 3-bet to 10bb gives 90 / 20.5, which is 4.4; a called 4-bet to 22bb gives 78 / 44.5, about 1.8. Use the widget's bands and call them a simplification: 3 or lower, top pair or an overpair plays for the whole stack; up to 8, one pair bets with care; above 8, a big pot needs two pair or better. Widget: spr with stack 90, pot 20.5, then slide to the others. Define SPR, 3-bet pot, commit. Spots: Qs Qc on Jd 8s 3c at 1.8 and at 18. Common mistake: playing one pair the same way in every pot. The number of bets a hand is worth belongs to post-planning-streets."
+    },
+    {
+     "id": "pro-deep-stacks",
+     "title": "Playing deep stacks",
+     "objective": "Adjust your hands and your pots when stacks are far above 100bb.",
+     "covers": "Home games run deep: people win pots and add chips. One idea: the deeper the stacks, the more the very best hands are worth and the less one pair is worth. Worked: with 250bb each and a called open to 2.5bb, the flop pot is 5.5bb with 247.5bb behind, an SPR of 45, against 18 at 100bb. Hands that can become the nuts gain value (suited aces, pocket pairs for a set, suited connectors in position); offsuit big cards with a weak kicker lose value. Position is worth more because more money is still to be bet. Reverse implied odds: a small flush that loses to a bigger flush is expensive when deep. Raise a little bigger before the flop and 3-bet bigger out of position. Widget: spr with stack 200, pot 5.5. Show with a hand or equity block how far an overpair is behind a set (As Ah against 9c 9d on 9h 6s 2c). Spots: 7s 7d calling a raise 250bb deep in position (call), and one pair facing a huge river raise at 250bb (fold). Common mistake: playing for 250bb with one pair because it was right at 40bb. The SPR bands were taught in pro-spr, set mining in odds-implied."
+    },
+    {
+     "id": "pro-multiway",
+     "title": "Pots with three or more",
+     "objective": "Adjust bets, calls and bluffs when several players see the flop.",
+     "covers": "Most home-game pots have three or more players. One idea: every extra opponent makes it more likely that someone has a strong hand, so value bets need better hands and bluffs need far more luck. Worked: if each opponent folds 60% of the time, two both fold 36% and three all fold 21.6%, while a half-pot bluff still needs 33.3%. One hand group down is a good rule: top pair with a weak kicker plays like a medium hand. Seat order matters: with a player still to act behind you, a call must be stronger, because that player can raise (being caught in the middle). Draw to the best flush or straight, since a second-best one meets the best one more often. Bet good hands for a bigger size, because several players may pay. The defender's number from adv-defending is shared by everyone still in, so you alone need to defend much less. Spots: Kh Qd on Kc 8s 5s against three players when there is a bet and a raise before you (fold), and a set on a wet flop against three callers (bet big). Common mistake: continuing with a flop bluff that would be fine against one player. First steps at a loose table were taught in read-loose-tables; here are the reasons and the numbers."
+    },
+    {
+     "id": "pro-bluff-catching",
+     "title": "Catching a river bluff",
+     "objective": "Decide a close river call by price, combinations and player.",
+     "covers": "With a hand that beats only bluffs, the question is how often this player bluffs here. Four steps: work out the price, count the value hands, count the missed draws, compare. Worked: pot 20bb, bet 15bb, so you call 15bb to win 35bb and need 30%. Against 14 value combinations you need at least 6 bluffs. Then ask whether this player really bets missed draws, since passive players rarely do. Widget: pot-odds with pot 20, bet 15. Explain the defender number from bluff-math too: facing three quarters of the pot, a whole range continues about 57% of the time, so some of these hands may fold. Two river spots with the same cards and different opponents, one call and one fold. Define bluff catcher. Common mistake: calling out of curiosity. Calls on earlier streets belong to post-facing-a-bet. Second example with a full-pot bet: they bet 10bb into 10bb, so you need 33.3%; against 8 value combinations you need at least 4 bluffs. How often a whole range should defend was taught in adv-defending."
+    },
+    {
+     "id": "pro-exploit",
+     "title": "Balance or exploit",
+     "objective": "Start from balanced play and leave it when you have evidence.",
+     "covers": "The idea: balance protects you against strong players, and exploiting a habit earns more against everyone else. Compare what they do with the break-even number. Worked example: a half-pot river bluff needs 33.3% folds. If a player folds 60% of the time, each 5bb bluff into a 10bb pot earns 4bb on average, so bluff more. If they never fold, stop bluffing and bet more hands for value. Table: the habit you saw, the shift to make, the risk if you are wrong. Ask for evidence from several showdowns, shift in steps, and go back when they adjust. Finish with a checklist that ties the school together: range, price, frequency, opponent. Term: exploit. Widget: ev with win 60, pot 10, cost 5. Sorting players is read-player-types. The baselines are adv-balance and adv-defending."
+    },
+    {
+     "id": "pro-tilt",
+     "title": "Swings and tilt",
+     "objective": "Judge your decisions by quality and stop before a bad run changes your play.",
+     "covers": "The idea: you control your decisions, and luck controls the short run. Worked example: AA against KK wins about 81%, so it loses nearly 1 time in 5, and losing it three times in a row happens about 1 time in 150. Terms: variance, tilt. Signs of tilt: playing hands you normally fold, raising in anger, staying late to get even. Set the rules while calm: a loss limit, a finish time, a 10-minute break after a big loss. Afterward write down 2 or 3 hands and review the decision with pot odds and ranges, whatever the result was. If playing stops being fun or money becomes a worry, take a break and talk to someone. Widget: equity with hero As Ah, villain Kd Kc. The EV formula is odds-expected-value. How much money to set aside is home-bankroll."
+    },
+    {
+     "id": "pro-review",
+     "title": "Review your own hands",
+     "objective": "Learn from every session with a short, honest routine.",
+     "covers": "The last lesson of the school makes the student their own coach. The routine: note one or two hard hands during the evening (seats, stacks in bb, each action), then go through them later. At each decision ask for the opponent's range, the price and the other options, and pick one thing to practice. One complete worked review in a table, using a river call. Keep a session log with hours, buy-ins, result and mood, and expect losing runs even with good play. Quiz: is this note about the decision or the result? Point back to the lesson behind each mistake. Common mistake: reviewing only the hands you lost. Money limits belong to home-bankroll, the average behind a choice to odds-expected-value."
+    }
+   ]
+  },
+  {
+   "id": "other-games",
+   "title": "Dealer's choice",
+   "level": "Game night",
+   "tagline": "Omaha, stud, draw and more for your evenings",
+   "about": "Learn the rules, the good starting hands and the traps of the other popular poker games, and run an evening on which everybody picks one.",
+   "lessons": [
+    {
+     "id": "og-one-deck",
+     "title": "One deck, many games",
+     "objective": "Ask the five questions that explain any poker game."
+    },
+    {
+     "id": "og-omaha",
+     "title": "Omaha: use exactly two",
+     "objective": "Find your best hand in Omaha."
+    },
+    {
+     "id": "og-omaha-hands",
+     "title": "Good hands in Omaha",
+     "objective": "Tell four cards that work together from four that do not."
+    },
+    {
+     "id": "og-pot-limit",
+     "title": "The biggest raise in pot-limit",
+     "objective": "Work out the biggest raise in pot-limit."
+    },
+    {
+     "id": "og-hi-lo",
+     "title": "Omaha hi-lo: two winners",
+     "objective": "Tell whether a low is possible, and which one wins."
+    },
+    {
+     "id": "og-short-deck",
+     "title": "Short deck: 36 cards",
+     "objective": "Name the two rules that change."
+    },
+    {
+     "id": "og-draw",
+     "title": "Five-card draw",
+     "objective": "Know which cards to keep."
+    },
+    {
+     "id": "og-stud",
+     "title": "Seven-card stud",
+     "objective": "Follow a hand of stud from the ante to the last card."
+    },
+    {
+     "id": "og-lowball",
+     "title": "The lowest hand wins",
+     "objective": "Find the best low in seven cards."
+    },
+    {
+     "id": "og-your-night",
+     "title": "Run a dealer's choice night",
+     "objective": "Set up an evening with several games."
+    }
+   ]
+  }
+ ]
+}

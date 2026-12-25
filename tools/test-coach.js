@@ -1,0 +1,80 @@
+// Does the table coach say what the lessons say, and does its advice win? node tools/test-coach.js [lessons|play|moves|anything|all] [hands]
+const fs = require("fs"), path = require("path"), P = require("../site/js/poker.js"), T = require("../site/js/table.js"), B = require("../site/js/bots.js"), C = require("../site/js/coach.js");
+const what = process.argv[2] || "all", N = +process.argv[3] || 6000, show = process.argv.includes("-v"); let bad = 0; const ok = (n, x, m) => { if (!x) { bad++; console.log("FAIL " + n, m == null ? "" : typeof m === "string" ? m : JSON.stringify(m)); } };
+const LV = { best: 2, ok: 1, mistake: 0 };
+
+/* ---------- a lesson's decision, set up at the table ---------- */
+function setup(s, x) {
+  const n = x.seats || 6, sng = s.format !== "cash" && !x.noante || !!x.prizes, unit = sng ? 25 : 1, bb = sng ? 50 : 2, pos = T.POS[n], seats = pos.map(p => ({ name: p === s.pos ? "You" : p, style: p === s.vs || !s.vs ? x.t || "" : "", you: p === s.pos, stack: (x.st && x.st[p] || (x.st && s.vs && p !== s.vs && p !== s.pos ? 100 : s.stack)) * bb }));
+  const t = T.create({ kind: sng ? "sng" : "cash", stack: s.stack * bb, seed: 1, btn: 0, seats }); if (sng) { t.ante = bb; t.prizes = x.prizes || [100]; }
+  const used = new Set([...s.hero, ...s.board]), rest = P.shuffle(P.fullDeck().filter(c => !used.has(c)), P.seeded(4)), cards = pos.map(p => p === s.pos ? s.hero : [rest.pop(), rest.pop()]), run = [...s.board]; while (run.length < 5) run.push(rest.pop()); T.deal(t, { btn: 0, cards, run });
+  const go = () => { while (t.todo === "street") T.step(t); };
+  for (const m of x.m.split(",").map(y => y.trim()).filter(Boolean)) {
+    const [p, a] = m.split(" "); go(); let guard = 0; while (t.turn >= 0 && t.seats[t.turn].pos !== p && guard++ < 6) { T.act(t, t.street ? "check" : "fold"); go(); } if (t.turn < 0) throw new Error(s.id + ": nobody to act at " + m);
+    if (a === "f") T.act(t, "fold"); else if (a === "c") T.act(t, "call"); else if (a === "k") T.act(t, "check"); else if (a === "all") T.act(t, "raise", 1e9); else T.act(t, "raise", +a.slice(1) * bb);
+  }
+  go(); let guard = 0; while (t.turn >= 0 && !t.seats[t.turn].you && guard++ < 6) { T.act(t, t.street && T.legal(t).check ? "check" : "fold"); go(); } if (t.turn < 0) throw new Error(s.id + ": your turn never came"); return { t, bb };
+}
+function lessons() {
+  const X = require("./coach-spots.js"), dir = path.join(__dirname, "../content"), all = []; for (const f of fs.readdirSync(dir)) if (f.endsWith(".json") && f[0] !== "_") { const c = JSON.parse(fs.readFileSync(path.join(dir, f))); c.lessons.forEach(l => l.blocks.forEach(b => { if (b.t === "spot") all.push(b); })); all.push(...(c.spots || [])); }
+  let same = 0, near = 0, opposite = 0, options = 0, agree = 0, spots = 0, left = 0; for (const s of all) {
+    const x = X[s.id]; if (!x) { ok("situation written for " + s.id, false); continue; } if (x.skip) { left++; continue; } let q; try { q = setup(s, x); } catch (e) { ok(s.id, false, e.message); continue; }
+    const { t, bb } = q, me = t.turn, L = T.legal(t); spots++; if (Math.abs(T.pot(t) / bb - s.pot) > .6 || Math.abs(L.call / bb - Math.min(s.toCall, L.call / bb + (s.toCall - L.call / bb))) > .6) console.log("  note", s.id, "pot", T.pot(t) / bb, "lesson", s.pot, "call", L.call / bb, "lesson", s.toCall);
+    const o = C.advise(t, me, !!x.t), rows = s.options.map(op => { const l = op.label.toLowerCase(), m = l.match(/([\d.]+)bb/); let a = /^fold/.test(l) ? "fold" : /^check/.test(l) ? "check" : /^call/.test(l) ? "call" : "raise", to = a === "raise" ? (/all-in/.test(l) || !m ? 1e9 : +m[1] * bb) : 0; if (a === "raise" && !L.raise) a = "call"; const g = C.grade(t, me, a, a === "raise" ? T.fit(t, to) : 0, !!x.t); return { l: op.label, want: op.grade, got: g.grade, why: g.why }; });
+    let worst = 0; rows.forEach(r => { options++; const d = Math.abs(LV[r.want] - LV[r.got]); if (!d) same++; else if (d === 1) near++; else opposite++; worst = Math.max(worst, d); }); const right = rows.find(r => r.want === "best").got === "best"; if (right) agree++;
+    if (worst === 2 || show && worst) console.log(`\n${worst === 2 ? "OPPOSITE" : "near"} ${s.id} ${s.pos} ${s.hero.join("")} | ${s.board.join(" ")} | ${s.story}\n   coach: ${o.best.a} ${o.best.to / bb || ""} win ${o.E == null ? "-" : (o.E * 100).toFixed(0) + "%"} ${o.cls || ""}\n` + rows.map(r => `   ${r.want === r.got ? " " : "*"} ${r.l}: lesson ${r.want}, coach ${r.got}${r.want === r.got ? "" : "  <" + r.why + ">"}`).join("\n"));
+  }
+  console.log(`\n${spots} decisions from the lessons (${left} left out): the coach's grade is the same for ${same} of ${options} options, one step apart for ${near}, opposite for ${opposite}; the lesson's best move is also the coach's in ${agree} of ${spots}`);
+  ok("no opposite grades", opposite <= 2, opposite); ok("the best move agrees", agree / spots > .85, agree / spots);
+}
+
+/* ---------- a player who follows the coach ---------- */
+function play() {
+  for (const [kind, seed] of [["home", 11], ["mixed", 12], ["tough", 13]]) {
+    const rng = P.seeded(seed), t0 = Date.now(); let net = 0, sq = 0, n = 0, moves = 0, ms = 0, t = null, slow = 0; const base = { net: 0 };
+    for (let h = 0; h < N; h++) {
+      if (h % 60 === 0) t = T.create({ stack: 200, seed: Math.floor(rng() * 1e9), seats: B.lineup(kind, 5, rng).concat({ name: "Coach", style: "", you: true }) }); t.seats.forEach(s => { s.stack = 200; }); T.deal(t); let any = false;
+      while (!t.over) { if (t.todo) { T.step(t); continue; } if (t.turn !== 5) { const m = B.decide(t, t.turn); T.act(t, m.a, m.to); continue; } const a = performance.now(), o = C.advise(t, 5, kind !== "tough"), d = performance.now() - a; ms += d; slow = Math.max(slow, d); moves++; T.act(t, o.best.a, o.best.to); }
+      const x = t.result.net[5] / 2; net += x; sq += x * x; n++;
+    }
+    const mean = net / n, se = Math.sqrt((sq / n - mean * mean) / n); console.log(`${kind.padEnd(6)} following the coach: ${(mean * 100).toFixed(0)}bb per 100 hands (give or take ${(se * 200).toFixed(0)}), ${n} hands, ${(ms / moves).toFixed(1)} ms per advice, slowest ${slow.toFixed(0)} ms, ${((Date.now() - t0) / 1000).toFixed(0)} s`); ok("the coach wins at the " + kind + " table", mean - se > (kind === "tough" ? -.03 : 0), mean);
+  }
+}
+
+/* ---------- is a "best" move really better than a "mistake"? Every graded move is played out many times ---------- */
+function moves() {
+  const rng = P.seeded(21), pick = {}, sum = {}; let t0 = Date.now(), count = 0;
+  while (count < N / 20) {
+    const kind = ["home", "mixed", "tough"][count % 3], t = T.create({ stack: 200, seed: Math.floor(rng() * 1e9), seats: B.lineup(kind, 5, rng).concat({ name: "Coach", style: "tag", you: true }) }); T.deal(t); let k = 0;
+    while (!t.over) {
+      if (t.todo) { T.step(t); continue; } if (t.turn === 5 && rng() < (t.street ? .5 : .08)) {
+        const o = C.advise(t, 5, true), L = T.legal(t), ev = {}; for (const [a, x] of [["fold", o.fold], ["call", o.call], ["raise", o.raise]]) { if (!x || a === "fold" && L.check) continue; ev[a] = roll(t, a, a === "raise" ? o.target : 0, rng); }
+        const b = Object.entries(ev); for (const [a, v] of b) for (const [a2, v2] of b) { const g = o[a].grade, g2 = o[a2].grade; if (a !== a2 && LV[g] > LV[g2]) { const key = (t.street ? "after the flop, " : "before the flop, ") + g + " against " + g2; const s = sum[key] = sum[key] || { n: 0, d: 0, q: 0 }; const d = (v - v2) / 2; s.n++; s.d += d; s.q += d * d; } } count++; if (++k > 1) break;
+      }
+      const m = B.decide(t, t.turn); T.act(t, m.a, m.to);
+    }
+  }
+  for (const [k, s] of Object.entries(sum)) { const m = s.d / s.n, se = Math.sqrt((s.q / s.n - m * m) / s.n); console.log(`${k}: ${m.toFixed(2)}bb better on average (give or take ${(2 * se).toFixed(2)}), ${s.n} pairs`); ok(k, m > -se, m); } console.log(`${count} decisions played out, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+}
+// the average result of one move: the others get hands that fit what they did, everyone then plays by habit
+function roll(T0, a, to, rng) {
+  const S = C.scene(T0, 5, true), n = 60; let sum = 0; for (let k = 0; k < n; k++) {
+    const t = JSON.parse(JSON.stringify(T0)), used = new Set([...t.seats[5].cards, ...t.board].map(c => T.ID[c])); S.foes.forEach((j, q) => { const R = S.R[q]; let x, tries = 0; do { const u = rng() * R.sum; let lo = 0, hi = R.w.length - 1; while (lo < hi) { const m = lo + hi >> 1; if (R.w[m] < u) lo = m + 1; else hi = m; } x = lo; } while ((used.has(R.a[x]) || used.has(R.b[x])) && ++tries < 40); used.add(R.a[x]); used.add(R.b[x]); t.seats[j].cards = [T.CARD[R.a[x]], T.CARD[R.b[x]]]; });
+    const rest = P.shuffle(T.CARD.filter((_, i) => !used.has(i)), rng); t.run = [...t.board, ...rest.slice(0, 5 - t.board.length)]; t.r = Math.floor(rng() * 4294967296); T.act(t, a, to); while (!t.over) { if (t.todo) { T.step(t); continue; } const m = B.decide(t, t.turn); T.act(t, m.a, m.to); } sum += t.result.net[5];
+  } return sum / n;
+}
+/* ---------- random stacks, some far below a blind, and random moves: the coach always has a move to recommend ---------- */
+function anything() {
+  const rng = P.seeded(21), ST = ["", "station", "rock", "lag", "tag"]; let n = 0, last = 0; for (let h = 0; h < Math.min(N, 1500); h++) {
+    const sng = rng() < .5, unit = sng ? 25 : 1, bb = sng ? 50 : 2, t = T.create({ kind: sng ? "sng" : "cash", stack: 100 * bb, seed: Math.floor(rng() * 1e9), seats: Array.from({ length: 2 + Math.floor(rng() * 5) }, (_, i) => ({ name: "P" + i, style: ST[Math.floor(rng() * 5)] })) });
+    t.seats.forEach(s => { s.stack = unit * Math.max(1, Math.round(rng() * (rng() < .5 ? 3 : 90) * bb / unit)); }); T.deal(t);
+    while (!t.over) {
+      if (t.todo) { T.step(t); continue; } const i = t.turn, L = T.legal(t), o = C.advise(t, i, rng() < .5), of = { raise: o.raise, call: o.call, check: o.call, fold: o.fold }[o.best.a]; n++; if (!L.raise && !L.check) last++;
+      ok("a move to recommend", of && of.grade !== "mistake" && (o.best.a !== "raise" || L.raise), [t.street, L, o.best, t.seats.map(s => [s.stack, s.in, s.fold])]);
+      const r = rng(); if (r < .22 && !L.check) T.act(t, "fold"); else if (r < .7 || !L.raise) T.act(t, L.check ? "check" : "call"); else T.act(t, "raise", rng() < .25 ? L.max : Math.min(L.max, L.min + Math.floor(rng() * rng() * (L.max - L.min) / unit) * unit));
+    }
+  }
+  console.log(`${n} decisions with random stacks, ${last} of them without a raise: always a move to recommend`);
+}
+if (what === "lessons" || what === "all") lessons(); if (what === "anything" || what === "all") anything(); if (what === "play" || what === "all") play(); if (what === "moves" || what === "all") moves();
+console.log(bad ? bad + " problems" : "all good"); process.exit(bad ? 1 : 0);

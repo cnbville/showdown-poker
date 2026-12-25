@@ -1,0 +1,182 @@
+/* The computer players. Each style is a set of habits written as chances, so the same numbers that make a player act
+   also tell the coach which hands that player can hold. A player only ever looks at its own cards. */
+(function (root) {
+"use strict";
+const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table;
+const { ID, CARD, POP, rank } = Tb, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+// the four kinds of player from the lesson of that name
+const STYLES = {
+  station: { name: "Loose, passive", short: "Calls with almost anything", tip: "Bet good hands for more and stop bluffing. When they raise, believe it." },
+  rock: { name: "Tight, passive", short: "Waits, calls and seldom raises", tip: "Raise their blinds often. When they bet big or raise, they have it." },
+  lag: { name: "Loose, aggressive", short: "Plays most hands and bets most of them", tip: "Call their bets with good pairs and let them do the betting." },
+  tag: { name: "Tight, aggressive", short: "Picks good hands and bets them hard", tip: "Skip borderline hands when they act after you. Take their raises seriously." }
+};
+const KINDS = Object.keys(STYLES);
+// how often each kind enters a pot and raises before the flop at a six-seat table (measured in tools/test-bots.js)
+const TYPICAL = { station: [.5, .03], rock: [.14, .03], lag: [.47, .31], tag: [.17, .12] };
+
+/* ---------- starting hands from best to worst ---------- */
+const TOP = {}; { // a hand counts by its high card, with extra for pairs, suits and cards that are close together
+  const hi = r => r === 14 ? 10 : r === 13 ? 8 : r === 12 ? 7 : r === 11 ? 6 : r / 2, val = c => {
+    const a = P.RANKS.indexOf(c[0]) + 2, b = P.RANKS.indexOf(c[1]) + 2; if (c.length === 2) return Math.max(5, hi(a) * 2) + a * .01;
+    const gap = a - b - 1; return hi(a) + (c[2] === "s" ? 2 : 0) - [0, 1, 2, 4][Math.min(gap, 3)] - (gap > 3 ? 1 : 0) + (gap < 2 && a < 12 ? 1 : 0) + (a === 14 && b < 6 ? .4 : 0) + (a + b) * .01; };
+  let n = 0; P.allCodes().map(c => [c, val(c)]).sort((x, y) => y[1] - x[1]).forEach(([c]) => { n += P.comboCount(c); TOP[c] = n / 1326; });
+}
+const R = P.parseRange, CODES = P.allCodes();
+// the charts of course 3, for spots where somebody has raised
+const CHART = {
+  best: R("QQ+, AKs, AKo"), strong: R("99, TT, JJ, AQs, AJs, KQs, AQo"), pairs: R("88, 77, 66, 55, 44, 33, 22"), close: R("AJo, KQo"), near: R("ATo, KJo, QJo"), play: R("ATs, KJs, QJs, KTs, JTs, T9s, 98s, 87s, 76s, 65s, A5s, A4s, A3s, A2s"),
+  iso: R("TT+, AQo+, AJs+, KQs"), iso2: R("99, 88, AJo, ATs, KJs, KQo, QJs"), behind: R("22+, A2s+, KTs+, QTs+, J9s+, T8s+, 97s+, 86s+, 75s+, 65s, 54s"),
+  bb: { UTG: R("22+, A2s+, KTs+, QTs+, JTs, T9s, 98s, 87s, 76s, 65s, AJo+, KQo"), HJ: R("22+, A2s+, K9s+, Q9s+, J9s+, T8s+, 97s+, 87s, 76s, 65s, 54s, ATo+, KJo+"), CO: R("22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 97s+, 86s+, 75s+, 65s, 54s, A9o+, KTo+, QTo+, JTo"),
+    BTN: R("22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 96s+, 85s+, 75s+, 64s+, 54s, A2o+, K9o+, Q9o+, J9o+, T9o, 98o"), SB: R("22+, A2s+, K2s+, Q2s+, J5s+, T6s+, 95s+, 85s+, 74s+, 64s+, 53s+, 43s, A2o+, K6o+, Q8o+, J8o+, T8o+, 97o+, 87o, 76o") },
+  // heads-up on the button: the button chart plus every king, most queens and cards that sit close together
+  hu: R("22+, A2s+, K2s+, Q2s+, J4s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o+, K2o+, Q5o+, J7o+, T7o+, 97o+, 86o+, 76o, 65o"), hubb: R("22+, A2s+, K2s+, Q2s+, J5s+, T6s+, 95s+, 85s+, 74s+, 63s+, 53s+, 43s, A2o+, K4o+, Q8o+, J8o+, T8o+, 98o, 87o"),
+  re4: R("QQ+, AKs, AKo"), re3: R("TT, JJ, AQs"), re3b: R("99, AQo, AJs, KQs")
+};
+// a seat's opening chart, by how many players still act after it
+const openChart = (pos, n) => n === 2 ? CHART.hu : P.RFI[pos === "BB" ? "SB" : pos];
+
+/* ---------- questions a player answers ---------- */
+const ORDER = ["SB", "BB", "UTG", "HJ", "CO", "BTN"]; // who speaks first after the flop
+// before the flop, everything in big blinds. k: position in the log for a move that was already made
+function askPre(T, i, k) {
+  const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), st = Tb.story(T, k), s = T.seats[i], bb = T.bb, gone = new Set(); T.log.slice(0, k == null ? undefined : k).forEach(x => { if (x.a === "fold") gone.add(x.i); });
+  const dealt = T.seats.filter(x => x.pos), rest = T.seats.filter((x, j) => x.pos && j !== i && !gone.has(j)), call = (e ? e.call : L.call) / bb, stack = (e ? e.st : s.stack) / bb, eff = Math.min(s.from, Math.max(0, ...rest.map(x => x.from))) / bb;
+  return { pos: s.pos, n: dealt.length, raises: st.raises, limp: st.limp.length, opener: st.opener >= 0 ? T.seats[st.opener].pos : "", to: st.to / bb, callers: st.call.length, mine: st.who.includes(i), call, pot: (e ? e.pot : Tb.reach(T, i, L.call)) / bb, stack, eff, ante: T.ante > 0, late: ["CO", "BTN", "SB"].includes(s.pos), jam: st.raises > 0 && call > .6 * Math.min(stack, eff), last: st.raises ? ORDER.indexOf(s.pos) > ORDER.indexOf(T.seats[st.last].pos) : s.pos === "BTN" };
+}
+// after the flop. big: how large the bet to call is, 0 small, 1 normal, 2 big
+function askPost(T, i, k) {
+  const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), log = T.log, end = k == null ? log.length : k, street = e ? e.s : T.street; let agg = 0, lead = -1, mine = 0, prev = -1; const bets = new Set();
+  for (let j = 0; j < end; j++) { const x = log[j]; if (x.a === "bet" || x.a === "raise") { if (x.s < street) prev = x.i; else { agg++; lead = x.i; } if (x.s && x.i === i) bets.add(x.s); } }
+  const call = e ? e.call : L.call, pot = e ? e.pot : Tb.reach(T, i, L.call), before = Math.max(1, pot - call), opp = e ? e.opp : T.seats.filter((x, j) => j !== i && !x.fold).length, f = call / before;
+  return { street, opp, agg, lead: prev === i, call, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: lastAt(T, i, end), bets: bets.size, stack: e ? e.st : T.seats[i].stack };
+}
+function lastAt(T, i, end) { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n, gone = new Set(); for (let j = 0; j < end; j++) if (T.log[j].a === "fold") gone.add(T.log[j].i); return T.seats.every((s, j) => !s.pos || gone.has(j) || j === i || d(j) < d(i)); }
+
+/* ---------- habits before the flop: [fold, call or check, raise] ---------- */
+const soft = (t, lim, w) => clamp((lim - t) / Math.max(.008, lim * (w || .3)) + .5, 0, 1);
+const tri = (raise, call, free) => { raise = clamp(raise, 0, 1); call = clamp(call, 0, 1 - raise); return free ? [0, 1 - raise, raise] : [1 - raise - call, call, raise]; };
+// how good a hand must be to call an all-in or most of a stack, by size in big blinds
+const jamLimit = x => x <= 3 ? .5 : x <= 6 ? .3 : x <= 9 ? .2 : x <= 13 ? .135 : x <= 18 ? .1 : x <= 30 ? .062 : .032;
+const PRE = {
+  station(q, c, t) {
+    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * 1.7));
+    if (!q.raises) { const lim = { UTG: .46, HJ: .5, CO: .56, BTN: .64, SB: .72, BB: 1 }[q.pos] + (q.n < 4 ? .2 : 0); return tri(.8 * soft(t, q.n === 2 ? .12 : .045), soft(t, lim, .2), q.call === 0); }
+    if (q.raises === 1) return tri(.75 * soft(t, .013), soft(t, (q.call <= 2 ? .6 : q.call <= 4 ? .44 : q.call <= 8 ? .24 : .1) + (q.pos === "BB" ? .12 : 0), .2));
+    return tri(.7 * soft(t, .009), soft(t, q.mine || q.call <= 4 ? .24 : q.call <= 10 ? .1 : .05));
+  },
+  rock(q, c, t) {
+    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * .62));
+    if (!q.raises) { if (q.eff <= 9) return tri(soft(t, .16), 0, q.call === 0); const lim = { UTG: .1, HJ: .12, CO: .15, BTN: .2, SB: .26, BB: 1 }[q.pos] + (q.n < 4 ? .12 : 0); return tri(.85 * soft(t, q.n === 2 ? .12 : .05), soft(t, lim), q.call === 0); }
+    if (q.raises === 1) return tri(.75 * soft(t, .012), soft(t, (q.call <= 2 ? .16 : q.call <= 4 ? .085 : .05) + (q.pos === "BB" ? .05 : 0) + (q.n < 4 ? .06 : 0)));
+    return tri(.75 * soft(t, .008), soft(t, q.mine ? .045 : .02));
+  },
+  tag(q, c, t) {
+    const chart = openChart(q.pos, q.n);
+    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * (q.mine ? 1.25 : 1)));
+    if (!q.raises) {
+      if (q.eff <= 10) { const wide = q.pos === "SB" ? 1 : 0; return tri(q.limp ? soft(t, .12) : chart.has(c) ? 1 : wide * soft(t, .5), 0, q.call === 0); }
+      if (q.limp) { const r = CHART.iso.has(c) ? .92 : CHART.iso2.has(c) ? (q.late ? .7 : .25) : q.late && t < .3 ? .08 : 0; return tri(r, CHART.behind.has(c) && (q.late || q.limp > 1) ? .85 : q.pos === "SB" && t < .5 ? .5 : 0, q.call === 0); }
+      return tri(chart.has(c) ? .97 : soft(t, .02), 0, q.call === 0);
+    }
+    if (q.raises === 1) {
+      const late = ["CO", "BTN", "SB"].includes(q.opener), cheap = q.call <= 3.2 && q.eff > 40, hu = q.n === 2; if (CHART.best.has(c)) return tri(.88, .12); if (q.eff <= 14) return tri(soft(t, late ? .11 : .07), 0);
+      if (q.pos === "BB") { const D = hu ? CHART.hubb : CHART.bb[q.opener] || CHART.bb.BTN, wide = q.call > 2.6 ? .55 : 1; if (late && /^A[2-5]s$/.test(c)) return tri(.3, .65); if (late && (CHART.strong.has(c))) return tri(.3, .7); return tri(0, D.has(c) ? .92 * wide + (t < .2 ? .08 : 0) : 0); }
+      if (CHART.strong.has(c)) return tri(late ? (q.pos === "SB" ? .75 : .4) : c === "JJ" ? .3 : .08, late || q.last || t < .035 ? .9 : .6);
+      if (CHART.pairs.has(c)) return tri(0, cheap && q.pos !== "SB" ? .8 : .1); if (late && q.pos === "BTN" && /^A[2-5]s$/.test(c)) return tri(.4, .3); if (late && q.pos === "BTN" && (CHART.close.has(c) || CHART.play.has(c))) return tri(.06, .55); return tri(0, 0);
+    }
+    if (q.mine) return tri(CHART.re4.has(c) ? (c === "QQ" || c[0] === "A" && c[1] === "K" ? .6 : .85) : /^A[45]s$/.test(c) ? .15 : 0, CHART.re4.has(c) ? 1 : CHART.re3.has(c) ? .85 : CHART.re3b.has(c) ? (q.last ? .6 : .25) : CHART.pairs.has(c) && q.call < 6 && q.eff > 80 ? .2 : 0);
+    return tri(t < .012 ? .85 : t < .03 ? .4 : 0, t < .035 ? .4 : 0);
+  },
+  lag(q, c, t) {
+    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * 1.35));
+    if (!q.raises) { const lim = { UTG: .38, HJ: .44, CO: .54, BTN: .68, SB: .64, BB: .34 }[q.pos] + (q.n < 4 ? .16 : 0); if (q.eff <= 11) return tri(soft(t, lim * 1.05), 0, q.call === 0); return tri((q.limp ? .75 : .92) * soft(t, q.limp ? lim * .7 : lim, .2), q.limp ? .7 * soft(t, lim * 1.3) : .1 * soft(t, lim * 1.5), q.call === 0); }
+    if (q.raises === 1) { if (q.eff <= 14) return tri(soft(t, .2), 0); return tri(.8 * soft(t, .075) + (t < .42 && t > .075 ? .11 : 0), soft(t, (q.call <= 4 ? .4 : .22) + (q.pos === "BB" ? .16 : 0), .2)); }
+    return tri(.75 * soft(t, .026) + (t < .15 ? .06 : 0), soft(t, q.mine ? .19 : .07));
+  }
+};
+
+/* ---------- one look at two cards and the board, on card numbers ---------- */
+function boardInfo(ids) {
+  const cnt = new Array(13).fill(0), suit = [0, 0, 0, 0], sm = [0, 0, 0, 0]; let mask = 0; ids.forEach(x => { const r = x % 13, s = Math.floor(x / 13); cnt[r]++; suit[s]++; sm[s] |= 1 << r; mask |= 1 << r; });
+  const rs = ids.map(x => x % 13), sorted = cnt.slice().sort((a, b) => b - a); let cat = sorted[0] === 4 ? 7 : sorted[0] === 3 ? 3 : sorted[0] === 2 && sorted[1] === 2 ? 2 : sorted[0] === 2 ? 1 : 0; if (ids.length === 5) cat = rank(ids, 5) >> 20;
+  const bp = cnt.lastIndexOf(2), b14 = mask << 1 | mask >> 12; let four = false; for (let lo = 0; lo < 10; lo++) if (POP[(b14 >> lo & 31)] >= 4) four = true;
+  return { ids, n: ids.length, cnt, suit, sm, mask, b14, cat, top: Math.max(...rs), bp, unp: Math.max(-1, ...rs.filter(r => r !== bp)), flush4: Math.max(...suit) >= 4, flush3: Math.max(...suit) >= 3, four };
+}
+const BUF = new Array(7), CLS = ["weak", "draw", "medium", "good", "strong"];
+// 0 nothing, 1 draw, 2 medium, 3 good, 4 strong: the five groups from the lesson "What the flop gave you"
+function group(a, b, B) {
+  const n = B.n; for (let i = 0; i < n; i++) BUF[i] = B.ids[i]; BUF[n] = a; BUF[n + 1] = b; const v = rank(BUF, n + 2), cat = v >> 20, ra = a % 13, rb = b % 13; let draw = 0; // 2 a strong draw, 1 a gutshot
+  if (n < 5) {
+    const sa = Math.floor(a / 13), sb = Math.floor(b / 13); if (B.suit[sa] + 1 + (sa === sb) === 4 || B.suit[sb] + 1 + (sa === sb) === 4) draw = 2;
+    else { const m = B.mask | 1 << ra | 1 << rb, x = m << 1 | m >> 12; let fill = 0; for (let lo = 0; lo < 10; lo++) { const w = x >> lo & 31; if (POP[w] === 4 && (w & ~(B.b14 >> lo) & 31)) { const miss = lo + 31 - Math.clz32(~w & 31); fill |= 1 << (miss === 0 ? 13 : miss); } } draw = fill ? (fill & fill - 1 ? 2 : 1) : 0; }
+  }
+  let g;
+  if (cat === 2 && B.cat === 1) { const p1 = (v >> 8 & 15) - 1, p2 = (v >> 4 & 15) - 1, mine = p1 === B.bp ? p2 : p1; g = mine >= B.unp ? 3 : draw ? 1 : 2; }
+  else if (cat >= 2 && cat > B.cat) g = B.cat >= 2 && cat < 4 ? 3 : 4;
+  else if (cat === 1 && B.cat === 0) g = (v >> 12 & 15) - 1 >= B.top ? 3 : draw ? 1 : 2;
+  else g = draw === 2 ? 1 : 0;
+  // four to a flush or a straight on the board: two pair or three of a kind is no longer a big hand
+  if (g === 4 && cat < 4 && (B.flush4 || B.four)) g = cat === 3 ? 3 : 2; else if (g === 3 && B.flush4) g = 2;
+  return g | draw << 3 | (Math.max(ra, rb) > B.top ? 32 : 0) | (Math.min(ra, rb) > B.top ? 64 : 0) | cat << 8;
+}
+
+/* ---------- habits after the flop ---------- */
+// chance to bet when nobody has, by group [nothing, draw, medium, good, strong] and street
+const BET = {
+  station: [[.05, .03, .02], [.1, .08, .02], [.1, .07, .04], [.3, .25, .15], [.5, .6, .7]],
+  rock: [[.05, .02, .01], [.08, .05, .01], [.06, .03, .01], [.5, .35, .15], [.75, .8, .8]],
+  tag: [[.5, .2, .15], [.65, .45, .15], [.35, .15, .06], [.85, .7, .45], [.9, .9, .95]],
+  lag: [[.62, .45, .34], [.8, .7, .34], [.55, .4, .2], [.82, .75, .6], [.85, .88, .92]]
+};
+const QUIET = { station: .7, rock: .6, tag: .72, lag: .85 }; // the same without the lead from the street before
+const SIZE = { // chances for a small, a normal and a big bet, by group
+  station: [[.75, .23, .02], [.75, .23, .02], [.75, .23, .02], [.45, .45, .1], [.1, .45, .45]], rock: [[.85, .15, 0], [.85, .15, 0], [.85, .15, 0], [.4, .55, .05], [.15, .6, .25]],
+  tag: [[.6, .35, .05], [.35, .55, .1], [.8, .2, 0], [.3, .6, .1], [.25, .6, .15]], lag: [[.2, .5, .3], [.15, .5, .35], [.3, .5, .2], [.2, .5, .3], [.15, .45, .4]]
+};
+const RAISE = { station: [[0, 0, 0], [.02, .02, 0], [0, 0, 0], [.03, .03, .02], [.28, .4, .5]], rock: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [.01, .01, 0], [.5, .5, .45]], tag: [[.05, .02, .01], [.16, .08, 0], [.01, .01, 0], [.07, .03, .01], [.5, .6, .55]], lag: [[.13, .09, .07], [.32, .22, .07], [.1, .06, .04], [.18, .12, .08], [.55, .6, .6]] };
+const CALL = { // chance to stay in, by group, street and size of the bet
+  station: [[[.38, .25, .12], [.18, .1, .04], [.12, .06, .02]], [[.97, .93, .82], [.93, .85, .65], [.12, .06, .02]], [[.95, .88, .7], [.88, .78, .55], [.8, .65, .45]], [[.99, .97, .92], [.97, .93, .85], [.95, .88, .75]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]]],
+  rock: [[[.04, .02, 0], [.01, 0, 0], [0, 0, 0]], [[.7, .45, .2], [.5, .25, .08], [0, 0, 0]], [[.45, .25, .07], [.2, .1, .02], [.15, .06, .01]], [[.92, .8, .55], [.75, .5, .3], [.6, .35, .15]], [[1, 1, 1], [1, 1, .97], [1, 1, .95]]],
+  tag: [[[.22, .1, .03], [.06, .03, 0], [.03, .02, 0]], [[.95, .85, .55], [.85, .6, .25], [.03, .02, 0]], [[.7, .5, .2], [.45, .28, .1], [.35, .2, .07]], [[.97, .93, .8], [.93, .8, .6], [.85, .65, .4]], [[1, 1, 1], [1, 1, .98], [1, 1, .95]]],
+  lag: [[[.35, .2, .08], [.15, .08, .03], [.1, .05, .02]], [[.97, .92, .75], [.9, .75, .45], [.1, .05, .02]], [[.88, .72, .45], [.68, .5, .28], [.55, .4, .2]], [[.98, .95, .85], [.92, .85, .7], [.88, .75, .55]], [[1, 1, 1], [1, 1, 1], [1, 1, .98]]]
+};
+const HUGE = { station: .75, rock: .5, tag: .55, lag: .7 }; // staying in against more than one and a half times the pot
+// [fold, call or check, bet or raise] for a group g (see above) in situation q
+function post(style, q, g) {
+  const c = g & 7, st = q.street - 1; if (!q.call) {
+    let p = BET[style][c][st]; if (!q.lead) p *= QUIET[style] * (q.last ? 1 : c === 4 ? .7 : .5); if (q.opp > 1) p *= [.3, .7, .5, .92, 1][c] ** (style === "lag" ? .6 : 1); if (q.stack <= q.pot * .8 && c > 2) p = Math.max(p, .8); return [0, 1 - p, p];
+  }
+  let stay = CALL[style][c][st][q.big], up = RAISE[style][c][st]; if (c === 0 && g & 64) stay = Math.min(1, stay * 1.6); if (c === 0 && (g >> 3 & 3) === 1) stay = Math.min(1, stay * 1.5);
+  if (q.agg > 1) { stay *= [.3, .7, .5, .75, 1][c]; up *= [.2, .5, .3, .4, .9][c]; } if (q.opp > 1) { stay *= [.7, 1, .85, .97, 1][c]; up *= [.4, .7, .6, .9, 1][c]; } if (q.f > 1.5) stay *= c === 4 ? 1 : HUGE[style];
+  up = Math.min(up, stay); return [1 - stay, stay - up, up];
+}
+const preOdds = (style, q, code) => PRE[style](q, code, TOP[code]);
+
+/* ---------- a player's move ---------- */
+function decide(T, i, rng) {
+  const s = T.seats[i], L = Tb.legal(T), style = KINDS.includes(s.style) ? s.style : "tag", r = rng || (() => Tb.rand(T)), bb = T.bb, pot = Tb.pot(T); let p, to = 0;
+  if (!T.street) {
+    const q = askPre(T, i), code = P.codeOf(s.cards); p = preOdds(style, q, code);
+    if (!q.raises) to = q.eff <= 10 && (style === "tag" || style === "lag" || style === "rock") ? L.max : ((style === "tag" ? 2.5 : 3) + q.limp + (q.limp && (q.pos === "SB" || q.pos === "BB") ? 1 : 0)) * bb;
+    else if (q.raises === 1) to = q.eff <= 14 ? L.max : T.bet * (q.last ? 3 : style === "tag" ? 4 : 3.5) + q.callers * T.bet; else to = T.bet * 2.3; if (to > (s.in + s.stack) * .45) to = L.max;
+  } else {
+    const q = askPost(T, i), g = group(ID[s.cards[0]], ID[s.cards[1]], boardInfo(T.board.map(c => ID[c]))), c = g & 7; p = post(style, q, g); const z = SIZE[style][c];
+    if (!q.call) { const x = r(), f = x < z[0] ? .3 + r() * .1 : x < z[0] + z[1] ? .5 + r() * .25 : .85 + r() * .3; to = pot * f; } else to = T.bet + (pot + q.call) * (style === "lag" ? .85 : .7); if (to > (s.in + s.stack) * .6) to = L.max;
+  }
+  const x = r(); if (x < p[0] && !L.check) return { a: "fold" }; if (x >= p[0] + p[1] && L.raise) return { a: "raise", to: Tb.fit(T, Math.max(L.min, nice(to, T))) };
+  return { a: L.check ? "check" : "call" };
+}
+// bets in sizes a person would pick
+const nice = (n, T) => { const u = T.unit; if (u > 1) return Math.round(n / u) * u; return n > 40 ? Math.round(n / 5) * 5 : Math.round(n); };
+
+/* ---------- who sits down ---------- */
+const NAMES = ["Ada", "Bruno", "Carla", "Dev", "Elif", "Finn", "Greta", "Hugo", "Ines", "Jonas", "Kira", "Luca", "Mona", "Nils", "Olga", "Pavel", "Rosa", "Sami", "Tara", "Viktor"];
+// back and club are two rooms of the climb (climb.js)
+const TABLES = { home: ["station", "station", "rock", "lag", "station"], back: ["station", "station", "lag", "rock", "tag"], club: ["station", "lag", "lag", "tag", "tag"], mixed: ["station", "rock", "lag", "tag", "tag"], tough: ["tag", "lag", "tag", "lag", "tag"] };
+function lineup(kind, n, rng) { const names = P.shuffle(NAMES.slice(), rng), st = P.shuffle(TABLES[kind].slice(), rng); return Array.from({ length: n }, (_, k) => ({ name: names[k], style: st[k % st.length] })); }
+
+const Bots = { STYLES, KINDS, TYPICAL, TOP, CODES, CHART, TABLES, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, decide, nice, lineup };
+if (node) module.exports = Bots; else root.Bots = Bots;
+})(typeof self !== "undefined" ? self : this);

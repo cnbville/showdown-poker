@@ -1,0 +1,222 @@
+/* The full table on the page: cash games, the tournament and the weekly challenge, with a coach, reads on the players,
+   a report after the session and a replay of every hand. The rules are in table.js, the players in bots.js, the advice in coach.js. */
+(function () {
+"use strict";
+const { $, $$, esc, plural, icon, say, toast, gradePill, capital } = window.UI, P = window.Poker, Tb = window.Table, B = window.Bots, Co = window.Coach, O = window.Oval, St = window.Store;
+const KEY = "showdown-table", read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const GAMES = {
+  home: { title: "Home game", sub: "Friends who love to call", text: "Most of them call with almost anything. The best place to start.", color: "#0e6b45", color2: "#a71930", art: ["Ks", "Kd"] },
+  mixed: { title: "Mixed table", sub: "All four kinds of player", text: "Callers, waiters, gamblers and solid players. Find out who is who.", color: "#1f4fbf", color2: "#0e6b45", art: ["Qh", "Js"] },
+  tough: { title: "Tough table", sub: "Players who raise and bluff", text: "Everybody here fights for the pot. For when the other tables feel easy.", color: "#7a1f5c", color2: "#1f3a8a", art: ["Ac", "5c"] },
+  sng: { title: "Tournament", sub: "Six players, rising blinds, two get paid", text: "5,000 chips each. The blinds go up until one player has everything.", color: "#8a6a12", color2: "#a71930", art: ["As", "Ah"] },
+  week: { title: "Weekly challenge", sub: "Ten hands, the same for everyone", text: "You and your friends get the same cards against the same players. The best decisions win.", color: "#a71930", color2: "#1f4fbf", art: ["Td", "9d"] }
+};
+GAMES.climb = { title: "The climb", sub: "A year of poker", color: "#8a3b12", color2: "#0e6b45", art: ["Kh", "Qh"] };
+GAMES.live = { title: "Table with friends", sub: "Everyone on their own screen, live", color: "#0f766e", color2: "#1f3a5f", art: ["Jh", "Jc"] };
+const WEEK_HANDS = 10, START = 200, me = 0, signed = n => (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toLocaleString("en-US"), half = n => Math.round(n * 2) / 2;
+const PILL = { best: ["good", "Great move"], ok: ["gold", "Fine, there is better"], mistake: ["miss", "Think again"] };
+const pill = g => `<span class="st-pill ${PILL[g][0]}">${PILL[g][1]}</span>`;
+let set = { coach: "each", fast: false, hide: false, ...(read(KEY + "-set") || {}) }, X = null, root = null, timer = 0, hint = null, skip = false, fresh = new Set(), byKey = false;
+const placeOf = kind => kind === "climb" ? KEY + "-climb" : KEY, save = () => keep(placeOf(X.kind), X), secret = () => set.hide && X.kind !== "week", known = () => !secret();
+
+/* ---------- the week of the challenge ---------- */
+// ISO week, so that it changes on Monday: { key: "2026-52", n: 52, seed }
+function weekOf(d) { d = d || new Date(); const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7)); const y = t.getUTCFullYear(), n = Math.ceil(((t - Date.UTC(y, 0, 1)) / 864e5 + 1) / 7); return { key: `${y}-${String(n).padStart(2, "0")}`, n, seed: Tb.mix(y, n, 7919) }; }
+
+/* ---------- a session ---------- */
+function begin(kind, opt) {
+  opt = opt || {}; const wk = weekOf(), rng = kind === "week" ? P.seeded(wk.seed) : Math.random, foes = B.lineup(kind === "week" || kind === "sng" ? "mixed" : kind === "climb" ? opt.foes : kind, 5, rng), seats = [{ name: "You", you: true }, ...foes];
+  X = { v: 2, kind, at: Date.now(), hands: [], g: [], net: 0, n: 0, p: 0, moves: 0, guessed: {}, T: kind === "sng" ? Tb.create({ kind: "sng", stack: 5000, per: opt.per || 8, seats }) : Tb.create({ kind: "cash", stack: START, sb: 1, bb: 2, seats, btn: kind === "week" ? 5 : undefined, seed: kind === "week" ? wk.seed : undefined }) };
+  if (kind === "week") X.week = wk.key; if (kind === "climb") Object.assign(X, { tag: opt.tag, name: opt.name, blinds: opt.blinds, dollar: opt.bb, goal: opt.goal }); deal();
+}
+function deal() {
+  const T = X.T; X.g = []; X.fin = false; X.fair = null; hint = null; skip = false;
+  if (X.kind === "week") { T.r = Tb.mix(weekSeed(), T.hand + 1); T.seats.forEach(s => { s.stack = START; }); }
+  // between two hands everybody can buy chips: you up to the starting stack, the others when they run low
+  else if (T.kind === "cash") T.seats.forEach((s, i) => { if (i === me ? s.stack < START : s.stack < START * .4) Tb.topUp(T, i, START); });
+  Tb.deal(T); fresh = new Set(T.seats[me].cards); fresh.add("back"); save();
+}
+const weekSeed = () => { const [y, n] = X.week.split("-").map(Number); return Tb.mix(y, n, 7919); };
+// in the challenge the players answer the same moves in the same way for everyone
+const dice = T => X.kind === "week" ? P.seeded(Tb.mix(weekSeed(), T.hand, T.log.length, T.turn, 31)) : undefined;
+function bot() { const T = X.T, m = B.decide(T, T.turn, dice(T)); Tb.act(T, m.a, m.to); weigh(); }
+// the betting is over and cards are still to come: what your share of the pot is worth now (skill.js)
+function weigh() { const T = X.T; if (T.kind === "cash" && X.fair == null && window.Skill.now(T, me)) X.fair = window.Skill.fair(T, me); }
+const count = T => T.log.filter(e => e.i >= 0 && !["sb", "bb", "ante"].includes(e.a)).length;
+
+function play(a, to) {
+  const T = X.T, L = Tb.legal(T); if (!L || T.turn !== me) return; const g = Co.grade(T, me, a, to, known());
+  X.g.push({ k: count(T), a: a === "raise" && L.bet ? "bet" : a, to, g: g.grade, t: g.topic, p: Tb.pot(T) / T.bb, h: hint ? 1 : 0, why: g.why, b: g.best.a, bt: g.best.to, s: T.street }); if (!hint) window.MyCharts.played(T, me, a); hint = null; fresh = new Set();
+  Tb.act(T, a, to); weigh(); save(); if (T.seats[me].fold) skip = false; drawTable(); drawDock(); drawSide(); if (set.coach === "each") say(`${PILL[g.grade][1]}. ${g.why}`); tick();
+}
+// one step at a time: the others think, cards are dealt, then it is your turn or the hand is over
+function tick() {
+  clearTimeout(timer); if (!X || !root || !root.isConnected) return; const T = X.T;
+  if (T.over) return ended(); if (!T.todo && T.turn === me) return yourTurn();
+  const away = T.seats[me].fold, wait = away ? set.fast ? 90 : 300 : T.todo ? T.todo === "end" ? 420 : T.face ? 1000 : 520 : set.fast ? 240 : 640 + 260 * Math.random();
+  timer = setTimeout(() => { if (!root || !root.isConnected) return; fresh = new Set(); if (T.todo) { const n = T.board.length; Tb.step(T); fresh = new Set(T.board.slice(n)); } else bot(); drawTable(); drawLog(); drawWait(); tick(); }, wait);
+}
+function yourTurn() {
+  const T = X.T, L = Tb.legal(T); save(); drawTable(); drawDock(); drawSide();
+  const c = T.seats[me].cards, made = T.board.length ? Co.describe(c, T.board) : P.codeWords(P.codeOf(c)), foes = T.log.slice(X.told || 0).filter(e => e.i !== me && e.i >= 0).map(e => `${T.seats[e.i].name} ${O.word(e, T.bb, true)}`); X.told = T.log.length;
+  say(`${foes.length ? foes.join(". ") + ". " : ""}Your move. You have ${made}. ${L.check ? "You can check." : `${Co.chips(L.call, T.bb)} to call.`}`);
+}
+function ended() {
+  const T = X.T; if (!X.fin) {
+    X.fin = true; const net = T.kind === "sng" ? 0 : T.result.net[me] / T.bb, moves = X.g.filter(m => !m.h); X.net = half(X.net + net); X.hands.unshift({ no: T.hand, r: Tb.record(T, me, false), g: X.g, net: T.result.net[me], bb: T.bb, at: Date.now() }); X.hands.length = Math.min(X.hands.length, 100);
+    moves.forEach(m => { X.moves++; X.n += m.g === "best" ? 1 : m.g === "ok" ? .5 : 0; }); if (T.seats[me].pos) {
+      const cashed = T.kind === "cash", luck = X.fair == null ? 0 : (T.result.net[me] - (X.fair - T.seats[me].all)) / T.bb, k = X.sum = X.sum || { n: 0, net: 0, luck: 0, ai: 0 }; k.n++; k.net += net; k.luck += luck; k.ai += X.fair == null ? 0 : 1;
+      St.table({ net, moves, cash: cashed, luck, allin: X.fair != null }); const D = window.Deck, r = T.result;
+      if (r.net[me] > 0 && !r.show) D.give("2h"); if (cashed && net >= 50) D.give("4h"); if (T.face && r.show && r.net[me] > 0) D.give("5h"); if (cashed && k.n >= 30 && score(X) >= 90 && X.kind !== "week") D.give("9h");
+    }
+    if (T.kind === "sng" && (T.seats[me].place || T.end)) { X.done = true; if (!X.counted) { X.counted = true; St.tourney(T.seats[me].place, T.seats[me].place <= 2); } }
+    if (X.kind === "climb" && T.hand >= X.goal) X.done = true;
+    if (X.kind === "week" && T.hand >= WEEK_HANDS) { X.done = true; X.first = St.weekly(X.week, score(X), X.net, X.hands.slice(0, WEEK_HANDS).reverse().map(h => [half(h.net / h.bb), h.g.length ? Math.round(h.g.reduce((a, m) => a + (m.g === "best" ? 1 : m.g === "ok" ? .5 : 0), 0) / h.g.length * 100) : -1])); if (window.Klass && X.first) window.Klass.weekly(X); }
+    save(); say(`${O.result(T, me)} ${X.g.length ? `${plural(X.g.filter(m => m.g === "best").length, "move")} of ${X.g.length} matched the coach.` : ""}`);
+  }
+  fresh = new Set(); drawTable(); drawDock(); drawSide();
+}
+// decisions out of 100: what the challenge compares
+const score = x => x.moves ? Math.round(x.n / x.moves * 100) : 0;
+const over = () => X.kind === "climb" ? window.Climb.played(X) : report();
+function next() { if (X.done) return over(); const T = X.T; if (scrollY > 60) window.scrollTo(0, 0); if (!T.over) { skip = true; clearTimeout(timer); while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me) return tick(); else bot(); } ended(); if (X.done) return; } deal(); drawTable(); drawDock(); drawSide(); tick(); }
+
+/* ---------- drawing ---------- */
+function presets(T) {
+  const L = Tb.legal(T), out = [], add = (name, to, aria) => { to = Tb.fit(T, Math.max(L.min, B.nice(to, T))); if (to < L.max && !out.some(x => x[1] === to)) out.push([name, to, aria || name]); }, pot = Tb.pot(T), st = Tb.story(T);
+  if (!T.street && !st.raises) [2.5, 3, 4].forEach(x => add(`${x + st.limp.length}bb`, (x + st.limp.length) * T.bb, `${x + st.limp.length} big blinds`)); else if (!T.street) (st.raises > 1 ? [2.3, 3] : [3, 4]).forEach(x => add(`${x}\u00d7`, T.bet * x, `${x} times the raise`));
+  else if (!L.call) [["\u2153 pot", 1 / 3, "A third of the pot"], ["\u00bd pot", .5, "Half the pot"], ["\u00be pot", .75, "Three quarters of the pot"], ["Pot", 1, "The size of the pot"]].forEach(([n, f, a]) => add(n, pot * f, a)); else { [2.5, 3.5].forEach(x => add(`${x}\u00d7`, T.bet * x, `${x} times the bet`)); }
+  out.push(["All-in", L.max, "All-in"]); return out;
+}
+function head() {
+  const T = X.T, bb = T.bb, n = X.hands.length;
+  if (T.kind === "sng") { const left = T.seats.filter(s => !s.place).length; const S = t => `<span class="hide-s">${t}</span>`; return `${S("Blinds ")}${Co.chips(T.sb, bb)}/${Co.chips(T.bb, bb)}${T.ante ? S(`, ante ${Co.chips(T.ante, bb)}`) : ""} · ${left} left${T.per ? ` · ${S("level ")}up in ${plural(T.per - (T.hand - 1) % T.per, "hand")}` : ""}`; }
+  if (X.kind === "climb") return `Hand ${Math.min(T.hand, X.goal)} of ${X.goal} · ${X.blinds}${n ? ` · <b class="${X.net < 0 ? "minus" : "plus"}">${signed(X.net)}bb</b>` : ""}`;
+  if (X.kind === "week") return `Hand ${Math.min(T.hand, WEEK_HANDS)} of ${WEEK_HANDS} · blinds 1/2`; return `Hand ${T.hand} · blinds 1/2${n ? ` · <b class="${X.net < 0 ? "minus" : "plus"}">${signed(X.net)}bb</b>` : ""}`;
+}
+function drawTable() {
+  const T = X.T, el = $("#tb-table", root); if (!el) return; const c = T.seats[me].cards, show = T.over && T.result && T.result.show, out = !T.seats[me].pos;
+  const under = out ? "" : T.board.length ? T.seats[me].fold ? "You folded" : `You have <b>${esc(Co.describe(c, T.board))}</b>` : `<b>${esc(capital(P.codeWords(P.codeOf(c))))}</b>`;
+  el.innerHTML = O.html(T, { me, tap: true, hide: secret() ? true : false, fresh, under, hl: T.over ? O.winners(T) : null, show: i => (show || T.face) && !T.seats[i].fold }); $("#tb-head", root).innerHTML = head();
+  $$("[data-seat]", el).forEach(b => b.onclick = () => about(b, +b.dataset.seat));
+}
+// what is known about a player, next to the seat
+function about(at, i) { const s = X.T.seats[i], open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; window.UI.meaning(at, { term: open && y ? `${s.name}: ${y.name.toLowerCase()}` : s.name, def: `${n ? `Dealt in ${plural(n, "hand")}, entered ${s.seen.v} and raised before the flop in ${s.seen.r}.` : "No hands seen yet."} ${open && y ? y.tip : n >= 12 ? "Can you tell what kind of player this is? Guess it in the list of players." : "Watch how often this player enters and raises."}` }); }
+
+/* the buttons and the slider of the player to act. o.act(a, to) makes the move, o.best is a move to point out, o.size the size to start with, o.top and o.more are extra html */
+let D = null;
+function buttons(el, T, o) {
+  const L = Tb.legal(T), bb = T.bb, list = L.raise ? presets(T) : [], pr = a => o.best === a || a === "call" && o.best === "check" ? "primary" : "glass", name = L.bet ? "Bet" : "Raise";
+  el.innerHTML = `${o.top || ""}${L.raise ? `<div class="sizer"><div class="st-chips" role="group" aria-label="${name} size">${list.map(([n, to, a]) => `<button type="button" data-to="${to}" aria-label="${a}, ${Co.chips(to, bb)}">${n}</button>`).join("")}</div><input type="range" id="tb-size" min="0" max="1000" step="1" aria-label="${name} size"></div>` : ""}
+    <div class="action-bar">${L.check ? "" : `<button type="button" class="st-btn ${pr("fold")}" data-act="fold">Fold</button>`}<button type="button" class="st-btn ${pr("call")}" data-act="call">${L.check ? "Check" : `Call ${Co.chips(L.call, bb)}${L.call >= T.seats[T.turn].stack ? ", all-in" : ""}`}</button>${L.raise ? `<button type="button" class="st-btn ${pr("raise")}" data-act="raise"></button>` : ""}${o.more || ""}</div>`;
+  const r = $("#tb-size", el), b = $('[data-act="raise"]', el), d = D = { T, L, bar: $(".action-bar", el), hint: o.hint, size: L.raise ? Tb.fit(T, o.size || (T.street && !L.call && list[1] || list[0])[1]) : 0,
+    go(a) { if (L.check && a !== "raise") a = "check"; if (a === "raise" && !L.raise) return; o.act(a, a === "raise" ? d.size : 0); },
+    set(n, held) { d.size = Tb.fit(T, n); if (!b) return; b.textContent = d.size >= L.max ? `All-in ${Co.chips(d.size, bb)}` : `${L.bet ? "Bet" : "Raise to"} ${Co.chips(d.size, bb)}`; $$("[data-to]", el).forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.to === d.size))); if (!held) r.value = L.max > L.min ? Math.round(Math.sqrt((d.size - L.min) / (L.max - L.min)) * 1000) : 1000; r.setAttribute("aria-valuetext", Co.chips(d.size, bb)); } };
+  if (r) { r.oninput = () => d.set(L.min + (L.max - L.min) * (r.value / 1000) ** 2, true); $$("[data-to]", el).forEach(x => x.onclick = () => d.set(+x.dataset.to)); d.set(d.size); }
+  $$("[data-act]", el).forEach(x => x.onclick = e => { byKey = !e.detail; d.go(x.dataset.act); }); return d;
+}
+function drawDock() {
+  const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
+  const verdict = m => m && set.coach === "each" && X.kind !== "week" ? `<div class="verdict">${pill(m.g)}<p>${esc(m.why)}</p></div>` : "";
+  if (T.turn === me && !T.over && !T.todo) {
+    const h = hint, week = X.kind === "week"; buttons(el, T, { act: play, hint: week ? null : toggleHint, best: h && h.best.a, size: h && h.best.to, top: h ? `<div class="verdict hinted"><span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(h.best.why)}</p></div>` : "", more: week ? "" : `<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button>` });
+    const hb = $('[data-go="hint"]', el); if (hb) hb.onclick = toggleHint; if (held && byKey) $('[data-act="call"]', el).focus({ preventScroll: true }); return;
+  }
+  if (T.over || T.seats[me].fold) {
+    const r = T.result, net = r ? r.net[me] : -T.seats[me].all, best = X.g.filter(m => m.g === "best").length, worst = X.g.find(m => m.g === "mistake") || X.g.find(m => m.g === "ok"), text = T.over ? O.result(T, me) : "You folded. The others play on.", told = X.kind === "week" ? "" : !X.g.length ? "" : best === X.g.length ? `The coach would have played it the same way.` : `The coach agrees with ${best} of ${plural(X.g.length, "move")}.`;
+    el.innerHTML = `<div class="dock-end"><span class="st-outline net" aria-hidden="true">${signed(T.kind === "sng" ? net : net)}</span><div class="de-text"><b>${esc(text)}</b><small>${told}</small></div><div class="st-actions">${T.over && X.g.length && X.kind !== "week" ? `<a class="st-btn glass" href="#hand-${X.kind === "climb" ? "c" : "s"}${T.hand}">Review</a>` : ""}<button type="button" class="st-btn primary" data-go="next">${X.done ? X.kind === "week" ? "See your result" : X.kind === "climb" ? "Go on" : "See how you did" : "Next hand"}</button></div></div>${verdict(worst || last)}`;
+    const b = $('[data-go="next"]', el); b.onclick = e => { byKey = !e.detail; next(); }; if (held || byKey) b.focus({ preventScroll: true }); return;
+  }
+  el.innerHTML = `<p class="waiting"></p>${verdict(last)}`; drawWait();
+}
+// who is thinking, without touching the rest of the dock
+function drawWait() { const T = X.T, p = $("#tb-dock > .waiting", root); if (p) p.textContent = T.todo ? T.todo === "end" ? "Counting the pot" : ["", "Dealing the flop", "Dealing the turn", "Dealing the river"][T.street + 1] || "Dealing" : T.turn >= 0 ? `${T.seats[T.turn].name} is thinking` : ""; }
+function drawLog() { const el = $("#sd-log", root); if (!el) return; el.innerHTML = O.logHTML(X.T, me); const l = $(".log", el); if (l) l.scrollTop = l.scrollHeight; }
+const hinted = T => `Coach: ${hint.best.a === "raise" && !T.bet ? "bet" : hint.best.a}${hint.best.to ? ` ${T.bet ? "to " : ""}${Co.chips(hint.best.to, T.bb)}` : ""}`;
+function toggleHint() { const T = X.T; if (hint) hint = null; else { hint = Co.advise(T, me, known()); say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); }
+
+function drawSide() {
+  const T = X.T, el = $("#tb-side", root); if (!el) return; const last = X.g[X.g.length - 1], act = m => `${capital(m.a)}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, T.bb)}` : ""}`, week = X.kind === "week";
+  const coach = hint ? `<span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(hint.best.why)}</p>` : week ? "<p>In the challenge the coach stays quiet until the last hand. Your score is the quality of your decisions, not your luck. Your friends see it on the Class page.</p>" : set.coach === "off" ? "<p>The coach is off. You can still ask for a hint, and every hand can be reviewed.</p>" : set.coach === "each" ? last ? `${pill(last.g)}<p><b>${esc(act(last))}.</b> ${esc(last.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>" : T.over && X.g.length ? X.g.map(m => `<div>${pill(m.g)}<p><b>${esc(act(m))}.</b> ${esc(m.why)}</p></div>`).join("") : "<p>You will hear about every move when the hand is over.</p>";
+  const row = (s, i) => { const open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; return `<li class="${s.place ? "gone" : ""}"><button type="button" data-who="${i}"><b>${esc(s.name)}</b><small>${s.place ? `Out, ${O.nth(s.place)}` : open && y ? y.name : "Style unknown"}</small><span>${n ? Math.round(s.seen.v / n * 100) + "%" : "\u2013"}<i>plays</i></span><span>${n ? Math.round(s.seen.r / n * 100) + "%" : "\u2013"}<i>raises</i></span></button>${!open && n >= 12 && !X.guessed[i] ? `<div class="st-chips wrap" role="group" aria-label="What kind of player is ${esc(s.name)}?">${B.KINDS.map(k => `<button type="button" data-guess="${i}" data-k="${k}">${B.STYLES[k].name}</button>`).join("")}</div>` : ""}</li>`; };
+  const choice = (name, cur, list) => `<div class="choice"><span>${name}</span><div class="st-chips wrap" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-set="${v}" aria-pressed="${String(cur) === v.split(":")[1]}">${t}</button>`).join("")}</div></div>`;
+  el.innerHTML = `<section class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain verdicts">${coach}</div></section>
+    <section class="st-glass st-panel"><h2>Players <small>${T.hand > 1 ? `seen in ${plural(T.hand - 1, "hand")}` : ""}</small></h2><ul class="reads">${T.seats.map((s, i) => i === me ? "" : row(s, i)).join("")}</ul></section>
+    <section class="st-glass st-panel"><h2>This hand</h2><div id="sd-log"></div></section>
+    <section class="st-glass st-panel"><h2>Table settings</h2>${week ? "" : choice("Coach", set.coach, [["coach:each", "After each move"], ["coach:end", "After the hand"], ["coach:off", "Off"]])}${choice("Speed", set.fast, [["fast:false", "Normal"], ["fast:true", "Fast"]])}${week ? "" : choice("Playing styles", set.hide, [["hide:false", "Shown"], ["hide:true", "Guess them"]])}<p class="note keys">Keys: F fold, C check or call, R raise, arrows change the size${week ? "" : ", H hint"}, N next hand.</p></section>`;
+  $$("[data-who]", el).forEach(b => b.onclick = () => about(b, +b.dataset.who)); $$("[data-guess]", el).forEach(b => b.onclick = () => guess(+b.dataset.guess, b.dataset.k));
+  $$("[data-set]", el).forEach(b => b.onclick = () => { const [k, v] = b.dataset.set.split(":"); set[k] = v === "true" ? true : v === "false" ? false : v; keep(KEY + "-set", set); drawSide(); drawTable(); drawDock(); const n = $(`[data-set="${b.dataset.set}"]`, root); if (n) n.focus({ preventScroll: true }); });
+  drawLog();
+}
+function guess(i, k) { const s = X.T.seats[i], ok = s.style === k; s.known = true; X.guessed[i] = k; St.guess(ok); save(); toast(ok ? `Right. ${s.name} is ${B.STYLES[k].name.toLowerCase()}. +5 XP` : `${s.name} is ${B.STYLES[s.style].name.toLowerCase()}`); drawSide(); drawTable(); }
+
+/* ---------- opening a table ---------- */
+function open(el, kind, opt) {
+  window.Ask.item = null; root = el; const old = X && X.kind === kind ? X : read(placeOf(kind)), wk = weekOf(); if ((kind === "climb" ? old && old.tag === opt.tag : !opt) && old && old.v === 2 && old.kind === kind && !(kind === "week" && old.week !== wk.key) && Array.isArray(old.hands)) X = old; else begin(kind, opt);
+  root.innerHTML = `<header class="crumbs table-head"><a class="st-btn glass small back" href="#play">${icon("left")}<span class="hide-s">Tables</span></a><h1>${esc(X.name || GAMES[kind].title)}</h1><span class="count" id="tb-head"></span>${kind === "climb" ? `<button type="button" class="st-icon-btn sm tb-ask" data-ask="" aria-label="Ask the coach">${icon("chat")}</button>` : kind === "week" ? "" : `<button type="button" class="st-icon-btn sm tb-ask" data-ask="" aria-label="Ask the coach">${icon("chat")}</button>` + '<button type="button" class="st-btn glass small" id="tb-end">End<span class="hide-s"> session</span></button>'}</header><div class="play-grid full"><div class="stack"><div id="tb-table"></div><div id="tb-dock"></div></div><aside class="stack" id="tb-side"></aside></div>`;
+  const e = $("#tb-end"); if (e) e.onclick = () => X.hands.length ? report() : (location.hash = "play"); document.body.classList.add("at-table"); if (X.done && X.T.over && kind !== "climb") return report(); drawTable(); drawDock(); drawSide(); if (X.T.over && !X.fin) ended(); else if (!X.T.over) tick();
+}
+function close() { clearTimeout(timer); root = null; document.body.classList.remove("at-table"); }
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /textarea|select/i.test(e.target.tagName) || e.target.tagName === "INPUT" && e.target.type !== "range" || $("dialog[open]")) return; const k = e.key.toLowerCase(), d = D && D.bar.isConnected ? D : null, go = f => { e.preventDefault(); if (!e.repeat) { byKey = true; f(); } };
+  if (d) {
+    const a = { f: "fold", c: "call", k: "call", r: "raise", b: "raise" }[k]; if (a) return go(() => d.go(a)); if (k === "h" && d.hint) return go(d.hint);
+    if (d.L.raise && (k === "arrowup" || k === "arrowdown") && e.target.type !== "range") { e.preventDefault(); d.set(d.size + (k === "arrowup" ? 1 : -1) * (d.T.unit > 1 ? d.T.bb / 2 : 1)); }
+  } else if (k === "n" && root && root.isConnected && X && $("#tb-dock", root) && (X.T.over || X.T.seats[me].fold)) go(next);
+});
+
+/* ---------- after the session ---------- */
+const topicRows = t => Object.entries(t).filter(([k, x]) => Co.TOPICS[k] && x.n).map(([k, x]) => ({ k, n: x.n, share: x.p / x.n, name: Co.TOPICS[k][0], lesson: Co.TOPICS[k][1] })).sort((a, b) => a.share - b.share);
+function tally(hands) { const t = {}; hands.forEach(h => h.g.forEach(m => { if (m.h) return; const x = t[m.t] = t[m.t] || { n: 0, p: 0 }; x.n++; x.p += m.g === "best" ? 1 : m.g === "ok" ? .5 : 0; })); return t; }
+// the hands to look at again: mistakes first, the big pots before the small ones
+const worst = hands => hands.flatMap(h => h.g.filter(m => m.g !== "best").map(m => ({ h, m, v: (m.g === "mistake" ? 3 : 1) * m.p }))).sort((a, b) => b.v - a.v).filter((x, i, a) => a.findIndex(y => y.h === x.h) === i).slice(0, 5);
+function report() {
+  clearTimeout(timer); const T = X.T, sng = T.kind === "sng", place = T.seats[me].place, rows = topicRows(tally(X.hands)), bad = worst(X.hands), weak = rows.find(r => r.n >= 2 && r.share < .85), title = window.Page.byId, pc = score(X), week = X.kind === "week", win = sng && place === 1;
+  const top = sng ? place ? { k: place === 1 ? "You win the tournament" : place === 2 ? "In the money" : "Out of the tournament", n: O.nth(place), s: place === 1 ? "first prize, 40 points" : place === 2 ? "second prize, 20 points" : `of ${T.seats.length} players` } : { k: "Tournament so far", n: Co.chips(T.seats[me].stack, T.bb), s: "chips" } : week ? { k: X.first === false ? "Played again" : "Challenge finished", n: String(pc), s: "points for your decisions" } : { k: "Session report", n: signed(X.net), s: `big blinds in ${plural(X.hands.length, "hand")}` };
+  const what = week ? "challenge" : sng ? "tournament" : "session"; window.Ask.item = { kind: "session", name: week ? "Your weekly challenge" : sng ? "Your tournament" : `Your session at the ${GAMES[X.kind].title.toLowerCase()}`, get text() { return `The student is looking at the report of a ${what} at the school's computer table (${GAMES[X.kind].title}). ${plural(X.hands.length, "hand")}, result ${sng ? place ? `place ${place} of ${T.seats.length}` : "still running" : signed(X.net) + " big blinds"}, ${pc}% of the decisions match the coach's best move.${rows.length ? `\nBy subject, weakest first: ${rows.slice(0, 6).map(r => `${r.name} ${Math.round(r.share * 100)}% of ${r.n}`).join(", ")}.` : ""}${bad.length ? `\nThe hands with the most expensive doubtful moves:\n\n${bad.slice(0, 3).map(({ h }) => told(h.r, h.g)).join("\n\n")}` : "\nEvery decision was the coach's best move."}`; }, ask: ["What costs me the most?", "What did I do well?", "What should I practice first?"] };
+  root.innerHTML = `<header class="crumbs table-head"><a class="st-btn glass small back" href="#play">${icon("left")}Tables</a><h1>${GAMES[X.kind].title}</h1></header>
+    <section class="st-moment inline ${win ? "" : "report-top"}"><div class="st-reveal"><span class="st-kicker">${top.k}</span><span class="st-outline net">${top.n}</span><span class="st-reveal-sub">${top.s}</span><div class="st-verdict"><b>${week ? signed(X.net) : pc + "%"}</b><span>${week ? `big blinds won or lost. ${X.first === false ? "Your first try this week is the one that counts." : "Your friends see your score, and you see theirs, on the Class page."}` : `is your score for ${plural(X.moves, "decision")} without a hint. 100% would be the coach's best move every time.`}</span></div><div class="st-actions">${week ? '<a class="st-btn primary" href="#class">See the class</a>' : X.done ? '<button type="button" class="st-btn primary" data-go="new">Play again</button>' : '<button type="button" class="st-btn primary" data-go="on">Play on</button><button type="button" class="st-btn glass" data-go="new">New session</button>'}${window.Ask.state === "off" || !X.hands.length ? "" : `<button type="button" class="st-btn glass" data-ask="Go through this ${what} with me. What did I do well, what costs me the most, and what should I practice first?">${icon("chat")}Talk it through</button>`}<a class="st-btn glass" href="#play">All tables</a></div>${window.Plan.line()}</div></section>
+    <div class="pair">${bad.length ? `<section class="st-glass st-panel"><h2>Hands worth a second look</h2><div class="st-rows">${bad.map(({ h, m }) => handRow(h, `#hand-s${h.no}`, m)).join("")}</div></section>` : `<section class="st-glass st-panel"><h2>Hands worth a second look</h2><p class="note">None. Every decision was the coach's best move.</p></section>`}
+    <section class="st-glass st-panel"><h2>Your decisions by topic <small>matched the coach</small></h2>${rows.length ? `<div class="st-meters">${rows.map(r => window.UI.meter(r.name, r.share, Math.round(r.share * 100) + "%")).join("")}</div>` : '<p class="note">Play a few hands and your decisions show up here.</p>'}${weak ? `<p class="note">Work on this next: <a href="#lesson-${weak.lesson}"><b>${esc((title[weak.lesson] || {}).title || weak.name)}</b></a></p>` : ""}</section></div>${sng || week ? "" : window.Skill.session(X.sum)}`;
+  $$('[data-go="on"]', root).forEach(b => b.onclick = () => { open(root, X.kind); }); $$('[data-go="new"]', root).forEach(b => b.onclick = () => { open(root, X.kind, { per: T.per }); window.scrollTo(0, 0); }); window.scrollTo(0, 0); const h = $("h1", root); h.tabIndex = -1; h.focus({ preventScroll: true });
+}
+// how a record ends: "end" with a result, "dark" with a showdown whose cards nobody wrote down, "cut" before the hand was over (hands from check.js)
+function close_(r, T) { const L = T.seats.map((s, i) => i).filter(i => !T.seats[i].fold); return T.todo !== "end" ? "cut" : L.length > 1 && !L.every(i => r.c[i].length === 4) ? "dark" : "end"; }
+// a finished hand in words, for the coach: only cards that were shown
+function told(r, G) {
+  const T = Tb.replay(r, r.a.length), how = close_(r, T), net = r.w[r.y]; if (how === "end") Tb.settle(T); else T.over = true; T.seats.forEach((s, i) => { if (r.c[i].length === 4) s.cards = Tb.pairs(r.c[i]); });
+  return window.Ask.handText(T, r.y, G) + (how === "end" ? "" : how === "dark" ? `\nIt went to a showdown, and the student does not know all the cards. The student ${net < 0 ? "lost" : "won"} ${Co.chips(Math.abs(net), T.bb)}.` : "\nThe student wrote the hand down only up to this point.");
+}
+const mini = list => `<span class="hand tight mini">${window.UI.cards(list, { size: "sm" })}</span>`;
+// one hand in a list: your cards, the board and what came of it
+function handRow(h, href, m) { const r = h.r, c = Tb.pairs(r.c[r.y]), b = Tb.pairs(r.m), g = m ? m.g : typeof h.g === "string" ? h.g : h.g && h.g.length ? h.g.some(x => x.g === "mistake") ? "mistake" : h.g.some(x => x.g === "ok") ? "ok" : "best" : ""; return `<a class="st-row hand-row-link" href="${href}">${mini(c)}<span class="hr-text">${b.length ? mini(b) : "<small>Before the flop</small>"}<small>${m ? `${esc(Co.TOPICS[m.t][0])} · ` : ""}${esc(GAMES[h.kind || (X && X.kind)] ? GAMES[h.kind || X.kind].title : "Hand")}${h.no ? `, hand ${h.no}` : ""}</small></span><span class="st-row-col">${g ? gradePill(g) : ""}<b class="${h.net < 0 ? "minus" : h.net > 0 ? "plus" : ""}">${r.k === "sng" ? signed(h.net) : signed(Math.round(h.net / r.bl[1] * 10) / 10) + "bb"}</b></span></a>`; }
+
+/* ---------- replay ---------- */
+// the coach's view of every move of the player who kept the record
+function grades(r) { const out = []; for (let k = 0; k < r.a.length; k++) { const [i, a, to] = r.a[k]; if (i !== r.y) continue; const T = Tb.replay(r, k), w = { f: "fold", k: "check", c: "call", b: "raise", r: "raise" }[a], g = Co.grade(T, r.y, w, to, true); out.push({ k, a: a === "b" ? "bet" : w, to: w === "raise" ? to : 0, g: g.grade, t: g.topic, why: g.why, b: g.best.a, bt: g.best.to, s: T.street, p: Tb.pot(T) / T.bb }); } return out; }
+/* item: { r: record, g: grades }. o: { back: [href, text], title, sub, actions: html, onMount } */
+function replay(el, item, o) {
+  document.body.classList.add("at-table");
+  const r = item.r, G = item.g && item.g.length ? item.g : grades(r), n = r.a.length; let k = 0, auto = 0, was = -1; const mineAt = j => G.find(m => m.k === j), stop = () => { clearInterval(auto); auto = 0; };
+  el.innerHTML = `<header class="crumbs table-head"><a class="st-btn glass small back" href="#${o.back[0]}">${icon("left")}${esc(o.back[1])}</a><h1></h1></header><div class="play-grid full"><div class="stack"><div id="rp-table"></div><div class="rp-bar"><button type="button" class="st-icon-btn" data-rp="0" aria-label="To the start">${icon("first")}</button><button type="button" class="st-icon-btn" data-rp="-1" aria-label="One move back">${icon("left")}</button><input type="range" id="rp-at" min="0" max="${n + 1}" step="1" value="0" aria-label="Move"><button type="button" class="st-icon-btn" data-rp="1" aria-label="One move forward">${icon("right")}</button><button type="button" class="st-icon-btn" data-rp="play" aria-label="Play the hand">${icon("play")}</button></div><div id="rp-say" class="rp-say"></div></div>
+    <aside class="stack"><section class="st-glass st-panel"><h2>Your decisions</h2><ol class="decisions">${G.map((m, j) => `<li><button type="button" data-k="${m.k}"><span class="dc-n">${j + 1}</span><b>${esc(O.STREET[m.s])}: ${m.a}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, r.bl[1])}` : ""}</b>${gradePill(m.g)}</button></li>`).join("") || '<li><p class="note">You made no decision in this hand.</p></li>'}</ol></section><section class="st-glass st-panel"><h2>All moves</h2><div id="rp-log"></div></section><div class="stack" id="rp-extra">${o.actions || ""}</div></aside></div>`;
+  // what "Ask the coach" is about on this page
+  window.Ask.item = { kind: "hand", name: o.title, get text() { return `The student is looking at this hand again.\n${told(r, G)}`; }, ask: ["What was my biggest mistake here?", "What could the others have had?", "What should I remember from this hand?"] };
+  $("h1", el).textContent = o.title;
+  const paint = () => {
+    const T = Tb.replay(r, k), end = k > n, m = mineAt(k), y = r.y, open = i => r.c[i].length === 4 && (i === y || end), c = T.seats[y].cards, board = new Set(was >= 0 && k > was ? T.board.slice(Tb.replay(r, was).board.length) : []); if (end && !T.result) { T.over = true; const s = Tb.replay(r, n), x = close_(r, s); if (x === "end") { Tb.settle(s); T.result = s.result; T.seats.forEach((x, i) => { x.stack = s.seats[i].stack; }); } else if (x === "dark") T.seats.forEach((x, i) => { x.stack = r.s[i] + r.w[i]; }); }
+    const res = end && T.result, how = end && !res ? close_(r, Tb.replay(r, n)) : "";
+    $("#rp-table", el).innerHTML = O.html(T, { me: y, fresh: board, show: open, hl: res && T.result.show ? O.winners(T) : null, under: T.board.length && !T.seats[y].fold ? `${y === r.y ? "You have" : ""} <b>${esc(Co.describe(c, T.board))}</b>` : T.board.length ? "You folded" : `<b>${esc(capital(P.codeWords(P.codeOf(c))))}</b>` });
+    $("#rp-at", el).value = k; $("#rp-at", el).setAttribute("aria-valuetext", end ? "End of the hand" : `Move ${k + 1} of ${n}`); $$("[data-k]", el).forEach(b => b.setAttribute("aria-current", String(+b.dataset.k === k)));
+    $("#rp-say", el).innerHTML = end ? `<div class="dock-end"><span class="st-outline net" aria-hidden="true">${signed(r.w[y])}</span><div class="de-text"><b>${esc(res ? O.result(T, y) : how === "dark" ? "It went to a showdown." : "You put it in up to here.")}</b><small>${G.length ? `The coach agrees with ${G.filter(x => x.g === "best").length} of ${plural(G.length, "decision")}.` : ""}</small></div></div>` : m ? `<div class="verdict big">${pill(m.g)}<p><b>You ${m.a === "bet" ? "bet " + Co.chips(m.to, T.bb) : m.a === "raise" ? "raised to " + Co.chips(m.to, T.bb) : { fold: "folded", check: "checked", call: "called" }[m.a]}.</b> ${esc(m.why)}${m.g !== "best" && m.b && m.b !== m.a ? ` <b>The coach would ${m.b === "raise" && !T.bet ? "bet" : m.b}${m.bt ? ` ${T.bet ? "to " : ""}${Co.chips(m.bt, T.bb)}` : ""}.</b>` : ""}</p></div>` : `<p class="waiting">${T.turn >= 0 ? `${esc(T.seats[T.turn].name)} is next to act.` : ""}</p>`;
+    $("#rp-log", el).innerHTML = O.logHTML(T, y); const lg = $(".log", el); lg.scrollTop = lg.scrollHeight; was = k; $$("[data-rp]", el).forEach(b => { if (b.dataset.rp === "1") b.disabled = k > n; if (b.dataset.rp === "0" || b.dataset.rp === "-1") b.disabled = !k; if (b.dataset.rp === "play") { b.innerHTML = icon(auto ? "pause" : "play"); b.setAttribute("aria-label", auto ? "Pause" : "Play the hand"); } });
+  };
+  const go = j => { k = Math.max(0, Math.min(n + 1, j)); paint(); }; $$("[data-rp]", el).forEach(b => b.onclick = () => { const v = b.dataset.rp; if (v === "play") { if (auto) { stop(); return paint(); } if (k > n) k = 0; auto = setInterval(() => { if (!el.isConnected || k > n) { stop(); if (el.isConnected) paint(); return; } go(k + 1); if (mineAt(k)) { stop(); paint(); } }, 1100); return paint(); } stop(); go(v === "0" ? 0 : k + +v); });
+  $("#rp-at", el).oninput = e => { stop(); go(+e.target.value); }; $$("[data-k]", el).forEach(b => b.onclick = () => { stop(); go(+b.dataset.k); }); const first = G.find(m => m.g === "mistake") || G.find(m => m.g === "ok") || G[0]; go(first ? first.k : 0); if (o.onMount) o.onMount(el, { at: () => k, item: { r, g: G } });
+}
+const sessionHand = (no, climb) => { const x = climb ? X && X.kind === "climb" ? X : read(placeOf("climb")) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
+
+// the last session at a table, without the hands of the climb
+const sitting = () => X && X.kind !== "climb" ? X : read(KEY);
+window.Tables = { GAMES, open, close, buttons, pill, PILL, replay, grades, told, handRow, weekOf, WEEK_HANDS, topicRows, sessionHand, signed, score, get X() { return sitting(); }, forget() { X = null; try { localStorage.removeItem(KEY); } catch (e) {} } };
+})();
