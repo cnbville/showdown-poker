@@ -1,0 +1,22 @@
+name: Pictures
+
+# Once: pages of the school in the finished app on a real Mac
+on:
+  push:
+    branches: ['try/pictures']
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 mac/build.py
+      - run: python3 mac/pictures.py
+      - if: always()
+        run: |
+          cd out/pictures; for f in *.png; do sips -Z 1700 -s format jpeg "$f" --out "${f%.png}.jpg" > /dev/null; done
+          git init -q -b "pictures/pages"; git add *.jpg; git -c user.name=test -c user.email=test@localhost commit -q -m "Pictures of the last test"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pictures/pages"
