@@ -15,7 +15,8 @@ from PIL import Image
 PART, PARTS = [int(x) for x in (sys.argv[1] if len(sys.argv) > 1 else '1/1').split('/')]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The page walks through the school by itself. At every stop it says where its texts are and stands still for a picture, and "go" when it moves on
+# The page walks through the school by itself. At every stop it says where its texts are and stands still for a picture. When it moves on it says "go", with the
+# texts that were not still there in the same place: at a table a hand goes on in the meantime
 TOUR = r"""
 window.addEventListener("load", () => setTimeout(async () => {
   const tell = s => webkit.messageHandlers.update.postMessage("note " + s), wait = ms => new Promise(f => setTimeout(f, ms));
@@ -46,7 +47,8 @@ window.addEventListener("load", () => setTimeout(async () => {
     for (let k = 0; k < 6; k++) {
       const y = Math.round(k * innerHeight * .8), end = document.documentElement.scrollHeight - innerHeight; if (k && y - innerHeight * .8 >= end) break;
       if (k) { window.scrollTo({ top: y, behavior: "instant" }); await wait(380); }
-      tell("stop " + JSON.stringify({ page, k, w: innerWidth, h: innerHeight, texts: texts() })); await wait(700); tell("go"); await wait(50);
+      const now = texts(); tell("stop " + JSON.stringify({ page, k, w: innerWidth, h: innerHeight, texts: now })); await wait(700);
+      const still = new Set(texts().map(String)); tell("go " + JSON.stringify(now.flatMap((t, i) => still.has(String(t)) ? [] : [i]))); await wait(50);
     }
   }
   tell("done");
@@ -78,6 +80,15 @@ def standing(said):
     at = said.rfind('page: stop '); end = said.find('\n', at)
     return said[at + 11:end] if at >= 0 and end >= 0 and 'page: go' not in said[at:] else None
 
+def moved(app, stop):
+    """The numbers of the texts that did not stay where they were at this stop. The page says it when it goes on."""
+    till = time.time() + 5
+    while time.time() < till:
+        said = app.said(); at = said.find('page: go ', said.rfind('page: stop ' + stop)); end = said.find('\n', at)
+        if at >= 0 and end >= 0: return set(json.loads(said[at + 9:end]))
+        time.sleep(.03)
+    return set()
+
 def main():
     test.tidy(); packed = app(); path = test.copy(packed, 1, test.HOME + '/tour'); os.makedirs(test.PICTURES, exist_ok=True)
     seen = texts = 0; bad = []; small = []; where = last = None
@@ -93,10 +104,11 @@ def main():
                 last = stop; quiet = time.time(); im = picture()
                 if standing(a.said()) != stop: continue  # the page went on in the meantime, so the picture shows something else
                 s = json.loads(stop); name = f"{s['page']}-{s['k']}"; grey = np.asarray(im.convert('L')).astype(int); gone = []; seen += 1; texts += len(s['texts'])
-                for x, y, w, h, t in s['texts']:
+                for i, (x, y, w, h, _) in enumerate(s['texts']):
                     c = grey[int(Y + y * Z):int(Y + (y + h) * Z), int(X + x * Z):int(X + (x + w) * Z)]
-                    if c.size and np.percentile(c, 99.5) - np.percentile(c, .5) < 16: gone.append(t)
+                    if c.size and np.percentile(c, 99.5) - np.percentile(c, .5) < 16: gone.append(i)
                 page = im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))); small.append(page.resize((400, int(400 * s['h'] / s['w']))))
+                if gone: gone = [s['texts'][i][4] for i in sorted(set(gone) - moved(a, stop))]
                 if gone: bad.append(f"{name}: {len(gone)} of {len(s['texts'])} texts are not on the screen: {gone[:6]}"); print('BAD  ' + bad[-1], flush=True); page.save(f'{test.PICTURES}/missing-{name}.jpg', quality=70)
             said = a.said(); stops = said.count('page: stop '); bad += [line for line in said.split('\n') if 'page: ERROR' in line]
     test.tidy()

@@ -31,7 +31,9 @@ function block(b, i) {
     case "hand": return `<figure>${handBlock(b)}${cap(b.caption)}</figure>`;
     case "showdown": return `<figure class="st-glass st-panel">${showdownBlock(b)}${cap(b.caption)}</figure>`;
     case "formula": return `<div class="st-glass formula"><span class="st-label">${md(b.name)}</span><p class="expr">${md(b.expr)}</p><ol>${b.lines.map(x => `<li>${md(x)}</li>`).join("")}</ol></div>`;
-    case "table": return `<figure><div class="st-table"><table><thead><tr>${b.head.map(x => `<th>${md(x)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(x => `<td>${md(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${cap(b.caption)}</figure>`;
+    case "table": { // sentences side by side need more room than a phone has: there each row becomes a few lines with their headings (school.css), so it says by itself that it is a table
+      const long = b.head.map((_, k) => Math.max(...b.rows.map(r => r[k].length))), wordy = long.length > 2 && long.reduce((a, n) => a + n) > 98, is = r => wordy ? ` role="${r}"` : "";
+      return `<figure><div class="st-table${wordy ? " wordy" : ""}"><table${is("table")}><thead${is("rowgroup")}><tr${is("row")}>${b.head.map(x => `<th${is("columnheader")}>${md(x)}</th>`).join("")}</tr></thead><tbody${is("rowgroup")}>${b.rows.map(r => `<tr${is("row")}>${r.map((x, k) => `<td${is("cell")}${wordy ? ` data-h="${esc(b.head[k].replace(/\*\*/g, ""))}"` : ""}>${md(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>${cap(b.caption)}</figure>`; }
     case "terms": return `<dl class="terms">${b.items.map(x => `<div><dt>${esc(x.term)}</dt><dd>${md(x.def)}</dd></div>`).join("")}</dl>`;
     case "quiz": case "spot": case "widget": return `<section class="mount" data-b="${i}"></section>`;
   }
@@ -117,7 +119,7 @@ function spot(el, s, opts) {
     <div class="spot-top"><h3>${md(s.title)}</h3><p class="seatline">${opts.head ? STREET[s.street] + " · " : ""}${SEATLINE(s)}</p></div>
     ${felt({ board: s.street === "preflop" ? null : s.board, slots: 5, hero: s.hero, pot: `Pot ${num(s.pot)}bb${s.toCall ? ` · ${num(s.toCall)}bb to call` : ""}` })}
     <p class="q story">${md(s.story)}</p>
-    <div class="opts">${s.options.map((o, i) => `<button type="button" class="st-btn glass" data-i="${i}">${md(o.label)}</button>`).join("")}</div><div class="after" aria-live="polite"></div>`; nameAnswers(el);
+    <div class="opts${s.options.length === 3 ? " trio" : ""}">${s.options.map((o, i) => `<button type="button" class="st-btn glass" data-i="${i}">${md(o.label)}</button>`).join("")}</div><div class="after" aria-live="polite"></div>`; nameAnswers(el);
   $$("[data-i]", el).forEach(b => b.onclick = () => {
     const i = +b.dataset.i, g = s.options[i].grade, order = s.options.map((o, k) => k).sort((x, y) => (y === i) - (x === i));
     $$("[data-i]", el).forEach(x => { x.disabled = true; const gg = s.options[+x.dataset.i].grade; x.classList.add(gg === "best" ? "right" : x === b ? (gg === "ok" ? "fine" : "wrong") : "rest"); });

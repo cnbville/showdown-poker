@@ -120,7 +120,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 @media (max-width:760px){.strip{grid-template-columns:1fr;gap:10px}}
 .shelf-nav{display:flex;align-items:center;gap:8px}.st-shelf-head{align-items:center}
 .st-icon-btn.sm{width:36px;height:36px}
-@media (max-width:760px){.shelf-nav button{display:none}}
+@media (max-width:760px){.shelf-nav .st-icon-btn{display:none}}
 .st-shelf{min-width:0;padding-block:0}
 .st-rail{scroll-padding-left:2px;padding-left:2px;margin-right:calc((100% - 100vw) / 2);padding-right:calc((100vw - 100%) / 2)}
 .st a.st-poster{display:block;width:clamp(158px, 15vw, 196px);color:#fff}
@@ -179,6 +179,9 @@ a.courserow:hover{transform:translateY(-4px)}
 /* ---------- rooms: lessons and drills ---------- */
 /* clip, so that moving to a question scrolls the page and never the inside of the room */
 .st-room,.st-hero{overflow:clip}
+/* the soft lights of a room, painted with the same fall-off that the blur in showtime.css gives them. A Mac can cut such a big blur off along a straight line, and a picture that only moves costs it less */
+.st-room > i:nth-of-type(n){--c:var(--accent);--r:30vmax;width:calc(2 * var(--r) + 432px);height:calc(2 * var(--r) + 432px);margin:-216px;border-radius:0;filter:none;background:radial-gradient(circle, var(--c) calc(var(--r) - 230px), color-mix(in srgb, var(--c) 96.5%, transparent) calc(var(--r) - 180px), color-mix(in srgb, var(--c) 90.5%, transparent) calc(var(--r) - 135px), color-mix(in srgb, var(--c) 80%, transparent) calc(var(--r) - 90px), color-mix(in srgb, var(--c) 63.5%, transparent) calc(var(--r) - 45px), color-mix(in srgb, var(--c) 44.5%, transparent) var(--r), color-mix(in srgb, var(--c) 26.5%, transparent) calc(var(--r) + 45px), color-mix(in srgb, var(--c) 13%, transparent) calc(var(--r) + 90px), color-mix(in srgb, var(--c) 5.3%, transparent) calc(var(--r) + 135px), color-mix(in srgb, var(--c) 1.7%, transparent) calc(var(--r) + 180px), transparent calc(var(--r) + 216px))}
+.st-room > i:nth-of-type(2){--c:var(--accent-2);--r:25vmax}.st-room > i:nth-of-type(3){--c:color-mix(in oklab, var(--accent) 60%, #fff);--r:20vmax}
 .page-room{padding-block:24px 88px;min-height:calc(100vh - 66px)}
 @media (max-width:760px){.page-room{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
 .crumbs{display:flex;align-items:center;gap:14px;justify-content:space-between}
@@ -217,7 +220,10 @@ a.courserow:hover{transform:translateY(-4px)}
 .st-table th{font-size:13px;letter-spacing:0;text-transform:none}
 .st-table td:first-child{font-weight:600}
 .st-table td.nb{white-space:nowrap}
-@media (max-width:520px){.st-table :is(td,th){padding-inline:9px}}
+@media (max-width:520px){.st-table :is(td,th){padding-inline:9px}
+  .st-table.wordy :is(table,tbody,tr){display:block}.st-table.wordy thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.st-table.wordy tr{padding-block:12px;border-bottom:1px solid var(--hair)}
+  .st-table.wordy td{display:flow-root;padding:3px 9px 3px 113px;border:0}.st-table.wordy td::before{content:attr(data-h);float:left;width:92px;margin-left:-104px;padding-top:2px;font-size:13px;font-weight:600;color:var(--fg2)}
+  .st-table.wordy td:first-child{padding-left:9px;font-size:16px}.st-table.wordy td:first-child::before{content:none}}
 .goals{margin:0;padding-left:18px;display:grid;gap:8px;color:var(--fg2);font-size:14px}.goals.big{font-size:16px;max-width:60ch}.goals b{color:var(--fg)}
 /* a word with a meaning */
 .st button.gl{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--fg);text-align:inherit;text-decoration:underline dotted color-mix(in oklab, var(--fg) 55%, transparent);text-decoration-thickness:1.5px;text-underline-offset:.22em}
@@ -241,6 +247,8 @@ a.courserow:hover{transform:translateY(-4px)}
 .opts .st-btn{min-height:50px;padding:12px 16px;line-height:1.2}
 .opts.list .st-btn{justify-content:flex-start;text-align:left;font-weight:600}
 .opts.three .st-btn{padding-inline:8px;font-size:15px}
+/* three moves stand side by side where there is room, never two and one */
+@media (min-width:761px){.opts.trio{grid-template-columns:repeat(3, minmax(0,1fr))}.opts.trio .st-btn{padding-inline:8px;font-size:15px}}
 .st .opts .st-btn:hover{transform:none;background:var(--fill-3)}
 .st .opts .st-btn:disabled{opacity:1}
 .st .opts .st-btn.right{background:color-mix(in oklab, var(--good) 62%, #000);color:#fff}
@@ -312,7 +320,7 @@ a.courserow:hover{transform:translateY(-4px)}
 /* ---------- widgets ---------- */
 .widget .w-body{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);container-type:inline-size}
 .chartwrap,.chartside{display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}
-@container (min-width:860px){.chartwrap{grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:28px}}
+@container (min-width:820px){.chartwrap{grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:28px}.chartside .legend .share{margin-left:0}}
 .st-panel{grid-template-columns:minmax(0,1fr)}
 .st-panel > h2{font-size:17px;flex-wrap:wrap}.st-panel > h2 small{font-size:13px;color:var(--fg2)}
 .st-chips.wrap{flex-wrap:wrap;overflow:visible}
