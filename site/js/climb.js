@@ -3,7 +3,7 @@
    At the end the result is taken apart: your decisions, luck, and everything between the hands. The year is saved after every step (store.js, climb). */
 (function () {
 "use strict";
-const P = window.Poker, St = window.Store, T = window.Tables, UI = window.UI, { $, $$, esc, md, plural, gradePill, meter } = UI, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
+const P = window.Poker, St = window.Store, T = window.Tables, UI = window.UI, { $, $$, esc, md, plural, gradePill, meter, twice } = UI, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
 const START = 300, HANDS = 5, MONTH = 800, RULE = 15, NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /* The five rooms. foes: the players (bots.js). wins: big blinds won in 100 hands there when 100, 90, 80, 70 or 60% of the decisions match the coach.
    Measured with tools/climb-rates.js, 12,000 hands each, and smoothed. The losing end is taken at half, because a person's mistakes are smaller than random ones. */
@@ -184,7 +184,7 @@ function side() {
   const box = $("#cl-side"); if (!box) return; $("#cl-when").textContent = E && E.m < 12 ? `${NAMES[E.m]}, month ${E.m + 1} of 12` : "";
   if (!E || E.m > 11) { box.innerHTML = `<section class="st-glass st-panel"><h2>The five rooms</h2><ol class="cl-rooms">${ROOMS.map(r => `<li><b>${r.name}<span>${r.tag}</span></b><small>${r.line} ${cash(r.buy)} to sit down.</small></li>`).join("")}</ol></section>`; return; }
   const good = E.made.filter(m => m[0] === "best").length; box.innerHTML = `<section class="st-glass st-panel"><h2>Your year</h2><div class="st-tiles three"><div><b>${cash(E.money)}</b><small>Poker money</small></div><div><b>${E.n ? Math.round(E.p / E.n * 100) + "%" : "\u2013"}</b><small>With the coach</small></div><div><b>${E.made.length ? `${good}/${E.made.length}` : "\u2013"}</b><small>Best answers</small></div></div><div class="cl-graph"></div><p class="note">Every line is a room, with the money that is enough for it: ${RULE} buy-ins.</p></section><section class="st-glass st-panel"><p class="note">Your year is saved after every step. You can stop at any time and go on tomorrow.</p><div class="st-actions"><button type="button" class="st-btn glass small" id="cl-again">Start the year again</button></div></section>`;
-  draw($(".cl-graph", box)); $("#cl-again").onclick = e => { const b = e.currentTarget; if (b.dataset.sure) { E = fresh(); save(); go(); window.scrollTo(0, 0); } else { b.dataset.sure = 1; b.textContent = "Sure? This year is lost"; } };
+  draw($(".cl-graph", box)); twice($("#cl-again"), "year", "Sure? This year is lost", () => { E = fresh(); save(); go(); window.scrollTo(0, 0); });
 }
 
 /* ---------- the page ---------- */

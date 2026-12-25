@@ -2,8 +2,8 @@
    Everybody writes only their own documents (posts/<id>, votes/<id>, weekly/<id>), and whatever other people wrote is checked first and shown as text. */
 (function () {
 "use strict";
-const { $, $$, esc, plural, icon, toast, gradePill, capital, setFace } = window.UI, Tb = window.Table, Co = window.Coach, O = window.Oval, St = window.Store, T = window.Tables;
-const pages = window.PAGES = window.PAGES || [], pg = () => window.Page, SEEN = "showdown-class-seen", KEEP = { posts: 30, votes: 300, weeks: 8, talk: 5 };
+const { $, $$, esc, plural, icon, toast, gradePill, capital, setFace, twice, kept } = window.UI, Tb = window.Table, Co = window.Coach, O = window.Oval, St = window.Store, T = window.Tables;
+const pages = window.PAGES = window.PAGES || [], pg = () => window.Page, SEEN = "showdown-class-seen", KEEP = { posts: 30, votes: 300, weeks: 8, talk: 20 };
 const isObj = x => x && typeof x === "object" && !Array.isArray(x), num = x => Number.isFinite(x) ? x : 0, txt = (x, k) => typeof x === "string" ? x.trim().slice(0, k) : "", isId = x => /^[a-z0-9]{6,24}$/.test(x);
 const ROWS = { posts: new Map(), votes: new Map(), weekly: new Map() }, got = { posts: false, votes: false, weekly: false }, lanes = {}; let on = false, people = {}, cache = null, shown = null, seen = 0; try { seen = +localStorage.getItem(SEEN) || 0; } catch (e) {}
 const uid = () => (St.link() || {}).uid || "", canWrite = () => !!(St.link() || {}).write;
@@ -11,7 +11,10 @@ const uid = () => (St.link() || {}).uid || "", canWrite = () => !!(St.link() || 
 /* ---------- reading ---------- */
 function start() {
   const l = St.link(); if (on || !l) return; on = true;
-  Object.keys(ROWS).forEach(c => l.db.collection(c).onSnapshot(snap => { ROWS[c] = new Map(snap.docs.map(d => [d.id, d.data() || {}])); if (!snap.metadata.fromCache) got[c] = true; changed(c); }, () => {}));
+  Object.keys(ROWS).forEach(c => l.db.collection(c).onSnapshot(snap => {
+    const m = snap.metadata; ROWS[c] = new Map(snap.docs.map(d => [d.id, d.data() || {}])); if (!m.hasPendingWrites && !(m.fromCache && got[c])) stored[c] = ROWS[c].get(l.uid);
+    if (due[c].length) ROWS[c].set(l.uid, withDue(c, stored[c])); if (!m.fromCache) got[c] = true; changed(c);
+  }, () => {}));
 }
 function changed(c) { cache = null; if (c === "weekly") sendWeeks(); badge(); if (shown && shown.isConnected) shown.redraw(c); else shown = null; }
 // every shared hand that can be played back, newest first
@@ -31,17 +34,32 @@ function badge() { const n = posts().some(p => p.by !== uid() && p.at > seen); $
 const saw = () => { seen = Date.now(); try { localStorage.setItem(SEEN, String(seen)); } catch (e) {} badge(); };
 
 /* ---------- writing: my own document, as a whole, one write at a time ---------- */
-function edit(c, f) {
-  const l = St.link(); if (!l || !l.write || !got[c]) return Promise.resolve(false); const v = JSON.parse(JSON.stringify(ROWS[c].get(l.uid) || {})); f(v); v.name = St.s.name; ROWS[c].set(l.uid, v); cache = null;
-  return lanes[c] = (lanes[c] || Promise.resolve()).then(() => l.db.doc(`${c}/${l.uid}`).set(ROWS[c].get(l.uid))).then(() => true, () => { toast("That did not save. Check your connection and try again."); return false; });
+// An edit is a function that changes the document. What arrives while it waits for its turn or is on its way does not know about it, so it is done again on everything that
+// arrives, until it is saved and for 20 seconds more. That is why an edit gives the same result every time, also when it is there already: times and new ids are made before it.
+// The document is read again right before it is written: this page may have slept while the same person wrote on another device
+const due = { posts: [], votes: [], weekly: [] }, stored = {};
+function withDue(c, v) { v = JSON.parse(JSON.stringify(v || {})); due[c] = due[c].filter(x => !x.saved || Date.now() - x.saved < 2e4); due[c].forEach(x => { x.f(v); v.name = St.s.name; }); return v; }
+function edit(c, f, quiet) {
+  const l = St.link(); if (!l || !l.write) return Promise.resolve(false); const x = { f, saved: 0 }, doc = l.db.doc(`${c}/${l.uid}`), show = () => { ROWS[c].set(l.uid, withDue(c, stored[c])); cache = null; if (!quiet) changed(c); }; due[c].push(x); show();
+  return lanes[c] = (lanes[c] || Promise.resolve()).then(async () => {
+    if (x.saved) return true; // it went along with the one before it
+    try { const s = await doc.get(), old = s.metadata.fromCache; if (old && !got[c]) throw new Error("not read yet"); const all = due[c].slice(), v = withDue(c, old ? stored[c] : s.data()); await doc.set(v); stored[c] = v; all.forEach(y => { y.saved = y.saved || Date.now(); }); return true; }
+    catch (e) { due[c] = due[c].filter(y => y !== x); show(); if (!quiet) toast("That did not save. Check your connection and try again."); return false; }
+  });
 }
 const newest = (o, k, at) => Object.fromEntries(Object.entries(o).sort((a, b) => at(b[1]) - at(a[1])).slice(0, k)), newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-function addPost(p) { const id = newId(); return edit("posts", v => { v.p = newest({ ...(isObj(v.p) ? v.p : {}), [id]: { ...p, at: Date.now() } }, KEEP.posts, x => num(x.at)); }).then(ok => ok && id); }
+function addPost(p) { const id = newId(), at = Date.now(); return edit("posts", v => { v.p = newest({ ...(isObj(v.p) ? v.p : {}), [id]: { ...p, at } }, KEEP.posts, x => num(x.at)); }).then(ok => ok && id); }
 const dropPost = id => edit("posts", v => { if (isObj(v.p)) delete v.p[id]; });
 function vote(id, a) { const first = !myVote(id); return edit("votes", v => { v.v = { ...(isObj(v.v) ? v.v : {}), [id]: a }; const k = Object.keys(v.v); if (k.length > KEEP.votes) k.sort().slice(0, k.length - KEEP.votes).forEach(x => { delete v.v[x]; }); }).then(ok => { if (ok && first) St.addXp(3); return ok; }); }
-const comment = (id, t) => edit("votes", v => { v.c = isObj(v.c) ? v.c : {}; v.c[id] = [...(Array.isArray(v.c[id]) ? v.c[id] : []), { t, at: Date.now() }].slice(-KEEP.talk); });
-// weeks that are not in the shared list yet, such as one played before signing in
-function sendWeeks() { if (!canWrite() || !got.weekly) return; const own = ROWS.weekly.get(uid()), w = own && isObj(own.w) ? own.w : {}, miss = Object.keys(St.s.week).sort().slice(-KEEP.weeks).filter(k => !w[k]); if (miss.length) edit("weekly", v => { v.w = isObj(v.w) ? v.w : {}; miss.forEach(k => { const x = St.s.week[k]; v.w[k] = { score: x.score, net: x.net, at: x.at, h: (x.h || []).map(y => ({ n: y[0], p: y[1] })) }; }); Object.keys(v.w).sort().slice(0, -KEEP.weeks).forEach(k => { delete v.w[k]; }); }); }
+// what was said about the oldest hands goes first when the document gets long: it may have 256 KB
+const comment = (id, t) => { const at = Date.now(); return edit("votes", v => { v.c = isObj(v.c) ? v.c : {}; const a = Array.isArray(v.c[id]) ? v.c[id] : []; if (a.some(m => isObj(m) && m.at === at)) return; v.c[id] = [...a, { t, at }].slice(-KEEP.talk); for (const k of Object.keys(v.c).sort()) { if (JSON.stringify(v).length < 8e4) break; if (k !== id) delete v.c[k]; } }); };
+// weeks that are not in the shared list yet, such as one played before signing in. When that does not work, it is tried again after a minute
+let later = 0;
+function sendWeeks() {
+  if (later || !canWrite() || !got.weekly) return; const own = ROWS.weekly.get(uid()), w = own && isObj(own.w) ? own.w : {}, last = [...new Set([...Object.keys(w), ...Object.keys(St.s.week)])].sort().slice(-KEEP.weeks), miss = last.filter(k => St.s.week[k] && !w[k]); if (!miss.length) return;
+  const add = Object.fromEntries(miss.map(k => { const x = St.s.week[k]; return [k, { score: x.score, net: x.net, at: x.at, h: (x.h || []).map(y => ({ n: y[0], p: y[1] })) }]; }));
+  edit("weekly", v => { v.w = { ...add, ...(isObj(v.w) ? v.w : {}) }; Object.keys(v.w).sort().slice(0, -KEEP.weeks).forEach(k => { delete v.w[k]; }); }, true).then(ok => { if (!ok) later = setTimeout(() => { later = 0; sendWeeks(); }, 6e4); });
+}
 const weekRows = key => { const o = []; ROWS.weekly.forEach((x, by) => { const w = isObj(x.w) && x.w[key]; if (isObj(w)) o.push({ by, score: Math.max(0, Math.min(100, Math.round(num(w.score)))), net: num(w.net), at: num(w.at), h: Array.isArray(w.h) ? w.h.slice(0, 10).filter(isObj).map(y => [num(y.n), num(y.p)]) : [] }); }); const m = St.s.week[key]; if (m && !o.some(r => r.by === uid())) o.push({ by: uid() || "me", ...m, h: m.h || [] }); return o.sort((a, b) => b.score - a.score || b.net - a.net); };
 
 /* ---------- the page of the class ---------- */
@@ -52,7 +70,7 @@ function gate() {
 function classPage() {
   const { view, plain, light } = pg(); light("#1f4fbf", "#a71930"); let week = T.weekOf().key;
   view.innerHTML = plain(`<header class="page-head"><h1>Class</h1><p>You and your friends: the same cards, shared hands, one table.</p></header>${gate()}<section id="cl-invite" class="stack" hidden></section><section id="cl-week" class="stack"></section><section id="cl-live" class="stack"></section><section id="cl-posts" class="stack"></section><section id="board"></section>`);
-  shown = $("#cl-week"); shown.invite = drawInvite; shown.redraw = c => { drawInvite(); if (!c || c === "weekly") drawWeek(); if (c !== "weekly") drawPosts(); if (!c) drawLive(); }; shown.pick = k => { week = k; drawWeek(); };
+  shown = $("#cl-week"); shown.invite = drawInvite; shown.redraw = c => { drawInvite(); if (!c || c === "weekly") kept($("#cl-week"), drawWeek); if (c !== "weekly") kept($("#cl-posts"), drawPosts); if (!c) drawLive(); }; shown.pick = k => { week = k; kept($("#cl-week"), drawWeek); };
   // only the owner can invite, so only the owner reads how, until the first friend is here
   function drawInvite() {
     const el = $("#cl-invite"), here = new Set([...St.cloud.rows.map(r => r.id), ...ROWS.posts.keys(), ...ROWS.votes.keys(), ...ROWS.weekly.keys()]); if (!el) return; here.delete(uid()); el.hidden = !St.cloud.owner || here.size > 0;
@@ -85,16 +103,18 @@ function postPage(id) {
     <div class="play-grid full"><div class="stack"><div id="post-table">${O.html(G, { me, under: O.holds(G, me, mine ? {} : { lead: "Holding", who: "The hand in question" }) })}</div><div id="post-dock"></div></div>
     <aside class="stack"><section class="st-glass st-panel post-by"><div class="pb-head">${face(p.by)}<span>${name(p.by)}<small>${ago(p.at)}</small></span></div>${p.text ? `<p class="pb-q">${esc(p.text)}</p>` : ""}</section><section class="st-glass st-panel"><h2>Moves so far</h2>${O.logHTML(G, me)}</section><section class="st-glass st-panel"><h2>Comments</h2><div id="post-talk" class="talk"></div>${canWrite() ? '<form id="post-form"><label class="sr" for="post-say">Your comment</label><textarea id="post-say" rows="1" maxlength="280" placeholder="Say something"></textarea><button type="submit" class="st-btn glass small">Post</button></form>' : ""}</section></aside></div>`, "page-room table-room");
   if (!mine) $("#post-table .sp.me .pl-top b").textContent = nameOf(p.by).slice(0, 14); const lg = $(".log", view); lg.scrollTop = lg.scrollHeight;
-  function dock() {
-    const el = $("#post-dock"), v = votesOf(id), my = myVote(id), n = v.f.length + v.c.length + v.r.length; if (!el) return;
+  // a vote or a comment can take a while. Whoever has gone on to another hand in the meantime sees that one, so each hand draws only into its own page
+  const dk = $("#post-dock"), tk = $("#post-talk"), dock = () => { if (dk.isConnected) kept(dk, () => drawDock(dk), ".votes"); };
+  function drawDock(el) {
+    const v = votesOf(id), my = myVote(id), n = v.f.length + v.c.length + v.r.length;
     if (!mine && !my) { el.innerHTML = `<div class="action-bar vote-bar">${opts.map(([k, t]) => `<button type="button" class="st-btn glass" data-vote="${k}">${t}</button>`).join("")}</div><p class="waiting">${canWrite() ? "Vote first. Then you see the others, the coach and what really happened." : "Voting needs an invitation as an editor."}</p>`; $$("[data-vote]", el).forEach(b => { b.disabled = !canWrite(); b.onclick = async () => { $$("[data-vote]", el).forEach(x => { x.disabled = true; }); if (await vote(id, b.dataset.vote)) toast("Vote counted. +3 XP"); dock(); }; }); return; }
-    const w = p.r.w[me], best = o.best; el.innerHTML = `<div class="votes">${opts.map(([k, t, x]) => `<div class="vote ${k === my ? "mine" : ""}"><b>${t}</b><span class="vbar" role="img" aria-label="${plural(v[k].length, "vote")}"><i style="width:${n ? v[k].length / n * 100 : 0}%"></i></span><span class="vn">${v[k].length}</span>${gradePill(x.grade)}<small>${v[k].map(i => `<span data-nm="${esc(i)}"></span>`).join(", ")}</small></div>`).join("")}</div>
+    const w = p.r.w[me], best = o.best; el.innerHTML = `<div class="votes" role="group" aria-label="Votes" tabindex="-1">${opts.map(([k, t, x]) => `<div class="vote ${k === my ? "mine" : ""}"><b>${t}</b><span class="vbar" role="img" aria-label="${plural(v[k].length, "vote")}"><i style="width:${n ? v[k].length / n * 100 : 0}%"></i></span><span class="vn">${v[k].length}</span>${gradePill(x.grade)}<small>${v[k].map(i => `<span data-nm="${esc(i)}"></span>`).join(", ")}</small></div>`).join("")}</div>
       <div class="verdict big"><span class="st-pill gold">Coach</span><p>${esc(best.why)}</p></div><div class="dock-end"><span class="st-outline net" aria-hidden="true">${T.signed(w)}</span><div class="de-text"><b>${mine ? "You" : `<span data-nm="${esc(p.by)}"></span>`} ${{ f: "folded", c: L.check ? "checked" : "called", r: L.bet ? "bet" : "raised" }[did]}${did === "r" ? ` ${L.bet ? "" : "to "}${Co.chips(r.a[p.k][2], G.bb)}` : ""}.</b><small>The hand ended ${w > 0 ? `${Co.chips(w, G.bb)} ahead` : w < 0 ? `${Co.chips(-w, G.bb)} behind` : "even"}.</small></div><div class="st-actions"><a class="st-btn primary" href="#hand-c${id}">See the whole hand</a>${mine ? '<button type="button" class="st-btn glass" id="post-drop">Take it down</button>' : ""}</div></div>`; faces(el);
-    const d = $("#post-drop", el); if (d) d.onclick = async () => { if (!d.dataset.sure) { d.dataset.sure = 1; d.textContent = "Tap again to remove"; setTimeout(() => { if (d.isConnected) { delete d.dataset.sure; d.textContent = "Take it down"; } }, 4000); return; } if (await dropPost(id)) { toast("The hand is no longer shared"); go("class"); } };
+    const d = $("#post-drop", el); if (d) twice(d, "post " + id, "Tap again to remove", async () => { if (await dropPost(id)) toast("The hand is no longer shared"); });
   }
-  function talk() { const el = $("#post-talk"); if (!el) return; const c = talkOf(id), open = mine || myVote(id) || !canWrite(); el.innerHTML = !c.length ? '<p class="note">No comments yet.</p>' : open ? c.map(m => `<div class="said"><span class="sd-who">${name(m.by)}<small>${ago(m.at)}</small></span><p>${esc(m.t)}</p></div>`).join("") : `<p class="note">${plural(c.length, "comment")}. You can read ${c.length > 1 ? "them" : "it"} after your vote.</p>`; faces(el); }
-  const f = $("#post-form"); if (f) { const t = $("#post-say"); t.oninput = () => { t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; }; t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; f.onsubmit = async e => { e.preventDefault(); const x = t.value.trim(); if (!x) return; t.value = ""; if (!await comment(id, x)) t.value = x; talk(); }; }
-  shown = $("#post-dock"); shown.redraw = () => { if (!posts().some(x => x.id === id)) return go("class"); dock(); talk(); }; dock(); talk(); faces(view); if (p.at > seen) saw();
+  function talk() { const el = tk; if (!el.isConnected) return; const c = talkOf(id), open = mine || myVote(id) || !canWrite(); el.innerHTML = !c.length ? '<p class="note">No comments yet.</p>' : open ? c.map(m => `<div class="said"><span class="sd-who">${name(m.by)}<small>${ago(m.at)}</small></span><p>${esc(m.t)}</p></div>`).join("") : `<p class="note">${plural(c.length, "comment")}. You can read ${c.length > 1 ? "them" : "it"} after your vote.</p>`; faces(el); }
+  const f = $("#post-form"); if (f) { const t = $("#post-say"), size = t.oninput = () => { t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; }; t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } }; f.onsubmit = async e => { e.preventDefault(); const x = t.value.trim(); if (!x) return; t.value = ""; size(); if (!await comment(id, x) && t.isConnected) { t.value = [x, t.value].filter(Boolean).join(" "); size(); } }; }
+  shown = dk; shown.redraw = () => { if (!posts().some(x => x.id === id)) return go("class"); dock(); talk(); }; dock(); talk(); faces(view); if (p.at > seen) saw();
 }
 
 /* ---------- what can be done with a hand you look at again ---------- */

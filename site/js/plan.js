@@ -1,7 +1,7 @@
 /* The plan for the week, the log of game nights, and a clock for your own tournament. */
 (function () {
 "use strict";
-const { $, $$, esc, md, plural, capital, icon, meter, toast, say } = window.UI, St = window.Store, T = window.Tables, G = T.GAMES, signed = T.signed, pg = () => window.Page;
+const { $, $$, esc, md, plural, capital, icon, meter, toast, say, twice } = window.UI, St = window.Store, T = window.Tables, G = T.GAMES, signed = T.signed, pg = () => window.Page;
 const pages = window.PAGES = window.PAGES || [], count = n => Math.round(n).toLocaleString("en-US");
 const dateOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }, day = (k, o) => dateOf(k).toLocaleDateString("en-GB", o || { day: "numeric", month: "long" });
 const chips = on => `<nav class="st-chips" aria-label="You">${[["you", "Overview"], ["plan", "This week"], ["deck", "Your deck"], ["my-charts", "Your charts"], ["notebook", "Notebook"], ["nights", "Game nights"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
@@ -138,7 +138,7 @@ function sheet(id) {
   document.body.append(d); d.addEventListener("close", () => { d.remove(); const b = id && $(`[data-n="${id}"]`) || was; if (b && document.body.contains(b)) b.focus({ preventScroll: true }); }); d.addEventListener("click", e => { if (e.target === d) d.close(); }); $("[data-x]", d).onclick = () => d.close();
   f.onsubmit = e => { e.preventDefault(); if (!/^\d{4}-\d\d-\d\d$/.test(F.d.value)) { F.d.focus(); return toast("Pick a date"); } if (F.buy.value === "" && F.out.value === "") { F.buy.focus(); return toast("Fill in money in and money out"); }
     St.book.save("nights", { d: F.d.value, title: F.title.value.trim(), buy: n("buy"), out: n("out"), hours: Math.min(48, n("hours")), place: Math.round(n("place")), of: Math.round(n("of")), note: F.note.value.trim() }, id); d.close(); again(); toast(x ? "Changed" : "Night saved"); };
-  const del = $("[data-del]", d); if (del) del.onclick = () => { if (del.dataset.sure) { if (Date.now() - del.dataset.sure < 500) return; St.book.drop("nights", id); d.close(); again(); toast("Deleted"); return; } del.dataset.sure = Date.now(); del.textContent = "Tap again to delete it"; };
+  const del = $("[data-del]", d); if (del) twice(del, "night " + id, "Tap again to delete it", () => { St.book.drop("nights", id); d.close(); again(); toast("Deleted"); });
   d.showModal(); (x ? F.buy : F.title).focus();
 }
 const again = () => { if (pg().shown === "nights") pg().refresh(); };
@@ -227,7 +227,7 @@ function clock() {
   $("#ck-hold").onclick = () => { const s = gone() * 1000; K.run = { at: Date.now(), off: s, on: !K.run.on }; keep(); stay(K.run.on); if (K.run.on) start(); redraw(); };
   $("#ck-next").onclick = () => { if (E.list[i + 1]) move(E.list[i + 1].from); redraw(); }; $("#ck-back").onclick = () => { move(gone() - x.from > 5 || !i ? x.from : E.list[i - 1].from); redraw(); }; $("#ck-mute").onclick = () => { K.mute = !K.mute; keep(); if (!K.mute) chime("soon"); redraw(); };
   for (const [id, k, d] of [["ck-out", "out", 1], ["ck-in", "out", -1], ["ck-more", "more", 1], ["ck-less", "more", -1]]) $("#" + id).onclick = () => { K[k] = Math.max(0, Math.min(k === "out" ? K.players - 1 : 60, K[k] + d)); keep(); redraw(); };
-  const e = $("#ck-end"); e.onclick = () => { if (!e.dataset.sure) { e.dataset.sure = Date.now(); e.textContent = "Tap again to end it"; return; } if (Date.now() - e.dataset.sure < 500) return; K.run = null; keep(); stay(false); level = -1; clock(); scrollTo(0, 0); }; start();
+  twice($("#ck-end"), "clock", "Tap again to end it", () => { K.run = null; keep(); stay(false); level = -1; clock(); scrollTo(0, 0); }); start();
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && K && K.run && K.run.on) { stay(true); tick(); } });
 

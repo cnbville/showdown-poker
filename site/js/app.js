@@ -1,7 +1,7 @@
 /* Pages and navigation. Each view draws into #view from the address hash. */
 (function () {
 "use strict";
-const P = window.Poker, St = window.Store, { $, $$, esc, md, pct, num, plural, card, cards, hand, fan, felt, icon, toast, meter, setFace } = window.UI;
+const P = window.Poker, St = window.Store, { $, $$, esc, md, pct, num, plural, card, cards, hand, fan, felt, icon, toast, meter, setFace, twice } = window.UI;
 const LOOK = [["#0e6b45", "#a71930", ["As", "Ks"]], ["#a71930", "#1f3a8a", ["Ah", "Qh"]], ["#1f4fbf", "#0e6b45", ["Js", "Td", "9s"]], ["#b45309", "#7c2d12", ["9h", "8h"]], ["#7a1f5c", "#1f3a8a", ["Kd", "Kc"]], ["#8a6a12", "#a71930", ["Ac", "Ad"]], ["#0f766e", "#1f3a5f", ["Qs", "Jh"]], ["#b4381a", "#3f4b63", ["Ah", "5h"]], ["#3f4b63", "#a71930", ["7d", "7s"]], ["#155e75", "#7c2d12", ["Ah", "Kh", "Qd"]]];
 const C = window.School.courses.map((c, i) => ({ ...c, n: i + 1, color: LOOK[i % LOOK.length][0], color2: LOOK[i % LOOK.length][1], art: LOOK[i % LOOK.length][2] }));
 const LESSONS = C.flatMap(c => c.lessons.map((l, i) => ({ ...l, course: c, n: i + 1 })));
@@ -239,7 +239,7 @@ function you() {
   (window.Update || window.Desk).card($("#app-card")); $$("[data-cert]", view).forEach(b => b.onclick = () => certificate(courseById[b.dataset.cert])); $("#p-name").onchange = e => { St.name(e.target.value); toast("Name saved"); };
   $("#code-copy").onclick = async () => { const code = St.exportCode(); try { await navigator.clipboard.writeText(code); toast("Code copied"); } catch (e) { const t = $("#code-in"); if (!t) return; t.value = code; t.focus(); t.select(); toast("Copy the selected code"); } };
   $("#code-use").onclick = () => { try { St.importCode($("#code-in").value); toast("Progress added"); you(); } catch (e) { toast("That is not a progress code"); } };
-  const w = $("#wipe"); w.onclick = () => { if (w.dataset.sure) { if (Date.now() - w.dataset.sure < 700) return; St.reset(); toast("Progress cleared"); you(); return; } w.dataset.sure = Date.now(); w.textContent = "Tap again to erase everything"; setTimeout(() => { if (document.body.contains(w)) { delete w.dataset.sure; w.textContent = "Erase my progress"; } }, 4000); }; drawBoard();
+  twice($("#wipe"), "wipe", "Tap again to erase everything", () => { St.reset(); toast("Progress cleared"); you(); }); drawBoard();
 }
 
 /* ---------- navigation ---------- */
