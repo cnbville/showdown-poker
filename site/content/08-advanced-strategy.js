@@ -799,7 +799,7 @@
      "t": "callout",
      "tone": "example",
      "title": "The plan when you get called",
-     "text": "The pot is 20.5bb and you have 90bb behind. The stack-to-pot ratio (SPR) is the stack left divided by the pot: 90 / 20.5 = 4.4. The first lesson of The complete player shows how to plan with this number. With As 5s on Ah Tc 4d, bet about 7bb: smaller pairs can call, and you stay careful if you are raised. On Ks Qd 9h with nothing, checking and giving up is fine."
+     "text": "The pot is 20.5bb and you have 90bb left. The stack-to-pot ratio (SPR) is the stack left divided by the pot: 90 / 20.5 = 4.4. The first lesson of The complete player shows how to plan with this number. With As 5s on Ah Tc 4d, bet about 7bb: smaller pairs can call, and you stay careful if you are raised. On Ks Qd 9h with nothing, checking and giving up is fine."
     },
     {
      "t": "widget",
@@ -846,7 +846,7 @@
       "Bet good flops, and give up on many bad ones"
      ],
      "answer": 3,
-     "why": "You have about 90bb behind and a 20.5bb pot. There is room to bet the flops that suit you and to stop on the others."
+     "why": "You have about 90bb left and a 20.5bb pot. There is room to bet the flops that suit you and to stop on the others."
     },
     {
      "q": "A friend calls every 3-bet and folds none. How should you change your 3-betting?",
@@ -1553,7 +1553,7 @@
     "3c",
     "Ks"
    ],
-   "story": "You called BTN's raise in the BB. On the flop you checked, BTN bet 2bb, you raised to 6.5bb and BTN called. You act first on the turn with 91bb behind.",
+   "story": "You called BTN's raise in the BB. On the flop you checked, BTN bet 2bb, you raised to 6.5bb and BTN called. You act first on the turn with 91bb left.",
    "options": [
     {
      "label": "Check",
@@ -1629,7 +1629,7 @@
     "8d",
     "3h"
    ],
-   "story": "BTN raised to 2.5bb, you made it 10bb from the BB and BTN called. You act first with 90bb behind.",
+   "story": "BTN raised to 2.5bb, you made it 10bb from the BB and BTN called. You act first with 90bb left.",
    "options": [
     {
      "label": "Bet 7bb",

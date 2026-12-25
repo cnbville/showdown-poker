@@ -25,8 +25,8 @@ window.addEventListener("load", () => setTimeout(() => {
 """
 
 def version(v, touched=False, page='', broken=False):
-    files = build.site(); files['js/test.js'] = WATCH.replace('VERSION', v).replace('TOUCHED', json.dumps(touched)).replace('PAGE', json.dumps(page)).encode()
-    files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/test.js"></script></body>')
+    files = build.site(); files['js/mac-test.js'] = WATCH.replace('VERSION', v).replace('TOUCHED', json.dumps(touched)).replace('PAGE', json.dumps(page)).encode()
+    files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
     if broken: files['js/app.js'] = b'throw new Error("this version is broken")'
     return build.pack(files, v, '2026-01-01')
 

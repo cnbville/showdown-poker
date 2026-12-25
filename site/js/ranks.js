@@ -132,7 +132,7 @@ document.addEventListener("click", e => {
   if (box && !box.hidden && e.target.closest && e.target.closest(".ranks-panel a") && innerWidth < 761) close();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && box && !box.hidden && !$("dialog[open]")) close(true); });
-// a page without a table has no hand to mark. This runs before the new page is drawn
-addEventListener("hashchange", () => mark(""));
+// a page without a table has no hand to mark. This runs before the new page is drawn. On a phone the panel would cover it
+addEventListener("hashchange", () => { mark(""); if (innerWidth < 761) close(); });
 window.Ranks = { HANDS, place, placeOf, deal, sorted, lit, why, a, question, example, open, close, mark, held, named, button, get shown() { return !!box && !box.hidden; } };
 })();

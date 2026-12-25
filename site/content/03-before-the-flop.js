@@ -821,6 +821,10 @@
       {
        "term": "In position",
        "def": "Acting after your opponent on the flop, turn and river."
+      },
+      {
+       "term": "Out of position",
+       "def": "Acting before your opponent on the flop, turn and river. The blinds are out of position against every other seat."
       }
      ]
     },

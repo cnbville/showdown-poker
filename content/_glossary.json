@@ -4,7 +4,11 @@
   {
    "term": "3-bet",
    "def": "The first re-raise before the flop. The big blind counts as the first bet, the opening raise as the second and the re-raise as the third.",
-   "tag": "betting"
+   "tag": "betting",
+   "also": [
+    "3-betting",
+    "3-bettor"
+   ]
   },
   {
    "term": "3-bet pot",
@@ -34,7 +38,8 @@
   {
    "term": "Bad beat",
    "def": "Losing a hand in which you were a big favorite when the chips went in.",
-   "tag": "table talk"
+   "tag": "table talk",
+   "lesson": "pro-tilt"
   },
   {
    "term": "Bankroll",
@@ -84,7 +89,8 @@
   {
    "term": "Blind",
    "def": "A forced bet that a player posts before any cards are dealt. There are 2 in each hand, the small blind and the big blind.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-one-hand"
   },
   {
    "term": "Blocker",
@@ -94,7 +100,11 @@
   {
    "term": "Bluff",
    "def": "A bet or raise with a weak hand, made so that better hands fold.",
-   "tag": "strategy"
+   "tag": "strategy",
+   "also": [
+    "bluffed",
+    "bluffing"
+   ]
   },
   {
    "term": "Bluff catcher",
@@ -109,7 +119,8 @@
   {
    "term": "Boat",
    "def": "A nickname for a full house, which is 3 cards of one rank and a pair of another.",
-   "tag": "cards"
+   "tag": "cards",
+   "lesson": "start-hand-rankings"
   },
   {
    "term": "Break-even",
@@ -119,12 +130,14 @@
   {
    "term": "Broadway",
    "def": "The highest straight, T-J-Q-K-A, where T is the ten. Any card from ten to ace is also called a broadway card.",
-   "tag": "cards"
+   "tag": "cards",
+   "lesson": "start-ten-hands"
   },
   {
    "term": "BTN",
    "def": "The button seat, which acts last on the flop, turn and river. It is the best seat at the table.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
   },
   {
    "term": "Bubble",
@@ -139,7 +152,11 @@
   {
    "term": "Button",
    "def": "The disc that marks the dealer's seat, and the name of that seat. It moves one place to the left after every hand, and the player who has it acts last after the flop.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats",
+   "also": [
+    "dealer button"
+   ]
   },
   {
    "term": "Buy-in",
@@ -149,7 +166,8 @@
   {
    "term": "C-bet",
    "def": "A flop bet by the player who made the last raise before the flop. The C stands for continuation.",
-   "tag": "strategy"
+   "tag": "strategy",
+   "lesson": "post-continuation-bet"
   },
   {
    "term": "Call",
@@ -169,7 +187,8 @@
   {
    "term": "Cash game",
    "def": "A game where chips are worth real money and the blinds stay the same. You can join, add chips between hands or leave when you like.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "home-bankroll"
   },
   {
    "term": "Check",
@@ -189,7 +208,8 @@
   {
    "term": "CO",
    "def": "The cutoff, the seat just to the right of the button. Only the button acts after it once the flop is dealt.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
   },
   {
    "term": "Coin flip",
@@ -204,7 +224,8 @@
   {
    "term": "Combo",
    "def": "One exact pair of hole cards, such as the ace of hearts and the king of hearts. Counting them shows which hands an opponent is more likely to hold.",
-   "tag": "math"
+   "tag": "math",
+   "lesson": "read-combos"
   },
   {
    "term": "Commit",
@@ -214,7 +235,8 @@
   {
    "term": "Community cards",
    "def": "Another name for the shared cards in the middle of the table.",
-   "tag": "table talk"
+   "tag": "table talk",
+   "lesson": "start-how-you-win"
   },
   {
    "term": "Continuation bet",
@@ -229,17 +251,20 @@
   {
    "term": "Cutoff",
    "def": "The seat just to the right of the button, written CO. It is the second-best seat at the table because only the button acts later after the flop.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
   },
   {
    "term": "Deal",
    "def": "To hand out the cards. The person who does it is the dealer.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Deck",
    "def": "The 52 cards: 13 ranks in each of the four suits.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Dominated",
@@ -254,12 +279,14 @@
   {
    "term": "Drawing dead",
    "def": "Still in the hand with no card left that could make you win.",
-   "tag": "table talk"
+   "tag": "table talk",
+   "lesson": "odds-outs"
   },
   {
    "term": "Dry",
    "def": "Said of a board with few possible draws, with different suits and ranks far apart, such as K-7-2 in 3 suits.",
-   "tag": "cards"
+   "tag": "cards",
+   "lesson": "post-board-texture"
   },
   {
    "term": "Effective stack",
@@ -279,12 +306,14 @@
   {
    "term": "EV",
    "def": "The average amount a choice wins or loses over many repeats. The letters stand for expected value, and a plus sign means the choice makes chips.",
-   "tag": "math"
+   "tag": "math",
+   "lesson": "odds-expected-value"
   },
   {
    "term": "Expected value",
    "def": "The average amount a choice wins or loses if you could repeat it many times.",
-   "tag": "math"
+   "tag": "math",
+   "lesson": "odds-expected-value"
   },
   {
    "term": "Exploit",
@@ -311,7 +340,8 @@
     "8d",
     "5d",
     "2d"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Flush draw",
@@ -324,6 +354,16 @@
    "tag": "betting"
   },
   {
+   "term": "Folds to you",
+   "def": "Everybody who acts before you has folded. Apart from the blinds nobody has put chips in, so you are the first who can raise.",
+   "tag": "table talk",
+   "lesson": "pre-opening-raise",
+   "also": [
+    "folded to you",
+    "fold to you"
+   ]
+  },
+  {
    "term": "Four of a kind",
    "def": "All four cards of one rank. It beats a full house.",
    "tag": "hands",
@@ -333,7 +373,14 @@
     "Qd",
     "Qc",
     "7d"
-   ]
+   ],
+   "lesson": "start-ten-hands"
+  },
+  {
+   "term": "Free card",
+   "def": "A shared card that costs nothing to see, because everybody checked.",
+   "tag": "strategy",
+   "lesson": "post-draws"
   },
   {
    "term": "Full house",
@@ -345,17 +392,22 @@
     "Jd",
     "4c",
     "4h"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Gutshot",
    "def": "A straight draw that only one rank can complete, such as 5-6-8-9, which needs a 7. That gives 4 cards that help.",
-   "tag": "cards"
+   "tag": "cards",
+   "also": [
+    "gutshot straight draw"
+   ]
   },
   {
    "term": "Hand",
    "def": "The best five cards somebody can use. One round of the game, from the deal until somebody takes the pot, is called a hand as well.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Heads-up",
@@ -372,17 +424,20 @@
     "8s",
     "5c",
     "3h"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Hijack",
    "def": "The seat 2 places to the right of the button, written HJ. It acts just before the cutoff.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
   },
   {
    "term": "HJ",
    "def": "The hijack, the seat 2 places to the right of the button. At a 6-seat table it is the second player to act before the flop.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
   },
   {
    "term": "Hole cards",
@@ -442,7 +497,11 @@
   {
    "term": "Limp",
    "def": "To enter the pot before the flop by just calling the big blind when nobody has raised.",
-   "tag": "betting"
+   "tag": "betting",
+   "also": [
+    "limped",
+    "limping"
+   ]
   },
   {
    "term": "Limper",
@@ -462,7 +521,8 @@
   {
    "term": "MDF",
    "def": "How often you must continue against a bet so that any random bluff does not make money. The letters stand for minimum defense frequency, and against a pot-size bet it is 50%.",
-   "tag": "math"
+   "tag": "math",
+   "lesson": "adv-defending"
   },
   {
    "term": "Minimum defense frequency",
@@ -472,7 +532,10 @@
   {
    "term": "Muck",
    "def": "To throw your cards away face down without showing them. The pile of thrown-away cards has the same name.",
-   "tag": "table talk"
+   "tag": "table talk",
+   "also": [
+    "mucked"
+   ]
   },
   {
    "term": "Multiway pot",
@@ -482,7 +545,8 @@
   {
    "term": "Nut",
    "def": "The best of its kind. The nut flush is the highest flush anyone can have on this board, and the best possible hand of all is called the nuts.",
-   "tag": "cards"
+   "tag": "cards",
+   "lesson": "post-board-texture"
   },
   {
    "term": "Nut draw",
@@ -505,9 +569,18 @@
    "tag": "cards"
   },
   {
+   "term": "Opening chart",
+   "def": "A picture of all 169 starting hands. It shows which ones to raise from your seat when everybody before you has folded.",
+   "tag": "strategy",
+   "lesson": "start-first-hands"
+  },
+  {
    "term": "Out",
    "def": "An unseen card that would probably give you the best hand. A flush draw has 9 of them.",
-   "tag": "math"
+   "tag": "math",
+   "also": [
+    "outs"
+   ]
   },
   {
    "term": "Out of position",
@@ -517,7 +590,8 @@
   {
    "term": "Overcard",
    "def": "A card in your hand that ranks higher than every card on the board, or a card that ranks higher than a pair. A king on the flop is an overcard to a pair of queens.",
-   "tag": "cards"
+   "tag": "cards",
+   "lesson": "post-what-you-have"
   },
   {
    "term": "Overpair",
@@ -534,7 +608,8 @@
     "Ac",
     "6d",
     "3s"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Passive",
@@ -574,17 +649,20 @@
   {
    "term": "Pot odds",
    "def": "The price of a call compared with the pot. Calling 4bb to win 12bb means you put in 4 of the final 16, so you need to win at least 25% of the time.",
-   "tag": "math"
+   "tag": "math",
+   "lesson": "odds-pot-odds"
   },
   {
    "term": "Preflop",
    "def": "The first stage of a hand, when players have their 2 private cards and no shared cards are out yet.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-one-hand"
   },
   {
    "term": "Quads",
    "def": "Another name for four of a kind.",
-   "tag": "table talk"
+   "tag": "table talk",
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Raise",
@@ -599,7 +677,18 @@
   {
    "term": "Rank",
    "def": "The number or letter on a card. From low to high: 2 to 10, jack, queen, king, ace.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-ten-hands"
+  },
+  {
+   "term": "Re-raise",
+   "def": "To raise after somebody else has raised. Before the flop the first re-raise is also called a 3-bet.",
+   "tag": "betting",
+   "lesson": "pre-facing-a-raise",
+   "also": [
+    "re-raised",
+    "re-raising"
+   ]
   },
   {
    "term": "Rebuy",
@@ -626,17 +715,28 @@
     "Qh",
     "Jh",
     "Th"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "SB",
    "def": "The small blind seat, just left of the button. It posts half a big blind and is the first to act on the flop, turn and river.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
+  },
+  {
+   "term": "Second pair",
+   "def": "A pair made with one of your hole cards and the second-highest card on the board. With Q-J on a board of K-Q-5 you have second pair.",
+   "tag": "cards",
+   "lesson": "post-what-you-have"
   },
   {
    "term": "Semi-bluff",
    "def": "A bet or raise with a hand that is probably behind now and can become the best one. It can win at once by folds or later by hitting.",
-   "tag": "strategy"
+   "tag": "strategy",
+   "also": [
+    "semi-bluffing"
+   ]
   },
   {
    "term": "Set",
@@ -646,12 +746,16 @@
   {
    "term": "Set mining",
    "def": "Calling a raise before the flop with a small or medium pocket pair, hoping to flop three of a kind. It works about 1 time in 8.5.",
-   "tag": "strategy"
+   "tag": "strategy",
+   "also": [
+    "set-mining"
+   ]
   },
   {
    "term": "Shared cards",
    "def": "The 5 cards dealt face up in the middle that every player can use, also called community cards.",
-   "tag": "cards"
+   "tag": "cards",
+   "lesson": "start-how-you-win"
   },
   {
    "term": "Short stack",
@@ -661,7 +765,12 @@
   {
    "term": "Shove",
    "def": "Another word for push: to bet or raise all of your chips at once.",
-   "tag": "betting"
+   "tag": "betting",
+   "lesson": "tour-push-or-fold",
+   "also": [
+    "shoved",
+    "shoving"
+   ]
   },
   {
    "term": "Showdown",
@@ -696,17 +805,20 @@
   {
    "term": "SPR",
    "def": "The stack-to-pot ratio: the smaller stack left to bet divided by the pot on the flop. With 90bb left and a 20.5bb pot it is about 4.4.",
-   "tag": "math"
+   "tag": "math",
+   "lesson": "pro-spr"
   },
   {
    "term": "Stack",
    "def": "All the chips you have in front of you.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "home-bets-in-big-blinds"
   },
   {
    "term": "Stack-to-pot ratio",
    "def": "The smaller stack still left to bet divided by the pot, usually counted on the flop. A low number means one pair can more often play for all the chips.",
-   "tag": "math"
+   "tag": "math",
+   "lesson": "pro-spr"
   },
   {
    "term": "Steal",
@@ -728,6 +840,16 @@
     "7h",
     "6s",
     "5c"
+   ],
+   "lesson": "start-ten-hands"
+  },
+  {
+   "term": "Straight draw",
+   "def": "Four cards toward a straight, with at least one card still to come. The school uses the word for four in a row, such as 6-7-8-9, where 8 cards help.",
+   "tag": "cards",
+   "lesson": "post-what-you-have",
+   "also": [
+    "open-ended straight draw"
    ]
   },
   {
@@ -740,7 +862,8 @@
     "7s",
     "6s",
     "5s"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Street",
@@ -755,7 +878,8 @@
   {
    "term": "Suit",
    "def": "Spades, hearts, diamonds or clubs. No suit is worth more than another.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Suited",
@@ -787,7 +911,8 @@
     "7c",
     "Kd",
     "2s"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Tight",
@@ -812,7 +937,10 @@
   {
    "term": "Turn",
    "def": "The fourth shared card, and the betting that follows it.",
-   "tag": "basics"
+   "tag": "basics",
+   "also": [
+    "the turn"
+   ]
   },
   {
    "term": "Two pair",
@@ -824,17 +952,26 @@
     "8h",
     "8c",
     "Qs"
-   ]
+   ],
+   "lesson": "start-ten-hands"
   },
   {
    "term": "Under the gun",
    "def": "The seat just left of the big blind. It has to act first before the flop, so it plays the fewest hands.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
+  },
+  {
+   "term": "Underdog",
+   "def": "The hand that is less likely to win. The other hand is the favorite.",
+   "tag": "math",
+   "lesson": "odds-equity"
   },
   {
    "term": "UTG",
    "def": "The seat just left of the big blind, and the first to act before the flop. The letters stand for under the gun.",
-   "tag": "basics"
+   "tag": "basics",
+   "lesson": "start-seats"
   },
   {
    "term": "Value bet",
@@ -849,7 +986,8 @@
   {
    "term": "Wet",
    "def": "Said of a board with many possible draws, with ranks close together and shared suits, such as J-T-8 with 2 hearts.",
-   "tag": "cards"
+   "tag": "cards",
+   "lesson": "post-board-texture"
   },
   {
    "term": "Wheel",

@@ -5,12 +5,12 @@
 const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table;
 const { ID, CARD, POP, rank } = Tb, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 
-// the four kinds of player from the lesson of that name
+// the four kinds of player from the lesson of that name. "plain" goes after a name and is for students who have not had that lesson yet
 const STYLES = {
-  station: { name: "Loose, passive", short: "Calls with almost anything", tip: "Bet good hands for more and stop bluffing. When they raise, believe it." },
-  rock: { name: "Tight, passive", short: "Waits, calls and seldom raises", tip: "Raise their blinds often. When they bet big or raise, they have it." },
-  lag: { name: "Loose, aggressive", short: "Plays most hands and bets most of them", tip: "Call their bets with good pairs and let them do the betting." },
-  tag: { name: "Tight, aggressive", short: "Picks good hands and bets them hard", tip: "Skip borderline hands when they act after you. Take their raises seriously." }
+  station: { name: "Loose, passive", plain: "Calls a lot", short: "Calls with almost anything", tip: "Bet good hands for more and stop bluffing. When they raise, believe it." },
+  rock: { name: "Tight, passive", plain: "Plays few hands", short: "Waits, calls and seldom raises", tip: "Raise their blinds often. When they bet big or raise, they have it." },
+  lag: { name: "Loose, aggressive", plain: "Bets a lot", short: "Plays most hands and bets most of them", tip: "Call their bets with good pairs and let them do the betting." },
+  tag: { name: "Tight, aggressive", plain: "Bets good hands", short: "Picks good hands and bets them hard", tip: "Skip borderline hands when they act after you. Take their raises seriously." }
 };
 const KINDS = Object.keys(STYLES);
 // how often each kind enters a pot and raises before the flop at a six-seat table (measured in tools/test-bots.js)

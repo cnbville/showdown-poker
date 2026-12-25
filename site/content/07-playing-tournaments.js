@@ -175,7 +175,7 @@
      "options": [
       "Pay again and get a new stack",
       "Borrow chips from the big stack",
-      "Wait and come back at the final table",
+      "Wait and come back when one table is left",
       "Nothing, you are out for good"
      ],
      "answer": 0,
@@ -530,7 +530,7 @@
       {
        "label": "Call 2.5bb",
        "grade": "mistake",
-       "why": "A pair hits its set on the flop only about 1 time in 8.5. With 15.5bb behind there is too little left to win to pay for all the misses."
+       "why": "A pair hits its set on the flop only about 1 time in 8.5. With 15.5bb left to bet there is too little to win to pay for all the misses."
       },
       {
        "label": "All-in 18bb",
@@ -552,7 +552,7 @@
      "lines": [
       "A call of 2.5bb misses 88.2% and hits 11.8%",
       "2.5 × 88.2 / 11.8 = about 18.7bb needed per hit, including the 5bb already in the pot",
-      "At 18bb: 5bb in the pot + 15.5bb behind = 20.5bb, and only if you win UTG's whole stack every time",
+      "At 18bb: 5bb in the pot + 15.5bb left to bet = 20.5bb, and only if you win UTG's whole stack every time",
       "At 60bb: 5bb + 57.5bb = 62.5bb at the most",
       "Nobody pays you a whole stack every time. That is why the rule from Implied odds asks for stacks of 15 to 20 times the call"
      ]
@@ -1522,7 +1522,7 @@
     {
      "label": "Fold",
      "grade": "mistake",
-     "why": "With 100bb behind, a huge raise could scare you off one pair. Here the pot is already bigger than your remaining stack, and folding top pair is far too careful."
+     "why": "With 100bb left, a huge raise could scare you off one pair. Here the pot is already bigger than your remaining stack, and folding top pair is far too careful."
     },
     {
      "label": "Call 14.5bb",

@@ -96,10 +96,16 @@ function meaning(at, g) {
   const again = tip && tip.at === at; closeTip(); if (again) return;
   const el = document.createElement("div"), r = at.getBoundingClientRect(), w = Math.min(320, innerWidth - 32); el.className = "meaning";
   el.style.cssText = `width:${w}px;left:${Math.max(16, Math.min(innerWidth - w - 16, r.left - 12)) + scrollX}px;top:${r.bottom + scrollY + 10}px`; document.body.append(el);
-  const b = document.createElement("b"), p = document.createElement("p"); b.textContent = g.term; p.innerHTML = md(g.def); el.append(b, p); if (g.cards) { const c = document.createElement("div"); c.className = "hand"; c.innerHTML = cards(g.cards); b.after(c); } at.setAttribute("aria-expanded", "true"); if (!g.quiet) say(`${g.term}: ${g.def}`);
+  const b = document.createElement("b"), p = document.createElement("p"); b.textContent = g.term; p.innerHTML = md(g.def); el.append(b, p); if (g.cards) { const c = document.createElement("div"); c.className = "hand"; c.innerHTML = cards(g.cards); b.after(c); }
+  // where the school teaches the word, unless that is the page we are on
+  const l = g.lesson && window.Page.byId[g.lesson], a = l && location.hash !== "#lesson-" + l.id && document.createElement("a"); if (a) { a.href = "#lesson-" + l.id; a.textContent = "Lesson: " + l.title; el.append(a); }
+  at.setAttribute("aria-expanded", "true"); if (!g.quiet) say(`${g.term}: ${g.def}`);
   // above the word when there is no room below it
   const h = el.offsetHeight, over = r.top - h - 10; if (r.bottom + 10 + h > innerHeight - $(".phonebar").offsetHeight && over > 8) el.style.top = over + scrollY + "px";
-  tip = { el, at, out: e => { if (!el.contains(e.target) && e.target !== at) closeTip(); }, key: e => { if (e.key === "Escape") closeTip(true); } };
+  tip = { el, at, out: e => { if (!el.contains(e.target) && e.target !== at) closeTip(); }, key: e => {
+    if (e.key === "Escape") return closeTip(true); if (!a || e.key !== "Tab") return; const on = document.activeElement; // the box stands at the end of the page, the keyboard goes there and back
+    if (on === at && !e.shiftKey) { e.preventDefault(); a.focus({ preventScroll: true }); } else if (on === a) { e.preventDefault(); closeTip(true); }
+  } };
   document.addEventListener("pointerdown", tip.out, true); document.addEventListener("keydown", tip.key, true);
 }
 // an explanation has its own box on the page. When that box is out of sight (a phone, a long chart), the text also opens next to the thing that was tapped

@@ -185,7 +185,17 @@ for (const f of files) {
   const ids = [];
   if (c.kind === "glossary") {
     if (!Array.isArray(c.terms)) E("terms", "missing");
-    else { const seen = new Set(); c.terms.forEach((x, i) => { keys(`terms[${i}]`, x, ["term", "def", "tag"]); text(`terms[${i}].term`, x.term, 40); text(`terms[${i}].def`, x.def, 280); const k = String(x.term).toLowerCase(); if (seen.has(k)) E(`terms[${i}]`, `"${x.term}" is listed twice`); seen.add(k); }); F("glossary", `${c.terms.length} terms`); }
+    else {
+      const seen = new Set(), dir = path.dirname(f), lessons = new Set(fs.readdirSync(dir).filter(n => /^[a-z].*\.json$/.test(n)).flatMap(n => JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")).lessons.map(l => l.id)));
+      c.terms.forEach((x, i) => {
+        const w = `terms[${i}] (${x.term})`, k = String(x.term).toLowerCase(); keys(w, x, ["term", "def", "tag", "cards", "lesson", "also"]); text(w + ".term", x.term, 40); text(w + ".def", x.def, 280);
+        if (seen.has(k)) E(w, "is listed twice"); seen.add(k);
+        (x.also || []).forEach(a => { const b = String(a).toLowerCase(); if (a !== b || seen.has(b) || c.terms.some(y => y.term.toLowerCase() === b)) E(w, `"${a}" must be in small letters and new`); seen.add(b); });
+        if (x.lesson && !lessons.has(x.lesson)) E(w, `there is no lesson "${x.lesson}"`);
+        if (x.cards && cards(w, x.cards, [5]) && distinct(w, x.cards)) { const r = P.best(x.cards), made = (r.name === "Royal flush" ? r.name : r.cat).toLowerCase(); if (![k, (k.match(/\((.+?)\)/) || [])[1]].includes(made)) E(w, `the cards make: ${made}`); }
+      });
+      F("glossary", `${c.terms.length} terms, ${c.terms.filter(x => x.lesson).length} with a lesson of their own`);
+    }
   } else {
     keys("course", c, ["id", "title", "level", "tagline", "about", "lessons", "spots"]);
     if (!/^[a-z0-9-]+$/.test(c.id || "")) E("course", "id must be kebab-case");

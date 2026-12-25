@@ -1,8 +1,8 @@
 // npm test: the quick checks that every new version has to pass, side by side. The longer ones are listed in the README
 const { spawn } = require("child_process"), fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), W = 3;
-const courses = fs.readdirSync(path.join(root, "content")).filter(f => /^[a-z].*\.json$/.test(f)).map(f => "content/" + f);
+const courses = fs.readdirSync(path.join(root, "content")).filter(f => /^([a-z].*|_glossary)\.json$/.test(f)).map(f => "content/" + f);
 const JOBS = [
-  ["every page and path", "tools/t/flow.js", "site"], ["the words that explain themselves", "tools/t/words.js", "site"], ["updates in the Mac app", "tools/t/update.js", "site"], ["the ten hands", "tools/t/ranks.js", "site"],
+  ["every page and path", "tools/t/flow.js", "site"], ["the words that explain themselves", "tools/t/words.js", "site"], ["updates in the Mac app", "tools/t/update.js", "site"], ["the ten hands", "tools/t/ranks.js", "site"], ["the first day", "tools/t/newcomer.js", "site"],
   ["the engine", "tools/test-poker.js", path.join(root, "engine", "poker.js")], ["the rules at the table", "tools/test-table.js", "5000"], ["the computer players", "tools/test-bots.js", "3000"],
   ["the coach against the lessons", "tools/test-coach.js", "lessons"], ["the practice table", "tools/test-play.js", "10000"], ["the drills", "tools/t/gen.js", "200"], ...courses.map(f => [f, "tools/validate.js", f])];
 let next = 0, bad = 0;

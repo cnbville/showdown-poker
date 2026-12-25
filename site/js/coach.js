@@ -160,16 +160,17 @@ function before(T, me, known) {
 
 /* ---------- after the flop ---------- */
 const an = w => (/^[aeiou]/.test(w) ? "an " : "a ") + w;
-function describe(hole, board) {
+// plain: without the names top pair, overpair and set, for somebody who has not had the lesson about them
+function describe(hole, board, plain) {
   const b = P.best([...hole, ...board]), [c, x, y] = b.score, bc = P.boardCat(board), v = board.map(P.rv), top = Math.max(...v), [h1, h2] = hole.map(P.rv), many = r => low(P.PLUR[r]), one = r => low(P.RNAME[r]);
   if (c === bc && c > 0) { // the shared cards make it; your cards add at most a better part of the same
     const same = board.length === 5 && P.cmp(b.score, P.best(board).score) === 0; if (same) return `only what is on the table, ${low(b.name)}`; const mine = one(Math.max(h1, h2));
     if (c === 1) return `nothing of your own: the pair of ${many(x)} is on the table`; if (c === 2) return h1 === h2 && h1 >= y ? `your ${many(h1)} and a pair from the table` : y !== undefined && [h1, h2].some(r => r === x || r === y) ? `two pair, ${many(x)} and ${many(y)}` : `the two pair on the table, with your ${mine}`;
     if (c === 3 || c === 7) return `the ${c === 3 ? "three" : "four"} ${many(x)} on the table, with your ${mine}`; return c === 6 ? "a better full house than the one on the table" : `${an(low(b.name))} that beats the one on the table`; }
-  if (c === 0) return `only ${one(Math.max(h1, h2))} high in your hand`;
-  if (c === 1) { if (h1 === h2) return h1 > top ? `an overpair, ${many(h1)}` : `a pair of ${many(h1)} in your hand`; const k = h1 === x ? h2 : h1, over = new Set(v.filter(r => r > x)).size; return over ? `${over === 1 ? "second pair" : "a low pair"}, ${many(x)}` : `top pair, ${many(x)} with ${an(one(k))} kicker`; }
+  if (c === 0) return plain ? "only a high card, no pair" : `only ${one(Math.max(h1, h2))} high in your hand`;
+  if (c === 1) { if (h1 === h2) return h1 > top && !plain ? `an overpair, ${many(h1)}` : `a pair of ${many(h1)} in your hand`; if (plain) return `a pair of ${many(x)}`; const k = h1 === x ? h2 : h1, over = new Set(v.filter(r => r > x)).size; return over ? `${over === 1 ? "second pair" : "a low pair"}, ${many(x)}` : `top pair, ${many(x)} with ${an(one(k))} kicker`; }
   if (c === 2 && bc === 1) { const p = v.find((r, i) => v.indexOf(r) !== i), m = x === p ? y : x; return `a pair of ${many(m)} next to the pair on the table`; }
-  if (c === 3) return h1 === h2 ? `three ${many(x)}, a set` : `three ${many(x)}`;
+  if (c === 3) return h1 === h2 && !plain ? `three ${many(x)}, a set` : `three ${many(x)}`;
   return c === 2 ? low(b.name) : c === 4 || c === 5 || c === 6 || c === 8 ? an(low(b.name)) : low(b.name);
 }
 // one pair where the best shared card pairs, and the other card is lower than lim

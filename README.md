@@ -45,7 +45,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `ranks.js` | The ten hands: the list that opens beside every page, the exercises of the first lesson and their drill |
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move |
-| `oval.js`, `tables.js`, `lobby.js` | The drawn table, the games with report and replay, the Play page |
+| `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
 | `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
@@ -58,6 +58,8 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 1. Edit `content/<course>.json`. The format is described in `tools/SPEC.md`.
 2. `node tools/validate.js content/<course>.json` checks it, and works out every hand, pot and price that the text depends on.
 3. `npm run build` writes the lessons into `site/`. The release does this step again, so a change made on github.com arrives as well.
+
+A poker word opens its meaning when it is tapped, in lessons and in everything else that explains something. The words are in `content/_glossary.json`: `lesson` names the lesson that teaches a word (without it, the first lesson that defines the word counts), `also` holds other forms of it, `cards` an example. So write lessons for somebody who knows the lessons before it and nothing else.
 
 After an update with something new for the students, change `ID` and the list in `site/js/news.js`. The row "New in the school" then shows up again for everybody.
 
@@ -73,6 +75,7 @@ node tools/test-bots.js 12000         # how the computer players behave
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000)
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises
+node tools/t/newcomer.js site         # the first day: words, seats, the walk around the table, today's five
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
 node tools/t/friends.js site          # three people: shared hands, votes, live table, a dealer who drops out
 node tools/t/ask.js site              # the coach, with a stand-in for Claude

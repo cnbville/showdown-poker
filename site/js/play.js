@@ -18,7 +18,7 @@ function deal(rng) {
   G = { rng: rng || Math.random, d, pos, street: 0, pot: 0, board: [], facing: 0, oppChecked: false, log: [], grades: [], over: false, coach: null, hint: false, fresh: null, you: { cards: [d.pop(), d.pop()], in: 0 }, opp: { cards: [d.pop(), d.pop()], in: 0 } };
   put("opp", 2); if (pos === "SB") put("you", 1); else put("dead", 1);
   G.facing = pos === "SB" ? 1 : 2; G.fresh = new Set([...G.you.cards, "back"]);
-  log("Blinds are 1 and 2. Your opponent is the big blind."); log(pos === "SB" ? "Everyone folds to you in the small blind." : `Everyone folds to you ${P.AT[pos]}.`);
+  log("Blinds are 1 and 2. Your opponent is the big blind."); log(`Everybody before you folds. You are ${P.AT[pos]}.`);
   if (pos === "UTG") G.log[1].text = "You are under the gun, so you act first.";
   return G;
 }
@@ -136,6 +136,7 @@ function draw(root) {
   if (G.ghost != null) $$(".felt .hand:nth-of-type(2) .pc", root).slice(G.ghost).forEach(x => x.classList.add("dim"));
   $$("[data-act]", root).forEach(b => b.onclick = () => { const from = G.log.length; act(b.dataset.act); if (G.over) window.Store.play(G.result); draw(root); show($('[data-go="new"], [data-act]', root)); say(spoken(from)); });
   const hb = $('[data-go="hint"]', root); if (hb) hb.onclick = () => { G.hint = !G.hint; draw(root); $('[data-go="hint"]', root).focus(); if (G.hint) { const t = topMove(); say(`The coach would ${t[0]}. ${t[1].why}`); } };
+  const tb = $(".table-head [data-tour]"); if (tb) { tb.hidden = G.over; tb.onclick = () => window.Tour.start(window.Tour.practice(G, root), () => { tb.remove(); show($("[data-act]", root)); }); }
   const nb = $('[data-go="new"]', root); if (nb) nb.onclick = () => { deal(); draw(root); root.scrollIntoView({ block: "start" }); show($("[data-act]", root)); say(`New hand. You hold ${P.codeWords(P.codeOf(G.you.cards))}. ${G.log[1].text}`); };
   const lg = $(".log", root); if (lg) lg.scrollTop = lg.scrollHeight;
 }

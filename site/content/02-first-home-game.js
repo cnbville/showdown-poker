@@ -23,7 +23,7 @@
     },
     {
      "t": "p",
-     "text": "Divide the chips by the big blind. The result is written in **bb**. From here on the school counts most stacks, bets and pots this way, and the decision cards always do. Your **stack** is all the chips you have in front of you. How deep it is means how many big blinds it holds."
+     "text": "Divide the chips by the big blind. The result is written in **bb**. From here on the school counts most stacks, bets and pots this way, and the decision cards always do. Your **stack** is all the chips you have in front of you. How deep it is means how many big blinds it holds. Blinds are written as a pair: blinds of **1/2** are a small blind of 1 and a big blind of 2."
     },
     {
      "t": "formula",
@@ -356,7 +356,7 @@
      "t": "callout",
      "tone": "warn",
      "title": "Giving the short stack everything",
-     "text": "The best hand does not always collect the whole table. Ask who paid into each pot. A player who was all-in for 20bb against two others can win 60bb, plus at most 20bb from each player who put chips in and then folded."
+     "text": "The **short stack** is the player with the fewest chips. The best hand in that seat does not always collect the whole table, so ask who paid into each pot. A player who was all-in for 20bb against two others can win 60bb, plus at most 20bb from each player who put chips in and then folded."
     }
    ],
    "check": [
@@ -897,7 +897,7 @@
       "Call this small bet"
      ],
      "answer": 2,
-     "why": "Four spades make a flush draw, and a third of the pot is a small bet. Any of the 9 remaining spades gives you a flush."
+     "why": "Four spades are a draw: one more spade makes a flush, and 9 spades are still unseen. A third of the pot is a small bet, so the plan calls."
     },
     {
      "t": "quiz",
@@ -1085,7 +1085,7 @@
      "items": [
       {
        "title": "Shuffle and cut",
-       "text": "Shuffle well, then let the player on the dealer's right cut the deck."
+       "text": "Shuffle well. Then the player on the dealer's right cuts the deck: they lift off the top part, and the rest goes on top of it."
       },
       {
        "title": "Post the blinds",

@@ -51,14 +51,16 @@ function play(a, to) {
 }
 // one step at a time: the others think, cards are dealt, then it is your turn or the hand is over
 function tick() {
-  clearTimeout(timer); if (!X || !root || !root.isConnected) return; const T = X.T;
+  clearTimeout(timer); if (!X || !root || !root.isConnected || window.Tour.on) return; const T = X.T;
   if (T.over) return ended(); if (!T.todo && T.turn === me) return yourTurn();
   const away = T.seats[me].fold, wait = away ? set.fast ? 90 : 300 : T.todo ? T.todo === "end" ? 420 : T.face ? 1000 : 520 : set.fast ? 240 : 640 + 260 * Math.random();
   timer = setTimeout(() => { if (!root || !root.isConnected) return; fresh = new Set(); if (T.todo) { const n = T.board.length; Tb.step(T); fresh = new Set(T.board.slice(n)); } else bot(); drawTable(); drawLog(); drawWait(); tick(); }, wait);
 }
+// the others wait while somebody is shown around
+const around = () => { clearTimeout(timer); window.Tour.start(window.Tour.table(X.T, me), tick); };
 function yourTurn() {
   const T = X.T, L = Tb.legal(T); save(); drawTable(); drawDock(); drawSide();
-  const c = T.seats[me].cards, made = T.board.length ? Co.describe(c, T.board) : P.codeWords(P.codeOf(c)), foes = T.log.slice(X.told || 0).filter(e => e.i !== me && e.i >= 0).map(e => `${T.seats[e.i].name} ${O.word(e, T.bb, true)}`); X.told = T.log.length;
+  const made = O.inWords(T.seats[me].cards, T.board), foes = T.log.slice(X.told || 0).filter(e => e.i !== me && e.i >= 0).map(e => `${T.seats[e.i].name} ${O.word(e, T.bb, true)}`); X.told = T.log.length;
   say(`${foes.length ? foes.join(". ") + ". " : ""}Your move. You have ${made}. ${L.check ? "You can check." : `${Co.chips(L.call, T.bb)} to call.`}`);
 }
 function ended() {
@@ -82,25 +84,31 @@ const over = () => X.kind === "climb" ? window.Climb.played(X) : report();
 function next() { if (X.done) return over(); const T = X.T; if (scrollY > 60) window.scrollTo(0, 0); if (!T.over) { skip = true; clearTimeout(timer); while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me) return tick(); else bot(); } ended(); if (X.done) return; } deal(); drawTable(); drawDock(); drawSide(); tick(); }
 
 /* ---------- drawing ---------- */
+// amounts are in chips until the lesson about big blinds
+const inBB = () => window.Page.knows("home-bets-in-big-blinds"), total = () => inBB() ? `${signed(X.net)}bb` : `${signed(Math.round(X.net * X.T.bb))} chips`;
 function presets(T) {
-  const L = Tb.legal(T), out = [], add = (name, to, aria) => { to = Tb.fit(T, Math.max(L.min, B.nice(to, T))); if (to < L.max && !out.some(x => x[1] === to)) out.push([name, to, aria || name]); }, pot = Tb.pot(T), st = Tb.story(T);
-  if (!T.street && !st.raises) [2.5, 3, 4].forEach(x => add(`${x + st.limp.length}bb`, (x + st.limp.length) * T.bb, `${x + st.limp.length} big blinds`)); else if (!T.street) (st.raises > 1 ? [2.3, 3] : [3, 4]).forEach(x => add(`${x}\u00d7`, T.bet * x, `${x} times the raise`));
+  const L = Tb.legal(T), out = [], add = (name, to, aria) => { to = Tb.fit(T, Math.max(L.min, B.nice(to, T))); if (to < L.max && !out.some(x => x[1] === to)) out.push([name || Co.chips(to, T.bb), to, aria || name]); }, pot = Tb.pot(T), st = Tb.story(T);
+  if (!T.street && !st.raises) [2.5, 3, 4].forEach(x => add(inBB() ? `${x + st.limp.length}bb` : "", (x + st.limp.length) * T.bb, `${x + st.limp.length} big blinds`)); else if (!T.street) (st.raises > 1 ? [2.3, 3] : [3, 4]).forEach(x => add(`${x}\u00d7`, T.bet * x, `${x} times the raise`));
   else if (!L.call) [["\u2153 pot", 1 / 3, "A third of the pot"], ["\u00bd pot", .5, "Half the pot"], ["\u00be pot", .75, "Three quarters of the pot"], ["Pot", 1, "The size of the pot"]].forEach(([n, f, a]) => add(n, pot * f, a)); else { [2.5, 3.5].forEach(x => add(`${x}\u00d7`, T.bet * x, `${x} times the bet`)); }
   out.push(["All-in", L.max, "All-in"]); return out;
 }
 function head() {
   const T = X.T, bb = T.bb, n = X.hands.length;
   if (T.kind === "sng") { const left = T.seats.filter(s => !s.place).length; const S = t => `<span class="hide-s">${t}</span>`; return `${S("Blinds ")}${Co.chips(T.sb, bb)}/${Co.chips(T.bb, bb)}${T.ante ? S(`, ante ${Co.chips(T.ante, bb)}`) : ""} · ${left} left${T.per ? ` · ${S("level ")}up in ${plural(T.per - (T.hand - 1) % T.per, "hand")}` : ""}`; }
-  if (X.kind === "climb") return `Hand ${Math.min(T.hand, X.goal)} of ${X.goal} · ${X.blinds}${n ? ` · <b class="${X.net < 0 ? "minus" : "plus"}">${signed(X.net)}bb</b>` : ""}`;
-  if (X.kind === "week") return `Hand ${Math.min(T.hand, WEEK_HANDS)} of ${WEEK_HANDS} · blinds 1/2`; return `Hand ${T.hand} · blinds 1/2${n ? ` · <b class="${X.net < 0 ? "minus" : "plus"}">${signed(X.net)}bb</b>` : ""}`;
+  if (X.kind === "climb") return `Hand ${Math.min(T.hand, X.goal)} of ${X.goal} · ${X.blinds}${n ? ` · <b class="${X.net < 0 ? "minus" : "plus"}">${total()}</b>` : ""}`;
+  if (X.kind === "week") return `Hand ${Math.min(T.hand, WEEK_HANDS)} of ${WEEK_HANDS} · blinds 1/2`; return `Hand ${T.hand} · blinds 1/2${n ? ` · <b class="${X.net < 0 ? "minus" : "plus"}">${total()}</b>` : ""}`;
 }
 function drawTable() {
   const T = X.T, el = $("#tb-table", root); if (!el) return; const show = T.over && T.result && T.result.show;
   el.innerHTML = O.html(T, { me, tap: true, hide: secret() ? true : false, fresh, under: O.holds(T, me), hl: T.over ? O.winners(T) : null, show: i => (show || T.face) && !T.seats[i].fold }); $("#tb-head", root).innerHTML = head();
   $$("[data-seat]", el).forEach(b => b.onclick = () => about(b, +b.dataset.seat));
 }
-// what is known about a player, next to the seat
-function about(at, i) { const s = X.T.seats[i], open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; window.UI.meaning(at, { term: open && y ? `${s.name}: ${y.name.toLowerCase()}` : s.name, def: `${n ? `Dealt in ${plural(n, "hand")}, entered ${s.seen.v} and raised before the flop in ${s.seen.r}.` : "No hands seen yet."} ${open && y ? y.tip : n >= 12 ? "Can you tell what kind of player this is? Guess it in the list of players." : "Watch how often this player enters and raises."}` }); }
+// the seat and what is known about the player on it, next to the plate
+function about(at, i) {
+  const T = X.T, s = T.seats[i], open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n, here = s.pos ? O.seat(s.pos, O.players(T)) + " " : "", lesson = window.Page.knows("start-seats") ? open && y && !window.Page.knows("read-player-types") ? "read-player-types" : "" : "start-seats";
+  if (i === me) return window.UI.meaning(at, { term: "Your seat", def: `${here}${s.stack ? `You have ${Co.chips(s.stack, T.bb)} chips. That is ${plural(half(s.stack / T.bb), "big blind")}.` : ""}`, lesson });
+  window.UI.meaning(at, { term: open && y ? `${s.name}: ${O.style(s.style).toLowerCase()}` : s.name, lesson, def: `${here}${open && y ? `${s.name} ${y.short[0].toLowerCase()}${y.short.slice(1)}. ` : ""}${n ? `Dealt in ${plural(n, "hand")}, entered ${s.seen.v} and raised before the flop in ${s.seen.r}.` : "No hands seen yet."} ${open && y ? y.tip : n >= 12 ? "Can you tell what kind of player this is? Guess it in the list of players." : "Watch how often this player enters and raises."}` });
+}
 
 /* the buttons and the slider of the player to act. o.act(a, to) makes the move, o.best is a move to point out, o.size the size to start with, o.top and o.more are extra html */
 let D = null;
@@ -118,8 +126,8 @@ function drawDock() {
   const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
   const verdict = m => m && set.coach === "each" && X.kind !== "week" ? `<div class="verdict">${pill(m.g)}<p>${esc(m.why)}</p></div>` : "";
   if (T.turn === me && !T.over && !T.todo) {
-    const h = hint, week = X.kind === "week"; buttons(el, T, { act: play, hint: week ? null : toggleHint, best: h && h.best.a, size: h && h.best.to, top: h ? `<div class="verdict hinted"><span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(h.best.why)}</p></div>` : "", more: week ? "" : `<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button>` });
-    const hb = $('[data-go="hint"]', el); if (hb) hb.onclick = toggleHint; if (held && byKey) $('[data-act="call"]', el).focus({ preventScroll: true }); return;
+    const h = hint, week = X.kind === "week"; buttons(el, T, { act: play, hint: week ? null : toggleHint, best: h && h.best.a, size: h && h.best.to, top: h ? `<div class="verdict hinted"><span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(h.best.why)}</p></div>` : window.Tour.offer(), more: week ? "" : `<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button>` });
+    const hb = $('[data-go="hint"]', el), t = $("[data-tour]", el); if (t) t.onclick = around; if (hb) hb.onclick = toggleHint; if (held && byKey) $('[data-act="call"]', el).focus({ preventScroll: true }); return;
   }
   if (T.over || T.seats[me].fold) {
     const r = T.result, net = r ? r.net[me] : -T.seats[me].all, best = X.g.filter(m => m.g === "best").length, worst = X.g.find(m => m.g === "mistake") || X.g.find(m => m.g === "ok"), text = T.over ? O.result(T, me) : "You folded. The others play on.", told = X.kind === "week" ? "" : !X.g.length ? "" : best === X.g.length ? `The coach would have played it the same way.` : `The coach agrees with ${best} of ${plural(X.g.length, "move")}.`;
@@ -137,17 +145,17 @@ function toggleHint() { const T = X.T; if (hint) hint = null; else { hint = Co.a
 function drawSide() {
   const T = X.T, el = $("#tb-side", root); if (!el) return; const last = X.g[X.g.length - 1], act = m => `${capital(m.a)}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, T.bb)}` : ""}`, week = X.kind === "week";
   const coach = hint ? `<span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(hint.best.why)}</p>` : week ? "<p>In the challenge the coach stays quiet until the last hand. Your score is the quality of your decisions, not your luck. Your friends see it on the Class page.</p>" : set.coach === "off" ? "<p>The coach is off. You can still ask for a hint, and every hand can be reviewed.</p>" : set.coach === "each" ? last ? `${pill(last.g)}<p><b>${esc(act(last))}.</b> ${esc(last.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>" : T.over && X.g.length ? X.g.map(m => `<div>${pill(m.g)}<p><b>${esc(act(m))}.</b> ${esc(m.why)}</p></div>`).join("") : "<p>You will hear about every move when the hand is over.</p>";
-  const row = (s, i) => { const open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; return `<li class="${s.place ? "gone" : ""}"><button type="button" data-who="${i}"><b>${esc(s.name)}</b><small>${s.place ? `Out, ${O.nth(s.place)}` : open && y ? y.name : "Style unknown"}</small><span>${n ? Math.round(s.seen.v / n * 100) + "%" : "\u2013"}<i>plays</i></span><span>${n ? Math.round(s.seen.r / n * 100) + "%" : "\u2013"}<i>raises</i></span></button>${!open && n >= 12 && !X.guessed[i] ? `<div class="st-chips wrap" role="group" aria-label="What kind of player is ${esc(s.name)}?">${B.KINDS.map(k => `<button type="button" data-guess="${i}" data-k="${k}">${B.STYLES[k].name}</button>`).join("")}</div>` : ""}</li>`; };
+  const row = (s, i) => { const open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; return `<li class="${s.place ? "gone" : ""}"><button type="button" data-who="${i}"><b>${esc(s.name)}</b><small>${s.place ? `Out, ${O.nth(s.place)}` : open && y ? O.style(s.style) : "Style unknown"}</small><span>${n ? Math.round(s.seen.v / n * 100) + "%" : "\u2013"}<i>plays</i></span><span>${n ? Math.round(s.seen.r / n * 100) + "%" : "\u2013"}<i>raises</i></span></button>${!open && n >= 12 && !X.guessed[i] ? `<div class="st-chips wrap" role="group" aria-label="What kind of player is ${esc(s.name)}?">${B.KINDS.map(k => `<button type="button" data-guess="${i}" data-k="${k}">${O.style(k)}</button>`).join("")}</div>` : ""}</li>`; };
   const choice = (name, cur, list) => `<div class="choice"><span>${name}</span><div class="st-chips wrap" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-set="${v}" aria-pressed="${String(cur) === v.split(":")[1]}">${t}</button>`).join("")}</div></div>`;
   el.innerHTML = `<section class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain verdicts">${coach}</div></section>
     <section class="st-glass st-panel"><h2>Players <small>${T.hand > 1 ? `seen in ${plural(T.hand - 1, "hand")}` : ""}</small></h2><ul class="reads">${T.seats.map((s, i) => i === me ? "" : row(s, i)).join("")}</ul></section>
     <section class="st-glass st-panel"><h2>This hand</h2><div id="sd-log"></div></section>
-    <section class="st-glass st-panel"><h2>Table settings</h2>${week ? "" : choice("Coach", set.coach, [["coach:each", "After each move"], ["coach:end", "After the hand"], ["coach:off", "Off"]])}${choice("Speed", set.fast, [["fast:false", "Normal"], ["fast:true", "Fast"]])}${week ? "" : choice("Playing styles", set.hide, [["hide:false", "Shown"], ["hide:true", "Guess them"]])}<p class="note keys">Keys: F fold, C check or call, R raise, arrows change the size${week ? "" : ", H hint"}, N next hand.</p></section>`;
+    <section class="st-glass st-panel"><h2>Table settings</h2>${week ? "" : choice("Coach", set.coach, [["coach:each", "After each move"], ["coach:end", "After the hand"], ["coach:off", "Off"]])}${choice("Speed", set.fast, [["fast:false", "Normal"], ["fast:true", "Fast"]])}${week ? "" : choice("Playing styles", set.hide, [["hide:false", "Shown"], ["hide:true", "Guess them"]])}<p class="note keys">Keys: F fold, C check or call, R raise, arrows change the size${week ? "" : ", H hint"}, N next hand.</p><div class="st-actions"><button type="button" class="st-btn glass small" data-tour="">Show me around the table</button></div></section>`; $("[data-tour]", el).onclick = around;
   $$("[data-who]", el).forEach(b => b.onclick = () => about(b, +b.dataset.who)); $$("[data-guess]", el).forEach(b => b.onclick = () => guess(+b.dataset.guess, b.dataset.k));
   $$("[data-set]", el).forEach(b => b.onclick = () => { const [k, v] = b.dataset.set.split(":"); set[k] = v === "true" ? true : v === "false" ? false : v; keep(KEY + "-set", set); drawSide(); drawTable(); drawDock(); const n = $(`[data-set="${b.dataset.set}"]`, root); if (n) n.focus({ preventScroll: true }); });
   drawLog();
 }
-function guess(i, k) { const s = X.T.seats[i], ok = s.style === k; s.known = true; X.guessed[i] = k; St.guess(ok); save(); toast(ok ? `Right. ${s.name} is ${B.STYLES[k].name.toLowerCase()}. +5 XP` : `${s.name} is ${B.STYLES[s.style].name.toLowerCase()}`); drawSide(); drawTable(); }
+function guess(i, k) { const s = X.T.seats[i], ok = s.style === k; s.known = true; X.guessed[i] = k; St.guess(ok); save(); toast(ok ? `Right. ${O.styled(s.name, k)}. +5 XP` : O.styled(s.name, s.style)); drawSide(); drawTable(); }
 
 /* ---------- opening a table ---------- */
 function open(el, kind, opt) {

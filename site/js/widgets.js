@@ -52,7 +52,7 @@ def("rank-check", "Which is stronger?", "Five quick questions", el => {
 });
 def("hand-flow", "One hand, step by step", "Tap Next, or any step", el => {
   const you = ["Ah", "Qd"], opp = ["9c", "9s"], board = ["Qs", "7d", "2c", "5h", "Ac"];
-  const S = [["Blinds", "Two players post forced bets before any cards come out: the **small blind** puts in 1 chip, the **big blind** puts in 2. There is always something to win.", 0, 3], ["The deal", "Everyone gets two cards face down. These are your **hole cards**. Only you see yours.", 0, 3], ["Betting before the flop", "The first round of betting. Going around the table, each player can **fold**, **call** or **raise**. You raise to 6. One player calls and the small blind folds.", 0, 13], ["The flop", "Three shared cards at once, then a second round of betting. You have a pair of queens, bet 6 and get called.", 3, 25], ["The turn", "A fourth shared card, then a third round of betting. You bet 12 and get called.", 4, 49], ["The river", "The fifth and last shared card, then the final round of betting. The ace gives you two pair. Both of you check.", 5, 49], ["Showdown", "Players still in turn their cards over. The best five-card hand takes the whole pot.", 5, 49]];
+  const S = [["Blinds", "Two players post forced bets before any cards come out: the **small blind** puts in 1 chip, the **big blind** puts in 2. There is always something to win.", 0, 3], ["The deal", "Everyone gets two cards face down. These are your **hole cards**. Only you see yours.", 0, 3], ["Betting before the flop", "The first round of betting. One after the other, each player may give up the cards (**fold**), put in the same amount as the others (**call**) or put in more (**raise**). You raise to 6. The big blind calls and everybody else folds.", 0, 13], ["The flop", "Three shared cards at once, then a second round of betting. You have a pair of queens and bet 6. Your opponent calls, so 6 more go in.", 3, 25], ["The turn", "A fourth shared card, then a third round of betting. You bet 12 and get called.", 4, 49], ["The river", "The fifth and last shared card, then the final round of betting. The ace gives you two pair. Both of you **check**, which means that nobody puts more chips in.", 5, 49], ["Showdown", "Players still in turn their cards over. The best five-card hand takes the whole pot.", 5, 49]];
   let i = 0, shown = 0;
   el.innerHTML = `<div class="stepper"><div class="stack"><div data-z="felt"></div><div class="step-text" aria-live="polite"><h3></h3><p></p></div><div class="st-actions"><button type="button" class="st-btn glass small" data-go="b">Back</button><button type="button" class="st-btn primary small" data-go="n"></button></div></div><ol class="st-feed steps-list"></ol></div>`;
   const draw = () => {
@@ -90,7 +90,7 @@ def("seats", "A six-seat table", "Tap a seat", el => {
 });
 
 /* ---------- opening chart ---------- */
-def("range-chart", "Opening chart", "Everyone folds to you. Tap a hand", (el, p) => {
+def("range-chart", "Opening chart", "Everybody before you has folded. Tap a hand", (el, p) => {
   let pos = p.pos || "UTG", sel = p.hand || "AKs"; const R = P.R13;
   el.innerHTML = chips("Seat", ["UTG", "HJ", "CO", "BTN", "SB"].map(x => [x, x]), pos) + `<div class="chartwrap"><div class="chart" role="group" aria-label="Starting hands"></div><div class="chartside"><div class="legend"><span><i class="k1"></i>Raise</span><span><i class="k0"></i>Fold</span><span class="share"></span></div><div class="feedback" aria-live="polite"></div></div></div>`;
   let h = ""; for (let i = 0; i < 13; i++) for (let j = 0; j < 13; j++) { const c = i === j ? R[i] + R[j] : i < j ? R[i] + R[j] + "s" : R[j] + R[i] + "o"; h += `<button type="button" data-h="${c}">${c}</button>`; }
@@ -100,7 +100,7 @@ def("range-chart", "Opening chart", "Everyone folds to you. Tap a hand", (el, p)
     $$(".chart button", el).forEach(b => { b.className = P.RFI[pos].has(b.dataset.h) ? "k1" : ""; b.setAttribute("aria-pressed", String(b.dataset.h === sel)); });
     $(".share", el).textContent = `${P.POSNAME[pos]}: ${Math.round(P.rangePercent(P.RFI[pos]))}% of hands`;
     const seats = P.seatsFor(sel), yes = P.RFI[pos].has(sel);
-    $(".feedback", el).innerHTML = `<span class="st-pill ${yes ? "good" : ""}">${yes ? "Raise" : "Fold"} from ${pos}</span><p><b>${sel}: ${esc(P.codeWords(sel))}.</b> ${seats.length === 5 ? "Good enough to open from every seat." : seats.length ? `Opened from ${P.seatList(seats, "and")}.` : "Not opened from any seat when everyone folds to you."}</p>`;
+    $(".feedback", el).innerHTML = `<span class="st-pill ${yes ? "good" : ""}">${yes ? "Raise" : "Fold"} from ${pos}</span><p><b>${sel}: ${esc(P.codeWords(sel))}.</b> ${seats.length === 5 ? "Good enough to open from every seat." : seats.length ? `Opened from ${P.seatList(seats, "and")}.` : "Not opened from any seat."}</p>`;
   };
   $$(".chart button", el).forEach(b => b.onclick = () => { sel = b.dataset.h; draw(); const yes = P.RFI[pos].has(sel); window.UI.beside($(".feedback", el), b, `${sel}: ${yes ? "raise" : "fold"} from ${pos}`, window.Drills.openWhy(sel, pos)); }); $$(".st-chips button", el).forEach(b => b.onclick = () => { pos = b.dataset.v; draw(); }); draw();
 });

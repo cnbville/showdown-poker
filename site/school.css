@@ -211,6 +211,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .terms{margin:0;display:grid;gap:14px}
 .terms div{display:grid;grid-template-columns:minmax(110px, 180px) minmax(0,1fr);gap:4px 18px;padding-bottom:14px;border-bottom:1px solid var(--hair)}
 .terms dt{font-weight:800}.terms dd{margin:0;color:var(--fg2)}
+.terms dd a,.meaning a{display:block;width:fit-content;margin-top:4px;font-size:13.5px;font-weight:600;color:var(--fg2);text-decoration:underline;text-decoration-color:color-mix(in oklab, var(--fg) 40%, transparent);text-underline-offset:3px}.terms dd a:hover,.meaning a:hover{text-decoration-color:currentColor}
 @media (max-width:520px){.terms div{grid-template-columns:1fr}}
 .st-table td,.st-table th{white-space:normal;text-align:left;vertical-align:top}
 .st-table th{font-size:13px;letter-spacing:0;text-transform:none}

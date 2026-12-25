@@ -39,35 +39,34 @@ function block(b, i) {
 }
 // Words that the glossary knows open their meaning when tapped: bold ones always, others the first time a lesson uses them.
 // Words with an everyday meaning ("your turn", "set a limit") only count when they are bold.
-const EVERYDAY = new Set("aggressive balanced banker baseline bet blank blind board call check chips commit cowboys deal dealer deck dominated draw dry entry exploit favorite fold hand initiative isolate ladies level loose nut open out passive position pot push raise rank set stack steal street suit tell tight turn wet".split(" ")), MOST = 7;
+const EVERYDAY = new Set("aggressive balanced banker baseline bet blank board call check chips commit cowboys deal dealer deck dominated draw dry entry exploit favorite fold hand initiative isolate ladies level loose nut open out passive position push raise rank set stack steal street suit tell tight turn wet".split(" "));
 let known = null, finder = null;
 function glossary() {
   if (known) return known; known = new Map();
-  (window.School.glossary || []).forEach(g => { const t = g.term.toLowerCase(); [t, t.replace(/\s*\(.*?\)/, ""), ...(t.match(/\((.+?)\)/) || []).slice(1)].forEach(k => { if (k && !known.has(k)) known.set(k, g); }); });
+  (window.School.glossary || []).forEach(g => { const t = g.term.toLowerCase(); [t, t.replace(/\s*\(.*?\)/, ""), ...(t.match(/\((.+?)\)/) || []).slice(1), ...(g.also || [])].forEach(k => { if (k && !known.has(k)) known.set(k, g); }); });
   return known;
 }
 const lookUp = s => { const G = glossary(); s = s.toLowerCase().trim().replace(/[.,:;!?]+$/, ""); return [s, s.replace(/s$/, ""), s.replace(/es$/, ""), s.replace(/ies$/, "y")].map(k => G.get(k)).find(Boolean); };
 function link(text, g, soft) {
-  const x = document.createElement("button"); x.type = "button"; x.className = soft ? "gl soft" : "gl"; x.textContent = text; x.onclick = () => window.UI.meaning(x, g); return x;
+  const x = document.createElement("button"); x.type = "button"; x.className = soft ? "gl soft" : "gl"; x.textContent = text;
+  x.onclick = () => { window.UI.meaning(x, g); if (x.closest("#w-band")) window.Watch.hold(); }; return x; // a hand that is being told waits meanwhile
 }
-// links the first use of each known word in these passages; "seen" holds the words that need no link any more
+// links the first use of each known word in these passages; "seen" holds the words that need no link any more. In "100bb" the unit is a word of its own
 function softLinks(parts, seen, left, skip) {
-  if (!finder) finder = new RegExp("(^|[^\\w-])(" + [...glossary().keys()].filter(k => !EVERYDAY.has(k)).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(e?s)?(?![\\w-])", "i");
+  if (!finder) finder = new RegExp("(^|[^\\w-]|\\d(?=bb))(" + [...glossary().keys()].filter(k => !EVERYDAY.has(k)).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(e?s)?(?![\\w-])", "i");
   for (const part of parts) {
-    const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) if (!walk.currentNode.parentElement.closest("button")) nodes.push(walk.currentNode);
+    const walk = document.createTreeWalker(part, NodeFilter.SHOW_TEXT), nodes = []; while (walk.nextNode()) if (!walk.currentNode.parentElement.closest("button, a, label, summary, select, textarea")) nodes.push(walk.currentNode);
     for (let node of nodes) for (let from = 0; left && node;) {
       const m = finder.exec(node.data.slice(from)); if (!m) break;
-      const at = from + m.index + m[1].length, text = m[2] + (m[3] || ""), g = lookUp(text), short = g && /^[A-Z]{2,4}$/.test(g.term);
+      const at = from + m.index + m[1].length, text = m[2] + (m[3] || ""), g = lookUp(text), short = g && /^[A-Z]{2,4}$/.test(g.term) && !/\d/.test(m[1]);
       from = at + text.length;
       if (!g || seen.has(g) || (short && !text.startsWith(g.term)) || skip(g)) continue;
       seen.add(g); left--; const rest = node.splitText(at); node = rest.splitText(text.length); rest.replaceWith(link(text, g, true)); from = 0;
     }
   }
 }
-// "a buy-in range" in a first course is not the poker word; later courses take seats and blinds as known
-const skipFor = basics => g => basics ? g.term === "Range" : g.tag === "basics" || g.tag === "hands";
-// the same in questions and answers, for words a student may not have met yet
-const words = el => softLinks($$(".feedback p, .story", el), new Set(), 3, skipFor(!Object.keys(window.Store.s.certs).length));
+// seats, blinds and the ten hands need no link any more once their lesson is done
+const learned = g => (g.tag === "basics" || g.tag === "hands") && (!g.lesson || window.Page.knows(g.lesson));
 function linkWords(root, blocks, basics) {
   // no links for words that this very lesson explains
   const seen = new Set(blocks.filter(b => b.t === "terms").flatMap(b => b.items.map(x => lookUp(x.term))).filter(Boolean)); if (blocks.some(b => b.id === "ten-hands")) window.School.glossary.forEach(g => { if (g.tag === "hands") seen.add(g); });
@@ -75,8 +74,19 @@ function linkWords(root, blocks, basics) {
     if (b.closest(".mount, .show")) return; const g = lookUp(b.textContent); if (!g || seen.has(g)) return; seen.add(g);
     b.replaceWith(link(b.textContent, g));
   });
-  softLinks($$(".lead, p.body, ul.body li, .numbered p, .callout p, figure > .note", root).filter(x => !x.closest(".mount, .show")), seen, MOST, skipFor(basics));
+  // "a buy-in range" in a first course is not the poker word
+  softLinks($$(".lead, p.body, ul.body li, .numbered p, .callout p, figure > .note", root).filter(x => !x.closest(".mount, .show")), seen, basics ? 9 : 7, basics ? g => g.term === "Range" : learned);
 }
+// The same for everything that a page says to explain something: answers, the coach, stories, captions. Pages write those at any time, so this
+// follows the page. Somebody who is still in the first course gets more words, and those of that course as well
+const SAYS = ".feedback p, .verdict p, .story, .seatline, .drill > .q, .widget .note, .w-cap, .st-now-who p, .st-verdict span, .log b, .explain", said = new WeakMap(), page = $("#view");
+const isNew = () => !window.Page.C[0].lessons.every(l => window.Page.knows(l.id));
+function explain() {
+  const parts = $$(SAYS, page).filter(p => said.get(p) !== p.textContent); if (!parts.length || !window.Page) return; const fresh = isNew(), by = new Map();
+  parts.forEach(p => { said.set(p, p.textContent); const g = p.closest(".w-cap, .seatline, .feedback, .verdict, .log, section") || p; by.set(g, [...(by.get(g) || []), p]); });
+  by.forEach((list, g) => { const on = $$(".gl", g); softLinks(list, new Set(on.map(x => lookUp(x.textContent))), Math.max(0, (fresh ? 6 : 3) - on.length), fresh ? () => false : learned); });
+}
+new MutationObserver(explain).observe(page, { childList: true, subtree: true });
 function mountBlocks(root, blocks, basics) {
   linkWords(root, blocks, basics);
   $$(".mount", root).forEach(el => { const b = blocks[+el.dataset.b]; if (b.t === "widget") window.Widgets.mount(el, b.id, b); else if (b.t === "quiz") quiz(el, b); else spot(el, b); });
@@ -91,14 +101,14 @@ function quiz(el, q, opts) {
   $$("[data-i]", el).forEach(b => b.onclick = () => {
     const i = +b.dataset.i, ok = i === q.answer;
     $$("[data-i]", el).forEach(x => { x.disabled = true; x.classList.add(+x.dataset.i === q.answer ? "right" : x === b ? "wrong" : "rest"); });
-    $(".after", el).innerHTML = `<div class="feedback"><p><b>${ok ? "Right." : "Not quite."}</b> ${md(q.why)}</p></div>${opts.next ? `<div class="st-actions"><button type="button" class="st-btn primary" data-next>${opts.nextLabel || "Next"}</button></div>` : ""}`; words($(".after", el));
+    $(".after", el).innerHTML = `<div class="feedback"><p><b>${ok ? "Right." : "Not quite."}</b> ${md(q.why)}</p></div>${opts.next ? `<div class="st-actions"><button type="button" class="st-btn primary" data-next>${opts.nextLabel || "Next"}</button></div>` : ""}`;
     if (opts.done) opts.done(ok);
     if (opts.next) { const n = $("[data-next]", el); n.onclick = opts.next; n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); }
   });
 }
 
 /* ---------- a decision with graded answers ---------- */
-const SEATLINE = s => `You: ${P.POSNAME[s.pos]}${s.vs ? ` · Main opponent: ${P.POSNAME[s.vs]}` : ""} · ${num(s.stack)}bb deep · ${s.format === "cash" ? "Cash game" : "Tournament"}`;
+const SEATLINE = s => `You: ${P.POSNAME[s.pos]}${s.vs ? ` · Main opponent: ${P.POSNAME[s.vs]}` : ""} · Stacks of ${num(s.stack)}bb · ${s.format === "cash" ? "Cash game" : "Tournament"}`;
 const STREET = { preflop: "Before the flop", flop: "Flop", turn: "Turn", river: "River" };
 function spot(el, s, opts) {
   opts = opts || {};
@@ -107,12 +117,12 @@ function spot(el, s, opts) {
     <div class="spot-top"><h3>${md(s.title)}</h3><p class="seatline">${opts.head ? STREET[s.street] + " · " : ""}${SEATLINE(s)}</p></div>
     ${felt({ board: s.street === "preflop" ? null : s.board, slots: 5, hero: s.hero, pot: `Pot ${num(s.pot)}bb${s.toCall ? ` · ${num(s.toCall)}bb to call` : ""}` })}
     <p class="q story">${md(s.story)}</p>
-    <div class="opts">${s.options.map((o, i) => `<button type="button" class="st-btn glass" data-i="${i}">${md(o.label)}</button>`).join("")}</div><div class="after" aria-live="polite"></div>`; words(el); nameAnswers(el);
+    <div class="opts">${s.options.map((o, i) => `<button type="button" class="st-btn glass" data-i="${i}">${md(o.label)}</button>`).join("")}</div><div class="after" aria-live="polite"></div>`; nameAnswers(el);
   $$("[data-i]", el).forEach(b => b.onclick = () => {
     const i = +b.dataset.i, g = s.options[i].grade, order = s.options.map((o, k) => k).sort((x, y) => (y === i) - (x === i));
     $$("[data-i]", el).forEach(x => { x.disabled = true; const gg = s.options[+x.dataset.i].grade; x.classList.add(gg === "best" ? "right" : x === b ? (gg === "ok" ? "fine" : "wrong") : "rest"); });
     $(".after", el).innerHTML = `<div class="feedback verdicts">${order.map(k => `<div class="${k === i ? "yours" : ""}">${gradePill(s.options[k].grade)}<p><b>${md(s.options[k].label)}${k === i ? " (your choice)" : ""}.</b> ${md(s.options[k].why)}</p></div>`).join("")}</div>${opts.next ? `<div class="st-actions"><button type="button" class="st-btn primary" data-next>${opts.nextLabel || "Next"}</button></div>` : ""}`;
-    words($(".after", el)); window.Store.spot(s.id, g); if (g === "mistake") window.Store.missed("spot:" + s.id);
+    window.Store.spot(s.id, g); if (g === "mistake") window.Store.missed("spot:" + s.id);
     if (opts.done) opts.done(g);
     if (opts.next) { const n = $("[data-next]", el); n.onclick = opts.next; n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" }); }
   });
@@ -125,5 +135,5 @@ function check(el, lesson, onDone) {
   const show = () => quiz(el, Q[i], { head: `<h2>Lesson check <small>Question ${i + 1} of ${Q.length}</small></h2>${dots()}`, nextLabel: i + 1 < Q.length ? "Next question" : "See my result", done: ok => { marks.push(ok); if (ok) right++; else { missed.push(`Question ${i + 1}: ${Q[i].q}`); window.Store.missed(lesson.id + ":" + i); } const m = $(".marks", el); if (m) m.outerHTML = dots(); }, next: () => { i++; if (i < Q.length) { show(); const f = $("[data-i]", el); if (f) f.focus({ preventScroll: true }); } else onDone(Math.round(right / Q.length * 100), right, Q.length, missed); } });
   show();
 }
-window.Lesson = { block, mountBlocks, quiz, spot, check, words, STREET };
+window.Lesson = { block, mountBlocks, quiz, spot, check, isNew, STREET };
 })();

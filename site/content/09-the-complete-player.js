@@ -119,7 +119,7 @@
       "8s",
       "3c"
      ],
-     "story": "You raised to 2.5bb, the BB made it 10bb, you made it 22bb and the BB called. The flop pot was 44.5bb with 78bb behind. The BB checked, you bet 15bb and the BB moved all-in for 78bb.",
+     "story": "You raised to 2.5bb, the BB made it 10bb, you made it 22bb and the BB called. The flop pot was 44.5bb with 78bb left to bet. The BB checked, you bet 15bb and the BB moved all-in for 78bb.",
      "options": [
       {
        "label": "Call 63bb",
@@ -154,7 +154,7 @@
       "8s",
       "3c"
      ],
-     "story": "You raised to 2.5bb and only the BB called. The flop pot was 5.5bb with 97.5bb behind. The BB checked, you bet 4bb and the BB raised to 14bb.",
+     "story": "You raised to 2.5bb and only the BB called. The flop pot was 5.5bb with 97.5bb left to bet. The BB checked, you bet 4bb and the BB raised to 14bb.",
      "options": [
       {
        "label": "All-in for 97.5bb",
@@ -351,7 +351,7 @@
       }
      ],
      "winner": "Friend",
-     "caption": "Both have a flush. With 100bb behind, this is a bad night for a small flush. With 250bb it can cost 2.5 times as much. Reverse implied odds grow with the stacks, so prefer draws to the best flush and slow down with the small ones."
+     "caption": "Both have a flush. With 100bb left to bet, this is a bad night for a small flush. With 250bb it can cost 2.5 times as much. Reverse implied odds grow with the stacks, so prefer draws to the best flush and slow down with the small ones."
     },
     {
      "t": "list",

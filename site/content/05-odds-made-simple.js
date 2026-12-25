@@ -560,7 +560,7 @@
       "Both cards, so 9 × 4 = 36%"
      ],
      "answer": 0,
-     "why": "The call pays for the turn only. On the turn your opponent can bet again and ask a new price for the river. With 90bb behind this draw can still be a call, because you can win more chips when you hit. The lesson Implied odds covers that."
+     "why": "The call pays for the turn only. On the turn your opponent can bet again and ask a new price for the river. With 90bb left this draw can still be a call, because you can win more chips when you hit. The lesson Implied odds covers that."
     },
     {
      "t": "callout",
@@ -824,7 +824,7 @@
     {
      "t": "list",
      "items": [
-      "**Can they pay?** Look at the smaller stack. With 2bb left behind, nobody can pay you 4.5bb.",
+      "**Can they pay?** Look at the smaller stack. With only 2bb left, nobody can pay you 4.5bb.",
       "**Will they pay?** A friend who hates folding a pair is worth more than a careful one.",
       "**Is it hidden?** A third heart scares people. A straight made with both of your own cards is much harder to see."
      ]
@@ -891,7 +891,7 @@
       {
        "label": "Fold",
        "grade": "ok",
-       "why": "Folding costs nothing and is fine at a tight table. With 100bb stacks and the best seat you are giving up a small profit."
+       "why": "Folding costs nothing and is fine when the others seldom pay a big bet. With 100bb stacks and the best seat you are giving up a small profit."
       },
       {
        "label": "Call 2.5bb",
@@ -1372,7 +1372,7 @@
     {
      "label": "Fold",
      "grade": "best",
-     "why": "You need 5.5 / 16.5 = 33%. Even times 4 gives you only 16%, and with plenty of chips behind you may have to pay again on the turn."
+     "why": "You need 5.5 / 16.5 = 33%. Even times 4 gives you only 16%, and with plenty of chips left you may have to pay again on the turn."
     }
    ],
    "lesson": "odds-two-and-four"
@@ -1510,7 +1510,7 @@
     "Kd",
     "2c"
    ],
-   "story": "You raised to 2.5bb and the BB called. You both checked the flop. On the turn the BB bets 3bb into 5.5bb. You both had 97.5bb behind before this bet, and this friend almost never folds a pair.",
+   "story": "You raised to 2.5bb and the BB called. You both checked the flop. On the turn the BB bets 3bb into 5.5bb. You both had 97.5bb left before this bet, and this friend almost never folds a pair.",
    "options": [
     {
      "label": "Fold",

@@ -10,7 +10,7 @@ function page() {
   view.innerHTML = room(`<div class="crumbs">${back("train", "Drills")}</div><header class="page-head slim"><h1>60-second sprint</h1><p>The five opening charts against the clock.</p></header><div id="sp-box"></div>`, "page-room narrow"); box = $("#sp-box"); intro();
 }
 function intro(why) {
-  const s = St.s.sprint; box.innerHTML = `<section class="st-glass st-panel round"><h2>How it works${s.best ? ` <small>Your best: ${s.best}</small>` : ""}</h2>${why ? `<p class="q">${why}</p>` : ""}<ul class="goals big"><li>Everybody has folded to you. Look at your seat and your two cards: raise or fold?</li><li>A right answer brings the next hand at once. A mistake costs ${FINE} seconds.</li><li>The seat changes every time. A hand that is a raise on the button can be a fold two seats earlier.</li></ul><p class="note">Six players, 100 big blinds, the charts of the lessons.<span class="keys"> Keys: R raise, F fold.</span></p><div class="st-actions"><button type="button" class="st-btn primary" id="sp-go">Start</button><a class="st-btn glass" href="#library-charts">Look at the charts first</a></div></section>`;
+  const s = St.s.sprint; box.innerHTML = `<section class="st-glass st-panel round"><h2>How it works${s.best ? ` <small>Your best: ${s.best}</small>` : ""}</h2>${why ? `<p class="q">${why}</p>` : ""}<ul class="goals big"><li>Everybody before you has folded. Look at your seat and your two cards: raise or fold?</li><li>A right answer brings the next hand at once. A mistake costs ${FINE} seconds.</li><li>The seat changes every time. A hand that is a raise on the button can be a fold two seats earlier.</li></ul><p class="note explain">Six players, stacks of 100 big blinds, and the opening charts of course 3.<span class="keys"> Keys: R raise, F fold.</span></p>${pg().before("pre-opening-raise")}<div class="st-actions"><button type="button" class="st-btn primary" id="sp-go">Start</button><a class="st-btn glass" href="#library-charts">Look at the charts first</a></div></section>`;
   const b = $("#sp-go"); b.onclick = begin; if (why) b.focus({ preventScroll: true });
 }
 function begin() {
@@ -42,7 +42,7 @@ function finish() {
 }
 document.addEventListener("keydown", e => { if (!G || !e.key || e.repeat || e.metaKey || e.ctrlKey || e.altKey || $("dialog[open]")) return; const x = ACTS.find(y => y[2].toLowerCase() === e.key.toLowerCase()); if (x && box.isConnected) { e.preventDefault(); answer(x[0]); } });
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && box.isConnected) { G = null; intro("The sprint stopped because the page was out of sight."); } });
-const card = () => { const s = St.s.sprint; return `<a class="courserow wide" href="#sprint"><span class="cr-text"><b>60-second sprint</b><small>${s.best ? `Your best is ${plural(s.best, "right answer")}. Beat it.` : "Raise or fold: how many hands can you get right in one minute?"}</small></span><span class="st-btn glass">Go</span></a>`; };
+const card = () => { const s = St.s.sprint; return `<a class="courserow wide" href="#sprint"><span class="cr-text"><b>60-second sprint</b><small>${s.best ? `Your best is ${plural(s.best, "right answer")}. Beat it.` : `Raise or fold: how many hands can you get right in one minute?${pg().knows("pre-opening-raise") ? "" : " Best after course 3."}`}</small></span><span class="st-btn glass">Go</span></a>`; };
 pages.push({ re: /^sprint$/, tab: "play", run: page });
 window.Sprint = { card };
 })();

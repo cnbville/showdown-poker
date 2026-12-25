@@ -23,7 +23,7 @@ const strip = pos => `<div class="seatstrip">${["UTG", "HJ", "CO", "BTN", "SB", 
 // raise or fold as a question. key: the hand counts for your charts
 function openQ(pos, h, key) {
   const code = P.codeOf(h), yes = P.RFI[pos].has(code);
-  return { q: `You are ${P.AT[pos]}${pos === "UTG" ? ", first to act" : " and everyone has folded to you"}. Raise or fold?`, art: `${strip(pos)}${felt({ hero: h, fresh: true, made: `<b>${esc(capital(P.codeWords(code)))}</b>` })}`, options: ["Raise", "Fold"], answer: yes ? 0 : 1, why: openWhy(code, pos), cell: key || "", after: key ? () => `<p class="note">${["", "This hand comes back soon.", "Right once more in a row, and it is solid in your charts.", "This hand is solid in your charts now."][window.MyCharts.level(key)]}</p>` : "" };
+  return { q: `You are ${P.AT[pos]}${pos === "UTG" ? ", first to act" : " and everybody before you has folded"}. Raise or fold?`, art: `${strip(pos)}${felt({ hero: h, fresh: true, made: `<b>${esc(capital(P.codeWords(code)))}</b>` })}`, options: ["Raise", "Fold"], answer: yes ? 0 : 1, why: openWhy(code, pos), cell: key || "", after: key ? () => `<p class="note">${["", "This hand comes back soon.", "Right once more in a row, and it is solid in your charts.", "This hand is solid in your charts now."][window.MyCharts.level(key)]}</p>` : "" };
 }
 
 /* ---------- question makers: each returns {q, art, options, answer, why, artAfter} ---------- */
@@ -110,7 +110,7 @@ function ask(el, id, q, o) {
   $$("[data-i]", el).forEach(b => b.onclick = () => {
     const i = +b.dataset.i, ok = i === q.answer; $$("[data-i]", el).forEach(x => { x.disabled = true; x.classList.add(+x.dataset.i === q.answer ? "right" : x === b ? "wrong" : "rest"); });
     if (q.artAfter) $(".art", el).innerHTML = q.artAfter; if (!o.replay) { if (q.cell) window.Store.square(q.cell, ok); window.Store.answer(id, ok); } o.done(ok);
-    $(".after", el).innerHTML = `<div class="feedback"><p><b>${ok ? "Right." : "Not this time."}</b> ${md(q.why)}</p>${typeof q.after === "function" ? q.after(ok) : q.after || ""}</div><div class="st-actions"><button type="button" class="st-btn primary" data-next>${o.nextLabel}</button></div>`; window.Lesson.words($(".after", el));
+    $(".after", el).innerHTML = `<div class="feedback"><p><b>${ok ? "Right." : "Not this time."}</b> ${md(q.why)}</p>${typeof q.after === "function" ? q.after(ok) : q.after || ""}</div><div class="st-actions"><button type="button" class="st-btn primary" data-next>${o.nextLabel}</button></div>`;
     const n = $("[data-next]", el); n.onclick = o.next; n.focus({ preventScroll: true }); n.scrollIntoView({ block: "nearest" });
   });
 }
@@ -189,11 +189,15 @@ function placement(root, courses, finish) {
   };
   course(); root.scrollIntoView({ block: "start" });
 }
-// the same five questions for everyone on a given date
+// Today's five asks only about what somebody has learned: behind() is the number of courses in a row that they know.
+// On a given date everybody at the same point gets the same questions. The first course has no decisions yet, only hands
+const MIX = [["ranks", "name", "winner", "ranks", "name"], ["winner", "name", "ranks"], ["winner", "name", "ranks"], ["preflop", "winner", "name"], ["preflop", "winner", "nuts", "texture"], ["preflop", "outs", "odds", "winner", "nuts"]];
+const behind = () => { const { C, knows } = window.Page, k = C.findIndex(c => !c.lessons.every(l => knows(l.id))); return k < 0 ? C.length : k; };
+const mix = n => !n && !window.Page.knows("start-kickers") ? Array(5).fill("ranks") : MIX[Math.min(n, 5)];
 function daily(root) {
-  const key = window.Store.dayKey(), r = P.seeded(Number(key.replace(/-/g, "")) * 7 + 3), early = window.School.courses.slice(0, 6).map(c => c.id), two = shuffled(spots().filter(s => s.difficulty < 3 && early.includes(s.course)), r).slice(0, 2), kinds = shuffled(["preflop", "outs", "odds", "winner", "nuts"], r).slice(0, 3), replay = window.Store.s.daily[key] != null;
+  const key = window.Store.dayKey(), r = P.seeded(Number(key.replace(/-/g, "")) * 7 + 3), n = behind(), early = window.School.courses.slice(0, Math.min(n, 6)).map(c => c.id), two = n ? shuffled(spots().filter(s => s.difficulty < 3 && early.includes(s.course)), r).slice(0, 2) : [], kinds = n ? shuffled(mix(n), r).slice(0, 3) : mix(0), replay = window.Store.s.daily[key] != null;
   // build every question up front so the order of answers cannot change them
-  const gen = kinds.map(k => [k, make[k](r)]), q = k => (el, o) => ask(el, gen[k][0], gen[k][1], { ...o, replay }), d = k => two[k] ? [(el, o) => spotItem(two[k])(el, { ...o, replay })] : [], items = [q(0), ...d(0), q(1), ...d(1), q(2)];
+  const gen = kinds.map(k => [k, make[k](r)]), q = k => (el, o) => ask(el, gen[k][0], gen[k][1], { ...o, replay }), d = k => two[k] ? [(el, o) => spotItem(two[k])(el, { ...o, replay })] : [], items = n ? [q(0), ...d(0), q(1), ...d(1), q(2)] : gen.map((g, k) => q(k));
   round(root, "Today's five", items, m => { const t = total(m), counts = window.Store.daily(key, t); result(root, { kicker: "Today's five", score: num(t), sub: `out of ${m.length}`, line: counts ? `${praise(t / m.length)} Your first score of the day counts. New questions tomorrow.` : `Your score for today stays at **${num(window.Store.s.daily[key])}**. New questions tomorrow.`, actions: [["More drills", () => { location.hash = "train"; }], ["Home", () => { location.hash = "home"; }]] }); }, replay ? null : { marks: window.Store.begun(key), mark: p => window.Store.mark(key, p) });
 }
 window.Drills = { LIST, make, run, daily, exam, placement, result, spots, spotById, openWhy, handFor, strip };

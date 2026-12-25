@@ -2,10 +2,9 @@
    The hand is kept as a list of entries (a move, shared cards, the cards that were shown), so every step can be taken back. */
 (function () {
 "use strict";
-const { $, $$, esc, icon, card, say, toast, plural } = window.UI, P = window.Poker, Tb = window.Table, T = window.Tables, B = window.Bots, Co = window.Coach, O = window.Oval;
+const { $, $$, esc, md, icon, card, say, toast, plural } = window.UI, P = window.Poker, Tb = window.Table, T = window.Tables, B = window.Bots, Co = window.Coach, O = window.Oval;
 const pages = window.PAGES = window.PAGES || [], pg = () => window.Page, KEY = "showdown-check", CODE = { fold: "f", check: "k", call: "c", bet: "b", raise: "r" }, WORD = { f: "fold", k: "check", c: "call", b: "raise", r: "raise" };
 T.GAMES.own = { title: "Your own game", sub: "Put in a hand from a real evening, and the coach grades every move", color: "#0e6b45", color2: "#1f3a5f", art: ["Ad", "Qs"] };
-const SEAT = { UTG: "Under the gun: the first to act before the flop.", HJ: "The hijack: two seats before the button.", CO: "The cutoff: the seat before the button.", BTN: "The dealer button: last to act on every street after the flop.", SB: "The small blind: the seat after the button.", BB: "The big blind: the last to act before the flop." };
 const NEXT = ["", "Which three cards came on the flop?", "Which card came on the turn?", "Which card came on the river?"];
 
 /* ---------- what is known so far ---------- */
@@ -91,7 +90,7 @@ const deckOf = (gone, on) => `<div class="deck" role="group" aria-labelledby="hc
 const empty = (list, n) => Array.from({ length: n }, (_, i) => card(list[i] || null)).join("");
 
 function askTable(el) {
-  el.innerHTML = panel("Who was at the table?", `${chipRow("Players dealt in", "n", [2, 3, 4, 5, 6].map(x => [x, x, `${x} players`]), S.n)}${chipRow("Your seat", "me", [...Tb.POS[S.n].slice(3), ...Tb.POS[S.n].slice(0, 3)].map(x => [x, x]), S.me)}<p class="note" id="hc-seat">${SEAT[S.me]}</p>
+  el.innerHTML = panel("Who was at the table?", `${chipRow("Players dealt in", "n", [2, 3, 4, 5, 6].map(x => [x, x, `${x} players`]), S.n)}${chipRow("Your seat", "me", [...Tb.POS[S.n].slice(3), ...Tb.POS[S.n].slice(0, 3)].map(x => [x, x]), S.me)}<p class="note" id="hc-seat">${md(O.seat(S.me, S.n))}</p>
     <div class="fields">${number("hc-sb", "Small blind", S.sb, 0)}${number("hc-bb", "Big blind", S.bb, 1)}${number("hc-own", "Your chips", S.own, 1)}${number("hc-all", "Chips of the others", S.all, 1)}</div>
     <p class="note">More than six players? Leave out the ones who folded before you. Playing for cents? Write every amount in cents.</p><div class="st-actions"><button type="button" class="st-btn primary" id="hc-go">Next: your two cards</button>${window.Ask.state === "off" ? "" : `<button type="button" class="st-btn glass" id="hc-tell">${icon("chat")}Tell it to Claude instead</button>`}</div>`); const words = $("#hc-tell", el); if (words) words.onclick = tell;
   const again = sel => { save(); draw(false); const x = $(sel, el); if (x) x.focus({ preventScroll: true }); };
@@ -99,7 +98,7 @@ function askTable(el) {
   $$("[data-me]", el).forEach(b => b.onclick = () => { S.me = b.dataset.me; S.e = []; S.cards = []; again(`[data-me="${S.me}"]`); });
   // the amounts are taken over when you leave a field, and all of them again at "Next"
   const take = () => { const v = id => Math.round(+$("#hc-" + id, el).value), bb = v("bb"), sb = v("sb"); S.bb = whole(bb, 1, 1e6) ? bb : 2; S.sb = whole(sb, 0, S.bb) ? sb : Math.floor(S.bb / 2); for (const k of ["own", "all"]) if (whole(v(k), 1, 1e7)) S[k] = v(k); ["sb", "bb", "own", "all"].forEach(k => { $("#hc-" + k, el).value = S[k]; }); save(); };
-  $$("input", el).forEach(i => { i.onchange = () => { take(); picture(); }; i.onkeydown = e => { if (e.key === "Enter") $("#hc-go", el).click(); }; });
+  $$("input", el).forEach(i => { i.onchange = () => { take(); window.UI.calm("check", picture); }; i.onkeydown = e => { if (e.key === "Enter") $("#hc-go", el).click(); }; });
   $("#hc-go", el).onclick = () => { take(); S.at = "cards"; done("Which two cards did you have?"); };
 }
 // a number of cards from the deck; the last one goes on by itself
@@ -156,7 +155,7 @@ function inView() { const el = $("#hc-dock", root), r = el.getBoundingClientRect
 // the names, chips and styles of the others: only for those who want it more exact
 function others() {
   const el = $("#hc-who", root), L = seats().filter(i => i !== my()).sort((a, b) => far(a) - far(b));
-  el.innerHTML = L.map(i => { const k = far(i), p = who(i), id = "hc-p" + k; return `<div class="hc-p" role="group" aria-label="${esc(nameOf(i))}"><span class="st-pill">${Tb.POS[S.n][i]}</span><input type="text" maxlength="14" data-p="${k}" data-f="name" value="${esc(p.name || "")}" placeholder="Player ${k}" aria-label="Name" autocomplete="off"><input type="number" inputmode="numeric" min="1" max="9999999" data-p="${k}" data-f="chips" value="${p.chips || ""}" placeholder="${S.all}" aria-label="Chips"><select data-p="${k}" data-f="style" aria-label="Playing style" id="${id}"><option value="">Style unknown</option>${B.KINDS.map(x => `<option value="${x}" ${p.style === x ? "selected" : ""}>${B.STYLES[x].name}</option>`).join("")}</select></div>`; }).join("");
+  el.innerHTML = L.map(i => { const k = far(i), p = who(i), id = "hc-p" + k; return `<div class="hc-p" role="group" aria-label="${esc(nameOf(i))}"><span class="st-pill">${Tb.POS[S.n][i]}</span><input type="text" maxlength="14" data-p="${k}" data-f="name" value="${esc(p.name || "")}" placeholder="Player ${k}" aria-label="Name" autocomplete="off"><input type="number" inputmode="numeric" min="1" max="9999999" data-p="${k}" data-f="chips" value="${p.chips || ""}" placeholder="${S.all}" aria-label="Chips"><select data-p="${k}" data-f="style" aria-label="Playing style" id="${id}"><option value="">Style unknown</option>${B.KINDS.map(x => `<option value="${x}" ${p.style === x ? "selected" : ""}>${O.style(x)}</option>`).join("")}</select></div>`; }).join("");
   $$("[data-p]", el).forEach(x => x.onchange = () => { const k = +x.dataset.p, f = x.dataset.f, p = { ...(S.p[k] || {}) }, v = f === "chips" ? Math.round(+x.value) : x.value.trim(); if (!v || f === "chips" && !whole(v, 1, 1e7)) { delete p[f]; if (f === "chips") x.value = ""; } else p[f] = v; while (S.p.length <= k) S.p.push(null); S.p[k] = p; if (f === "chips") mend(); hint = false; save(); const here = $("#hc-dock", root); window.UI.calm("check", () => { if (!here.isConnected) return; const a = document.activeElement, id = $("#hc-dock", root).contains(a) ? a.id : ""; draw(false); const x = id && $("#" + id, root); if (x) x.focus({ preventScroll: true }); }); });
 }
 function page() {
