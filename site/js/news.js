@@ -1,8 +1,9 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.6";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.7";
 const NEW = [
+  ["lesson-start-ten-hands", "The ten hands", "The new first lesson. The button Hand rankings opens the list next to every page and every table", "#1f4fbf", ["Kd", "Qd", "Jd"]],
   ["course-other-games", "Dealer's choice", "A new course: Omaha, short deck, five-card draw, stud and more", "#155e75", ["Ah", "Kh", "Qd"]],
   ["choice", "Rule cards", "Eleven games for your next evening. Pick one, or let the deck decide", "#7c2d12", ["As", "Kh"]],
   ["listen", "Listen to a lesson", "A voice reads it to you and waits at every question. The button is at the top of each lesson", "#1d4ed8", ["Js", "Jd"]],

@@ -6,7 +6,7 @@ fs.copyFileSync(path.join(root, "engine", "poker.js"), path.join(root, "site", "
 const files = [], terms = new Map();
 // real multiplication and minus signs in every text
 const signs = o => typeof o === "string" ? o.replace(/ x (?=\S)/g, " × ").replace(/ - (?=\S)/g, " − ").replace(/(^|[\s(*])-(?=\d)/g, "$1−") : Array.isArray(o) ? o.map(signs) : o && typeof o === "object" ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k === "id" ? v : signs(v)])) : o;
-const g = path.join(C, "_glossary.json"); if (fs.existsSync(g)) JSON.parse(fs.readFileSync(g)).terms.forEach(t => terms.set(t.term.toLowerCase(), { term: t.term, def: signs(t.def), tag: t.tag }));
+const g = path.join(C, "_glossary.json"); if (fs.existsSync(g)) JSON.parse(fs.readFileSync(g)).terms.forEach(t => terms.set(t.term.toLowerCase(), { term: t.term, def: signs(t.def), tag: t.tag, cards: t.cards }));
 const known = t => terms.has(t.toLowerCase()) || terms.has(t.toLowerCase().replace(/\s*\(.*?\)/, ""));
 order.forEach((id, i) => {
   const c = signs(JSON.parse(fs.readFileSync(path.join(C, id + ".json")))), name = `${String(i + 1).padStart(2, "0")}-${id}.js`;

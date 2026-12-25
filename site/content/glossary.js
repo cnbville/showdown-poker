@@ -226,6 +226,11 @@
   "tag": "strategy"
  },
  {
+  "term": "Community cards",
+  "def": "Another name for the shared cards in the middle of the table.",
+  "tag": "table talk"
+ },
+ {
   "term": "Continuation bet",
   "def": "A bet on the flop by the player who made the last raise before the flop. It continues the story that this player has a strong hand.",
   "tag": "strategy"
@@ -245,8 +250,18 @@
   "def": "Cards you need that cannot come any more, because you have already seen them."
  },
  {
+  "term": "Deal",
+  "def": "To hand out the cards. The person who does it is the dealer.",
+  "tag": "basics"
+ },
+ {
   "term": "Dealer's choice",
   "def": "A home game in which the person with the button picks the game."
+ },
+ {
+  "term": "Deck",
+  "def": "The 52 cards: 13 ranks in each of the four suits.",
+  "tag": "basics"
  },
  {
   "term": "Defend",
@@ -329,6 +344,18 @@
   "tag": "basics"
  },
  {
+  "term": "Flush",
+  "def": "Five cards of one suit, in any order. It beats a straight.",
+  "tag": "hands",
+  "cards": [
+   "Kd",
+   "Td",
+   "8d",
+   "5d",
+   "2d"
+  ]
+ },
+ {
   "term": "Flush draw",
   "def": "Four cards of the same suit with at least one card still to come. After the flop or turn, 9 unseen cards of that suit complete the flush.",
   "tag": "cards"
@@ -343,9 +370,38 @@
   "def": "The part of a bet's value that comes from opponents folding."
  },
  {
+  "term": "Four of a kind",
+  "def": "All four cards of one rank. It beats a full house.",
+  "tag": "hands",
+  "cards": [
+   "Qs",
+   "Qh",
+   "Qd",
+   "Qc",
+   "7d"
+  ]
+ },
+ {
+  "term": "Full house",
+  "def": "Three cards of one rank and two of another. It beats a flush.",
+  "tag": "hands",
+  "cards": [
+   "Js",
+   "Jh",
+   "Jd",
+   "4c",
+   "4h"
+  ]
+ },
+ {
   "term": "Gutshot",
   "def": "A straight draw that only one rank can complete, such as 5-6-8-9, which needs a 7. That gives 4 cards that help.",
   "tag": "cards"
+ },
+ {
+  "term": "Hand",
+  "def": "The best five cards somebody can use. One round of the game, from the deal until somebody takes the pot, is called a hand as well.",
+  "tag": "basics"
  },
  {
   "term": "Heads-up",
@@ -355,6 +411,18 @@
  {
   "term": "Hi-lo",
   "def": "A game in which the best hand and the best low hand share the pot."
+ },
+ {
+  "term": "High card",
+  "def": "None of the other nine hands: no pair, no straight, no flush. Only the highest cards count.",
+  "tag": "hands",
+  "cards": [
+   "Ah",
+   "Jd",
+   "8s",
+   "5c",
+   "3h"
+  ]
  },
  {
   "term": "Hijack",
@@ -523,6 +591,18 @@
   "tag": "cards"
  },
  {
+  "term": "Pair (one pair)",
+  "def": "Two cards of one rank, such as two kings. It beats a high card.",
+  "tag": "hands",
+  "cards": [
+   "Ts",
+   "Th",
+   "Ac",
+   "6d",
+   "3s"
+  ]
+ },
+ {
   "term": "Paired flop",
   "def": "A flop where 2 of the 3 shared cards have the same rank."
  },
@@ -584,6 +664,11 @@
   "def": "Moving all-in, usually before the flop with a short stack."
  },
  {
+  "term": "Quads",
+  "def": "Another name for four of a kind.",
+  "tag": "table talk"
+ },
+ {
   "term": "Quartered",
   "def": "To share one half with another player, so that only a quarter is yours."
  },
@@ -600,6 +685,11 @@
  {
   "term": "Range advantage",
   "def": "Your range, taken as a whole, is stronger on this board than your opponent's range."
+ },
+ {
+  "term": "Rank",
+  "def": "The number or letter on a card. From low to high: 2 to 10, jack, queen, king, ace.",
+  "tag": "basics"
  },
  {
   "term": "Razz",
@@ -619,6 +709,18 @@
   "term": "River",
   "def": "The fifth and last shared card, and the final betting that follows it.",
   "tag": "basics"
+ },
+ {
+  "term": "Royal flush",
+  "def": "10, jack, queen, king and ace, all in one suit. Nothing in poker beats it.",
+  "tag": "hands",
+  "cards": [
+   "Ah",
+   "Kh",
+   "Qh",
+   "Jh",
+   "Th"
+  ]
  },
  {
   "term": "Rundown",
@@ -723,6 +825,30 @@
   "tag": "table talk"
  },
  {
+  "term": "Straight",
+  "def": "Five ranks in a row, in any suits. It beats three of a kind. The ace may be the highest card or the lowest.",
+  "tag": "hands",
+  "cards": [
+   "9c",
+   "8d",
+   "7h",
+   "6s",
+   "5c"
+  ]
+ },
+ {
+  "term": "Straight flush",
+  "def": "Five ranks in a row, all in one suit. It beats four of a kind.",
+  "tag": "hands",
+  "cards": [
+   "9s",
+   "8s",
+   "7s",
+   "6s",
+   "5s"
+  ]
+ },
+ {
   "term": "Street",
   "def": "One stage of the hand with its own betting. The word is used most for the flop, the turn and the river.",
   "tag": "basics"
@@ -731,6 +857,11 @@
   "term": "String bet",
   "def": "Putting in chips in more than one motion without first saying the amount. It is not allowed, and usually only the first motion counts.",
   "tag": "table talk"
+ },
+ {
+  "term": "Suit",
+  "def": "Spades, hearts, diamonds or clubs. No suit is worth more than another.",
+  "tag": "basics"
  },
  {
   "term": "Suited",
@@ -751,6 +882,18 @@
   "term": "The nuts",
   "def": "The best hand anyone could have with the cards on the board.",
   "tag": "cards"
+ },
+ {
+  "term": "Three of a kind",
+  "def": "Three cards of one rank. It beats two pair.",
+  "tag": "hands",
+  "cards": [
+   "7s",
+   "7h",
+   "7c",
+   "Kd",
+   "2s"
+  ]
  },
  {
   "term": "Tight",
@@ -776,6 +919,18 @@
   "term": "Turn",
   "def": "The fourth shared card, and the betting that follows it.",
   "tag": "basics"
+ },
+ {
+  "term": "Two pair",
+  "def": "Two cards of one rank and two of another, such as two aces and two 8s. It beats one pair.",
+  "tag": "hands",
+  "cards": [
+   "As",
+   "Ad",
+   "8h",
+   "8c",
+   "Qs"
+  ]
  },
  {
   "term": "Under the gun",

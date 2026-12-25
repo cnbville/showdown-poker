@@ -47,7 +47,7 @@ Plain strings. Only `**bold**` is supported. No HTML, no markdown, no links, no 
 - `{"t":"list","items":["...","..."]}` 2 to 6 bullets.
 - `{"t":"steps","items":[{"title":"...","text":"..."}]}` 2 to 6 numbered steps. Only when the order is real.
 - `{"t":"callout","tone":"tip|warn|rule|example","title":"...","text":"..."}` tip = advice, warn = common mistake, rule = a rule to remember, example = a worked example in words.
-- `{"t":"cards","label":"optional","cards":["Ah","Kd"],"name":"optional","caption":"optional"}` shows 1 to 7 cards. `name` must be one of the hand categories and is checked against the cards (needs 5+ cards).
+- `{"t":"cards","label":"optional","cards":["Ah","Kd"],"name":"optional","caption":"optional"}` shows 1 to 13 cards. `name` must be one of the hand categories and is checked against the cards (needs 5+ cards).
 - `{"t":"hand","hero":["Ah","Qh"],"board":["Qs","7d","2h"],"caption":"..."}` your two cards and the board on the felt. The engine names the hand and highlights the five cards that play. With `"game":"omaha"` (four cards of your own) or `"game":"short"` it uses the rules of that game; the same goes for `showdown`.
 - `{"t":"showdown","board":[5 cards],"players":[{"name":"You","cards":["..",".."]},{"name":"...","cards":[...]}],"winner":"You","caption":"..."}` 2 or 3 players. `winner` is a player's name or "split". The engine works out each hand; the validator fails if `winner` is wrong.
 - `{"t":"formula","name":"Pot odds","expr":"call / (pot + call)","lines":["Pot is 12bb after the bet, you must call 4bb","4 / (12 + 4) = 25%"]}` a formula with a worked example.
@@ -80,6 +80,9 @@ A Quiz (in `check`) has the same fields as the quiz block, without `t`.
 ## Widgets (interactive tools the engine already has)
 | id | props | what the student does |
 | --- | --- | --- |
+| ten-hands | none | sees all ten hands with pictures, and other examples of each |
+| name-five | none | names six hands of five cards |
+| stronger | none | taps the stronger of two hands, six times |
 | best-five | hero, board (5), hint | finds the five cards that play, then reveals them |
 | rank-check | none | five quick "which hand is stronger" questions |
 | hand-flow | none | steps through one whole hand from blinds to showdown |

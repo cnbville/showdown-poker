@@ -21,6 +21,8 @@ const andList = a => a.length < 2 ? a.join("") : a.length === 2 ? a.join(" and "
 const glide = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 // a row of choices that does not fit starts at the chosen one
 const chosen = () => { const on = $('.st-chips [aria-current], .st-chips [aria-pressed="true"]', view), row = on && on.parentNode; if (row && row.scrollWidth > row.clientWidth) row.scrollLeft += on.getBoundingClientRect().left - row.getBoundingClientRect().left - 16; };
+// the lesson on the ten hands came later than the others. Nobody goes on without it who has not passed the lessons that build on it
+if (byId["start-ten-hands"] && !knows("start-ten-hands") && !St.passed("start-hand-rankings") && ["start-how-you-win", "start-hand-rankings"].includes(St.s.last)) St.visit("start-ten-hands");
 const SAVED = () => St.kept ? "Your progress is saved on this device." : "This browser does not keep your progress. Copy your progress code under You before you leave.";
 let retry = ""; // the exam to go back to after a review round
 const hours = m => m < 90 ? `${m} min` : `${num(Math.round(m / 30) / 2)} hours`, minutes = c => c.lessons.reduce((a, l) => a + l.minutes, 0);
@@ -48,7 +50,7 @@ function bindRails() { $$("[data-rail]", view).forEach(b => b.onclick = () => { 
 function home() {
   const s = nextStep(), l = s && s.l, c = s ? s.c : C[C.length - 1], total = LESSONS.length, d = LESSONS.filter(x => St.passed(x.id)).length, fresh = !d && !St.s.last && !Object.keys(St.s.certs).length, lv = St.level(), key = St.dayKey(), today = St.s.daily[key], ready = knows("start-first-hands") || today != null;
   const H = !s ? { pill: "School finished", meta: "Every exam passed", h: "You finished the school", line: "Keep sharp with today's five, your old mistakes and the tables.", go: ["#play", "Play a table"] }
-    : fresh ? { pill: "Start here", meta: `Course 1: ${c.title}`, h: "Learn poker, start to strong", line: `${C.length} courses and ${total} short lessons, from your first hand to advanced play. Learn it here, use it at the next game night.`, go: ["#lesson-" + l.id, "Start lesson 1"] }
+    : fresh ? { pill: "Start here", meta: `Course 1: ${c.title}`, h: "Learn poker, start to strong", line: "You do not need to know anything yet. Lesson 1 shows you the cards and the ten hands, with pictures.", go: ["#lesson-" + l.id, "Start lesson 1"] }
     : s.exam ? { pill: "Up next", meta: `Course ${c.n}: ${c.title}`, h: "Final exam", line: "Twelve questions from the whole course. Pass to earn your certificate.", go: ["#exam-" + c.id, "Take the exam"] }
     : { pill: "Up next", meta: `Course ${c.n}: ${c.title}`, h: l.title, line: l.summary, go: ["#lesson-" + l.id, `Lesson ${l.n} of ${c.lessons.length}`] };
   light(c.color, c.color2);
@@ -57,7 +59,7 @@ function home() {
       <div class="st-hero-meta"><span class="st-pill">${H.pill}</span><span>${esc(H.meta)}</span></div>
       <h1>${esc(H.h)}</h1>
       <p class="st-hero-line">${esc(H.line)}</p>
-      <div class="st-actions"><a class="st-btn primary" href="${H.go[0]}">${icon("play")}${esc(H.go[1])}</a>${fresh ? '<a class="st-btn glass" href="#placement">I already play</a>' : !ready ? (knows("start-hand-rankings") ? '<a class="st-btn glass" href="#drill-name">Name your hand</a>' : '<a class="st-btn glass" href="#courses">All courses</a>') : today == null ? '<a class="st-btn glass" href="#daily">Play today\'s five</a>' : '<a class="st-btn glass" href="#drill-table">Practice table</a>'}</div>
+      <div class="st-actions"><a class="st-btn primary" href="${H.go[0]}">${icon("play")}${esc(H.go[1])}</a>${fresh ? '<a class="st-btn glass" href="#placement">I already play</a>' : !ready ? (knows("start-how-you-win") ? '<a class="st-btn glass" href="#drill-name">Name your hand</a>' : knows("start-ten-hands") ? '<a class="st-btn glass" href="#drill-ranks">Practice the ten hands</a>' : '<a class="st-btn glass" href="#courses">All courses</a>') : today == null ? '<a class="st-btn glass" href="#daily">Play today\'s five</a>' : '<a class="st-btn glass" href="#drill-table">Practice table</a>'}</div>
     </div></div></section>
   <div class="st-wrap"><div class="inner stack loose">
     <section class="strip">
@@ -67,7 +69,7 @@ function home() {
     </section>
     <section id="home-plan" class="stack"></section>
     ${shelf("Courses", `${d} of ${total} lessons done`, C.map(poster).join(""), "rail-courses")}
-    ${window.News.shelf()}
+    ${fresh ? "" : window.News.shelf()}
     ${shelf("Drills", "", drills().map(drillCard).join(""), "rail-drills")}
     <section id="home-live" class="stack"></section>
     <section id="board"></section>
@@ -116,7 +118,7 @@ function course(id) {
 /* ---------- a lesson ---------- */
 // the page where you use a lesson at once. For a drill the list of drills says which lesson it belongs to
 const USE = {
-  "start-first-hands": "drill-table", "post-board-texture": "drill-texture", "adv-blockers": "drill-nuts",
+  "start-hand-rankings": "drill-ranks", "start-first-hands": "drill-table", "post-board-texture": "drill-texture", "adv-blockers": "drill-nuts",
   "read-player-types": "table-mixed", "read-loose-tables": "table-home", "adv-defending": "table-tough", "tour-push-or-fold": "table-sng",
   "pre-early-seats": ["my-charts", "Practice it", "Your charts", "Box by box, until you know which hands open from which seat.", ["Ah", "Jh"]],
   "home-bankroll": ["nights", "For your own evenings", "Game nights", "Note what you put in and what you took home, and see how it adds up.", ["Td", "Tc"]],
@@ -201,13 +203,12 @@ function drill(id, courseId) {
 function daily() { light("#a71930", "#1f4fbf"); view.innerHTML = room(`<div class="crumbs">${back("home", "Home")}</div><header class="page-head slim"><h1>Today's five</h1><p>${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></header><div id="drill"></div>`, "page-room narrow"); window.Drills.daily($("#drill")); }
 
 /* ---------- library ---------- */
-const HANDS = [["Royal flush", "A, K, Q, J and 10 of one suit", ["Ah", "Kh", "Qh", "Jh", "Th"], "0.003%"], ["Straight flush", "Five in a row, all one suit", ["9s", "8s", "7s", "6s", "5s"], "0.028%"], ["Four of a kind", "All four cards of one rank", ["Qs", "Qh", "Qd", "Qc", "7d"], "0.17%"], ["Full house", "Three of one rank and two of another", ["Js", "Jh", "Jd", "4c", "4h"], "2.6%"], ["Flush", "Five of the same suit, in any order", ["Kd", "Td", "8d", "5d", "2d"], "3.0%"], ["Straight", "Five in a row, in any suits", ["9c", "8d", "7h", "6s", "5c"], "4.6%"], ["Three of a kind", "Three cards of one rank", ["7s", "7h", "7c", "Kd", "2s"], "4.8%"], ["Two pair", "Two different pairs", ["As", "Ad", "8h", "8c", "Qs"], "23.5%"], ["One pair", "Two cards of one rank", ["Ts", "Th", "Ac", "6d", "3s"], "43.8%"], ["High card", "None of these. Your highest card plays", ["Ah", "Jd", "8s", "5c", "3h"], "17.4%"]];
 const MATCH = [["Pair against a lower pair", ["Ah", "As"], ["Kd", "Kc"]], ["Pair against two higher cards", ["Qd", "Qc"], ["Ah", "Kh"]], ["Pair against two lower cards", ["Ts", "Td"], ["9h", "8h"]], ["Higher card, same kicker rank below", ["Ah", "Kd"], ["As", "Qc"]], ["Two high cards against two low", ["Ah", "Kd"], ["8s", "7s"]]];
 let matchHTML = "";
 function library(tab) {
-  const T = [["hands", "Hand ranks"], ["charts", "Opening charts"], ["odds", "Odds"], ["tools", "Calculators"], ["glossary", "Glossary"]]; tab = T.some(t => t[0] === tab) ? tab : "hands"; light("#8a6a12", "#a71930");
+  const T = [["hands", "Hand rankings"], ["charts", "Opening charts"], ["odds", "Odds"], ["tools", "Calculators"], ["glossary", "Glossary"]]; tab = T.some(t => t[0] === tab) ? tab : "hands"; light("#8a6a12", "#a71930");
   const body = {
-    hands: () => `<div class="st-rows">${HANDS.map(([n, d, ex, o], i) => `<div class="rank-row"><span class="st-row-num">${i + 1}</span><span class="hand tight">${cards(ex, { size: "sm" })}</span><span class="rk"><b>${n}</b><small>${d}</small></span><span class="st-row-col"><b>${o}</b></span></div>`).join("")}</div><p class="note">The percentage is how often you end up with exactly this hand when you see all seven cards. Royal flushes are not counted again under straight flush.</p>`,
+    hands: () => `<div class="st-rows">${window.Ranks.HANDS.map(([n, d, ex, k, o], i) => `<div class="rank-row"><span class="st-row-num">${i + 1}</span><span class="hand tight">${window.Ranks.lit(ex, i, { size: "sm" })}</span><span class="rk"><b>${n}</b><small>${d}</small></span><span class="st-row-col"><b>${o}</b></span></div>`).join("")}</div><p class="note">Every hand beats all the hands below it. The bright cards make the hand, the pale ones only fill it up to five. The percentage is how often you end up with exactly this hand when you see all seven cards. Royal flushes are not counted again under straight flush.</p><div class="st-actions"><a class="st-btn glass" href="#lesson-start-ten-hands">Learn the ten hands</a><a class="st-btn glass" href="#drill-ranks">Practice them</a></div>`,
     charts: () => `<p class="note">Simplified charts for a 6-handed cash game with 100bb stacks, when everyone before you has folded. Raise the marked hands to about 2.5bb and fold the rest. Tighten up when many players behind you call.</p><section data-w="range-chart"></section>`,
     odds: () => { if (!matchHTML) matchHTML = MATCH.map(([n, a, b]) => { const e = P.equity(a, b, [], { iterations: 40000, rng: P.seeded(5) }).equity; return `<tr><td>${n}</td><td class="nb">${a.map(P.label).join(" ")}</td><td class="nb">${b.map(P.label).join(" ")}</td><td class="nb">${Math.round(e * 100)}% to ${100 - Math.round(e * 100)}%</td></tr>`; }).join(""); const O = [["Gutshot straight draw", 4], ["Two overcards", 6], ["Open-ended straight draw", 8], ["Flush draw", 9], ["Flush draw and gutshot", 12], ["Flush draw and open-ended", 15]];
       return `<section><h2 class="sub">Chance to hit your draw</h2><div class="st-table"><table><thead><tr><th>Draw</th><th>Outs</th><th>Next card</th><th>Flop to river</th></tr></thead><tbody>${O.map(([n, k]) => `<tr><td>${n}</td><td>${k}</td><td>${pct(P.hitChance(k, 1), 1)}</td><td>${pct(P.hitChance(k, 2), 1)}</td></tr>`).join("")}</tbody></table></div></section><section><h2 class="sub">Price of a call</h2><div class="st-table"><table><thead><tr><th>They bet</th><th>You must win</th><th>A bluff must work</th></tr></thead><tbody>${[["A quarter pot", .25], ["A third of the pot", 1 / 3], ["Half pot", .5], ["Two thirds of the pot", 2 / 3], ["Three quarters", .75], ["Full pot", 1], ["Double the pot", 2]].map(([n, b]) => `<tr><td>${n}</td><td>${pct(b / (1 + 2 * b), 1)}</td><td>${pct(b / (1 + b), 1)}</td></tr>`).join("")}</tbody></table></div></section><section><h2 class="sub">Common all-ins before the flop</h2><div class="st-table"><table><thead><tr><th>Match-up</th><th>Hand</th><th>Against</th><th>Wins about</th></tr></thead><tbody>${matchHTML}</tbody></table></div></section>`; },

@@ -37,12 +37,13 @@ def("rank-check", "Which is stronger?", "Five quick questions", el => {
   const Q = [["Flush", "Straight", 0, "A flush is rarer than a straight, so it ranks higher."], ["Two pair", "Three of a kind", 1, "Three of a kind beats two pair."], ["Full house", "Flush", 0, "A full house beats a flush."], ["Three of a kind", "Straight", 1, "A straight beats three of a kind."], ["Four of a kind", "Full house", 0, "Only a straight flush beats four of a kind."]];
   let i = 0, right = 0;
   const show = () => {
-    if (i >= Q.length) { el.innerHTML = `<p class="q">You got ${right} of ${Q.length}.</p><p class="note">${right === Q.length ? "You know the order." : "The Library has the full list with examples. It sticks fast."}</p><div class="st-actions"><button type="button" class="st-btn glass small">Try again</button></div>`; $("button", el).onclick = () => { i = 0; right = 0; show(); refocus("[data-c]", el); }; return; }
+    if (i >= Q.length) { el.innerHTML = `<p class="q">You got ${right} of ${Q.length}.</p><p class="note">${right === Q.length ? "You know the order." : "Look at the hand rankings at the top of the page, then try again. It sticks fast."}</p><div class="st-actions"><button type="button" class="st-btn glass small">Try again</button></div>`; $("button", el).onclick = () => { i = 0; right = 0; show(); refocus("[data-c]", el); }; return; }
     const [a, b, ans, why] = Q[i];
     el.innerHTML = `<p class="q"><span class="count">${i + 1}/${Q.length}</span> Which hand wins?</p><div class="opts two"><button type="button" class="st-btn glass" data-c="0">${a}</button><button type="button" class="st-btn glass" data-c="1">${b}</button></div><div class="after" aria-live="polite"></div>`;
     $$("[data-c]", el).forEach(btn => btn.onclick = () => {
       const c = +btn.dataset.c; if (c === ans) right++;
       $$("[data-c]", el).forEach(x => { x.disabled = true; x.classList.add(+x.dataset.c === ans ? "right" : +x.dataset.c === c ? "wrong" : "rest"); });
+      $$("[data-c]", el).forEach((x, k) => x.insertAdjacentHTML("afterbegin", window.Ranks.example([a, b][k]))); // what the two look like
       $(".after", el).innerHTML = `<p class="note"><b>${c === ans ? "Right." : "Not quite."}</b> ${why}</p><div class="st-actions"><button type="button" class="st-btn primary small">${i + 1 < Q.length ? "Next" : "See score"}</button></div>`;
       $(".after button", el).onclick = () => { i++; show(); refocus("[data-c], .st-actions button", el); if (i >= Q.length) say($(".q", el).textContent); }; $(".after button", el).focus();
     });

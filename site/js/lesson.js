@@ -5,13 +5,15 @@ const P = window.Poker, { $, $$, esc, md, num, cards, hand, felt, gradePill, ico
 // the best hand; b.game names another game ("omaha", "short"), otherwise it is Hold'em
 const bestIn = (game, own, board) => game ? window.Others[game](own, board) : P.best([...own, ...board]);
 
+// a hand's name opens the list of the ten hands. Other games rank their hands in other ways, so there it is only a name
+const named = (b, html, five) => b.game ? html : window.Ranks.named(html, five);
 function handBlock(b) {
   const x = bestIn(b.game, b.hero, b.board);
-  return felt({ board: b.board, slots: b.board.length, hero: b.hero, hl: x.cards, made: `You have <b>${esc(x.name.toLowerCase())}</b>` });
+  return felt({ board: b.board, slots: b.board.length, hero: b.hero, hl: x.cards, made: `You have ${named(b, `<b>${esc(x.name.toLowerCase())}</b>`, x.cards)}` });
 }
 function showdownBlock(b) {
   const res = b.players.map(p => bestIn(b.game, p.cards, b.board)), top = res.reduce((a, x) => P.cmp(x.score, a) > 0 ? x.score : a, res[0].score), r = { res, winners: res.map((x, i) => P.cmp(x.score, top) ? -1 : i).filter(i => i >= 0) }, split = r.winners.length > 1, hl = r.res[r.winners[0]].cards;
-  return `<div class="show"><div class="rowlab"><span class="st-label">Shared cards</span>${hand(b.board, { hl })}</div><div class="players">${b.players.map((p, i) => { const w = r.winners.includes(i); return `<div class="player ${w ? "win" : ""}"><span class="st-label">${esc(p.name)}</span>${hand(p.cards, { hl: r.res[i].cards })}<span class="made"><b>${esc(r.res[i].name)}</b></span><span class="st-pill ${w ? "good" : ""}">${w ? (split ? "Splits the pot" : "Wins") : "Loses"}</span></div>`; }).join("")}</div></div>`;
+  return `<div class="show"><div class="rowlab"><span class="st-label">Shared cards</span>${hand(b.board, { hl })}</div><div class="players">${b.players.map((p, i) => { const w = r.winners.includes(i); return `<div class="player ${w ? "win" : ""}"><span class="st-label">${esc(p.name)}</span>${hand(p.cards, { hl: r.res[i].cards })}<span class="made">${named(b, `<b>${esc(r.res[i].name)}</b>`, r.res[i].cards)}</span><span class="st-pill ${w ? "good" : ""}">${w ? (split ? "Splits the pot" : "Wins") : "Loses"}</span></div>`; }).join("")}</div></div>`;
 }
 const cap = c => c ? `<p class="note">${md(c)}</p>` : "";
 const TONE = { tip: ["good", "Tip"], warn: ["gold", "Common mistake"], rule: ["", "Remember"], example: ["", "Example"] };
@@ -25,7 +27,7 @@ function block(b, i) {
     case "list": return `<ul class="body">${b.items.map(x => `<li>${md(x)}</li>`).join("")}</ul>`;
     case "steps": return `<ol class="numbered">${b.items.map((x, k) => `<li><span class="st-outline" aria-hidden="true">${k + 1}</span><div><h3>${md(x.title)}</h3><p>${md(x.text)}</p></div></li>`).join("")}</ol>`;
     case "callout": return `<div class="st-glass callout"><span class="st-pill ${TONE[b.tone][0]}">${TONE[b.tone][1]}</span><h3>${md(b.title)}</h3><p>${md(b.text)}</p></div>`;
-    case "cards": { const x = b.name && b.cards.length > 5 ? P.best(b.cards).cards : null; return `<figure class="cardrow">${b.label ? `<span class="st-label">${esc(b.label)}</span>` : ""}${hand(b.cards, { hl: x })}${b.name ? `<b>${esc(b.name)}</b>` : ""}${cap(b.caption)}</figure>`; }
+    case "cards": { const x = b.name && b.cards.length > 5 && b.cards.length < 8 ? P.best(b.cards).cards : null; return `<figure class="cardrow">${b.label ? `<span class="st-label">${esc(b.label)}</span>` : ""}${hand(b.cards, { hl: x, cls: b.cards.length > 7 ? "many" : "" })}${b.name ? `<b>${esc(b.name)}</b>` : ""}${cap(b.caption)}</figure>`; }
     case "hand": return `<figure>${handBlock(b)}${cap(b.caption)}</figure>`;
     case "showdown": return `<figure class="st-glass st-panel">${showdownBlock(b)}${cap(b.caption)}</figure>`;
     case "formula": return `<div class="st-glass formula"><span class="st-label">${md(b.name)}</span><p class="expr">${md(b.expr)}</p><ol>${b.lines.map(x => `<li>${md(x)}</li>`).join("")}</ol></div>`;
@@ -37,7 +39,7 @@ function block(b, i) {
 }
 // Words that the glossary knows open their meaning when tapped: bold ones always, others the first time a lesson uses them.
 // Words with an everyday meaning ("your turn", "set a limit") only count when they are bold.
-const EVERYDAY = new Set("aggressive balanced banker baseline bet blank blind board call check commit cowboys dominated draw dry entry exploit favorite fold initiative isolate ladies level loose nut open out passive position pot push raise set stack steal street tell tight turn wet".split(" ")), MOST = 7;
+const EVERYDAY = new Set("aggressive balanced banker baseline bet blank blind board call check chips commit cowboys deal dealer deck dominated draw dry entry exploit favorite fold hand initiative isolate ladies level loose nut open out passive position pot push raise rank set stack steal street suit tell tight turn wet".split(" ")), MOST = 7;
 let known = null, finder = null;
 function glossary() {
   if (known) return known; known = new Map();
@@ -63,12 +65,12 @@ function softLinks(parts, seen, left, skip) {
   }
 }
 // "a buy-in range" in a first course is not the poker word; later courses take seats and blinds as known
-const skipFor = basics => g => basics ? g.term === "Range" : g.tag === "basics";
+const skipFor = basics => g => basics ? g.term === "Range" : g.tag === "basics" || g.tag === "hands";
 // the same in questions and answers, for words a student may not have met yet
 const words = el => softLinks($$(".feedback p, .story", el), new Set(), 3, skipFor(!Object.keys(window.Store.s.certs).length));
 function linkWords(root, blocks, basics) {
   // no links for words that this very lesson explains
-  const seen = new Set(blocks.filter(b => b.t === "terms").flatMap(b => b.items.map(x => lookUp(x.term))).filter(Boolean));
+  const seen = new Set(blocks.filter(b => b.t === "terms").flatMap(b => b.items.map(x => lookUp(x.term))).filter(Boolean)); if (blocks.some(b => b.id === "ten-hands")) window.School.glossary.forEach(g => { if (g.tag === "hands") seen.add(g); });
   $$(".lead b, .body b, .numbered p b, .callout p b, .note b", root).forEach(b => {
     if (b.closest(".mount, .show")) return; const g = lookUp(b.textContent); if (!g || seen.has(g)) return; seen.add(g);
     b.replaceWith(link(b.textContent, g));

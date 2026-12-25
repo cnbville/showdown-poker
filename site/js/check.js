@@ -140,8 +140,7 @@ const bindNew = el => $$("[data-new]", el).forEach(b => b.onclick = () => { S = 
 function picture() {
   const el = $("#hc-table", root), t = now(), s = step(t), open = (ending() || {}).s || {}; if (!el) return t;
   if (s === "done") { const r = final(), sum = live(t); if (sum.length < 2 || sum.every(i => r.c[i].length === 4)) Tb.settle(t); else { t.over = true; t.turn = -1; t.seats.forEach((x, i) => { x.stack = r.s[i] + r.w[i]; }); } }
-  const c = t.seats[my()].cards, under = c.length < 2 ? "" : t.seats[my()].fold ? "You folded" : t.board.length ? `You have <b>${esc(Co.describe(c, t.board))}</b>` : `<b>${esc(window.UI.capital(P.codeWords(P.codeOf(c))))}</b>`;
-  el.innerHTML = O.html(t, { me: my(), under, fresh, note: t.turn >= 0 && !t.over ? { [t.turn]: S.at === "play" ? "To act" : " " } : null, show: i => !!open[i], hl: t.result && t.result.show ? O.winners(t) : null }); return t;
+  el.innerHTML = O.html(t, { me: my(), under: O.holds(t, my(), { who: "Your hand at this moment" }), fresh, note: t.turn >= 0 && !t.over ? { [t.turn]: S.at === "play" ? "To act" : " " } : null, show: i => !!open[i], hl: t.result && t.result.show ? O.winners(t) : null }); return t;
 }
 function draw(moved, text) {
   if (!root || !root.isConnected) return; const t = picture(), s = step(now()), el = $("#hc-dock", root), grid = $(".play-grid", root), held = moved && (el.contains(document.activeElement) || document.activeElement === document.body);
@@ -162,7 +161,7 @@ function others() {
 }
 function page() {
   const { view, room, light } = pg(), g = T.GAMES.own; light(g.color, g.color2); document.body.classList.add("at-table"); load(); pick = []; shown = {}; won = []; at = null; hint = false; fresh = new Set(); view.innerHTML = room('<div id="table"></div>', "page-room table-room"); root = $("#table");
-  root.innerHTML = `<header class="crumbs table-head"><a class="st-btn glass small back" href="#play">${icon("left")}<span class="hide-s">Tables</span></a><h1>Check a hand</h1><button type="button" class="st-btn glass small hc-new" data-new>New hand</button></header><div class="play-grid full"><div class="stack"><div id="hc-table"></div><div id="hc-dock"></div></div><aside class="stack">
+  root.innerHTML = `<header class="crumbs table-head"><a class="st-btn glass small back" href="#play">${icon("left")}<span class="hide-s">Tables</span></a><h1>Check a hand</h1>${window.Ranks.button}<button type="button" class="st-btn glass small hc-new" data-new aria-label="New hand">New<span class="hide-s"> hand</span></button></header><div class="play-grid full"><div class="stack"><div id="hc-table"></div><div id="hc-dock"></div></div><aside class="stack">
     <section class="st-glass st-panel"><h2>The hand so far</h2><div id="hc-log"></div><div class="st-actions"><button type="button" class="st-btn glass small" id="hc-back">${icon("left")}One step back</button><a class="st-btn glass small" id="hc-now" href="#hand-own" hidden>Coach, so far</a></div></section>
     <details class="st-glass st-panel hc-more"><summary><h2>The other players</h2></summary><p class="note">A name, other chips, or how somebody plays: the coach's advice gets better with it.</p><div id="hc-who"></div></details>
     <p class="note keys">Keys: F fold, C check or call, R raise, arrows change the size, Z one step back.</p></aside></div>`;

@@ -11,9 +11,9 @@
 :is(.st-room,.st-moment) .plus{color:#53dd77}:is(.st-room,.st-moment) .minus{color:#ff8ba0}
 
 /* ---------- ask the coach ---------- */
-.ask-btn svg{width:18px;height:18px}
-.st-btn.small.ask-btn{gap:8px;padding-inline:16px}
-@media (max-width:1080px){.ask-btn span{display:none}.st-btn.small.ask-btn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;justify-content:center}}
+:is(.ask-btn,.ranks-btn) svg{width:18px;height:18px}
+.st-btn.small:is(.ask-btn,.ranks-btn){gap:8px;padding-inline:16px}
+@media (max-width:1080px){:is(.ask-btn,.ranks-btn) span{display:none}.st-btn.small:is(.ask-btn,.ranks-btn){width:40px;height:40px;min-height:0;padding:0;border-radius:50%;justify-content:center}}
 dialog.ask{position:fixed;inset:16px 16px 16px auto;width:min(480px, calc(100vw - 32px));height:auto;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:var(--radius-2xl);overflow:hidden;color:var(--fg);background:color-mix(in oklab, var(--raised) 94%, transparent);backdrop-filter:blur(var(--blur-xl)) saturate(1.8);-webkit-backdrop-filter:blur(var(--blur-xl)) saturate(1.8);box-shadow:0 30px 80px rgba(0,0,0,.5), inset 0 0 0 1px var(--edge)}
 dialog.ask[open]{animation:ask-in .4s var(--ease) both}
 @keyframes ask-in{from{transform:translateX(40px);opacity:0}}
@@ -42,7 +42,7 @@ dialog.ask::backdrop{background:var(--scrim)}
 .ask-foot textarea::placeholder{color:var(--fg2);opacity:1}
 .st .ask-foot .send{background:var(--fg);color:var(--on-fg);width:40px;height:40px}
 .ask-foot .note{font-size:12.500px;line-height:1.4}
-@media (max-width:760px){dialog.ask{inset:auto 0 0 0;width:100vw;height:min(90dvh, 780px);border-radius:var(--radius-2xl) var(--radius-2xl) 0 0}@keyframes ask-in{from{transform:translateY(60px);opacity:0}}.ask-in{padding:16px 16px calc(12px + env(safe-area-inset-bottom,0px))}.table-head .tb-ask{grid-row:1/3;grid-column:3}.table-head #tb-end{grid-column:4}}
+@media (max-width:760px){dialog.ask{inset:auto 0 0 0;width:100vw;height:min(90dvh, 780px);border-radius:var(--radius-2xl) var(--radius-2xl) 0 0}@keyframes ask-in{from{transform:translateY(60px);opacity:0}}.ask-in{padding:16px 16px calc(12px + env(safe-area-inset-bottom,0px))}}
 /* ---------- table cards ---------- */
 .tablegrid{display:grid;grid-template-columns:repeat(3, minmax(0,1fr));gap:var(--space-5)}
 .tablecard{position:relative;display:grid;align-content:end;min-height:236px;border-radius:var(--radius-xl);overflow:hidden;isolation:isolate;text-decoration:none;background:radial-gradient(90% 90% at 85% 10%, color-mix(in oklab, var(--accent-2) 55%, transparent), transparent 70%), linear-gradient(165deg, var(--accent), color-mix(in oklab, var(--accent) 30%, #000) 90%);box-shadow:var(--shadow-card);transition:transform .35s var(--ease)}
@@ -163,7 +163,9 @@ button.plate:hover{background:rgba(32,34,42,.94)}
   html:has(body.at-table){scroll-padding:0}
   .table-room{padding-block:calc(8px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px))}
   .table-room .inner{gap:10px}
-  .table-room .table-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:0 10px;min-height:44px}.table-room .table-head .back{grid-row:1/3;padding-inline:12px}.table-room .table-head .hide-s{display:none}.table-head h1{font-size:18px;line-height:1.2;align-self:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.table-head .count{font-size:12.500px;grid-column:2;grid-row:2;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.table-head #tb-end{grid-row:1/3}.table-room .table-head:not(:has(.count)) h1{grid-row:1/3;align-self:center}
+  /* the way back, the name of the table over what is going on, then the buttons that this table has */
+  .table-room .table-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto auto;gap:0;min-height:44px}.table-room .table-head :is(h1,.count){margin-left:10px}.table-head :is(.w-slot,.tb-ranks,.tb-ask,#tb-end,.hc-new){grid-row:1/3;margin-left:8px}.w-slot{grid-column:3}.tb-ranks{grid-column:4}.tb-ask{grid-column:5}.table-head :is(#tb-end,.hc-new){grid-column:6}
+  .table-room .table-head .back{grid-row:1/3;padding-inline:12px}.table-room .table-head .hide-s{display:none}.table-head h1{font-size:18px;line-height:1.2;align-self:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.table-head .count{font-size:12.500px;grid-column:2;grid-row:2;align-self:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.table-room .table-head:not(:has(.count)) h1{grid-row:1/3;align-self:center}
   .tbl{height:clamp(318px, calc(100dvh - 256px), 500px);margin:0 -2px}
   .hinted + .sizer{display:none}
   .cloth{inset:9% 7% 13%;border-radius:150px;box-shadow:0 0 0 9px var(--rail), 0 0 0 10px rgba(255,255,255,.08), inset 0 18px 50px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.4)}
@@ -298,7 +300,6 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 @container oval (max-height:345px) and (max-width:559px){.b3{top:79px}.b2{left:15%}.b4{left:85%}.b0{left:calc(50% + 94px);top:calc(100% - 43px)}}
 @media (max-width:760px){
   @media (max-height:730px){.watch-room .sp:not(.me) .open .pc{--w:28px}.watch-room .mid .pc{--w:clamp(32px, 9.4vw, 37px)}.watch-room .mid .hand{gap:3px}}
-  .watch-room .table-head{grid-template-columns:auto minmax(0,1fr) auto auto}.w-slot{grid-column:3;grid-row:1/3}.watch-room .table-head .tb-ask{grid-column:4}
   .w-main{gap:14px}.w-bar{gap:6px}.w-bar .st-icon-btn{width:42px;height:42px}.st .w-bar .st-btn.small{min-width:50px;padding-inline:8px}
   .w-band{grid-template-columns:minmax(0,1fr);gap:12px;min-height:180px}.w-cap{font-size:17px}.w-text{gap:12px}
   .w-side{order:-1;justify-items:start;max-width:none;gap:10px}.w-fig{justify-content:flex-start;gap:26px}.w-fig div{justify-items:start;gap:4px}.w-fig .st-outline{font-size:40px}.w-fig small{text-align:left;font-size:12px;max-width:none}.w-list{justify-content:flex-start;gap:6px}.w-list li{padding:5px 11px;font-size:13px}

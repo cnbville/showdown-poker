@@ -7,9 +7,197 @@
  "about": "Learn Texas Hold'em from the first card to the showdown, one small step at a time. Afterwards you can follow a full hand, name the winner and know what you may do when it is your turn.",
  "lessons": [
   {
+   "id": "start-ten-hands",
+   "title": "The ten hands",
+   "summary": "The cards, and every hand in poker with pictures",
+   "minutes": 7,
+   "goals": [
+    "Know the four suits and the 13 ranks",
+    "Recognize each of the ten hands",
+    "Say which of two hands is stronger"
+   ],
+   "blocks": [
+    {
+     "t": "lead",
+     "text": "In poker the strongest hand takes the chips. A hand is five cards, and there are only ten kinds of hand. Once you can tell them apart, you can follow any game."
+    },
+    {
+     "t": "p",
+     "text": "You do not need to know any of this yet, and you do not have to learn it by heart today. **Hand rankings** at the top of every page opens the list. It stays open next to your lesson or your table until you close it."
+    },
+    {
+     "t": "cards",
+     "label": "The four suits",
+     "cards": [
+      "As",
+      "Ah",
+      "Ad",
+      "Ac"
+     ],
+     "caption": "Spades, hearts, diamonds and clubs. No suit is worth more than another."
+    },
+    {
+     "t": "cards",
+     "label": "The 13 ranks, from low to high",
+     "cards": [
+      "2s",
+      "3s",
+      "4s",
+      "5s",
+      "6s",
+      "7s",
+      "8s",
+      "9s",
+      "Ts",
+      "Js",
+      "Qs",
+      "Ks",
+      "As"
+     ],
+     "caption": "After the 10 come the jack (J), the queen (Q) and the king (K). The ace (A) is the highest card. Every suit has all 13 ranks, which makes a deck of 52 cards."
+    },
+    {
+     "t": "h",
+     "text": "Three things to look for"
+    },
+    {
+     "t": "cards",
+     "label": "The same rank",
+     "cards": [
+      "8s",
+      "8h"
+     ],
+     "caption": "Two 8s are a pair. Three 8s are better, and four are better still."
+    },
+    {
+     "t": "cards",
+     "label": "Five in a row",
+     "cards": [
+      "5c",
+      "6d",
+      "7s",
+      "8h",
+      "9c"
+     ],
+     "name": "Straight",
+     "caption": "5, 6, 7, 8 and 9 make a straight. The suits can be mixed."
+    },
+    {
+     "t": "cards",
+     "label": "Five of one suit",
+     "cards": [
+      "Ah",
+      "Jh",
+      "8h",
+      "4h",
+      "2h"
+     ],
+     "name": "Flush",
+     "caption": "Five hearts make a flush. The ranks can be anything."
+    },
+    {
+     "t": "widget",
+     "id": "ten-hands"
+    },
+    {
+     "t": "callout",
+     "tone": "rule",
+     "title": "Rare hands beat common ones",
+     "text": "The harder a hand is to get, the higher it stands. Deal five cards and you get a pair 42 times in 100. A flush comes about once in 500 deals, and a royal flush once in 650,000."
+    },
+    {
+     "t": "widget",
+     "id": "name-five"
+    },
+    {
+     "t": "callout",
+     "tone": "warn",
+     "title": "One card short",
+     "text": "Four hearts are no flush, and 5 6 7 8 is no straight. Both need all five cards. Until the fifth one is there, you only have a pair or a high card."
+    },
+    {
+     "t": "widget",
+     "id": "stronger"
+    }
+   ],
+   "check": [
+    {
+     "q": "What do these five cards make?",
+     "cards": [
+      "9s",
+      "9h",
+      "9d",
+      "Kc",
+      "4h"
+     ],
+     "options": [
+      "Two pair",
+      "Three of a kind",
+      "Full house"
+     ],
+     "answer": 1,
+     "why": "Three 9s are three of a kind. For a full house the other two cards would have to be a pair."
+    },
+    {
+     "q": "What do these five cards make?",
+     "cards": [
+      "Qd",
+      "8d",
+      "Jd",
+      "3d",
+      "5d"
+     ],
+     "options": [
+      "Straight",
+      "High card",
+      "Flush"
+     ],
+     "answer": 2,
+     "why": "All five are diamonds, and five cards of one suit are a flush. The ranks and the order make no difference."
+    },
+    {
+     "q": "What do these five cards make?",
+     "cards": [
+      "6c",
+      "7h",
+      "8s",
+      "9d",
+      "Kd"
+     ],
+     "options": [
+      "High card",
+      "Straight",
+      "One pair"
+     ],
+     "answer": 0,
+     "why": "6, 7, 8 and 9 are only four in a row, and a straight needs five. All that counts here is the highest card, the king."
+    },
+    {
+     "q": "Which of these hands is the strongest?",
+     "options": [
+      "Three of a kind",
+      "Two pair",
+      "Straight"
+     ],
+     "answer": 2,
+     "why": "From weak to strong it goes: two pair, three of a kind, straight."
+    },
+    {
+     "q": "Which card has the highest rank?",
+     "options": [
+      "The king of hearts",
+      "The ace of clubs",
+      "The 10 of spades"
+     ],
+     "answer": 1,
+     "why": "The ace is the highest rank, and the king comes next. Suits do not make a card higher or lower."
+    }
+   ]
+  },
+  {
    "id": "start-how-you-win",
    "title": "How you win a hand",
-   "summary": "Two ways to take the pot, and your best five cards",
+   "summary": "Two ways to win the chips, and your best five cards",
    "minutes": 5,
    "goals": [
     "Name the two ways to win a pot",
@@ -18,11 +206,11 @@
    "blocks": [
     {
      "t": "lead",
-     "text": "Every hand of poker is a contest for the chips in the middle of the table. There are only two ways to win them, and you can learn both in the next minute."
+     "text": "You know the ten hands. Now to the chips in the middle of the table. There are only two ways to win them, and you can learn both in the next minute."
     },
     {
      "t": "p",
-     "text": "Each player gets **2 cards** that nobody else can see. During the hand, **5 shared cards** are dealt face up in the middle, and everyone may use them. Along the way players bet chips, and all those chips go into one pile."
+     "text": "Each player gets **2 cards** that nobody else can see. Then **5 shared cards** are dealt face up in the middle, and everyone may use them. Along the way players bet chips, and all those chips go into one pile. One such round, from the deal until somebody takes the pile, is also called a hand."
     },
     {
      "t": "terms",
@@ -61,17 +249,6 @@
      ]
     },
     {
-     "t": "cards",
-     "label": "Four suits, all equal",
-     "cards": [
-      "As",
-      "Ah",
-      "Ad",
-      "Ac"
-     ],
-     "caption": "Spades, hearts, diamonds, clubs. The deck has 52 cards: 13 ranks in each suit. From low to high they are 2 to 10, jack (J), queen (Q), king (K) and ace (A)."
-    },
-    {
      "t": "p",
      "text": "Your hand is always the **best five cards** out of the seven you can use: your 2 and the 5 on the board. The other two do not count for anything."
     },
@@ -95,7 +272,7 @@
      "t": "callout",
      "tone": "example",
      "title": "What was in those seven cards",
-     "text": "You could see a pair of kings. You could also find five hearts: A, K, Q, 7 and 2. Five cards of one suit are called a **flush**, and a flush beats a pair, so the flush is your hand. It uses both of your cards and three from the board."
+     "text": "You could see a pair of kings. You could also find five hearts: A, K, Q, 7 and 2. That is a flush, and a flush beats a pair, so the flush is your hand. It uses both of your cards and three from the board."
     },
     {
      "t": "callout",
@@ -164,100 +341,46 @@
      "why": "Any five of the seven may count. That can include two, one or none of your own."
     },
     {
-     "q": "Which card has the highest rank?",
+     "q": "What is your best hand?",
+     "cards": [
+      "8c",
+      "8d"
+     ],
+     "board": [
+      "Kh",
+      "Qs",
+      "8h",
+      "4c",
+      "2d"
+     ],
      "options": [
-      "The king of hearts",
-      "The 10 of spades",
-      "The ace of clubs",
-      "None, it depends on the suit"
+      "One pair",
+      "Two pair",
+      "Three of a kind"
      ],
      "answer": 2,
-     "why": "The ace is the top rank, then the king. Suits do not make a card higher or lower."
+     "why": "Your two 8s and the 8 on the board are three of a kind. The king and the queen fill the hand up to five."
     }
    ]
   },
   {
    "id": "start-hand-rankings",
-   "title": "Hand rankings",
-   "summary": "The ten kinds of hand, from royal flush to high card",
-   "minutes": 6,
+   "title": "Which hand wins?",
+   "summary": "Name both hands, then compare them",
+   "minutes": 5,
    "goals": [
-    "Put the ten kinds of hand in order",
-    "Look at two hands and say which one wins"
+    "Look at two hands and say which one wins",
+    "Avoid the three common mix-ups",
+    "Know when an ace may be low"
    ],
    "blocks": [
     {
      "t": "lead",
-     "text": "Two players turn over their cards. One has a flush, the other a straight. Once you know the ten kinds of hand in order, you can say who wins before the dealer does."
+     "text": "Two players turn over their cards. One has a flush, the other a straight. You know both from the list. Now you learn to say who wins before the dealer does."
     },
     {
      "t": "p",
-     "text": "The order follows one idea: the harder a hand is to get in five cards, the higher it ranks. When you are not sure, ask which of the two is rarer."
-    },
-    {
-     "t": "table",
-     "head": [
-      "Hand",
-      "What it is",
-      "Example"
-     ],
-     "rows": [
-      [
-       "1. Royal flush",
-       "10 to ace, all in one suit",
-       "A K Q J 10 of hearts"
-      ],
-      [
-       "2. Straight flush",
-       "Five in a row, all in one suit",
-       "9 8 7 6 5 of clubs"
-      ],
-      [
-       "3. Four of a kind",
-       "Four cards of one rank",
-       "8 8 8 8 K"
-      ],
-      [
-       "4. Full house",
-       "Three of one rank and two of another",
-       "J J J 4 4"
-      ],
-      [
-       "5. Flush",
-       "Five cards of one suit, any ranks",
-       "A 10 8 5 3 of spades"
-      ],
-      [
-       "6. Straight",
-       "Five ranks in a row, any suits",
-       "8 7 6 5 4"
-      ],
-      [
-       "7. Three of a kind",
-       "Three cards of one rank",
-       "7 7 7 K 2"
-      ],
-      [
-       "8. Two pair",
-       "Two different pairs",
-       "Q Q 5 5 9"
-      ],
-      [
-       "9. One pair",
-       "Two cards of one rank",
-       "10 10 A 8 3"
-      ],
-      [
-       "10. High card",
-       "None of the above",
-       "A J 8 6 2"
-      ]
-     ],
-     "caption": "Strongest at the top. Every hand beats all the hands below it."
-    },
-    {
-     "t": "p",
-     "text": "The ace is the highest card. In a straight it may also be the lowest: A 2 3 4 5 counts. It cannot sit in the middle, so Q K A 2 3 is no straight."
+     "text": "First name each hand, then compare the two. The harder a hand is to get in five cards, the higher it ranks. When you are not sure, open **Hand rankings** at the top of the page: the hand that stands higher on the list wins."
     },
     {
      "t": "h",
@@ -301,6 +424,10 @@
      ],
      "name": "Full house",
      "caption": "Also called a boat. Only four of a kind, a straight flush and a royal flush rank higher."
+    },
+    {
+     "t": "p",
+     "text": "The ace is the highest card. In a straight it may also be the lowest: A 2 3 4 5 counts. It cannot sit in the middle, so Q K A 2 3 is no straight."
     },
     {
      "t": "showdown",
@@ -359,8 +486,8 @@
     {
      "t": "callout",
      "tone": "tip",
-     "title": "Name both hands, then compare",
-     "text": "Knowing the names is half the job. At every showdown, name your own hand, name the other one, and only then look for the winner. The Library keeps the full list for you."
+     "title": "Say both names",
+     "text": "At every showdown, name your own hand, name the other one, and only then look for the winner. It takes two seconds, and you will not overlook a hand that has won."
     }
    ],
    "check": [

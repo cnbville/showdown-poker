@@ -28,6 +28,7 @@ function openQ(pos, h, key) {
 
 /* ---------- question makers: each returns {q, art, options, answer, why, artAfter} ---------- */
 const make = {
+  ranks: r => window.Ranks.question(r),
   winner(r) {
     for (;;) {
       const d = P.newDeck(r), board = d.slice(0, 5), pl = [{ name: "Player A", cards: d.slice(5, 7) }, { name: "Player B", cards: d.slice(7, 9) }], s = P.showdown(board, pl), [A, B] = s.res;
@@ -87,12 +88,13 @@ const chips = (pot, bet) => `<div class="felt"><div class="potrow"><span><small>
 const LIST = [
   { id: "spots", title: "Decisions", sub: "Real situations from the courses. Every choice is graded.", art: ["Ad", "Kd"], color: "#a71930", n: 8, from: "start-first-hands" },
   { id: "table", title: "Practice table", sub: "Play full hands against one opponent with a coach beside you.", art: ["As", "Qs"], color: "#0e6b45", from: "start-first-hands" },
+  { id: "ranks", title: "The ten hands", sub: "Name five cards, and find the stronger of two hands.", art: ["Kd", "Qd", "Jd"], color: "#1f4fbf", n: 10, from: "start-ten-hands" },
   { id: "review", title: "Review mistakes", sub: "Questions you missed come back until they stick.", art: ["Kc", "Ks"], color: "#5b2a86", n: 10 },
   { id: "preflop", title: "Raise or fold", sub: "Your seat, your two cards, one decision.", art: ["Kh", "Jh"], color: "#b45309", n: 10, from: "pre-late-seats" },
   { id: "outs", title: "Count your outs", sub: "How many cards save you?", art: ["9c", "8c"], color: "#0f766e", n: 10, from: "odds-outs" },
-  { id: "odds", title: "Pot odds", sub: "Is the price right to call?", art: ["Th", "9h"], color: "#1f4fbf", n: 10, from: "odds-pot-odds" },
+  { id: "odds", title: "Pot odds", sub: "Is the price right to call?", art: ["Th", "9h"], color: "#5b2a86", n: 10, from: "odds-pot-odds" },
   { id: "winner", title: "Who wins?", sub: "Two hands, one board.", art: ["Qh", "Qs"], color: "#7a1f5c", n: 10, from: "start-kickers" },
-  { id: "name", title: "Name your hand", sub: "Seven cards. What have you got?", art: ["7d", "7c"], color: "#8a6a12", n: 10, from: "start-hand-rankings" },
+  { id: "name", title: "Name your hand", sub: "Seven cards. What have you got?", art: ["7d", "7c"], color: "#8a6a12", n: 10, from: "start-how-you-win" },
   { id: "nuts", title: "Spot the nuts", sub: "The best hand possible on this board.", art: ["Ac", "5c"], color: "#3f4b63", n: 10, from: "post-board-texture" },
   { id: "texture", title: "Read the flop", sub: "Dry, wet or paired?", art: ["Jd", "Td"], color: "#155e75", n: 10, from: "post-board-texture" },
   { id: "omaha", title: "Omaha hands", sub: "Four cards, and you must use two of them.", art: ["Ah", "Kh", "Qd"], color: "#0e6b45", n: 10, from: "og-omaha" }

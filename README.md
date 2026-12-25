@@ -42,6 +42,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | --- | --- |
 | `poker.js`, `others.js` | Hand values, odds and opening charts; hand values for Omaha, hi-lo, short deck and lowball. Change them in `engine/` |
 | `ui.js`, `store.js` | Cards, icons, messages; progress, plan and notebook |
+| `ranks.js` | The ten hands: the list that opens beside every page, the exercises of the first lesson and their drill |
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move |
 | `oval.js`, `tables.js`, `lobby.js` | The drawn table, the games with report and replay, the Play page |
@@ -71,6 +72,7 @@ node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000)
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
+node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
 node tools/t/friends.js site          # three people: shared hands, votes, live table, a dealer who drops out
 node tools/t/ask.js site              # the coach, with a stand-in for Claude

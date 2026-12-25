@@ -5,7 +5,7 @@ const P = require(path.join(__dirname, "..", "engine", "poker.js")), O = require
 const files = process.argv.slice(2);
 if (!files.length) { console.error("usage: node validate.js <course.json> [more.json]"); process.exit(2); }
 const WIDGETS = {
-  "best-five": ["hero", "board", "hint"], "rank-check": [], "hand-flow": [], "moves": [], "seats": [],
+  "ten-hands": [], "name-five": [], "stronger": [], "best-five": ["hero", "board", "hint"], "rank-check": [], "hand-flow": [], "moves": [], "seats": [],
   "range-chart": ["pos"], "outs": ["hero", "board", "target"], "rule-24": ["outs"], "pot-odds": ["pot", "bet"],
   "equity": ["hero", "villain", "board"], "combos": ["hand", "dead"], "ev": ["win", "pot", "cost"], "bluff-math": ["bet"],
   "spr": ["stack", "pot"], "texture": [], "icm": ["stacks", "prizes"], "bankroll": [],
@@ -145,7 +145,7 @@ for (const f of files) {
       case "steps": if (!Array.isArray(b.items) || b.items.length < 2 || b.items.length > 6) E(w, "needs 2 to 6 steps"); else b.items.forEach((x, i) => { keys(`${w}.items[${i}]`, x, ["title", "text"]); text(`${w}.items[${i}].title`, x.title, 60); text(`${w}.items[${i}].text`, x.text, 320); }); break;
       case "callout": if (!["tip", "warn", "rule", "example"].includes(b.tone)) E(w, "tone must be tip, warn, rule or example"); text(w + ".title", b.title, 70); text(w + ".text", b.text, 480); break;
       case "cards":
-        if (cards(w, b.cards, [1, 2, 3, 4, 5, 6, 7]) && distinct(w, b.cards) && b.name != null) {
+        if (cards(w, b.cards, Array.from({ length: 13 }, (_, i) => i + 1)) && distinct(w, b.cards) && b.name != null) {
           const i = P.catIndex(b.name === "Royal flush" ? "Straight flush" : b.name);
           if (i < 0) E(w, `name "${b.name}" is not a hand category`);
           else if (b.cards.length < 5) E(w, "name needs at least 5 cards");

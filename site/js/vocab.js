@@ -12,7 +12,7 @@ const clash = (a, b) => start(a.term) === start(b.term) || cut(a.term).some(w =>
 // a meaning that names its own word is no question
 const fair = g => !names(g.term, g.def);
 // what somebody new meets first. The rest of the list joins in after 30 lessons
-const EASY = POKER ? ["basics", "cards", "table talk", "betting"] : ["basics", "positions", "talk", "penalties", "clock", "offense", "defense"], fresh = () => { const S = window.Store; return !!(S && S.passed) && window.School.courses.flatMap(c => c.lessons).filter(l => S.passed(l.id)).length < 30; };
+const EASY = POKER ? ["basics", "hands", "cards", "table talk", "betting"] : ["basics", "positions", "talk", "penalties", "clock", "offense", "defense"], fresh = () => { const S = window.Store; return !!(S && S.passed) && window.School.courses.flatMap(c => c.lessons).filter(l => S.passed(l.id)).length < 30; };
 const asked = [];
 function question(r) {
   const all = window.School.glossary, G = fresh() ? all.filter(x => EASY.includes(x.tag)) : all, any = a => a[Math.floor(r() * a.length)], mix = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };

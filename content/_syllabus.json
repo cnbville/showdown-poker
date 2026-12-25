@@ -8,16 +8,22 @@
    "about": "Learn Texas Hold'em from the first card to the showdown, one small step at a time. Afterwards you can follow a full hand, name the winner and know what you may do when it is your turn.",
    "lessons": [
     {
+     "id": "start-ten-hands",
+     "title": "The ten hands",
+     "objective": "Recognize the ten kinds of hand and say which of two is stronger.",
+     "covers": "The student knows nothing yet, not even the deck. The 4 suits, the 13 ranks, and the three things every hand is made of: the same rank, five in a row, five of one suit. Then all ten hands with pictures, the strongest first, the cards that count bright and the others pale. Two exercises: name five cards, and find the stronger of two hands. Say that nobody has to learn the list by heart and that Hand rankings opens it on every page. Common mistake: counting four of a suit or four in a row as something. Two cards and a board belong to start-how-you-win."
+    },
+    {
      "id": "start-how-you-win",
      "title": "How you win a hand",
      "objective": "Name the two ways to win a pot and find the best five cards out of seven.",
-     "covers": "One idea: you take the pot with the best five cards at the showdown, or because everyone else folded. Each player has 2 private cards and shares 5, so the best five come from seven. Bring in the deck right before the widget, where the student first needs it: 4 suits of equal value, 13 ranks from 2 up to ace. Widget: best-five with hero Ah Kh and board Ks 7h 2h 9c Qh (ace-high flush). Define pot, hole cards, shared cards, fold, showdown. Common mistake: thinking both of your own cards must play. The list of hands belongs to start-hand-rankings, the order of the deal to start-one-hand."
+     "covers": "One idea: you take the pot with the best five cards at the showdown, or because everyone else folded. Each player has 2 private cards and shares 5, so the best five come from seven. Widget: best-five with hero Ah Kh and board Ks 7h 2h 9c Qh (ace-high flush). Define pot, hole cards, shared cards, fold, showdown. Common mistake: thinking both of your own cards must play. The list of hands belongs to start-ten-hands, the order of the deal to start-one-hand."
     },
     {
      "id": "start-hand-rankings",
-     "title": "Hand rankings",
-     "objective": "Put the ten kinds of hand in order and say which of two hands wins.",
-     "covers": "What beats what, from high card up to royal flush. Use one 10-row table with an example for each hand, then cards blocks only for the mix-ups beginners make: flush beats straight, three of a kind beats two pair, full house beats flush. Rarer hands rank higher, which helps memory. The ace is the top card and can also be the lowest one in A-2-3-4-5. Widget: rank-check. Common mistake: learning the names and never comparing hands, so add a quiz with real cards. Two hands of the same kind belong to start-kickers."
+     "title": "Which hand wins?",
+     "objective": "Name two hands and say which one wins.",
+     "covers": "Comparing two hands of different kinds. Cards blocks for the mix-ups beginners make: flush beats straight, three of a kind beats two pair, full house beats flush. Rarer hands rank higher, which helps memory. The ace is the top card and can also be the lowest one in A-2-3-4-5. Widget: rank-check. Common mistake: learning the names and never comparing hands, so add a quiz with real cards. The list itself belongs to start-ten-hands, two hands of the same kind to start-kickers."
     },
     {
      "id": "start-kickers",

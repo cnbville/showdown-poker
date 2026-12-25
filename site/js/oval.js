@@ -1,7 +1,7 @@
 /* The oval table seen from one seat: one drawing for the full table, the replay, the hands to watch and the table with friends. */
 (function () {
 "use strict";
-const { $, $$, esc, card } = window.UI, Tb = window.Table, P = window.Poker, B = window.Bots, { chips } = window.Coach;
+const { $, $$, esc, card, capital } = window.UI, Tb = window.Table, P = window.Poker, B = window.Bots, { chips } = window.Coach;
 // where each player sits when fewer than six are at the table. 0 is the bottom, then clockwise
 const PLACE = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 2, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
 const STREET = ["Before the flop", "Flop", "Turn", "River"];
@@ -28,6 +28,11 @@ function html(T, o) {
   const board = T.board.slice(); while (board.length < 5) board.push(null);
   return `<div class="tbl n${T.seats.length}"><div class="cloth"></div><div class="mid"><span class="pot"><span class="chip"></span>Pot ${chips(over && res ? res.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0) : Tb.pot(T), bb)}</span><div class="hand">${board.map(c => c ? card(c, cls(c)) : card(null)).join("")}</div><span class="made">${o.under || ""}</span></div>${seats}</div>`;
 }
+// what the player at the bottom holds, for the line under the shared cards. A tap on it opens the list of all hands with this one marked
+function holds(T, i, o) {
+  const s = T.seats[i], c = s && s.pos ? s.cards : [], b = T.board; o = o || {}; if (c.length < 2 || s.fold) { window.Ranks.mark(""); return s && s.pos && s.fold ? "You folded" : ""; }
+  return window.Ranks.held(b.length ? `${o.lead || "You have"} <b>${esc(window.Coach.describe(c, b))}</b>` : `<b>${esc(capital(P.codeWords(P.codeOf(c))))}</b>`, [...c, ...b], o.who);
+}
 const nth = n => n + (["th", "st", "nd", "rd"][n] || "th");
 
 /* ---------- who won, in one sentence ---------- */
@@ -50,5 +55,5 @@ function log(T, me) {
 }
 const logHTML = (T, me) => `<ol class="st-feed log">${log(T, me).map((r, k, a) => `<li class="${r.deal ? "deal-row" : ""} ${k === a.length - 1 ? "now" : ""}"><span class="st-mark">${MARK[r.s]}</span><b>${esc(r.t)}</b></li>`).join("")}</ol>`;
 
-window.Oval = { html, word, said, result, winners, log, logHTML, slotOf, nth, STREET };
+window.Oval = { html, holds, word, said, result, winners, log, logHTML, slotOf, nth, STREET };
 })();
