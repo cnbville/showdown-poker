@@ -71,10 +71,11 @@ class App:
         if kind: return
         # nothing that the page has saved may get lost: not with a new version, and not when the app is quit and opened again right away
         lines = self.said(); starts = [int(n) for n in re.findall(r' start (\d+) at ', lines)]; found = re.findall(r'(\d+) saves', lines); saved = re.findall(r'page: saved (\d+)', lines)
-        if starts != list(range(App.starts + 1, App.starts + 1 + len(starts))): raise SystemExit(f'Progress was lost: after {App.starts} starts came {starts}.\n{lines}')
+        # a start that was stopped before the page could report it leaves a gap; a number that comes again is lost progress
+        if starts and (starts[0] <= App.starts or starts != list(range(starts[0], starts[0] + len(starts)))): raise SystemExit(f'Progress was lost: after {App.starts} starts came {starts}.\n{lines}')
         if found and int(found[0]) < App.saves - 2:   # the page goes on for a blink after the app was asked to stop
             raise SystemExit(f'Progress was lost: {App.saves} saves before, {found[0]} now.\n{lines}')
-        App.starts += len(starts); App.saves = int(saved[-1]) if saved else App.saves; print(f'  ok   nothing lost in {App.starts} starts and {App.saves} saves')
+        App.starts = starts[-1] if starts else App.starts; App.saves = int(saved[-1]) if saved else App.saves; print(f'  ok   nothing lost in {App.starts} starts and {App.saves} saves')
     def pids(self): return [int(p) for p in subprocess.run(['pgrep', '-f', self.path + '/Contents/MacOS/'], capture_output=True, text=True).stdout.split()]
     def said(self):
         with open(self.log, encoding='utf-8', errors='replace') as f: return f.read()
