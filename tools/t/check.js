@@ -1,5 +1,5 @@
-// node check.js <site> [phone] [show fold dark keys random] [--n=30] [--seed=1] [--shots=dir] : hands from a real game, put in by clicks and keys: showdowns, folds, cards nobody saw, every step back, and random hands
-const { chromium } = require("playwright"), path = require("path"), args = process.argv.slice(2), dir = args[0], phone = args.includes("phone"), only = args.slice(1).filter(a => /^(show|fold|dark|keys|random)$/.test(a)), part = n => !only.length || only.includes(n), num = (k, d) => +((args.find(a => a.startsWith(`--${k}=`)) || "").split("=")[1] || d), shots = (args.find(a => a.startsWith("--shots=")) || "").slice(8);
+// node check.js <site> [phone] [show fold dark keys names random] [--n=30] [--seed=1] [--shots=dir] : hands from a real game, put in by clicks and keys: showdowns, folds, cards nobody saw, every step back, long names, and random hands
+const { chromium } = require("playwright"), path = require("path"), args = process.argv.slice(2), dir = args[0], phone = args.includes("phone"), only = args.slice(1).filter(a => /^(show|fold|dark|keys|names|random)$/.test(a)), part = n => !only.length || only.includes(n), num = (k, d) => +((args.find(a => a.startsWith(`--${k}=`)) || "").split("=")[1] || d), shots = (args.find(a => a.startsWith("--shots=")) || "").slice(8);
 const Tb = require("../../site/js/table.js"); let bad = 0; const ok = (c, t, x) => { if (!c) { bad++; console.log("BAD ", t, x === undefined ? "" : JSON.stringify(x).slice(0, 500)); } };
 let r = 77 * num("seed", 1); const rnd = n => (r = (r * 1103515245 + 12345) % 2147483648) % n;
 (async () => {
@@ -36,7 +36,15 @@ let r = 77 * num("seed", 1); const rnd = n => (r = (r * 1103515245 + 12345) % 21
   await fresh(2, "BTN"); await cards("Js", "Td"); for (const k of ["r", "c"]) await p.keyboard.press(k); await p.waitForTimeout(40); ok(/flop/.test(await text("#hc-dock h2")), "keys R and C", await text("#hc-dock")); await p.keyboard.press("z"); await p.waitForTimeout(40); ok(/BB/.test(await text(".hc-ask")), "Z takes it back", await text(".hc-ask")); await p.keyboard.press("c"); await p.waitForTimeout(40); for (let k = 0; k < 3; k++) { await p.keyboard.press("Enter"); await p.waitForTimeout(30); if (k < 2) await p.keyboard.press("Tab"); } ok((await S()).e.some(x => x.d), "three cards with the keyboard", await S());
 
   }
-  // 5. random hands: whatever is put in can be played back and graded
+  // 5. the longest names and big stacks at every seat, on small phones, too: everything stays on its plate
+  if (part("names")) {
+  const at = p.viewportSize(); await go("home"); await p.addScriptTag({ content: "window.look = " + require("./boxes.js") });
+  for (const w of phone ? [340, 390] : [984, 1200]) { await p.setViewportSize({ width: w, height: phone ? 640 : 657 }); for (let n = 2; n <= 6; n++) for (const me of Tb.POS[n]) for (const [name, chips] of [["Wolfgang-Karl", 200], ["WWWWWWWWWWWWWW", 999999], ["Mimi", 9999999]]) {
+    const m = await p.evaluate(async s => { localStorage.setItem("showdown-check", JSON.stringify(s)); location.hash = "home"; await new Promise(r => setTimeout(r, 15)); location.hash = "check"; await new Promise(r => setTimeout(r, 25)); const x = document.querySelector('#hc-dock [data-act="call"]'); if (x) x.click(); return document.querySelectorAll("#hc-table .plate").length ? window.look() : ["no table"]; }, { v: 1, n, me, sb: 1, bb: 2, own: 200, all: 200, p: Array.from({ length: n }, () => ({ name, chips })), at: "play", cards: ["Ah", "Kd"], e: [], on: false });
+    ok(!m.length, `${name} with ${chips} at a table of ${n}, me ${me}, ${w} wide`, m); } }
+  await p.setViewportSize(at);
+  }
+  // 6. random hands: whatever is put in can be played back and graded
   if (part("random")) for (let h = 0; h < num("n", 30); h++) {
     const k = 2 + rnd(5), pos = Tb.POS[k][rnd(k)]; await fresh(k, pos); let guard = 0;
     while (guard++ < 90) {

@@ -17,7 +17,7 @@
 /* raise is green, fold is slate. A hand that is not known yet has no color */
 .mychart,.mc-mini{--yes:color-mix(in oklab, var(--good) 62%, #000);--no:#4c5a6e}
 .mc-mini{display:block;width:219px;max-width:100%;height:auto}
-.mc-mini .k1{--k:#4ade80}.mc-mini .k0{--k:#93a4bd}.mc-mini .lv0{fill:var(--fill-3)}.mc-mini .lv1{fill:#ff8ba0}.mc-mini .lv2{fill:color-mix(in oklab, var(--k) 55%, transparent)}.mc-mini .lv3{fill:var(--k)}
+.mc-mini .whole{fill:var(--fill-1)}.mc-mini .k1{--k:#4ade80}.mc-mini .k0{--k:#93a4bd}.mc-mini .lv0{fill:var(--fill-3)}.mc-mini .lv1{fill:#ff8ba0}.mc-mini .lv2{fill:color-mix(in oklab, var(--k) 55%, transparent)}.mc-mini .lv3{fill:var(--k)}
 .st .mychart .chart button{color:#fff}.st .mychart .chart .k1{--k:var(--yes)}.st .mychart .chart .k0{--k:var(--no)}
 .st .mychart .chart .lv0{background:var(--fill-1);color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg3)}.st .mychart .chart .lv1{background:none;box-shadow:inset 0 0 0 2px #ff8ba0}.st .mychart .chart .lv2{background:color-mix(in oklab, var(--k) 48%, transparent)}.st .mychart .chart .lv3{background:var(--k)}
 .st .mychart .chart .plain{background:none;color:var(--fg3)}.st .mychart .chart .plain.k1{background:color-mix(in oklab, var(--yes) 20%, transparent)}
@@ -131,9 +131,12 @@
 .ranks.big .pc{--w:46px}.ranks.big .rk-n{font-size:28px}.ranks.big .rk-t b{font-size:18px}.ranks.big .rk-t small{font-size:14.5px}
 /* all 13 ranks in one line, on a phone in two */
 .cardrow:has(.many){container-type:inline-size}.hand.many{gap:5px}.hand.many .pc{--w:min(44px, calc((100cqw - 62px) / 13))}
+.nw{white-space:nowrap}.nw .gl{white-space:normal}
 /* two hands to choose from */
 .opts.duo{grid-template-columns:repeat(auto-fit, minmax(min(100%, 272px), 1fr))}
 .st .opts.duo .st-btn{display:grid;justify-items:center;gap:8px;padding:16px 12px 10px}.duo .hand{gap:5px;flex-wrap:nowrap}.duo .pc{--w:46px}.duo .hand:has(.pc.hl){padding-top:0}.duo .pc.hl{transform:none}
+/* and in a drill: five cards always in one line, on a phone one hand above the other */
+.players.five{grid-template-columns:repeat(auto-fit, minmax(min(100%, 350px), 1fr))}.five .hand{flex-wrap:nowrap}
 .rk-name{min-height:20px;font-size:15px;line-height:20px}.st .opts.duo .st-btn.rest{opacity:.75}
 .w-body > .after > .linkish{justify-self:start}
 .st .opts .st-btn:has(.rk-ex){display:grid;justify-items:center;gap:8px;padding-block:12px}.rk-ex{gap:4px;flex-wrap:nowrap;padding:0}.rk-ex .pc{--w:36px}.rk-ex .pc.hl{transform:none}

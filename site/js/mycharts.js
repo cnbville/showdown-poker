@@ -25,7 +25,7 @@ function played(T, me, a) {
   const q = byKey[`${s.pos}-${P.codeOf(s.cards)}`]; if (q) St.square(q.key, (a === "raise" || a === "bet") === q.yes);
 }
 // the five edges as a small picture, one chart next to the other
-const mini = () => `<svg class="mc-mini" viewBox="0 0 219 39" aria-hidden="true">${EDGE.map(q => `<rect class="${q.yes ? "k1" : "k0"} lv${level(q.key)}" x="${SEATS.indexOf(q.pos) * 45 + q.x * 3 + .2}" y="${q.y * 3 + .2}" width="2.6" height="2.6" rx=".6"/>`).join("")}</svg>`;
+const mini = () => `<svg class="mc-mini" viewBox="0 0 219 39" aria-hidden="true">${SEATS.map((_, i) => `<rect class="whole" x="${i * 45}" width="39" height="39" rx="2.4"/>`).join("")}${EDGE.map(q => `<rect class="${q.yes ? "k1" : "k0"} lv${level(q.key)}" x="${SEATS.indexOf(q.pos) * 45 + q.x * 3 + .2}" y="${q.y * 3 + .2}" width="2.6" height="2.6" rx=".6"/>`).join("")}</svg>`;
 const card = () => { const n = count(); return `<a class="courserow wide mc-card" href="#my-charts"><span class="cr-text"><b>Your charts</b><small>${n.met ? `${n.solid} of ${n.all} hands are solid${n.missed ? `, ${n.missed} went wrong last time` : ""}.` : `Raise or fold? The five opening charts fill in as you get it right.${pg().knows("pre-opening-raise") ? "" : " Best after course 3."}`}</small></span>${mini()}</a>`; };
 
 let seat = "", on = "";

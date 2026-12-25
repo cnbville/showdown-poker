@@ -100,7 +100,7 @@ function question(r) {
   const pick = n => Math.floor(r() * n);
   if (r() < .5) { const i = [9, 8, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 1][pick(15)], L = deal(i, r), opts = near(i, r), felt = h => `<div class="felt"><div class="hand">${h}</div></div>`; return { q: "What do these five cards make?", art: felt(cards(P.shuffle(L.slice(), r), { fresh: true })), artAfter: felt(lit(L, i)), options: opts.map(x => HANDS[x][0]), answer: opts.indexOf(i), why: why(L) }; }
   const x = 1 + pick(8), y = Math.min(9, x + 1 + pick(r() < .7 ? 1 : 3)), flip = r() < .5, two = flip ? [y, x] : [x, y], L = two.map(i => deal(i, r));
-  const art = on => `<div class="players">${two.map((i, k) => `<div class="player ${on && i === x ? "win" : ""}"><span class="st-label">Hand ${"AB"[k]}</span>${on ? `<div class="hand">${lit(L[k], i)}</div>` : hand(L[k], { fresh: true })}${on ? `<span class="made"><b>${HANDS[i][0]}</b></span>` : ""}</div>`).join("")}</div>`;
+  const art = on => `<div class="players five">${two.map((i, k) => `<div class="player ${on && i === x ? "win" : ""}"><span class="st-label">Hand ${"AB"[k]}</span>${on ? `<div class="hand">${lit(L[k], i)}</div>` : hand(L[k], { fresh: true })}${on ? `<span class="made"><b>${HANDS[i][0]}</b></span>` : ""}</div>`).join("")}</div>`;
   return { q: "Which hand is stronger?", art: art(false), artAfter: art(true), options: ["Hand A", "Hand B"], answer: flip ? 1 : 0, why: beats(x, y) };
 }
 
