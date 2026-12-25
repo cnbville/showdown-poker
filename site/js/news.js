@@ -3,7 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.7.3";
 const NEW = [
-  ["drill-table", "A walk around the table", "Eight steps: your cards, the pot, the seats and your moves. The button Show me around is above the table", "#0e6b45", ["Qs", "Qh"]],
+  ["drill-table", "Around the table", "Eight steps, from your cards to your moves. Press Show me around", "#0e6b45", ["Qs", "Qh"]],
   ["lesson-start-ten-hands", "The ten hands", "The new first lesson. The button Hand rankings opens the list next to every page and every table", "#1f4fbf", ["Kd", "Qd", "Jd"]],
   ["course-other-games", "Dealer's choice", "A new course: Omaha, short deck, five-card draw, stud and more", "#155e75", ["Ah", "Kh", "Qd"]],
   ["choice", "Rule cards", "Eleven games for your next evening. Pick one, or let the deck decide", "#7c2d12", ["As", "Kh"]],
