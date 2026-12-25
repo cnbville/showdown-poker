@@ -1,0 +1,23 @@
+name: Once
+on:
+  push:
+    branches: ['try/**']
+    paths: [mac/once.py, .github/workflows/once.yml]
+permissions:
+  contents: read
+jobs:
+  mac:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy
+      - run: python3 mac/once.py
+      - name: Pictures, for tools/pictures.py
+        if: always()
+        run: for f in out/pictures/*.jpg; do echo "PICTURE $(basename "$f")"; base64 -i "$f" | tr -d '\n' | fold -w 2000; echo; echo "END"; done
