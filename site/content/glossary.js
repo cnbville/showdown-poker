@@ -83,7 +83,7 @@
   "term": "Bet",
   "def": "To put the first chips into the pot in a betting round, so others must match them, raise or fold.",
   "tag": "betting",
-  "lesson": "start-five-moves"
+  "lesson": "start-how-you-win"
  },
  {
   "term": "Betting round",
