@@ -1,14 +1,94 @@
 # Showdown School
 
-An online poker school for a group of friends: 10 courses with 75 lessons, exams, drills, calculators, six-seat tables and tournaments against computer players, and a coach who grades every move. No real money anywhere.
+An online poker school for a group of friends: 10 courses with short lessons, exams, drills, calculators, six-seat tables and tournaments against computer players, and a coach who grades every move. There is no real money anywhere.
 
-It is a plain static site. There is no framework: open `site/index.html` in a browser and it runs.
+## Get the Mac app
+
+**[Download Showdown School](https://github.com/cnbville/showdown-poker/releases/latest/download/Showdown-School.dmg)** (macOS 13 or newer, Apple silicon and Intel)
+
+1. Open the file and drag Showdown School into Applications.
+2. Open it. Apple has not checked this app, so macOS stops it the first time. Go to System Settings > Privacy & Security, scroll down and press **Open Anyway**. This is needed only once.
+
+You only do this one time. From then on the app updates itself.
+
+## Updates
+
+Every push to `main` becomes a new version. GitHub tests it, builds it, tries it on a Mac and releases it, which takes about five minutes. The installed apps look for a new version when they start, when you come back to their window, and every 15 minutes while they are open. When nobody is in the middle of something, the new version is simply there. Otherwise an **Update** button shows up at the top, and the switch comes with the next page. Progress stays.
+
+- **A fix is out, but not on your Mac yet?** Showdown School > Check for Updates…
+- **A push went wrong?** Revert it with another push. Apps only move forward, so the reverted state goes out as a new version.
+- **Did it go out?** The [Actions](https://github.com/cnbville/showdown-poker/actions) page shows every step, and [Releases](https://github.com/cnbville/showdown-poker/releases) every version. If a test fails, nothing is released.
+- **Who can change the app?** Everybody who can push here, because the apps run what is released here. So keep two-factor login on for every account with access.
+
+`VERSION` holds the first two numbers of the version, and the third one counts by itself. How the app works inside, and how to use all this for another school, is in [mac/README.md](mac/README.md).
+
+The online version of the school on claude.ai is a separate copy. It does not follow this repository by itself.
+
+## What is where
+
+It is a plain static site without a framework. Open `site/index.html` in a browser and it runs.
 
 | Folder | What is in it |
 | --- | --- |
 | `site/` | The finished site |
-| `content/` | The lessons as JSON, one file per course, plus the glossary and the told hands |
-| `engine/` | Hand values, odds and opening charts |
+| `content/` | The lessons as JSON, one file per course, plus the glossary (`_glossary.json`), the order of the courses (`_syllabus.json`) and the told hands (`_watch.js`) |
+| `engine/` | Hand values, odds and opening charts, copied into `site/js/` by the build |
 | `tools/` | The format of the lessons (`SPEC.md`), the checker, the build step and the tests |
+| `mac/` | The Mac app |
 
-The Mac app and its automatic updates are on their way.
+### In `site/js/`
+
+| File | What it does |
+| --- | --- |
+| `poker.js`, `others.js` | Hand values, odds and opening charts; hand values for Omaha, hi-lo, short deck and lowball. Change them in `engine/` |
+| `ui.js`, `store.js` | Cards, icons, messages; progress, plan and notebook |
+| `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
+| `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move |
+| `oval.js`, `tables.js`, `lobby.js` | The drawn table, the games with report and replay, the Play page |
+| `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
+| `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
+| `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
+| `check.js`, `climb.js`, `mycharts.js`, `sprint.js`, `choice.js`, `widgets-*.js` | Check a hand, The climb, the opening charts that fill in, the 60-second sprint, rule cards for eleven games, the tools of single lessons |
+| `update.js`, `desk.js` | What the page shows about updates in the Mac app; installing the online school from the Claude app |
+| `app.js` | Pages, navigation, Home, Courses, Library, You |
+
+## Change a lesson
+
+1. Edit `content/<course>.json`. The format is described in `tools/SPEC.md`.
+2. `node tools/validate.js content/<course>.json` checks it, and works out every hand, pot and price that the text depends on.
+3. `npm run build` writes the lessons into `site/`. The release does this step again, so a change made on github.com arrives as well.
+
+After an update with something new for the students, change `ID` and the list in `site/js/news.js`. The row "New in the school" then shows up again for everybody.
+
+## Tests
+
+`npm test` runs the quick ones, and nothing is released without them. They need Playwright: `npm ci`, then `npx playwright install chromium`.
+
+The longer ones, for bigger changes:
+
+```
+node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
+node tools/test-bots.js 12000         # how the computer players behave
+node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000)
+node tools/t/gen.js 1500              # every drill, 1,500 questions each
+node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
+node tools/t/friends.js site          # three people: shared hands, votes, live table, a dealer who drops out
+node tools/t/ask.js site              # the coach, with a stand-in for Claude
+node tools/t/tell.js site             # a hand told to Claude in words
+node tools/t/watch.js site            # the told hands, with and without a voice
+node tools/t/listen.js site           # lessons read out loud (also with: phone)
+node tools/t/plan.js site             # weekly plan, game nights, clock
+node tools/t/desk.js site             # installing the online school as an app
+node tools/t/oval.js site             # nothing covers anything at the table, on eleven screen sizes
+node tools/t/table.js site            # the practice table on seven screen sizes
+node tools/t/sync.js site             # progress on several devices and the class table
+node tools/t/new31.js site            # charts, sprint, luck, deck, search, news, progress code
+node tools/t/climb.js site 8          # whole years of The climb (also with: phone)
+node tools/t/check.js site            # "Check a hand" (also with: phone)
+node tools/t/back.js site             # going back to the place you left, headings (also with: phone)
+node tools/t/games.js site            # the other poker games (also with: phone)
+node tools/t/press.js site            # type into a field, then press a button straight away
+node tools/t/clicks.js 50 1           # random clicks and typing all over the school (also with: phone)
+```
+
+`tools/all.sh 3 <folder> "name|command" ...` runs several side by side. `watch.js` and `oval.js` depend on time, so give them a quiet computer.
