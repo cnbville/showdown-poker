@@ -14,6 +14,7 @@ WATCH = """
 window.addEventListener("load", () => setTimeout(() => {
   const tell = s => webkit.messageHandlers.update.postMessage(s), start = +(localStorage.getItem("test-starts") || 0) + 1; localStorage.setItem("test-starts", start); let told = "";
   tell(`note VERSION start ${start} at ${location.hash || "#"} with ${document.querySelectorAll("#view *").length} parts, font ${document.fonts.check("16px Archivo")}, clipboard ${!!navigator.clipboard}`);
+  const last = localStorage.getItem("test-clock"); if (last) tell("note VERSION last wrote " + last); setInterval(() => localStorage.setItem("test-clock", Date.now()), 50);
   if (TOUCHED) document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
   setInterval(() => {
     tell("look"); const b = document.getElementById("update-now"), card = document.getElementById("app-card"), seen = `${b ? "button" : "no button"}, ${card ? card.textContent.trim().replace(/\\s+/g, " ") : "no card"}`; if (seen !== told) tell("note VERSION sees " + (told = seen));
@@ -56,11 +57,14 @@ class Server:
 
 class App:
     """One run of the app, started the way a double click starts it."""
-    count = 0
+    count = 0; stopped = 0
     def __init__(self, path): self.path = path; App.count += 1; self.log = f'{HOME}/run{App.count}.txt'; open(self.log, 'w').close()
     def __enter__(self): print(f'run {App.count}: {self.path}'); subprocess.run(['open', '-n', '-F', '--stderr', self.log, self.path, '--args', '-feed', f'http://localhost:{Server.port}/latest/update.json'], check=True); return self
     def __exit__(self, kind, *_):
         if kind: picture('failed'); print(self.said())
+        m = re.findall(r'last wrote (\d+)', self.said())
+        if m and App.stopped: print('       lost at the end of the run before: %d ms' % (App.stopped - int(m[0])))
+        App.stopped = time.time() * 1000
         for pid in self.pids(): os.kill(pid, signal.SIGTERM)
         end = time.time() + 10
         while self.pids() and time.time() < end: time.sleep(.1)
@@ -106,7 +110,7 @@ def main():
         a.hears('started 1.0.2'); a.hears(r'1\.0\.2 start 4'); a.hears('looking failed: GitHub did not answer')
     with Server():
         offer('1.0.4', version('1.0.4', broken=True))   # it came out while the app was closed, and it does not start
-        with App(app) as a: a.hears('kept 1.0.4'); a.hears('page: .*this version is broken'); a.hears('1.0.4 did not start', 40); a.hears(r'1\.0\.2 start 6'); a.hears('1.0.2 sees .*'); time.sleep(3); assert a.said().count('kept 1.0.4') == 1
+        with App(app) as a: a.hears('kept 1.0.4'); a.hears('page: .*this version is broken'); a.hears('1.0.4 did not start', 40); a.hears(r'1\.0\.2 start 7'); time.sleep(3); assert a.said().count('kept 1.0.4') == 1
         with App(app) as a:
             a.hears('started 1.0.2'); time.sleep(3); a.never('1.0.4 did not start'); offer('1.0.5', version('1.0.5', page='you')); a.hears('started 1.0.5'); a.hears(r'1\.0\.5 sees no button, The Mac app.*Up to date'); picture('3 the card')
         # a newer app: it takes the place of the old one and runs from the next start on

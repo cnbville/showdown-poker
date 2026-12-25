@@ -29,10 +29,10 @@ function button() {
 }
 // the app calls this whenever something changes
 function show(state) {
-  now = state; card(document.getElementById("app-card")); button();
-  if (state.updated) window.UI.toast(`Updated to version ${state.version}`);
-  if (!state.ready) return; if (!touched) return tell("use");
-  if (said !== state.ready) { said = state.ready; window.UI.toastLater("A new version is ready"); }
+  now = state; if (state.updated) window.UI.toast(`Updated to version ${state.version}`);
+  if (state.ready && !touched) return tell("use");
+  card(document.getElementById("app-card")); button();
+  if (state.ready && said !== state.ready) { said = state.ready; window.UI.toastLater("A new version is ready"); }
 }
 window.Update = { show, card };
 })();

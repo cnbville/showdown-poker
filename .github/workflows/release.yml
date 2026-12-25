@@ -22,9 +22,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: [macos-latest]
+        on: [macos-latest, macos-15, macos-14, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
       - run: npm run build
       - run: python3 mac/build.py
       - run: python3 mac/test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.on }}
+          path: |
+            out/pictures
+            out/*.dmg
