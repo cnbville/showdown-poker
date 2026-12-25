@@ -168,6 +168,7 @@
 .to-card h2{font-size:21px;padding-right:42px}.to-card p{margin-top:6px;font-size:16px;line-height:1.5;color:var(--fg2)}.to-card p b{color:var(--fg)}
 .to-foot{display:flex;align-items:center;gap:8px}.to-foot .count{margin-right:auto;font-size:14px;color:var(--fg2)}
 .to-card > .st-icon-btn{position:absolute;top:11px;right:11px}
+@media (max-height:480px) and (min-width:540px){.to-card{width:min(600px, calc(100vw - 24px));gap:6px;padding:12px 16px}.to-card h2{font-size:19px}.to-card p{margin-top:4px;font-size:15px;line-height:1.4}.to-card > .st-icon-btn{top:7px;right:9px}}
 .tour-offer{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding-inline:4px;font-size:15px;color:var(--fg2)}
 .table-head [data-tour]{flex:none;white-space:nowrap}
 @media (max-width:760px){.table-head [data-tour]{margin-left:auto;padding-inline:12px;font-size:13.5px}.table-head:has([data-tour]) .back{padding-inline:10px 12px}}

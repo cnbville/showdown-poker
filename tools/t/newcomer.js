@@ -3,9 +3,9 @@
 const { chromium } = require("playwright"), [dir, ...only] = process.argv.slice(2).filter(a => a !== "-v"), say = process.argv.includes("-v"); let bad = 0; const ok = (c, t, x) => { if (!c) { bad++; console.log("BAD ", t, x === undefined ? "" : JSON.stringify(x).slice(0, 500)); } };
 (async () => {
   const site = await require("../serve.js")(dir || "site"), b = await chromium.launch(), jobs = [], part = (n, f) => { if (!only.length || only.includes(n)) jobs.push(f().catch(e => ok(0, n + ": " + e.message.slice(0, 600)))); };
-  // known: how many lessons are done, in order
-  const open = async (hash, known = 0, width = 1280, height = 860) => {
-    const cx = await b.newContext({ viewport: { width, height }, reducedMotion: "reduce" }), p = await cx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); await p.goto(site.url + "index.html#you"); await p.waitForSelector("#view h1");
+  // known: how many lessons are done, in order. deal: always the same cards and seats for the same number
+  const open = async (hash, known = 0, width = 1280, height = 860, deal = 0) => {
+    const cx = await b.newContext({ viewport: { width, height }, reducedMotion: "reduce" }), p = await cx.newPage(); if (deal) await p.addInitScript(n => { let a = n * 7919; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }, deal); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); await p.goto(site.url + "index.html#you"); await p.waitForSelector("#view h1");
     await p.evaluate(n => window.Page.LESSONS.slice(0, n).forEach(l => window.Store.lesson(l.id, 100)), known); p.go = async h => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(200); }; await p.go(hash); return p; };
   const done = async p => { ok(!p.errs.length, "errors", p.errs); await p.context().close(); };
   // the box with the meaning of a word: what it says and where its link leads
@@ -38,10 +38,14 @@ const { chromium } = require("playwright"), [dir, ...only] = process.argv.slice(
     await done(p);
   });
 
+  // what the walk shows: its words, whether its card is on the screen and whether it hides the part it is about
+  const look = p => p.evaluate(() => { const c = document.querySelector(".to-card").getBoundingClientRect(), r = document.querySelector(".to-ring").getBoundingClientRect(); return { h: document.querySelector("#to-h").textContent, p: document.querySelector(".tour .to-text p").textContent, n: document.querySelector(".tour .count").textContent, in: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, over: !(c.right <= r.left || c.left >= r.right || c.bottom <= r.top || c.top >= r.bottom), ring: r.width > 10 && r.height > 10, at: [c.top, c.bottom, r.top, r.bottom].map(Math.round) }; });
   part("walk", async () => {
+    // on small screens too the card hides nothing, whoever has which seat
+    await Promise.all([[320, 568], [390, 664], [844, 390]].map(async ([w, t]) => { for (let deal = 1; deal < 5; deal++) { const p = await open("table-home", 0, w, t, deal); await p.waitForSelector(OFFER); await p.waitForTimeout(430); await p.click(OFFER); await p.waitForSelector("dialog.tour[open]"); for (let i = 0; i < 8; i++) { const s = await look(p); ok(s.in && !s.over && s.ring, `${w}x${t}, deal ${deal}: step ${i + 1}`, s); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(60); } await done(p); } }));
     for (const [h, w, t] of [["table-home", 1280, 800], ["drill-table", 1280, 800], ["table-home", 390, 664], ["drill-table", 360, 640]]) {
       const p = await open(h, 0, w, t), at = `${h} ${w}x${t}`; await p.waitForSelector(OFFER); ok(!await p.$("dialog.tour"), at + ": it starts by itself"); await p.waitForTimeout(430); await p.click(OFFER); await p.waitForSelector("dialog.tour[open]");
-      const see = () => p.evaluate(() => { const c = document.querySelector(".to-card").getBoundingClientRect(), r = document.querySelector(".to-ring").getBoundingClientRect(); return { h: document.querySelector("#to-h").textContent, p: document.querySelector(".tour .to-text p").textContent, n: document.querySelector(".tour .count").textContent, in: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight, over: !(c.right <= r.left || c.left >= r.right || c.bottom <= r.top || c.top >= r.bottom), ring: r.width > 10 && r.height > 10 }; }), log = () => p.locator(".log li").count();
+      const see = () => look(p), log = () => p.locator(".log li").count();
       const before = await log(), heads = []; for (let i = 0; i < 8; i++) { const s = await see(); heads.push(s.h); ok(s.in && !s.over && s.ring && s.n === `${i + 1} of 8` && s.p.length > 40 && !/undefined|NaN|\*\*/.test(s.p), `${at}: step ${i + 1}`, s); if (i < 7) { if (i % 2) await p.keyboard.press("ArrowRight"); else { await p.waitForTimeout(420); await p.click('.tour [data-t="next"]'); } await p.waitForTimeout(60); } }
       ok(new Set(heads).size === 8, at + ": eight different steps", heads); await p.keyboard.press("ArrowLeft"); ok((await see()).n === "7 of 8", at + ": one step back"); await p.waitForTimeout(1600); ok(await log() === before, at + ": the others play on during the walk"); await p.keyboard.press("Escape"); await p.waitForTimeout(100); ok(!await p.$("dialog.tour") && !await p.locator(OFFER).count(), at + ": gone afterwards");
       await p.reload(); await p.waitForSelector("#view h1"); await p.waitForTimeout(200); ok(!await p.locator(OFFER).count(), at + ": offered again"); await done(p); }

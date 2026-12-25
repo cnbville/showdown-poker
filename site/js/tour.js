@@ -30,14 +30,17 @@ function show(i) {
   $("h2", box).textContent = x.h; $("p", box).innerHTML = md(x.p); $(".count", box).textContent = `${i + 1} of ${list.length}`; $('[data-t="next"]', box).textContent = i + 1 < list.length ? "Next" : "Play"; $('[data-t="back"]', box).hidden = !i;
   if (document.activeElement !== $('[data-t="next"]', box) && !i) $('[data-t="next"]', box).focus({ preventScroll: true });
   // the part goes to the end of the screen, so that the card has room over it
-  const low = innerHeight - $(".phonebar").offsetHeight - 16; if (r.bottom > low) scrollBy(0, r.bottom - low); else if (r.top < 70) scrollBy(0, r.top - 90); place();
+  const low = innerHeight - $(".phonebar").offsetHeight - 16; if (r.bottom > low) scrollBy(0, r.bottom - low); else if (r.top < 70) scrollBy(0, r.top - 90);
+  // a phone on its side: no room for the card anywhere, so the part goes up to the head of the page
+  if (!place() && now) { scrollBy(0, e.getBoundingClientRect().top - 90); place(); }
 }
-// the card stands under the part, over it or beside it: where there is room
+// the card stands under the part, over it or beside it: where there is room. Without any it goes to the end of the screen where it hides less, and the answer is false
 function place() {
   if (!now) return; const e = now.list[now.i].at(); if (!e) return stop(); const r = e.getBoundingClientRect(), ring = $(".to-ring", now.box), c = $(".to-card", now.box), w = c.offsetWidth, h = c.offsetHeight, pad = 7, gap = pad + 13, W = document.documentElement.clientWidth, H = innerHeight, within = (x, size, all) => Math.max(12, Math.min(all - size - 12, x));
   ring.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px`;
-  let x = within(r.left + r.width / 2 - w / 2, w, W), y = r.bottom + gap; if (y + h > H - 12) y = r.top - gap - h; if (y < 12) { y = within(r.top + r.height / 2 - h / 2, h, H); x = r.right + gap + w < W ? r.right + gap : within(r.left - gap - w, w, W); }
-  c.style.left = x + "px"; c.style.top = y + "px";
+  const under = within(r.bottom + gap, h, H), over = within(r.top - gap - h, h, H), right = r.right + gap, left = r.left - gap - w; let x = within(r.left + r.width / 2 - w / 2, w, W), y = under, room = true;
+  if (under < r.bottom + pad + 3) { y = over; if (over + h > r.top - pad - 3) { if (right + w <= W - 12 || left >= 12) { y = within(r.top + r.height / 2 - h / 2, h, H); x = right + w <= W - 12 ? right : left; } else { room = false; if (r.bottom - under < over + h - r.top) y = under; } } }
+  c.style.left = x + "px"; c.style.top = y + "px"; return room;
 }
 
 /* ---------- what there is to see ---------- */
@@ -46,7 +49,9 @@ const CARDS = { h: "Your two cards", p: "Only you see these two. Everybody at th
 const HOLD = first => first ? "This line names your two cards. **Suited** means both have the same suit, **offsuit** means they have not. After the flop it says what you have, such as a pair. A tap opens the ten hands, the strongest first." : "This line says what you have right now. A tap opens the ten hands, the strongest first, with yours marked.";
 // the full table: a cash game or a tournament
 function table(T, me) {
-  const O = window.Oval, C = window.Coach.chips, two = O.players(T) === 2, one = s => $(s), foe = () => $$(".sp:not(.me):not(.out) .plate").find(x => !$(".dl", x)) || one(".sp:not(.me) .plate"), who = () => T.seats[+foe().dataset.seat] || {};
+  // the seat that stands for all the others: on the far side, where the card has room under it, still in the hand and without the disc
+  const FAR = ":is(.s2, .s3, .s4)", foe = () => [FAR + ":not(.out)", FAR, ""].flatMap(c => $$(`.sp:not(.me)${c} .plate[data-seat]`)).find(x => !$(".dl", x)) || $(".sp:not(.me) .plate[data-seat]");
+  const O = window.Oval, C = window.Coach.chips, two = O.players(T) === 2, one = s => $(s), who = () => T.seats[+foe().dataset.seat] || {};
   return [
     { at: () => one(".sp.me .hand"), ...CARDS }, { at: () => one(".mid .hand"), h: "The shared cards", p: BOARD }, { at: () => one(".mid .made .held"), h: "What you have", p: HOLD(!T.board.length) },
     { at: () => one(".mid .pot"), h: "The pot", p: "All the chips that are bet go in here. Whoever wins the hand takes them." },
