@@ -117,7 +117,7 @@ function spot(el, s, opts) {
     <div class="spot-top"><h3>${md(s.title)}</h3><p class="seatline">${opts.head ? STREET[s.street] + " · " : ""}${SEATLINE(s)}</p></div>
     ${felt({ board: s.street === "preflop" ? null : s.board, slots: 5, hero: s.hero, pot: `Pot ${num(s.pot)}bb${s.toCall ? ` · ${num(s.toCall)}bb to call` : ""}` })}
     <p class="q story">${md(s.story)}</p>
-    <div class="opts">${s.options.map((o, i) => `<button type="button" class="st-btn glass" data-i="${i}">${md(o.label)}</button>`).join("")}</div><div class="after" aria-live="polite"></div>`; nameAnswers(el);
+    <div class="opts${s.options.length === 3 ? " trio" : ""}">${s.options.map((o, i) => `<button type="button" class="st-btn glass" data-i="${i}">${md(o.label)}</button>`).join("")}</div><div class="after" aria-live="polite"></div>`; nameAnswers(el);
   $$("[data-i]", el).forEach(b => b.onclick = () => {
     const i = +b.dataset.i, g = s.options[i].grade, order = s.options.map((o, k) => k).sort((x, y) => (y === i) - (x === i));
     $$("[data-i]", el).forEach(x => { x.disabled = true; const gg = s.options[+x.dataset.i].grade; x.classList.add(gg === "best" ? "right" : x === b ? (gg === "ok" ? "fine" : "wrong") : "rest"); });

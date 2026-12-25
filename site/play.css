@@ -402,5 +402,5 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 #hc-who{display:grid;gap:12px;margin-top:12px}
 .hc-p{display:grid;grid-template-columns:52px minmax(0,1fr) 88px;gap:8px;align-items:center}.hc-p .st-pill{justify-self:start}
 .hc-p select{grid-column:2/-1;font:inherit;font-size:16px;font-weight:600;color:var(--fg);background:var(--fill-2);border:0;border-radius:var(--radius-sm);padding:10px 12px;min-height:44px;width:100%}.hc-p option{color:#111;background:#fff}
-.hc-new{margin-left:auto}
+.hc-new{margin-left:auto;gap:.3em}
 @media (max-width:760px){.table-room #hc-dock .action-bar{flex-wrap:wrap}.table-room #hc-dock .action-bar [data-act]{flex:1 1 84px}.hc-n{flex:1 1 140px}.st .hc-n input{flex:1;width:60px}.st #hc-dock .action-bar .small{min-height:46px;flex:1 1 130px}.hc-q .fields{display:grid;grid-template-columns:repeat(2, minmax(0,1fr))}}
