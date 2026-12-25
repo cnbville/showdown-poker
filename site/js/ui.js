@@ -8,8 +8,9 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 // card codes in a text become cards: 8h 6h 3c is shown as 8\u2665 6\u2665 3\u2663. "As" and "4s" on their own stay words (a pair of 4s), unless the text is nothing else
 const CODES = /(^|[^\w+&#-])((?:10|[2-9TJQKA])[shdc](?: (?:10|[2-9TJQKA])[shdc])*)(?![\w+])/g;
 const coded = (s, f) => String(s).replace(CODES, (m, pre, run) => /^(?:As|\d+s)$/.test(run) && m !== s ? m : pre + run.split(" ").map(c => f(c.replace("10", "T"))).join(" "));
-// course text supports card codes and **bold**, and nothing else
-const md = s => coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+// course text supports card codes and **bold**, and nothing else. Cards that are written like 7-2 or 9-8-7 stay in one line
+const RUNS = /(^|[^\w-])((?:10|[2-9TJQKA])(?:-(?:10|[2-9TJQKA]))+)(?![\w-])/g;
+const md = s => coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`).replace(RUNS, '$1<span class="nw">$2</span>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const pct = (x, d) => (x * 100).toFixed(d == null ? 0 : d) + "%";
 const num = x => String(Math.round(x * 100) / 100);
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -136,5 +137,16 @@ const calm = (key, f) => { if (!pressing) return f(); waiting.set(key, f); if (!
 const freed = () => { pressing = false; if (waiting.size) setTimeout(flush); };
 window.addEventListener("pointerdown", () => { pressing = true; }, true); for (const t of ["pointerup", "pointercancel"]) window.addEventListener(t, freed, true);
 window.addEventListener("blur", freed); window.addEventListener("pointermove", e => { if (pressing && !e.buttons) freed(); }, true);
-window.UI = { calm, stayOn, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+// a button that asks for a second tap. The first tap belongs to the thing and not to the button, so it survives when the page is drawn again in between. A double click is one tap
+let tap = { key: "", at: 0 };
+function twice(b, key, ask, f) {
+  const text = b.textContent, left = () => tap.key === key ? 4000 - (Date.now() - tap.at) : 0, paint = () => { const l = left(); b.textContent = l > 0 ? ask : text; if (l > 0) setTimeout(paint, l + 20); };
+  b.onclick = () => { const l = left(); if (l > 3500) return; tap = l > 0 ? { key: "", at: 0 } : { key, at: Date.now() }; paint(); if (l > 0) f(); }; paint();
+}
+// a part of the page that is drawn again while the keyboard is in it: afterwards the same button has the keyboard, or the first match of other
+function kept(el, draw, other) {
+  const a = el.contains(document.activeElement) && document.activeElement, k = a && ["id", "href", "data-vote", "data-wk"].find(n => a.getAttribute(n)), v = k && a.getAttribute(k); draw(); if (!a) return;
+  const b = k && $$(`[${k}]`, el).find(x => x.getAttribute(k) === v) || other && $(other, el); if (b) b.focus({ preventScroll: true });
+}
+window.UI = { calm, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

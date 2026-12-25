@@ -825,7 +825,7 @@
    "minutes": 6,
    "goals": [
     "Explain why double the chips is less than double the money",
-    "Use the widget to turn stacks into prize money",
+    "Use the tool to turn stacks into prize money",
     "Know why close all-in calls get worse near the prizes"
    ],
    "blocks": [
@@ -910,7 +910,7 @@
     },
     {
      "t": "quiz",
-     "q": "In the widget, set the prizes to 100, 0 and 0, so the winner takes everything. What is the stack of 50 worth now?",
+     "q": "In the tool above, set the prizes to 100, 0 and 0, so the winner takes everything. What is the stack of 50 worth now?",
      "options": [
       "About 38.3",
       "50",

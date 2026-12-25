@@ -83,7 +83,7 @@ dialog.ask::backdrop{background:var(--scrim)}
 .mid .made{position:absolute;top:calc(100% + 8px);white-space:nowrap;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .sp{position:absolute;width:max-content;transform:translate(-50%,-50%);display:grid;justify-items:center;transition:opacity .3s}
 .s0{left:50%;bottom:-9px;transform:translate(-50%,0)}.s1{left:11.500%;top:71%}.s2{left:13%;top:25%}.s3{left:50%;top:-12px;transform:translate(-50%,0)}.s4{left:87%;top:25%}.s5{left:88.500%;top:71%}
-.plate{position:relative;z-index:2;display:grid;justify-items:center;gap:1px;min-width:124px;max-width:150px;padding:7px 12px 8px;border:0;border-radius:16px;background:rgba(14,15,19,.9);color:#f4f5f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), 0 12px 26px rgba(0,0,0,.45);line-height:1.15;text-align:center;transition:box-shadow .25s, background .25s}
+.plate{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1px;min-width:124px;max-width:150px;padding:7px 12px 8px;border:0;border-radius:16px;background:rgba(14,15,19,.9);color:#f4f5f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), 0 12px 26px rgba(0,0,0,.45);line-height:1.15;text-align:center;transition:box-shadow .25s, background .25s}
 .st button.plate{color:#f4f5f7;line-height:1.15}
 button.plate:hover{background:rgba(32,34,42,.94)}
 .pl-top{display:flex;align-items:center;gap:7px;max-width:100%}
@@ -272,6 +272,9 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .st .w-start{color:#fff}
 .w-start span{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#fff;color:#0b0c10;box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform .35s var(--ease)}.w-start svg{width:56px;height:56px}.w-start:hover span{transform:scale(1.06)}
 .w-start b{font-size:16px;font-weight:700;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.5)}
+/* at a low table and on a phone it is one white button in the middle, so that nothing lies over your cards */
+@media (max-width:760px), (max-height:860px){.w-start{display:flex;justify-content:center;align-items:center;gap:0;padding-bottom:26px}.w-start span{width:58px;height:58px;padding-left:12px;border-radius:29px 0 0 29px;box-shadow:none}.w-start svg{width:30px;height:30px}.w-start:hover span{transform:none}
+  .w-start b{display:grid;align-items:center;height:58px;margin-left:-1px;padding:0 24px 0 6px;border-radius:0 29px 29px 0;background:#fff;color:#0b0c10}}
 .begun .w-start{display:none}
 .watch-room:not(.begun) .w-bar{opacity:.45}
 .w-bar{display:flex;gap:10px;align-items:center;transition:opacity .3s}
@@ -307,7 +310,6 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
   .w-band{grid-template-columns:minmax(0,1fr);gap:12px;min-height:180px}.w-cap{font-size:17px}.w-text{gap:12px}
   .w-side{order:-1;justify-items:start;max-width:none;gap:10px}.w-fig{justify-content:flex-start;gap:26px}.w-fig div{justify-items:start;gap:4px}.w-fig .st-outline{font-size:40px}.w-fig small{text-align:left;font-size:12px;max-width:none}.w-list{justify-content:flex-start;gap:6px}.w-list li{padding:5px 11px;font-size:13px}
   .w-opts{gap:8px}.st .w-opts .st-btn{flex:1 1 auto;min-height:46px;font-size:15px;padding-inline:16px}
-  .w-start span{width:88px;height:88px}.w-start svg{width:44px;height:44px}
   .w-end{gap:13px}.w-end h2{font-size:19px}.w-end ol{grid-template-columns:minmax(0,1fr);gap:9px}.w-end li .st-outline{font-size:36px;width:24px;text-align:center}.w-end li b{font-size:15px;line-height:1.3}.w-end .st-actions .st-btn{flex:1 1 auto}
   .st a.w-link{padding-right:14px}.w-link .fan{--fw:40px;padding:18px 4px 0 18px}.w-link .cr-text{padding:14px 10px}.w-link b{font-size:18px}.w-link small{font-size:13px}
 }

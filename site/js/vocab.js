@@ -18,7 +18,8 @@ function question(r) {
   const all = window.School.glossary, n = done(), G = n < 30 ? all.filter(x => (n < 8 ? FIRST : EASY).includes(x.tag)) : all, any = a => a[Math.floor(r() * a.length)], mix = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   // what was asked lately waits, but never more than half of the words there are: the short list of a beginner would run dry
   const good = G.filter(fair), late = asked.slice(-Math.min(60, good.length >> 1)), g = any(good.filter(x => !late.includes(x.term))); asked.push(g.term); if (asked.length > 60) asked.shift();
-  const wrong = []; for (const x of mix(G.filter(x => x !== g && x.tag === g.tag))) if (wrong.length < 3 && !clash(x, g) && !wrong.some(w => start(w.term) === start(x.term))) wrong.push(x);
+  // three other words, from the same part of the game as long as there are enough
+  const wrong = []; for (const x of [true, false].flatMap(same => mix(G.filter(x => x !== g && (x.tag === g.tag) === same)))) if (wrong.length < 3 && !clash(x, g) && !wrong.some(w => start(w.term) === start(x.term))) wrong.push(x);
   const four = mix([g, ...wrong]);
   return { q: "Which word is this?", art: `<blockquote class="word-q">${md(g.def)}</blockquote>`, options: four.map(x => x.term), answer: four.indexOf(g), why: `This is **${g.term}**.`, after: `<dl class="word-more">${wrong.map(x => `<div><dt>${esc(x.term)}</dt><dd>${md(x.def)}</dd></div>`).join("")}</dl>` };
 }

@@ -77,33 +77,33 @@
      "head": [
       "Match-up",
       "Example",
-      "Equity"
+      "Equity, about"
      ],
      "rows": [
       [
        "Pair against two higher cards",
        "Eights against ace-king",
-       "about 55 to 45"
+       "55 to 45"
       ],
       [
        "Higher pair against lower pair",
        "Kings against queens",
-       "about 82 to 18"
+       "82 to 18"
       ],
       [
        "Same ace, better kicker",
        "Ace-king against ace-queen",
-       "about 74 to 26"
+       "74 to 26"
       ],
       [
        "Two high cards against two lower suited cards",
        "Ace-king against 9-8 suited",
-       "about 60 to 40"
+       "60 to 40"
       ],
       [
        "Aces against the worst hand",
        "Aces against 7-2 offsuit",
-       "about 88 to 12"
+       "88 to 12"
       ]
      ],
      "caption": "Before the flop. Suits and gaps move these numbers by a few points."

@@ -53,6 +53,11 @@ function link(text, g, soft) {
   const x = document.createElement("button"); x.type = "button"; x.className = soft ? "gl soft" : "gl"; x.textContent = text;
   x.onclick = () => { window.UI.meaning(x, g); if (x.closest("#w-band")) window.Watch.hold(); }; return x; // a hand that is being told waits meanwhile
 }
+// a line may end right after a button. So the full stop or comma that follows such a word stays with it and never stands alone in the next line
+function tie(x) {
+  const t = x.nextSibling, m = t && t.nodeType === 3 && /^(?:'s\b|[^\s\w])+/.exec(t.data); if (!m) return;
+  const w = document.createElement("span"); w.className = "nw"; t.data = t.data.slice(m[0].length); x.replaceWith(w); w.append(x, m[0]);
+}
 // links the first use of each known word in these passages; "seen" holds the words that need no link any more. In "100bb" the unit is a word of its own
 function softLinks(parts, seen, left, skip) {
   if (!finder) finder = new RegExp("(^|[^\\w-]|\\d(?=bb))(" + [...glossary().keys()].filter(k => !EVERYDAY.has(k)).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(e?s)?(?![\\w-])", "i");
@@ -63,7 +68,7 @@ function softLinks(parts, seen, left, skip) {
       const at = from + m.index + m[1].length, text = m[2] + (m[3] || ""), g = lookUp(text), short = g && /^[A-Z]{2,4}$/.test(g.term) && !/\d/.test(m[1]);
       from = at + text.length;
       if (!g || seen.has(g) || (short && !text.startsWith(g.term)) || skip(g)) continue;
-      seen.add(g); left--; const rest = node.splitText(at); node = rest.splitText(text.length); rest.replaceWith(link(text, g, true)); from = 0;
+      seen.add(g); left--; const rest = node.splitText(at); node = rest.splitText(text.length); const x = link(text, g, true); rest.replaceWith(x); tie(x); from = 0;
     }
   }
 }
@@ -74,7 +79,7 @@ function linkWords(root, blocks, basics) {
   const seen = new Set(blocks.filter(b => b.t === "terms").flatMap(b => b.items.map(x => lookUp(x.term))).filter(Boolean)); if (blocks.some(b => b.id === "ten-hands")) window.School.glossary.forEach(g => { if (g.tag === "hands") seen.add(g); });
   $$(".lead b, .body b, .numbered p b, .callout p b, .note b", root).forEach(b => {
     if (b.closest(".mount, .show")) return; const g = lookUp(b.textContent); if (!g || seen.has(g)) return; seen.add(g);
-    b.replaceWith(link(b.textContent, g));
+    const x = link(b.textContent, g); b.replaceWith(x); tie(x);
   });
   // "a buy-in range" in a first course is not the poker word
   softLinks($$(".lead, p.body, ul.body li, .numbered p, .callout p, figure > .note", root).filter(x => !x.closest(".mount, .show")), seen, basics ? 9 : 7, basics ? g => g.term === "Range" : learned);

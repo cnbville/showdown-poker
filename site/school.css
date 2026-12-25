@@ -72,7 +72,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .hand{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
 .hand.tight{gap:5px}
 @keyframes deal{from{opacity:0;transform:translateY(-18px) rotate(-6deg) scale(.9)}to{opacity:1;transform:none}}
-@media (max-width:520px){.pc{--w:50px}.pc.sm{--w:32px}.pc.lg{--w:62px}.hand{gap:6px}}
+@media (max-width:520px){.pc{--w:min(50px, 12.5vw)}.pc.sm{--w:32px}.pc.lg{--w:min(62px, 15.8vw)}.hand{gap:6px}} /* five shared cards and four of your own fit in one line on every phone */
 /* cards overlap by .44 of a width, so a fan of n is (.56n + .44) cards wide; the padding gives back what the outer margins take */
 .fan{display:flex;justify-content:center;--fw:64px;--n:2;--wide:calc(.56 * var(--n) + .44);padding-inline:calc(var(--fw) * .22)}
 .fan-c{margin-inline:calc(var(--fw) * -.22);transform:translateY(calc(max(var(--k), var(--k) * -1) * 7%)) rotate(calc(var(--k) * 11deg));transform-origin:50% 120%}
@@ -220,7 +220,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .st-table th{font-size:13px;letter-spacing:0;text-transform:none}
 .st-table td:first-child{font-weight:600}
 .st-table td.nb{white-space:nowrap}
-@media (max-width:520px){.st-table :is(td,th){padding-inline:9px}
+@media (max-width:520px){.st-table:not(.wordy) :is(td,th){padding-inline:clamp(5px, 5vw - 11px, 9px)}
   .st-table.wordy :is(table,tbody,tr){display:block}.st-table.wordy thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.st-table.wordy tr{padding-block:12px;border-bottom:1px solid var(--hair)}
   .st-table.wordy td{display:flow-root;padding:3px 9px 3px 113px;border:0}.st-table.wordy td::before{content:attr(data-h);float:left;width:92px;margin-left:-104px;padding-top:2px;font-size:13px;font-weight:600;color:var(--fg2)}
   .st-table.wordy td:first-child{padding-left:9px;font-size:16px}.st-table.wordy td:first-child::before{content:none}}

@@ -22,8 +22,9 @@ jobs:
           - { os: macos-15, model: iPhone 16, ios: '18', part: 1/3 }
           - { os: macos-15, model: iPhone 16, ios: '18', part: 2/3 }
           - { os: macos-15, model: iPhone 16, ios: '18', part: 3/3 }
-          - { os: macos-26, model: iPhone SE (3rd generation), ios: '26', part: 1/5 }
-          - { os: macos-26, model: iPhone 17, ios: '26', part: 1/5 }
+          # the newest iOS takes ten times as long, so it sees only some of the pages
+          - { os: macos-26, model: iPhone SE (3rd generation), ios: '26', part: 1/14 }
+          - { os: macos-26, model: iPhone 17, ios: '26', part: 8/14 }
     steps:
       - uses: actions/checkout@v6
       - run: python3 -m pip install -q --break-system-packages pillow numpy

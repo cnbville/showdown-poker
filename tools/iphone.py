@@ -5,7 +5,7 @@ there has to be painted. mac/painted.py does the same in the Mac app.
 python3 tools/iphone.py [part/parts] [iPhone 16] [18]     needs Xcode with a simulator for iOS (18: that version, otherwise the newest), Pillow and NumPy
 
 out/pictures/ gets sheets with small pictures of everything it saw, and a large one of every place where something is missing."""
-import http.server, json, os, queue, re, subprocess, sys, threading
+import http.server, json, os, queue, re, subprocess, sys, threading, time
 import numpy as np
 from PIL import Image
 
@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SITE, PICTUR
 # The page walks through the school by itself. At every stop it says where its texts are, and waits until the picture is taken
 WALK = r"""
 window.addEventListener("load", () => setTimeout(async () => {
-  const tell = (what, data) => fetch("/" + what, { method: "POST", body: JSON.stringify(data === undefined ? null : data) }), wait = ms => new Promise(f => setTimeout(f, ms));
+  const tell = (what, data) => fetch("/" + what, { method: "POST", body: JSON.stringify(data === undefined ? null : data) }).then(r => r.json()), wait = ms => new Promise(f => setTimeout(f, ms)), drawn = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
   if (!localStorage.getItem("tour")) { localStorage.setItem("tour", "1"); localStorage.setItem(SAVED, STUDENT); return location.reload(); }
   window.addEventListener("error", e => tell("error", e.message));
   // something that is cut off on purpose, like a word only for screen readers
@@ -37,14 +37,14 @@ window.addEventListener("load", () => setTimeout(async () => {
     }
     return out;
   };
-  // where the page is on the screen: one picture of a page in one color
-  const mark = document.body.appendChild(document.createElement("div")); mark.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f0f"; await wait(2500); await tell("mark", { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, agent: navigator.userAgent }); mark.remove();
+  // where the page is on the screen, and what lies over it: a picture of a pink page with a green band. A slow phone can take a while to show it
+  const mark = document.body.appendChild(document.createElement("div")); mark.style.cssText = "position:fixed;inset:0;z-index:99999;background:linear-gradient(#f0f calc(100% / 3), #0f0 0 40%, #f0f 0)"; for (let i = 0; i < 40; i++) { await wait(2500); if (await tell("mark", { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, agent: navigator.userAgent })) break; } mark.remove();
   for (const page of (PAGES)().filter((_, i) => i % PARTS === PART - 1)) {
     location.hash = page; await wait(900);
     for (let k = 0; k < 16; k++) {
       const y = Math.round(k * innerHeight * .8), end = document.documentElement.scrollHeight - innerHeight; if (k && y - innerHeight * .8 >= end) break;
       if (k) { window.scrollTo({ top: y, behavior: "instant" }); await wait(320); }
-      const now = texts(), wide = document.documentElement.scrollWidth - innerWidth; await tell("stop", { page, k, w: innerWidth, h: innerHeight, wide, texts: now });
+      await drawn(); const now = texts(), wide = document.documentElement.scrollWidth - innerWidth; await tell("stop", { page, k, w: innerWidth, h: innerHeight, wide, texts: now });
       const still = new Set(texts().map(String)); await tell("moved", now.flatMap((t, i) => still.has(String(t)) ? [] : [i]));
     }
   }
@@ -68,8 +68,7 @@ class Site(http.server.SimpleHTTPRequestHandler):
         if name == '/walk.js': return self.give(walk().encode(), 'text/javascript; charset=utf-8')
         super().do_GET()
     def do_POST(self):
-        data = json.loads(self.rfile.read(int(self.headers['Content-Length']))); done = threading.Event(); said.put((self.path[1:], data, done)); done.wait(90)
-        self.send_response(204); self.send_header('Content-Length', '0'); self.end_headers()
+        data = json.loads(self.rfile.read(int(self.headers['Content-Length']))); done = threading.Event(); done.answer = True; said.put((self.path[1:], data, done)); done.wait(55); self.give(json.dumps(done.answer).encode(), 'application/json')
 
 def walk():
     text = {}
@@ -86,35 +85,54 @@ def start():
     runtime = sorted((r for r in there if (r['version'] + '.').startswith(IOS + '.' if IOS else '')), key=lambda r: [int(x) for x in r['version'].split('.')])[-1]
     kind = next(d for d in json.loads(simctl('list', 'devicetypes', '-j'))['devicetypes'] if d['name'] == MODEL)
     phone = simctl('create', 'walk', kind['identifier'], runtime['identifier']).strip(); subprocess.run(['xcrun', 'simctl', 'bootstatus', phone, '-b'], check=True, stdout=subprocess.DEVNULL)
+    for where in ('com.apple.mobilesafari', '-g'): subprocess.run(['xcrun', 'simctl', 'spawn', phone, 'defaults', 'write', where, 'com.apple.TipKit.HideAllTips', '-bool', 'true'], capture_output=True) # Safari explains itself in a box over the page
     print(f"{MODEL} with {runtime['name']}", flush=True); return phone
+
+def visit(phone, address):
+    """Opens the address in Safari. Right after its start an iPhone may not be ready for that."""
+    for _ in range(12):
+        if not subprocess.run(['xcrun', 'simctl', 'openurl', phone, address], capture_output=True).returncode: return
+        time.sleep(10)
+    sys.exit('the iPhone does not open Safari')
 
 def picture(phone):
     path = '/tmp/iphone.png'; subprocess.run(['xcrun', 'simctl', 'io', phone, 'screenshot', '--type=png', path], check=True, capture_output=True)
     return Image.open(path).convert('RGB')
 
-def place(im, height):
-    """Top and scale of the page on the screen, from a picture of the page in one color."""
-    c = np.asarray(im).astype(int); on = (c[..., 0] > 180) & (c[..., 1] < 90) & (c[..., 2] > 180); ys = np.nonzero(on.mean(1) > .6)[0]
-    return int(ys[0]), (int(ys[-1]) + 1 - int(ys[0])) / height
+def place(im, w, h):
+    """The line of the screen where the page begins, and which pixels belong to something else, from a picture of the pink page with its green band.
+    None while the band is not there yet."""
+    r, g, b = np.moveaxis(np.asarray(im).astype(int), 2, 0); green = (g > 180) & (r < 170) & (b < 140); ys = np.nonzero(green.mean(1) > .6)[0]
+    return (round(int(ys[0]) - h / 3 * im.width / w), ~(green | (r > 180) & (g < 120) & (b > 180))) if len(ys) else None
+
+def missing(im, s, at, cover, which):
+    """The texts of a stop that are not in the picture: their place on the screen has one color only. What lies under a box of Safari does not count."""
+    grey = np.asarray(im.convert('L')).astype(int); z = im.width / s['w']; out = [] # z: pixels of the screen for one of the page
+    for i in which:
+        x, y, w, h, _ = s['texts'][i]; spot = np.s_[int(at + y * z):int(at + (y + h) * z), int(x * z):int((x + w) * z)]; c = grey[spot]
+        if c.size and cover[spot].mean() < .1 and np.percentile(c, 99.5) - np.percentile(c, .5) < 16: out.append(i)
+    return out
 
 def main():
     os.makedirs(PICTURES, exist_ok=True); server = http.server.ThreadingHTTPServer(('127.0.0.1', PORT), Site); threading.Thread(target=server.serve_forever, daemon=True).start()
-    phone = start(); simctl('openurl', phone, f'http://localhost:{PORT}/index.html'); seen = texts = 0; bad = []; small = []; Y = Z = 0; s = gone = page = None
+    phone = start(); visit(phone, f'http://localhost:{PORT}/index.html'); seen = texts = late = 0; bad = []; small = []; at = cover = s = gone = page = None
     while True:
         try: what, data, done = said.get(timeout=240)
         except queue.Empty: bad.append('the walk stopped'); picture(phone).resize((393, 852)).save(f'{PICTURES}/stopped.jpg', quality=80); break
         if what == 'mark':
-            im = picture(phone); im.resize((im.width // 3, im.height // 3)).save(f'{PICTURES}/mark-{PART}.jpg', quality=70); Y, Z = place(im, data['h']); print(f"the page begins at {Y}, one of its pixels is {Z:.2f} on the screen, {data}", flush=True)
+            im = picture(phone); im.resize((im.width // 3, im.height // 3)).save(f'{PICTURES}/mark-{PART}.jpg', quality=70); found = place(im, data['w'], data['h']); done.answer = bool(found)
+            if found: at, cover = found
+            print(f'the page begins at {at} of {im.height}, {data}', flush=True)
+        elif what == 'stop' and at is None: bad.append('the page is not on the screen'); break
         elif what == 'stop':
-            im = picture(phone); done.set(); s = data; Z = im.width / s['w']; grey = np.asarray(im.convert('L')).astype(int); gone = []; seen += 1; texts += len(s['texts'])
-            for i, (x, y, w, h, _) in enumerate(s['texts']):
-                c = grey[int(Y + y * Z):int(Y + (y + h) * Z), int(x * Z):int((x + w) * Z)]
-                if c.size and np.percentile(c, 99.5) - np.percentile(c, .5) < 16: gone.append(i)
-            page = im; small.append(im.resize((240, int(240 * im.height / im.width))))
+            page = picture(phone); done.set(); s = data; seen += 1; texts += len(s['texts']); gone = missing(page, s, at, cover, range(len(s['texts']))); small.append(page.resize((240, int(240 * page.height / page.width))))
             if s['wide'] > 0: bad.append(f"{s['page']}-{s['k']}: the page is {s['wide']} pixels too wide")
         elif what == 'moved':
-            gone = [s['texts'][i][4] for i in gone if i not in data]; name = f"{s['page']}-{s['k']}"
-            if gone: bad.append(f"{name}: {len(gone)} of {len(s['texts'])} texts are not on the screen: {gone[:6]}"); print('BAD  ' + bad[-1], flush=True); page.resize((page.width // 2, page.height // 2)).save(f'{PICTURES}/missing-{name}.jpg', quality=70)
+            gone = [i for i in gone if i not in data]; name = f"{s['page']}-{s['k']}"; slow = bool(gone); end = time.time() + 30
+            while gone and time.time() < end: # the page waits here, and a slow phone may still be drawing it
+                time.sleep(2); page = picture(phone); gone = missing(page, s, at, cover, gone)
+            if gone: words = [s['texts'][i][4] for i in gone]; bad.append(f"{name}: {len(gone)} of {len(s['texts'])} texts are not on the screen: {words[:6]}"); print('BAD  ' + bad[-1], flush=True); page.resize((page.width // 2, page.height // 2)).save(f'{PICTURES}/missing-{name}.jpg', quality=70)
+            elif slow: late += 1; small[-1] = page.resize(small[-1].size)
         elif what == 'error': bad.append(f'error on the page: {data}')
         done.set()
         if what == 'done': break
@@ -122,6 +140,6 @@ def main():
         part = small[n:n + 24]; w, h = part[0].size; sheet = Image.new('RGB', ((w + 6) * 8, (h + 6) * -(-len(part) // 8)), (90, 90, 90))
         for i, im in enumerate(part): sheet.paste(im, (i % 8 * (w + 6), i // 8 * (h + 6)))
         sheet.save(f'{PICTURES}/phone-{PART}-{n // 24:02}.jpg', quality=72)
-    simctl('delete', phone); print(f'{texts} texts at {seen} stops looked at'); print('\n'.join('BAD  ' + b for b in bad) or 'all good'); sys.exit(1 if bad else 0)
+    simctl('delete', phone); print(f'{texts} texts at {seen} stops looked at, {late} stops were drawn late'); print('\n'.join('BAD  ' + b for b in bad) or 'all good'); sys.exit(1 if bad else 0)
 
 if __name__ == '__main__': main()
