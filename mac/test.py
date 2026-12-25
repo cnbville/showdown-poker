@@ -16,6 +16,8 @@ window.addEventListener("load", () => setTimeout(() => {
   tell(`note VERSION start ${start} at ${location.hash || "#"} with ${document.querySelectorAll("#view *").length} parts, font ${document.fonts.check("16px Archivo")}, clipboard ${!!navigator.clipboard}, ${localStorage.getItem("test-saves") || 0} saves`);
   let n = +localStorage.getItem("test-saves") || 0; setInterval(() => { localStorage.setItem("test-saves", ++n); tell("note saved " + n); }, 200);
   if (TOUCHED) document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  // a page that keeps moving on just when the new version comes in: the web engine forgets the reload over it
+  if (RESTLESS) { const show = Update.show; Update.show = s => { show(s); if (!s.ready) return; const end = Date.now() + 1500, go = () => { location.hash = location.hash === "#library" ? "home" : "library"; if (Date.now() < end) setTimeout(go); }; go(); }; }
   setInterval(() => {
     tell("look"); const b = document.getElementById("update-now"), card = document.getElementById("app-card"), seen = `${b ? "button" : "no button"}, ${card ? card.textContent.trim().replace(/\\s+/g, " ") : "no card"}`; if (seen !== told) tell("note VERSION sees " + (told = seen));
     if (b && !window.leaving) { window.leaving = true; setTimeout(() => { location.hash = "library"; }, 4000); }
@@ -24,8 +26,8 @@ window.addEventListener("load", () => setTimeout(() => {
 }, 300));
 """
 
-def version(v, touched=False, page='', broken=False):
-    files = build.site(); files['js/mac-test.js'] = WATCH.replace('VERSION', v).replace('TOUCHED', json.dumps(touched)).replace('PAGE', json.dumps(page)).encode()
+def version(v, touched=False, page='', broken=False, restless=False):
+    files = build.site(); files['js/mac-test.js'] = WATCH.replace('VERSION', v).replace('TOUCHED', json.dumps(touched)).replace('RESTLESS', json.dumps(restless)).replace('PAGE', json.dumps(page)).encode()
     files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
     if broken: files['js/app.js'] = b'throw new Error("this version is broken")'
     return build.pack(files, v, '2026-01-01')
@@ -103,13 +105,13 @@ def tidy():
 
 def main():
     print('macOS', subprocess.run(['sw_vers', '-productVersion'], capture_output=True, text=True).stdout.strip(), os.uname().machine); tidy()
-    app = copy(version('1.0.0'), 1, HOME + '/place')
+    app = copy(version('1.0.0', restless=True), 1, HOME + '/place')
     with Server():
         offer('1.0.0', version('1.0.0'))
         with App(app) as a:
             a.hears('started 1.0.0'); a.hears(r'1\.0\.0 start 1 at # with \d\d+ parts, font true, clipboard true'); a.hears('newest 1.0.0'); time.sleep(2); picture('1 first start'); a.never('kept')
-            # a new version arrives while the app is open, and nobody has touched anything
-            offer('1.0.1', version('1.0.1', touched=True)); a.hears('kept 1.0.1'); a.hears('started 1.0.1'); a.hears(r'1\.0\.1 start 2')
+            # a new version arrives while the app is open, and nobody has touched anything. It gets through although the page moves on in the same moment
+            offer('1.0.1', version('1.0.1', touched=True)); a.hears('kept 1.0.1'); a.hears('started 1.0.1'); a.hears(r'1\.0\.1 start 2'); a.never('did not start')
             # somebody is using it now: the page only gets a button, and the switch comes with the next page
             offer('1.0.2', version('1.0.2')); a.hears('kept 1.0.2'); a.hears('1.0.1 sees button'); time.sleep(1.5); a.never('shows 1.0.2'); picture('2 a new version is ready'); a.hears('started 1.0.2'); a.hears(r'1\.0\.2 start 3 at #library')
             offer('1.0.3', version('1.0.3'), damaged=True); a.hears('looking failed: The download was damaged'); a.never('kept 1.0.3')
