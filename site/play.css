@@ -296,8 +296,10 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
   .tablegrid.five{grid-template-columns:repeat(2, minmax(0,1fr));gap:12px}.watchcard .fan{--fw:46px;top:36px}
   .watch-room .tbl{height:clamp(300px, calc(100dvh - 350px), 470px)}
 }
-/* a low table: the chips move beside the cards */
-@container oval (max-height:385px) and (min-width:560px){.b3{left:calc(50% + 108px);top:44px}.b2,.b4{top:calc(33.5% - 6px)}}
+/* a low table: the chips of the top seat move beside its name and its open cards to the other side. The chips of the lower seats lie farther out, so that the text under the shared cards has room */
+@container oval (max-height:385px) and (min-width:560px){.b3,.tbl:has(.s3.shown) .b3{left:calc(50% + 118px);top:44px}.sp.shown.s3 .open{position:absolute;right:calc(100% + 6px);top:8px;margin:0}.b2,.b4{top:calc(33.5% - 6px)}.b1{left:23%;top:60%}.b5{left:77%;top:60%}}
+@container oval (max-height:385px) and (min-width:560px) and (max-width:700px){.b0{top:75%}.b1,.b5{top:49%}.b2{left:33%}.b4{left:67%}.s2 .dl,.s4 .dl{top:auto;bottom:4px}.mid .made{font-size:13px}}
+@container oval (max-height:368px) and (max-width:380px){.mid{top:41.5%}.w-main .mid{top:43%}.mid .pc{--w:36px}}
 @container oval (max-height:345px) and (max-width:559px){.b3{top:79px}.b2{left:15%}.b4{left:85%}.b0{left:calc(50% + 94px);top:calc(100% - 43px)}}
 @media (max-width:760px){
   @media (max-height:730px){.watch-room .sp:not(.me) .open .pc{--w:28px}.watch-room .mid .pc{--w:clamp(32px, 9.4vw, 37px)}.watch-room .mid .hand{gap:3px}}
