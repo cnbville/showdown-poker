@@ -215,6 +215,10 @@
      "t": "terms",
      "items": [
       {
+       "term": "Bet",
+       "def": "To put chips into the middle. Whoever wants to stay in has to match them."
+      },
+      {
        "term": "Pot",
        "def": "All the chips that have been bet in this hand. The winner takes them."
       },
