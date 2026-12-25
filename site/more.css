@@ -46,6 +46,7 @@
 /* ---------- search ---------- */
 /* one button more in the top bar: the second word of the name makes room where it is tight */
 @media (max-width:440px),(min-width:761px) and (max-width:900px){.bar .st-brand span{display:none}}
+@media (min-width:761px) and (max-width:780px){.bar .inner{gap:14px}}
 .find{position:relative;display:grid;gap:3px;padding:14px 44px 14px 2px;border-bottom:1px solid var(--hair);color:inherit;text-decoration:none}.find b{font-size:18px;font-weight:700}
 .find small{font-size:15px;line-height:1.45;color:var(--fg2);text-wrap:pretty}.find small i{font-style:normal;font-weight:700}.find svg{position:absolute;right:10px;top:50%;width:18px;translate:0 -50%;color:var(--fg3)}
 .find mark{background:none;color:var(--fg);font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}a.find:is(:hover,:focus-visible) > b{text-decoration:underline;text-underline-offset:3px}

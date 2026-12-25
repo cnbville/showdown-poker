@@ -1,0 +1,12 @@
+// npm test: the quick checks that every new version has to pass, side by side. The longer ones are listed in the README
+const { spawn } = require("child_process"), fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), W = 3;
+const courses = fs.readdirSync(path.join(root, "content")).filter(f => /^[a-z].*\.json$/.test(f)).map(f => "content/" + f);
+const JOBS = [
+  ["every page and path", "tools/t/flow.js", "site"], ["the words that explain themselves", "tools/t/words.js", "site"], ["updates in the Mac app", "tools/t/update.js", "site"],
+  ["the engine", "tools/test-poker.js", path.join(root, "engine", "poker.js")], ["the rules at the table", "tools/test-table.js", "5000"], ["the computer players", "tools/test-bots.js", "3000"],
+  ["the coach against the lessons", "tools/test-coach.js", "lessons"], ["the practice table", "tools/test-play.js", "10000"], ["the drills", "tools/t/gen.js", "200"], ...courses.map(f => [f, "tools/validate.js", f])];
+let next = 0, bad = 0;
+const work = async () => { while (next < JOBS.length) { const [name, ...command] = JOBS[next++], from = Date.now(); let said = "";
+  const code = await new Promise(done => { const p = spawn(process.execPath, command, { cwd: root }); for (const s of [p.stdout, p.stderr]) s.on("data", d => { said += d; }); p.on("close", done); });
+  if (code) bad++; console.log(`${code ? "FAILED" : "ok    "}  ${name}  ${((Date.now() - from) / 1000).toFixed(1)} s`); if (code) console.log(said.split("\n").slice(-40).join("\n")); } };
+Promise.all(Array.from({ length: W }, work)).then(() => { console.log(bad ? `${bad} of ${JOBS.length} failed` : `all ${JOBS.length} good`); process.exit(bad ? 1 : 0); });

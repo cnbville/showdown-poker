@@ -110,7 +110,7 @@ def main():
         a.hears('started 1.0.2'); a.hears(r'1\.0\.2 start 4'); a.hears('looking failed: GitHub did not answer')
     with Server():
         offer('1.0.4', version('1.0.4', broken=True))   # it came out while the app was closed, and it does not start
-        with App(app) as a: a.hears('kept 1.0.4'); a.hears('page: .*this version is broken'); a.hears('1.0.4 did not start', 40); a.hears(r'1\.0\.2 start 7'); time.sleep(3); assert a.said().count('kept 1.0.4') == 1
+        with App(app) as a: a.hears('kept 1.0.4'); a.hears('page: .*this version is broken'); a.never('started 1.0.4'); a.hears('1.0.4 did not start', 40); a.hears(r'1\.0\.2 start 7'); time.sleep(3); assert a.said().count('kept 1.0.4') == 1
         with App(app) as a:
             a.hears('started 1.0.2'); time.sleep(3); a.never('1.0.4 did not start'); offer('1.0.5', version('1.0.5', page='you')); a.hears('started 1.0.5'); a.hears(r'1\.0\.5 sees no button, The Mac app.*Up to date'); picture('3 the card')
         # a newer app: it takes the place of the old one and runs from the next start on

@@ -110,8 +110,9 @@ static NSString *sha256(NSData *data) {
   }
   return best;
 }
-// this version showed its first page: the older ones are not needed any more
+// this version showed its first page: the older ones are not needed any more, and what failed before it is history
 - (void)works:(Pack *)pack {
+  if (_skipped.length && !newer(_skipped, pack.version)) _skipped = @"";
   for (NSURL *file in self.packs) if (!newer(file.URLByDeletingPathExtension.lastPathComponent, pack.version) && ![file.lastPathComponent isEqual:[pack.version stringByAppendingString:@".pack"]]) [NSFileManager.defaultManager removeItemAtURL:file error:nil];
 }
 // this version did not: never again
@@ -230,6 +231,8 @@ static NSString *sha256(NSData *data) {
   WKWebView *_web;
   Updater *_updater;
   Pack *_pack;                       // the version in the window
+  WKNavigation *_load;
+  BOOL _own;                         // the page in the window belongs to this version. Until then the one before is still there, and may still be talking
   BOOL _started, _updated, _asked;   // it shows its first page; it is the first time here; somebody waits for an answer from the menu
   NSInteger _turn;
   dispatch_source_t _quit;
@@ -254,11 +257,12 @@ static NSString *sha256(NSData *data) {
 
 /* ---------- showing a version ---------- */
 - (void)show:(Pack *)pack {
-  _pack = pack; _started = NO; [self buildMenu];
+  _pack = pack; _own = _started = NO; [self buildMenu];
   NSString *last = [NSUserDefaults.standardUserDefaults stringForKey:@"shown"]; _updated = last && ![last isEqual:pack.version];
   note(@"shows %@", pack.version);
   // a reload stays on the page and takes nothing from the version before
-  if (_web.URL) [_web reloadFromOrigin]; else [_web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"index.html" relativeToURL:_address].absoluteURL]];
+  _load = _web.URL ? [_web reloadFromOrigin] : nil;
+  if (!_load) _load = [_web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"index.html" relativeToURL:_address].absoluteURL]];
   NSInteger turn = ++_turn;
   dispatch_after(dispatch_time(DISPATCH_TIME_NOW, Patience * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
     if (turn != self->_turn || self->_started || pack == self->_updater.builtIn) return;
@@ -292,6 +296,7 @@ static NSString *sha256(NSData *data) {
   [self run:[NSString stringWithFormat:@"window.Update && Update.show(%@)", [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:state options:0 error:nil] encoding:NSUTF8StringEncoding]]];
 }
 - (void)userContentController:(WKUserContentController *)pages didReceiveScriptMessage:(WKScriptMessage *)message {
+  if (!_own) return;
   if ([message.name isEqual:@"keep"]) return [self keep:message.body];
   NSString *what = text(message.body);
   if ([what isEqual:@"started"] && !_started) {
@@ -330,7 +335,8 @@ static NSString *sha256(NSData *data) {
   if (!own && [url.scheme isEqual:@"https"] && action.navigationType == WKNavigationTypeLinkActivated) [NSWorkspace.sharedWorkspace openURL:url];
   answer(own ? WKNavigationActionPolicyAllow : WKNavigationActionPolicyCancel);
 }
-- (void)webViewWebContentProcessDidTerminate:(WKWebView *)view { note(@"the page crashed"); [view reload]; }
+- (void)webView:(WKWebView *)view didCommitNavigation:(WKNavigation *)navigation { if (navigation == _load) _own = YES; }
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)view { note(@"the page crashed"); _own = NO; _load = [view reload]; }
 
 /* ---------- the menu ---------- */
 static NSMenu *submenu(NSMenu *bar, NSString *title) {
