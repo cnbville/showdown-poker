@@ -64,13 +64,14 @@ static NSString *sha256(NSData *data) {
 @property (nonatomic, readonly) BOOL busy;                   // looking or fetching right now
 @property (nonatomic, readonly) NSDate *looked;              // when GitHub answered the last time
 @property (nonatomic, readonly) NSString *failed, *skipped;  // why the last look did not work; a version that did not start here
+@property (nonatomic, readonly) NSURL *folder;               // where all this is kept on this Mac
 @property (nonatomic, readonly) NSString *app;               // a newer app: "next" (in its place, runs from the next start on) or "hand" (has to be downloaded)
 @property (nonatomic, copy) void (^changed)(void);
 @end
 
 @implementation Updater {
   NSURLSession *_session;
-  NSURL *_feed, *_folder;
+  NSURL *_feed;
   NSDate *_asked;
   NSInteger _level, _done;   // the level of this app, and the newest level that was taken care of
 }
@@ -236,11 +237,13 @@ static NSString *sha256(NSData *data) {
   BOOL _started, _updated, _asked;   // it shows its first page; it is the first time here; somebody waits for an answer from the menu
   NSInteger _turn;
   dispatch_source_t _quit;
+  NSURL *_copy;                      // the app's own copy of what the page has saved
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)notification {
   _name = setting(@"CFBundleName"); _address = [NSURL URLWithString:setting(@"SchoolAddress")];
   _updater = [Updater new]; __weak School *me = self; _updater.changed = ^{ [me news]; };
+  _copy = [_updater.folder URLByAppendingPathComponent:@"progress.json"];
   [self openWindow];
   Pack *pack = _updater.newest;
   if (!pack) { [self say:@"The app is damaged" more:@"Please download it again." buttons:@[@"Quit"] then:^(NSInteger _) { [NSApp terminate:nil]; }]; return; }
@@ -252,6 +255,13 @@ static NSString *sha256(NSData *data) {
   dispatch_source_set_event_handler(_quit, ^{ [NSApp terminate:nil]; }); dispatch_resume(_quit);
 }
 - (void)applicationDidBecomeActive:(NSNotification *)notification { if (_started) [_updater lookIfDue]; }
+- (void)applicationDidResignActive:(NSNotification *)notification { [self copyProgress:nil]; }
+- (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)app {
+  if (!_started) return NSTerminateNow;
+  __block BOOL over = NO; void (^end)(void) = ^{ if (!over) { over = YES; [app replyToApplicationShouldTerminate:YES]; } };
+  [self copyProgress:end]; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), end);   // a page that hangs does not hold up the end
+  return NSTerminateLater;
+}
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)app { return YES; }
 - (BOOL)applicationSupportsSecureRestorableState:(NSApplication *)app { return YES; }
 
@@ -286,6 +296,22 @@ static NSString *sha256(NSData *data) {
 - (void)say:(NSString *)title more:(NSString *)more buttons:(NSArray *)buttons then:(void (^)(NSInteger button))then {
   NSAlert *a = [NSAlert new]; a.messageText = title; a.informativeText = more; for (NSString *b in buttons) [a addButtonWithTitle:b];
   [a beginSheetModalForWindow:_window completionHandler:^(NSModalResponse answer) { if (then) then(answer - NSAlertFirstButtonReturn); }];
+}
+
+/* ---------- a second copy of the progress ---------- */
+// The web engine writes what the page saves to the disk a little later. When the app was quit and opened again right away, whole minutes of it were gone (seen on
+// macOS 15). So the app keeps a copy of its own, and gives it back to the page when that is newer than what the page finds
+- (void)copyProgress:(void (^)(void))then {
+  if (!_started) { if (then) then(); return; }
+  [_web evaluateJavaScript:@"localStorage.setItem('school-copy', Date.now()); JSON.stringify(localStorage)" completionHandler:^(id kept, NSError *error) {
+    if (text(kept).length) { [NSFileManager.defaultManager createDirectoryAtURL:self->_updater.folder withIntermediateDirectories:YES attributes:nil error:nil]; [[kept dataUsingEncoding:NSUTF8StringEncoding] writeToURL:self->_copy options:NSDataWritingAtomic error:nil]; }
+    if (then) then();
+  }];
+}
+- (void)giveProgressBack {
+  NSData *data = [NSData dataWithContentsOfURL:_copy]; if (![data length] || ![[NSJSONSerialization JSONObjectWithData:data options:0 error:nil] isKindOfClass:NSDictionary.class]) return;
+  NSString *script = [NSString stringWithFormat:@"try { const copy = %@; if (+copy['school-copy'] > +(localStorage.getItem('school-copy') || 0)) for (const k in copy) localStorage.setItem(k, copy[k]); } catch (e) { }", [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding]];
+  [_web.configuration.userContentController addUserScript:[[WKUserScript alloc] initWithSource:[NSString stringWithFormat:@"{ %@ }", script] injectionTime:WKUserScriptInjectionTimeAtDocumentStart forMainFrameOnly:YES]];
 }
 
 /* ---------- talking with the page ---------- */
@@ -395,6 +421,7 @@ static void line(NSMenu *m) { [m addItem:NSMenuItem.separatorItem]; }
   // no white flash before the first page is drawn, and none when the page is pulled past its end
   @try { [_web setValue:@NO forKey:@"drawsBackground"]; } @catch (NSException *e) { }
   _web.underPageBackgroundColor = ground;
+  [self giveProgressBack];
   _window.contentView = _web; [_window center]; [_window setFrameUsingName:@"School"]; [_window setFrameAutosaveName:@"School"];
   [_window makeFirstResponder:_web]; [_window makeKeyAndOrderFront:nil];
   if (@available(macOS 14, *)) [NSApp activate]; else [NSApp activateIgnoringOtherApps:YES];
