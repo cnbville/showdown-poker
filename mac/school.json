@@ -4,6 +4,7 @@
   "address": "showdown://localhost/",
   "repository": "cnbville/showdown-poker",
   "about": "A poker school for friends.",
+  "level": 2,
   "menu": [
     [["Home", "home", "1"], ["Courses", "courses", "2"], ["Play", "play", "3"], ["Class", "class", "4"], ["Library", "library", "5"], ["You", "you", "6"], ["Hand Rankings", "library-hands", "r"]],
     [["Home Game", "table-home", "t"], ["Tournament", "table-sng", "g"], ["Today's Five", "daily", "d"], ["All Drills", "train", "l"], ["Hands to Watch", "watch"]],
