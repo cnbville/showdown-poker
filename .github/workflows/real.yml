@@ -1,0 +1,34 @@
+name: Real update
+
+# Once: the first release, installed from its own disk image, has to find the next one at the real address.
+on:
+  push:
+    branches: ['try/real-update']
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    name: ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-latest, macos-15]
+    steps:
+      - run: |
+          app="/Applications/Showdown School.app"; info() { /usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" -c "Print SchoolLevel" "$app/Contents/Info.plist" | tr '\n' ' '; echo; }
+          curl -sSL --retry 3 -o old.dmg https://github.com/cnbville/showdown-poker/releases/download/v3.7.0/Showdown-School.dmg
+          hdiutil attach -nobrowse -quiet old.dmg; ditto "/Volumes/Showdown School/Showdown School.app" "$app"; hdiutil detach -quiet "/Volumes/Showdown School"
+          echo "installed: $(info)"
+          for run in 1 2; do
+            touch run$run.txt; open -n -F --stderr "$PWD/run$run.txt" "$app"; sleep 45; mkdir -p pictures; screencapture -x "pictures/run$run.png"
+            echo "--- run $run"; cat run$run.txt; pkill -TERM -f "Showdown School.app/Contents/MacOS"; sleep 6; echo "in Applications now: $(info)"
+          done
+          ls -la "$HOME/Library/Application Support/school.showdown.mac"
+      - if: always()
+        run: |
+          cd pictures; for f in *.png; do sips -Z 1500 -s format jpeg "$f" --out "${f%.png}.jpg" > /dev/null; done
+          git init -q -b "pictures/real-${{ matrix.on }}"; git add *.jpg; git -c user.name=test -c user.email=test@localhost commit -q -m "Pictures of the last test"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "pictures/real-${{ matrix.on }}"
