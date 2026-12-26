@@ -1,7 +1,7 @@
 /* The ten kinds of hand. One list for the first lesson, the Library and the panel that opens beside every page, and the exercises that go with it. */
 (function () {
 "use strict";
-const P = window.Poker, { $, $$, esc, md, cards, hand, icon, say, toQuestion, toReasons } = window.UI, { def, refocus } = window.Widgets;
+const P = window.Poker, { $, $$, esc, md, cards, hand, icon, say, capital, toQuestion, toReasons } = window.UI, { def, refocus } = window.Widgets;
 // strongest first: name, what it takes, an example with the cards that make the hand in front, how many those are, how often it comes in seven cards
 const HANDS = [
   ["Royal flush", "10 to ace, all in one suit", ["Ah", "Kh", "Qh", "Jh", "Th"], 5, "0.003%"],
@@ -43,8 +43,8 @@ function seen(L) {
   return ["The highest five cards there are, all of them " + suit, `${row}, all of them ${suit}`, `All four ${many(L[0])}`, `Three ${many(L[0])} and two ${many(L[3])}`, `Five ${suit}`, `${row}: five in a row`, `Three ${many(L[0])}`, `Two ${many(L[0])} and two ${many(L[2])}`, `Two ${many(L[0])}`, `No two cards match, there are no five in a row and no five of one suit. All that counts is the ${one(P.rv(L[0]))}`][i].replace(/^./, c => c.toUpperCase());
 }
 const NEEDS = ["", "five in a row and all in one suit", "all four cards of one rank", "three cards of one rank and two of another", "five cards of one suit", "five ranks in a row", "three cards of one rank", "two different pairs", "two cards of one rank", ""];
-const why = (L, chosen) => { const i = place(L); return `${seen(L)}. That is **${i === 9 ? "high card" : low(HANDS[i][0])}**.${chosen != null && chosen !== i && NEEDS[chosen] ? ` ${HANDS[chosen][0]} needs ${NEEDS[chosen]}.` : ""}`; };
-const beats = (x, y) => `${HANDS[x][0]} beats ${low(HANDS[y][0])}: it is number ${x + 1} on the list, and ${low(HANDS[y][0])} is number ${y + 1}.`;
+const why = (L, chosen) => { const i = place(L); return `${seen(L)}. That is **${i === 9 ? "high card" : a(i)}**.${chosen != null && chosen !== i && NEEDS[chosen] ? ` ${capital(a(chosen))} needs ${NEEDS[chosen]}.` : ""}`; };
+const beats = (x, y) => { const [up, down] = [x, y].map(k => P.article(HANDS[k][0])); return `${capital(up)} beats ${down}: it is number ${x + 1} on the list, and ${down} is number ${y + 1}.`; };
 
 /* ---------- the list ---------- */
 // the cards that make the hand stay bright, the ones that only fill it up to five go pale

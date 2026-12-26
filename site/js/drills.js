@@ -78,7 +78,7 @@ const make = {
       for (const c of P.combos(rest, 2)) { const s = P.evaluate([...c, ...bd]), nm = P.handName(s); if (!seen.has(nm)) seen.set(nm, s); if (!top || P.cmp(s, top) > 0) { top = s; who = c; } }
       if (P.cmp(P.evaluate(bd), top) === 0) continue; const nm = P.handName(top), byCat = {}; [...seen].sort((a, b) => P.cmp(b[1], a[1])).forEach(([n, s]) => { if (n !== nm && !byCat[s[0]]) byCat[s[0]] = n; });
       const alt = Object.keys(byCat).map(Number).sort((a, b) => b - a).slice(0, 3).map(k => byCat[k]); if (alt.length < 3) continue; const L = shuffled([nm, ...alt], r);
-      return { q: "What is the best hand anyone could have here?", art: `<div class="felt"><div class="hand">${cards(bd, { fresh: true })}</div></div>`, options: L, answer: L.indexOf(nm), after: `<div class="hand tight">${cards(who, { size: "sm" })}</div>`, why: `With these two cards a player would have **${nm.toLowerCase()}**. The best possible hand is called **the nuts**.` };
+      return { q: "What is the best hand anyone could have here?", art: `<div class="felt"><div class="hand">${cards(bd, { fresh: true })}</div></div>`, options: L, answer: L.indexOf(nm), after: `<div class="hand tight">${cards(who, { size: "sm" })}</div>`, why: `With these two cards a player would have **${P.said(nm)}**. The best possible hand is called **the nuts**.` };
     }
   }
 };
