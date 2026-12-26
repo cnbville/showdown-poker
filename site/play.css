@@ -413,6 +413,9 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .hc-more h2{margin:0;font-size:17px}.hc-more .note{margin-top:10px}
 #hc-who{display:grid;gap:12px;margin-top:12px}
 .hc-p{display:grid;grid-template-columns:52px minmax(0,1fr) 88px;gap:8px;align-items:center}.hc-p .st-pill{justify-self:start}
-.hc-p select{grid-column:2/-1;font:inherit;font-size:16px;font-weight:600;color:var(--fg);background:var(--fill-2);border:0;border-radius:var(--radius-sm);padding:10px 12px;min-height:44px;width:100%}.hc-p option{color:#111;background:#fff}
+/* the list of styles is drawn here: in the Safari of 2024 it was a thin bar of the system between the fields */
+.hc-p select{-webkit-appearance:none;appearance:none;font:inherit;font-size:16px;font-weight:600;color:var(--fg);background:var(--fill-2);border:0;border-radius:var(--radius-sm);padding:10px 36px 10px 12px;min-height:44px;width:100%;cursor:pointer}
+.hc-p .one-of{grid-column:2/-1;position:relative}.hc-p .one-of::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;margin-top:-8px;border:solid var(--fg2);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
+.hc-p option{color:#111;background:#fff}
 .hc-new{margin-left:auto;gap:.3em}
 @media (max-width:760px){.table-room #hc-dock .action-bar{flex-wrap:wrap}.table-room #hc-dock .action-bar [data-act]{flex:1 1 84px}.hc-n{flex:1 1 140px}.st .hc-n input{flex:1;width:60px}.st #hc-dock .action-bar .small{min-height:46px;flex:1 1 130px}.hc-q .fields{display:grid;grid-template-columns:repeat(2, minmax(0,1fr))}}
