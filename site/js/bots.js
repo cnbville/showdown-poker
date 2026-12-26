@@ -112,9 +112,9 @@ function group(a, b, B) {
     const sa = Math.floor(a / 13), sb = Math.floor(b / 13); if (B.suit[sa] + 1 + (sa === sb) === 4 || B.suit[sb] + 1 + (sa === sb) === 4) draw = 2;
     else { const m = B.mask | 1 << ra | 1 << rb, x = m << 1 | m >> 12; let fill = 0; for (let lo = 0; lo < 10; lo++) { const w = x >> lo & 31; if (POP[w] === 4 && (w & ~(B.b14 >> lo) & 31)) { const miss = lo + 31 - Math.clz32(~w & 31); fill |= 1 << (miss === 0 ? 13 : miss); } } draw = fill ? (fill & fill - 1 ? 2 : 1) : 0; }
   }
-  let g; const top = Math.max(ra, rb);
-  if (cat === 2 && B.cat) { const p1 = (v >> 8 & 15) - 1, p2 = (v >> 4 & 15) - 1, own = B.cnt[p1] < 2 ? p1 : B.cnt[p2] < 2 ? p2 : -1; g = own < 0 && !(top === 12 && B.one < 12) ? (draw === 2 ? 1 : 0) : own >= B.one && own >= 0 ? 3 : draw ? 1 : 2; } // the other pair is everybody's
-  else if (cat === B.cat && (cat === 3 || cat === 7)) g = top <= B.one || cat === 3 && top < 12 ? (draw === 2 ? 1 : 0) : cat === 7 && top === 12 ? 3 : draw ? 1 : 2; // only the side card counts
+  let g; const top = Math.max(ra, rb), side = B.cnt[12] < 2 ? 12 : B.cnt[11] < 2 ? 11 : 10; // side: the best side card that somebody can have
+  if (cat === 2 && B.cat) { const p1 = (v >> 8 & 15) - 1, p2 = (v >> 4 & 15) - 1, own = B.cnt[p1] < 2 ? p1 : B.cnt[p2] < 2 ? p2 : -1; g = own < 0 && !(top === side && B.one < side) ? (draw === 2 ? 1 : 0) : own >= B.one && own >= 0 ? 3 : draw ? 1 : 2; } // the other pair is everybody's
+  else if (cat === B.cat && (cat === 3 || cat === 7)) g = top <= B.one || top < (cat === 3 ? side : 6) ? (draw === 2 ? 1 : 0) : cat === 7 && top === side ? 3 : draw ? 1 : 2; // only the side card counts
   else if (cat >= 2 && cat > B.cat) g = B.cat >= 2 && cat < 4 ? 3 : 4;
   else if (cat > 3 && v > B.v) g = 4;
   else if (cat === 1 && B.cat === 0) g = (v >> 12 & 15) - 1 >= B.top ? 3 : draw ? 1 : 2;

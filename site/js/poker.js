@@ -146,10 +146,10 @@ function danger(hole, board) {
 // strong, good, medium, draw, weak: how good your hand is, seen together with what the shared cards make by themselves
 function classify(hole, board) {
   const b = best([...hole, ...board]), cat = b.score[0], bc = boardCat(board), draw = drawOf(hole, board), v = board.map(rv), times = r => v.filter(x => x === r).length;
-  const one = Math.max(0, ...v.filter(r => times(r) === 1)), high = Math.max(...hole.map(rv)); let cls = "weak"; // one: the highest card on the table without a partner there
+  const one = Math.max(0, ...v.filter(r => times(r) === 1)), high = Math.max(...hole.map(rv)), top = [14, 13, 12].find(r => times(r) < 2); let cls = "weak"; // one: the highest card on the table without a partner there, top: the best side card that somebody can have
   if (cat === 1 && !bc) cls = b.score[1] >= one ? "good" : "medium";
-  else if (cat === 2 && bc) { const own = b.score.slice(1, 3).find(r => times(r) < 2); cls = own ? own >= one ? "good" : "medium" : high === 14 && one < 14 ? "medium" : "weak"; } // the other pair is everybody's
-  else if (cat === bc && (cat === 3 || cat === 7)) cls = high <= one || cat === 3 && high < 14 ? "weak" : cat === 7 && high === 14 ? "good" : "medium"; // only the side card counts
+  else if (cat === 2 && bc) { const own = b.score.slice(1, 3).find(r => times(r) < 2); cls = own ? own >= one ? "good" : "medium" : high === top && one < top ? "medium" : "weak"; } // the other pair is everybody's
+  else if (cat === bc && (cat === 3 || cat === 7)) cls = high <= one || high < (cat === 3 ? top : 8) ? "weak" : cat === 7 && high === top ? "good" : "medium"; // only the side card counts
   else if (cat > 1 && cat > bc || cat > 3 && cmp(b.score, best(board).score) > 0) cls = "strong";
   if (draw && (cls === "medium" || cls === "weak" && draw !== "gutshot")) cls = "draw";
   // two pair or three of a kind on the table: full houses are near, so a straight or a flush is worth less, and so is a low full house
