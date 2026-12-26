@@ -103,7 +103,7 @@ function tidyBook(raw) {
   if (isObj(raw.gone)) Object.entries(raw.gone).filter(x => Number.isFinite(x[1])).sort((x, y) => y[1] - x[1]).slice(0, 400).forEach(([k, v]) => { b.gone[k] = v; });
   // the newest are kept; whatever was deleted later than it was changed stays away
   const take = (name, f) => { if (isObj(raw[name])) Object.entries(raw[name]).filter(([k, x]) => isObj(x) && /^[a-z0-9]{1,24}$/.test(k) && !(b.gone[k] >= n(x.at))).sort((x, y) => n(y[1].on || y[1].at) - n(x[1].on || x[1].at)).slice(0, MOST[name]).forEach(([k, x]) => { const y = f(x); if (y) b[name][k] = y; }); };
-  take("hands", x => isObj(x.r) && JSON.stringify(x.r).length < 8000 ? { r: x.r, kind: t(x.kind, 12), title: t(x.title, 60), note: t(x.note, 500), net: n(x.net), g: ["best", "ok", "mistake"].includes(x.g) ? x.g : "", on: n(x.on), at: n(x.at) } : null);
+  take("hands", x => isObj(x.r) && JSON.stringify(x.r).length < 8000 ? { r: x.r, kind: t(x.kind, 12), title: t(x.title, 60), note: t(x.note, 500), net: n(x.net), g: ["best", "ok", "mistake"].includes(x.g) ? x.g : "", ...(t(x.by, 40) ? { by: t(x.by, 40) } : {}), on: n(x.on), at: n(x.at) } : null);
   take("nights", x => isDay(x.d) ? { d: x.d, title: t(x.title, 60), buy: n(x.buy), out: n(x.out), hours: n(x.hours), place: n(x.place), of: n(x.of), note: t(x.note, 500), on: n(x.on), at: n(x.at) } : null);
   return b;
 }

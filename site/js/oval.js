@@ -41,8 +41,9 @@ function html(T, o) {
 }
 // what the player at the bottom holds, for the line under the shared cards. A tap on it opens the list of all hands with this one marked
 function holds(T, i, o) {
-  const s = T.seats[i], c = s && s.pos ? s.cards : [], b = T.board; o = o || {}; if (c.length < 2 || s.fold) { window.Ranks.mark(""); return s && s.pos && s.fold ? "You folded" : ""; }
-  return window.Ranks.held(b.length ? `${o.lead || "You have"} <b>${esc(inWords(c, b))}</b>` : `<b>${esc(capital(inWords(c, b)))}</b>`, [...c, ...b], o.who);
+  const s = T.seats[i], c = s && s.pos ? s.cards : [], b = T.board; o = o || {}; if (c.length < 2 || s.fold) { window.Ranks.mark(""); return s && s.pos && s.fold ? o.lead ? "Folded" : "You folded" : ""; }
+  // with a lead of its own the line is about somebody else's cards
+  return window.Ranks.held(b.length ? `${o.lead || "You have"} <b>${esc(o.lead ? inWords(c, b).replace(/\byour\b/g, "their") : inWords(c, b))}</b>` : `<b>${esc(capital(inWords(c, b)))}</b>`, [...c, ...b], o.who);
 }
 // it comes before the table under it hears of the tap: there a tap starts and stops a hand that is being told
 document.addEventListener("click", e => {
@@ -62,16 +63,17 @@ function result(T, me) {
 const winners = T => { const p = T.result && T.result.show && T.result.pots.find(x => !x.back); return p && T.result.res[p.win[0]] ? T.result.res[p.win[0]].cards : null; };
 
 /* ---------- the moves so far as a list ---------- */
-function log(T, me) {
+// own: false when the seat at the bottom is not you. Its moves still stand out, with the name in front
+function log(T, me, own = true) {
   const you = { posts: "post", pays: "pay", folds: "fold", checks: "check", calls: "call", bets: "bet", raises: "raise" }, rows = T.log.map(e => {
-    if (e.i < 0) return { s: e.s, t: `${STREET[e.s]}: ${e.cards.map(P.label).join(" ")}`, cards: e.cards }; const w = word(e, T.bb, true); return { s: e.s, t: e.i === me ? "You " + w.replace(/^\w+/, x => you[x] || x) : `${T.seats[e.i].name} ${w}`, me: e.i === me };
+    if (e.i < 0) return { s: e.s, t: `${STREET[e.s]}: ${e.cards.map(P.label).join(" ")}`, cards: e.cards }; const w = word(e, T.bb, true); return { s: e.s, t: e.i === me && own ? "You " + w.replace(/^\w+/, x => you[x] || x) : `${T.seats[e.i].name} ${w}`, me: e.i === me };
   });
   return rows;
 }
 // every round has a heading, with the cards that came. rows: { s: the round, t: the move, me: is it yours, cards: on the line of the deal }
 const feed = rows => { let s = -1; return `<ol class="st-feed log">${rows.map((r, k) => { const head = r.s !== s || r.cards, now = k === rows.length - 1 ? " now" : ""; s = r.s;
   return `${head ? `<li class="log-head${r.cards ? now : ""}"><strong>${STREET[r.s] || "Showdown"}</strong>${r.cards ? `<span>${r.cards.map(c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`).join(" ")}</span>` : ""}</li>` : ""}${r.cards ? "" : `<li class="${r.me ? "me" : ""}${now}"><b>${esc(r.t)}</b></li>`}`; }).join("")}</ol>`; };
-const logHTML = (T, me) => feed(log(T, me));
+const logHTML = (T, me, own) => feed(log(T, me, own));
 
 window.Oval = { html, holds, inWords, seat, players, style, styled, word, said, result, winners, log, feed, logHTML, slotOf, nth, STREET };
 })();
