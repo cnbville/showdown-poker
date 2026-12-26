@@ -36,10 +36,12 @@ window.addEventListener("load", () => setTimeout(async () => {
     }
     return false;
   };
+  // the Safari of 2023 does not know checkVisibility
+  const shown = e => { if (e.checkVisibility) return e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); if (getComputedStyle(e).visibility !== "visible") return false; for (; e; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; };
   const texts = () => {
     const out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
     for (let n; (n = walk.nextNode()) && out.length < 160;) {
-      const t = n.data.trim(), e = n.parentElement; if (t.length < 2 || !e || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const t = n.data.trim(), e = n.parentElement; if (t.length < 2 || !e || !shown(e)) continue;
       range.selectNodeContents(n); const b = range.getClientRects()[0]; if (!b || b.width < 10 || b.height < 9 || b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) continue;
       const x = b.left + Math.min(b.width, 30) / 2, y = b.top + b.height / 2, at = document.elementFromPoint(x, y); if (!at || cut(e, x, y)) continue;
       if (e.contains(at) || at.contains(e) && getComputedStyle(at).position !== "fixed") out.push([Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), t.slice(0, 24)]);
@@ -85,14 +87,33 @@ def tour():
     opens = re.search(r'^module\.exports\.opens = (.*?\n\]);\n', text['pages.js'], re.S | re.M)
     return TOUR.replace('OPENS', opens[1] if opens else '[]').replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('ONLY', json.dumps(ONLY)).replace('STUDENT', json.dumps(text['state-real.json']))
 
-def app():
-    """The app that build.py made, with the walk in its page."""
+def school():
+    """The files of the school with the walk in its page. tools/walk.py takes them too."""
     files = build.site(); files['js/mac-test.js'] = tour().encode(); files['js/mac-chance.js'] = CHANCE.replace('RUN', str(int(os.environ.get('GITHUB_RUN_ID', '1')) % 1000003)).encode()
     files['index.html'] = files['index.html'].replace(b'<head>', b'<head><script src="js/mac-chance.js"></script>', 1).replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
-    # the Macs at GitHub are set to "Reduce motion". This walk sees the school the way most people do, with its normal movement
+    # the Macs at GitHub are set to "Reduce motion", and the engine from October 2024 takes them for a phone without a mouse. This walk sees the school the way most
+    # people do on a Mac, with its normal movement and with a mouse
     for name in files:
-        if name.endswith(('.css', '.js')): files[name] = re.sub(rb'\(prefers-reduced-motion: ?reduce\)', b'(max-width: 1px)', files[name])
-    return build.pack(files, '1.0.0', '2026-01-01')
+        if name.endswith(('.css', '.js')): files[name] = re.sub(rb'\((hover: ?hover|pointer: ?fine)\)', b'(min-width: 1px)', re.sub(rb'\((prefers-reduced-motion: ?reduce|hover: ?none|pointer: ?coarse)\)', b'(max-width: 1px)', files[name]))
+    return files
+
+def blank(page, texts):
+    """The numbers of the texts that the page says are there and that are not on its picture."""
+    grey = np.asarray(page[0].convert('L')).astype(int); Z = page[1]; gone = []
+    for i, (x, y, w, h, _) in enumerate(texts):
+        c = grey[int(y * Z):int((y + h) * Z), int(x * Z):int((x + w) * Z)]
+        if c.size and np.percentile(c, 99.5) - np.percentile(c, .5) < 16: gone.append(i)
+    return gone
+
+def small(page, stop):
+    return page.resize((400, int(400 * stop['h'] / stop['w'])))
+
+def sheets(seen, folder):
+    """Saves the small pictures of all stops, 24 on a sheet, and says which one shows what."""
+    for n in range(0, len(seen), 24):
+        part = seen[n:n + 24]; w, h = part[0][1].size; print(f'SHEET walk-{PART}-{n // 24:02}.jpg', *(name for name, _ in part)); sheet = Image.new('RGB', (w * 4 + 12, (h + 4) * -(-len(part) // 4)), (90, 90, 90))
+        for i, (_, im) in enumerate(part): sheet.paste(im, (i % 4 * (w + 4), i // 4 * (h + 4)))
+        sheet.save(f'{folder}/walk-{PART}-{n // 24:02}.jpg', quality=70)
 
 def picture():
     path = test.HOME + '/screen.png'; subprocess.run(['screencapture', '-x', path], check=True)
@@ -119,8 +140,8 @@ def moved(app, stop):
     return set()
 
 def main():
-    test.tidy(); packed = app(); path = test.copy(packed, 1, test.HOME + '/tour'); os.makedirs(test.PICTURES, exist_ok=True)
-    seen = texts = 0; bad = []; small = []; where = last = None
+    test.tidy(); packed = build.pack(school(), '1.0.0', '2026-01-01'); path = test.copy(packed, 1, test.HOME + '/tour'); os.makedirs(test.PICTURES, exist_ok=True)
+    texts = 0; bad = []; seen = []; where = last = None
     with test.Server():
         test.offer('1.0.0', packed)
         with test.App(path) as a:
@@ -132,20 +153,13 @@ def main():
                 if not stop or stop == last: continue
                 last = stop; quiet = time.time(); im = picture()
                 if standing(a.said()) != stop: continue  # the page went on in the meantime, so the picture shows something else
-                s = json.loads(stop); name = f"{s['page']}-{s['k']}"; grey = np.asarray(im.convert('L')).astype(int); gone = []; seen += 1; texts += len(s['texts'])
-                for i, (x, y, w, h, _) in enumerate(s['texts']):
-                    c = grey[int(Y + y * Z):int(Y + (y + h) * Z), int(X + x * Z):int(X + (x + w) * Z)]
-                    if c.size and np.percentile(c, 99.5) - np.percentile(c, .5) < 16: gone.append(i)
-                page = im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))); small.append((name, page.resize((400, int(400 * s['h'] / s['w'])))))
+                s = json.loads(stop); name = f"{s['page']}-{s['k']}"; texts += len(s['texts'])
+                page = im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))); seen.append((name, small(page, s))); gone = blank((page, Z), s['texts'])
                 if gone: gone = [s['texts'][i][4] for i in sorted(set(gone) - moved(a, stop))]
                 if gone: bad.append(f"{name}: {len(gone)} of {len(s['texts'])} texts are not on the screen: {gone[:6]}"); print('BAD  ' + bad[-1], flush=True); page.save(f'{test.PICTURES}/missing-{name}.jpg', quality=70)
             said = a.said(); print(re.search(r'page: (engine .*)', said)[1]); stops = said.count('page: stop '); bad += [line for line in said.split('\n') if 'page: ERROR' in line]
-    test.tidy()
-    for n in range(0, len(small), 24):
-        part = small[n:n + 24]; w, h = part[0][1].size; print(f'SHEET walk-{PART}-{n // 24:02}.jpg', *(name for name, _ in part)); sheet = Image.new('RGB', (w * 4 + 12, (h + 4) * -(-len(part) // 4)), (90, 90, 90))
-        for i, (_, im) in enumerate(part): sheet.paste(im, (i % 4 * (w + 4), i // 4 * (h + 4)))
-        sheet.save(f'{test.PICTURES}/walk-{PART}-{n // 24:02}.jpg', quality=70)
-    if seen < stops * .8: bad.append('this Mac was too slow, too many stops have no picture')
-    print(f'{texts} texts at {seen} of {stops} stops looked at'); print('\n'.join('BAD  ' + b for b in bad) or 'all good'); sys.exit(1 if bad else 0)
+    test.tidy(); sheets(seen, test.PICTURES)
+    if len(seen) < stops * .8: bad.append('this Mac was too slow, too many stops have no picture')
+    print(f'{texts} texts at {len(seen)} of {stops} stops looked at'); print('\n'.join('BAD  ' + b for b in bad) or 'all good'); sys.exit(1 if bad else 0)
 
 if __name__ == '__main__': main()
