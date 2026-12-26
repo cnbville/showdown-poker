@@ -63,6 +63,9 @@ def app():
     saved, pages = re.search(r'exports\.saved = (".*?")', text['pages.js'])[1], re.search(r'^module\.exports = (.*?);\n', text['pages.js'], re.S | re.M)[1]
     tour = TOUR.replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('STUDENT', json.dumps(text['state-real.json']))
     files = build.site(); files['js/mac-test.js'] = tour.encode(); files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
+    # GitHub's Macs are set to "Reduce motion". The walk sees the school as most people do, with its normal movement
+    for name in files:
+        if name.endswith(('.css', '.js')): files[name] = re.sub(rb'prefers-reduced-motion: ?reduce', b'prefers-reduced-motion: reduce) and (max-width: 1px', files[name])
     return build.pack(files, '1.0.0', '2026-01-01')
 
 def picture():

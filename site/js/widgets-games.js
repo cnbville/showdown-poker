@@ -9,7 +9,7 @@ let uid = 0; const R = Math.random, low = s => s.charAt(0).toLowerCase() + s.sli
 function tapFive(el, o) {
   let rows = o.rows, sel = new Set(), done = "", tip = "", full = false;
   const draw = () => {
-    const b = o.best(rows); el.innerHTML = `${rows.map(([lab, L]) => `<div class="rowlab"><span class="st-label">${lab}</span><div class="hand">${L.map(c => card(c, done ? (b.cards.includes(c) ? "hl" : "dim") : sel.has(c) ? "hl" : "", !done)).join("")}</div></div>`).join("")}
+    const b = o.best(rows); el.innerHTML = `${rows.map(([lab, L]) => `<div class="rowlab"><span class="st-label">${lab}</span><div class="hand${L.length > 5 ? " seven" : ""}">${L.map(c => card(c, done ? (b.cards.includes(c) ? "hl" : "dim") : sel.has(c) ? "hl" : "", !done)).join("")}</div></div>`).join("")}
       <div class="st-actions">${done ? '<button type="button" class="st-btn primary small" data-go="next">Next hand</button>' : `<button type="button" class="st-btn primary small" data-go="check" ${sel.size === 5 ? "" : "disabled"}>Check my five (${sel.size}/5)</button><button type="button" class="st-btn glass small" data-go="show">Show me</button>`}</div><p class="note" aria-live="polite">${done || tip || (full ? "You already have five. Tap a chosen card to take it out." : o.hint)}</p>`;
     $$("[data-card]", el).forEach(x => { const c = x.dataset.card; x.setAttribute("aria-pressed", String(sel.has(c))); x.onclick = () => { tip = ""; full = !sel.has(c) && sel.size === 5; if (sel.has(c)) sel.delete(c); else if (!full) sel.add(c); draw(); refocus(`[data-card="${c}"]`, el); if (full) say($(".note", el).textContent); }; });
     $$("[data-go]", el).forEach(x => x.onclick = () => {
