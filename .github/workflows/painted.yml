@@ -15,8 +15,9 @@ on:
 permissions:
   contents: read
 
+# a newer version makes the older look pointless. A release that was cancelled starts this too, and may not stop the look at a real one
 concurrency:
-  group: painted-${{ github.ref }}
+  group: painted-${{ github.ref }}-${{ github.event.workflow_run.conclusion }}
   cancel-in-progress: true
 
 jobs:
