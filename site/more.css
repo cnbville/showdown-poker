@@ -228,7 +228,7 @@ body.at-table #toast,body:has(:is(#drill,#check) .opts) #toast{top:calc(76px + v
   .table-room .inner:has(.duel){display:grid;grid-template:var(--top) 44px calc(var(--high) - var(--top) - 60px) auto / minmax(0,1fr) var(--side);gap:8px 12px}
   #drill:has(.duel),.duel,.duel > .stack:first-child{display:contents}
   .duel .felt{grid-area:1/1/4/2;height:var(--high);padding-block:12px;gap:4px;align-content:space-evenly;border-radius:clamp(44px, 9vw, 90px)}.duel .felt .pc{--w:calc((var(--high) - 142px) / 4.5)}.duel .felt .pc.lg{--w:calc((var(--high) - 142px) / 3.8)}
-  .duel .st-now{grid-area:2/2;padding:4px 10px;border-radius:14px}.duel .st-mark{--s:32px}.duel .st-now h2{font-size:16px}.duel .st-now p{margin:0;font-size:12px;white-space:nowrap}.duel .st-timer{display:none}
+  .duel .st-now{grid-area:2/2;padding:4px 10px;border-radius:14px}.duel .st-mark{--s:32px}.duel .st-now h2{font-size:16px}.duel .st-now p{margin:0;font-size:12px;white-space:nowrap}.duel .st-timer{display:none}.duel .st-now-who{gap:12px}@media (max-width:780px){.duel .st-now .st-mark{display:none}}
   .pt-dock{grid-area:3/2;align-content:end;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:-5px;padding:5px}.duel:has(.hand-end) .st-now{display:none}.pt-dock:has(.hand-end){grid-area:2/2/4/3}
   .duel > aside{grid-area:4/1/5/3;display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
   .duel .hand-end{padding:9px 11px}.duel .hand-end .st-reveal{gap:8px}.duel .hand-end .st-outline.net{font-size:38px}.duel .hand-end .st-verdict{padding:8px 10px;gap:9px;font-size:13px;line-height:1.35}.duel .hand-end .st-verdict b{font-size:30px}.duel .hand-end .st-btn{min-height:44px;padding-inline:8px;font-size:15px}
