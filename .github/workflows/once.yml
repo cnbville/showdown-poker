@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         do: [why.py]
-        on: [xcode-27, macos-26]
+        on: [xcode-27]
     steps:
       - uses: actions/checkout@v6
       - run: npm run build && python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy

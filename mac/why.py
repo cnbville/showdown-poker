@@ -22,9 +22,8 @@ def run(name, page, steps, *more):
         if n > seen: seen = n; time.sleep(.15); picture(f'{name}-{seen}')
         if p.poll() is not None: break
     p.kill(); print(f'----- {name}\n' + open(HOME + f'/{name}.txt').read(), flush=True)
-picture('desk')
-run('simple', HOME + '/site/simple.html', SIMPLE); run('simple-glass', HOME + '/site/simple.html', SIMPLE[:1], 'glass'); run('school', HOME + '/site/index.html', SCHOOL)
-run('simple-own', HOME + '/site/simple.html', SIMPLE[:1], 'UseGPUProcessForDOMRenderingEnabled'); run('school-own', HOME + '/site/index.html', SCHOOL[:1], 'UseGPUProcessForDOMRenderingEnabled')
-subprocess.run(['open', '-a', 'Safari', HOME + '/site/simple.html']); time.sleep(9); picture('safari-simple')
-subprocess.run(['open', '-a', 'Safari', HOME + '/site/index.html']); time.sleep(7); picture('safari-school')
-subprocess.run('log show --last 4m --style compact --predicate \'(process CONTAINS[c] "WebKit" OR process == "why" OR process == "Safari") AND (messageType == error OR messageType == fault)\' | cut -c1-330 | tail -90; system_profiler SPDisplaysDataType', shell=True)
+PAGES = ['home', 'play', 'drill-ranks', 'lesson-start-ten-hands', 'table-home', 'you', 'class', 'library-charts', 'watch-two-bets', 'drill-table']
+WALK = [f"location.hash = '{p}'; scrollTo(0, 0);" for p in PAGES]
+run('gpu-simple', HOME + '/site/simple.html', SIMPLE[:1], 'on:UseGPUProcessForDOMRenderingEnabled', f'snap:{OUT}/snap-gpu-simple')
+run('gpu-school', HOME + '/site/index.html', WALK, 'glass', 'on:UseGPUProcessForDOMRenderingEnabled', f'snap:{OUT}/snap-gpu-school')
+run('plain-school', HOME + '/site/index.html', WALK, 'glass', f'snap:{OUT}/snap-plain-school')
