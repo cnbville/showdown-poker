@@ -3,11 +3,11 @@
 "use strict";
 const P = window.Poker, { $, $$, esc, num, capital, felt, icon, say } = window.UI;
 const START = 100, OPEN = 5; // blinds are 1 and 2, so 5 is an open to 2.5 big blinds
-const STREET = ["Before the flop", "Flop", "Turn", "River", "Showdown"], MARK = ["PRE", "FLOP", "TURN", "RIV", "END"];
+const STREET = ["Before the flop", "Flop", "Turn", "River", "Showdown"];
 let G = null;
 const r05 = x => Math.max(1, Math.round(x));
 
-function log(text, who) { G.log.push({ text, street: Math.min(G.street, 4), who: who || "" }); }
+function log(text, who, cards) { G.log.push({ text, street: Math.min(G.street, 4), who: who || "", cards }); }
 function put(who, n) { G.pot += n; if (who === "you") G.you.in += n; if (who === "opp") G.opp.in += n; }
 const left = w => START - G[w].in;
 const youFirst = () => G.pos === "SB";
@@ -99,7 +99,7 @@ function oppTurn() {
 function next() {
   G.street++; G.facing = 0; G.oppChecked = false; if (G.street === 4) return showdown();
   const add = []; for (let k = 0; k < (G.street === 1 ? 3 : 1); k++) add.push(G.d.pop());
-  G.board.push(...add); G.fresh = new Set([...(G.fresh || []), ...add]); log(`${STREET[G.street]}: ${add.map(P.label).join(" ")}`);
+  G.board.push(...add); G.fresh = new Set([...(G.fresh || []), ...add]); log(`${STREET[G.street]}: ${add.map(P.label).join(" ")}`, "", add);
   if (allIn()) return next(); if (!youFirst()) oppTurn();
 }
 function showdown() { G.street = 4; const r = P.showdown(G.board, [G.you, G.opp].map(x => ({ cards: x.cards }))); G.sd = r; log(`Showdown. You: ${r.res[0].name.toLowerCase()}. Opponent: ${r.res[1].name.toLowerCase()}.`); end(r.winners.length > 1 ? "split" : r.winners[0] === 0 ? "win" : "lose"); }
@@ -130,7 +130,7 @@ function draw(root) {
       : `${h ? "" : window.Tour.offer()}<div class="action-bar">${options().map(([a, l]) => `<button type="button" class="st-btn ${h && h[0] === a ? "primary" : "glass"}" data-act="${a}">${l}</button>`).join("")}<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button></div>${h ? `<div class="feedback"><span class="st-pill gold">Coach: ${h[0]}</span><p>${esc(h[1].why)}</p></div>` : ""}`}</div>
   </div><aside class="stack">
     <div class="st-glass st-panel"><h2>Coach</h2><div class="feedback plain">${G.coach ? `<span class="st-pill ${PILL[G.coach.grade][0]}">${PILL[G.coach.grade][1]}</span><p><b>You chose to ${G.coach.a}.</b> ${esc(G.coach.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>"}</div></div>
-    <div class="st-glass st-panel"><h2>This hand</h2><ol class="st-feed log">${G.log.map((e, k) => `<li class="${k === G.log.length - 1 ? "now" : ""}"><span class="st-mark">${MARK[e.street]}</span><b>${esc(e.text)}</b></li>`).join("")}</ol></div>
+    <div class="st-glass st-panel"><h2>This hand</h2>${window.Oval.feed(G.log.map(e => ({ s: e.street, t: e.text.replace(/^Showdown\. /, ""), me: e.who === "you", cards: e.cards })))}</div>
     <div class="st-glass st-panel"><h2>Your record</h2><div class="st-tiles three"><div><b>${S.hands}</b><small>Hands</small></div><div><b>${signed(Math.round(S.net))}</b><small>Chips</small></div><div><b>${S.total ? Math.round(S.best / S.total * 100) + "%" : "0%"}</b><small>Coach agrees</small></div></div></div>
   </aside></div>`;
   if (G.ghost != null) $$(".felt .hand:nth-of-type(2) .pc", root).slice(G.ghost).forEach(x => x.classList.add("dim"));

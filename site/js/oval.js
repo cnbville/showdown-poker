@@ -62,14 +62,16 @@ function result(T, me) {
 const winners = T => { const p = T.result && T.result.show && T.result.pots.find(x => !x.back); return p && T.result.res[p.win[0]] ? T.result.res[p.win[0]].cards : null; };
 
 /* ---------- the moves so far as a list ---------- */
-const MARK = ["PRE", "FLOP", "TURN", "RIV"];
 function log(T, me) {
   const you = { posts: "post", pays: "pay", folds: "fold", checks: "check", calls: "call", bets: "bet", raises: "raise" }, rows = T.log.map(e => {
-    if (e.i < 0) return { s: e.s, t: `${STREET[e.s]}: ${e.cards.map(P.label).join(" ")}`, deal: true }; const w = word(e, T.bb, true); return { s: e.s, t: e.i === me ? "You " + w.replace(/^\w+/, x => you[x] || x) : `${T.seats[e.i].name} ${w}`, me: e.i === me };
+    if (e.i < 0) return { s: e.s, t: `${STREET[e.s]}: ${e.cards.map(P.label).join(" ")}`, cards: e.cards }; const w = word(e, T.bb, true); return { s: e.s, t: e.i === me ? "You " + w.replace(/^\w+/, x => you[x] || x) : `${T.seats[e.i].name} ${w}`, me: e.i === me };
   });
   return rows;
 }
-const logHTML = (T, me) => `<ol class="st-feed log">${log(T, me).map((r, k, a) => `<li class="${r.deal ? "deal-row" : ""} ${k === a.length - 1 ? "now" : ""}"><span class="st-mark">${MARK[r.s]}</span><b>${esc(r.t)}</b></li>`).join("")}</ol>`;
+// every round has a heading, with the cards that came. rows: { s: the round, t: the move, me: is it yours, cards: on the line of the deal }
+const feed = rows => { let s = -1; return `<ol class="st-feed log">${rows.map((r, k) => { const head = r.s !== s || r.cards, now = k === rows.length - 1 ? " now" : ""; s = r.s;
+  return `${head ? `<li class="log-head${r.cards ? now : ""}"><strong>${STREET[r.s] || "Showdown"}</strong>${r.cards ? `<span>${r.cards.map(c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`).join(" ")}</span>` : ""}</li>` : ""}${r.cards ? "" : `<li class="${r.me ? "me" : ""}${now}"><b>${esc(r.t)}</b></li>`}`; }).join("")}</ol>`; };
+const logHTML = (T, me) => feed(log(T, me));
 
-window.Oval = { html, holds, inWords, seat, players, style, styled, word, said, result, winners, log, logHTML, slotOf, nth, STREET };
+window.Oval = { html, holds, inWords, seat, players, style, styled, word, said, result, winners, log, feed, logHTML, slotOf, nth, STREET };
 })();
