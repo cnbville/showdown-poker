@@ -133,7 +133,7 @@ function question(o, done) {
     $(".after", box).innerHTML = `<div class="feedback"><p>${gradePill(x.grade)}</p><p>${md(x.why)} ${md(said)}</p>${x !== top && top ? `<p><b>Better: ${esc(top.label.replace(/^"|"$/g, ""))}.</b> ${md(top.why)}</p>` : ""}${d ? `<p class="note">Your money: ${cash(was)} before, **${cash(E.money)}** now.</p>`.replace(/\*\*(.+?)\*\*/, "<b>$1</b>") : ""}</div><div class="st-actions"><button type="button" class="st-btn primary" data-next>Go on</button></div>`; side(); onward($("[data-next]", box));
   });
 }
-const onward = b => { b.onclick = () => { go(); window.scrollTo(0, 0); const f = el && el.isConnected && $("button:not(:disabled)", el); if (f) f.focus({ preventScroll: true }); }; b.focus({ preventScroll: true }); b.scrollIntoView({ block: "nearest" }); };
+const onward = b => { b.onclick = () => { go(); window.scrollTo(0, 0); const f = el && el.isConnected && $("button:not(:disabled)", el); if (f) f.focus({ preventScroll: true }); }; b.focus({ preventScroll: true }); UI.onto([[b.closest(".after") || b]], true); };
 
 /* ---------- the four parts of a month ---------- */
 const STEP = [
