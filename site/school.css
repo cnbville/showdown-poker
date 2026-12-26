@@ -14,7 +14,7 @@ a{color:inherit}
 .st button.st-btn.small{font-size:13px}
 /* the words on a button stay easy to read when it is switched off, and a quick second press never marks them */
 .st .st-btn.primary:disabled{opacity:1;background:var(--fill-2);color:var(--fg2)}.st .st-btn.glass:disabled{opacity:.6}
-.st :is(.st-btn,.st-icon-btn,.st-tabs a,.st-chips a){-webkit-user-select:none;user-select:none}
+.st :is(.st-btn,.st-icon-btn,.st-tabs a,.st-chips a,.st-outline){-webkit-user-select:none;user-select:none}
 /* under the mouse the surface of a white button grows and its words stand still. When a button grows as a whole, a Mac enlarges its finished picture:
    the words turn soft and grey, then jump by a pixel, and at a table they stay soft. A shadow as the ring leaves a thin grey line there */
 .st .st-btn{transition:background .18s}.st .st-btn:is(:hover,:active){transform:none}

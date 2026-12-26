@@ -20,6 +20,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  rules:
+    name: Every rule of the look, in the Safari of October 2024
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: mkdir ../older && cd ../older && npm init -y > /dev/null && npm i playwright@1.48.2 && npx playwright install --with-deps webkit
+      - run: npm run build && PLAYWRIGHT="$PWD/../older/node_modules/playwright" node tools/t/rules.js site webkit
+
   mac:
     name: ${{ matrix.engine }} engine, part ${{ matrix.part }}
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
