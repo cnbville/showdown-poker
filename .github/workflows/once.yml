@@ -2,18 +2,19 @@ name: Once
 on:
   push:
     branches: ['try/**']
-    paths: [mac/once.py, .github/workflows/once.yml]
+    paths: [mac/once.py, mac/why.py, .github/workflows/once.yml]
 permissions:
   contents: read
 jobs:
   mac:
-    name: ${{ matrix.do }}
-    runs-on: xcode-27
+    name: ${{ matrix.do }} ${{ matrix.on }}
+    runs-on: ${{ matrix.on }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        do: [once.py, test.py, painted.py 1/3, painted.py 2/3, painted.py 3/3]
+        do: [why.py]
+        on: [xcode-27, macos-26]
     steps:
       - uses: actions/checkout@v6
       - run: npm run build && python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy
