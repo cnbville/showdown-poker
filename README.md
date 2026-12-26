@@ -65,7 +65,7 @@ After an update with something new for the students, change `ID` and the list in
 
 ## Tests
 
-`npm test` runs the quick ones, and nothing is released without them and without `contrast.js`, which looks whether every text can be read. They need Playwright: `npm ci`, then `npx playwright install chromium`.
+`npm test` runs the quick ones, and nothing is released without them and without `contrast.js`, which looks whether every text can be read. They need Playwright: `npm ci`, then `npx playwright install chromium`. The cards in them fall anew every time, on GitHub always the same way. A test that fails prints a number, and `SEED=number npm test` deals the same cards again.
 
 The longer ones, for bigger changes:
 
