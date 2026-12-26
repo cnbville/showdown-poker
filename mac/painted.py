@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Walks through every page of the school in the finished app on this Mac and looks at the screen itself: each text that the page says is there has to be
-painted. The web engine of a Mac can leave out parts of a page without an error, and a test that only asks the page does not see that.
+"""Walks through every page of the school in the finished app on this Mac, opens what opens on a click, and looks at the screen itself: each text that the
+page says is there has to be painted. The web engine of a Mac can leave out parts of a page without an error, and a test that only asks the page does not see that.
 
 python3 mac/build.py && python3 mac/painted.py [part/parts] [only these pages, a regular expression]     needs Pillow and NumPy
 
 One part of three takes about seven minutes. out/pictures/ gets sheets with small pictures of everything it saw, and a large one of every place where
-something is missing. The pages come from tools/pages.js, the student from tools/state-real.json."""
+something is missing. The pages and the things to open come from tools/pages.js, the student from tools/state-real.json."""
 import json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build, test
@@ -42,27 +42,46 @@ window.addEventListener("load", () => setTimeout(async () => {
   };
   // where the page is on the screen: one picture of a page in one color
   const mark = document.body.appendChild(document.createElement("div")); mark.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f0f"; await wait(1200); tell("mark " + innerHeight); tell("engine " + ["text-wrap:pretty", "field-sizing:content", "text-box-trim:trim-both", "view-transition-name:x"].map(x => x.split(":")[0] + (CSS.supports(x) ? " yes" : " no")).join(", ")); await wait(2500); mark.remove();
+  const stand = async (page, k) => {
+    const now = texts(); tell("stop " + JSON.stringify({ page, k, w: innerWidth, h: innerHeight, texts: now })); await wait(700);
+    const still = new Set(texts().map(String)); tell("go " + JSON.stringify(now.flatMap((t, i) => still.has(String(t)) ? [] : [i]))); await wait(50);
+  };
   for (const page of (PAGES)().filter(x => new RegExp(ONLY).test(x)).filter((_, i) => i % PARTS === PART - 1)) {
     location.hash = page; await wait(1000);
     for (let k = 0; k < 6; k++) {
       const y = Math.round(k * innerHeight * .8), end = document.documentElement.scrollHeight - innerHeight; if (k && y - innerHeight * .8 >= end) break;
       if (k) { window.scrollTo({ top: y, behavior: "instant" }); await wait(380); }
-      const now = texts(); tell("stop " + JSON.stringify({ page, k, w: innerWidth, h: innerHeight, texts: now })); await wait(700);
-      const still = new Set(texts().map(String)); tell("go " + JSON.stringify(now.flatMap((t, i) => still.has(String(t)) ? [] : [i]))); await wait(50);
+      await stand(page, k);
     }
+  }
+  for (const [name, page, ...steps] of (OPENS).filter(x => new RegExp(ONLY).test("open-" + x[0])).filter((_, i) => i % PARTS === PART - 1)) {
+    location.hash = "home"; await wait(400); location.hash = page; await wait(1000); let there = true; // two of them can be on the same page
+    for (const step of steps) {
+      if (step > 0) { await wait(step); continue; }
+      const maybe = step[0] === "?", [what, words] = step.slice(maybe ? 1 : 0).split(" := "), find = () => [...document.querySelectorAll(what)].find(e => e.getClientRects().length && !e.disabled); let e;
+      for (let i = 0; i < 40 && !(e = find()); i++) await wait(200);
+      if (!e) { there = false; if (!maybe) tell(`ERROR open-${name}: there is no ${what}`); break; }
+      e.scrollIntoView({ block: "center", behavior: "instant" }); if (words) { e.value = words; e.dispatchEvent(new Event("input", { bubbles: true })); } else e.click(); await wait(1100);
+    }
+    if (there) await stand("open-" + name, 0);
+    document.querySelectorAll('[aria-label^="Close"]').forEach(b => b.getClientRects().length && b.click()); document.querySelectorAll("dialog[open]").forEach(d => d.close());
   }
   tell("done");
 }, 700));
 """
 
-def app():
-    """The app that build.py made, with the walk in its page."""
+def tour():
+    """The walk as a script for the page."""
     text = {}
     for name in ('state-real.json', 'pages.js'):
         with open(os.path.join(ROOT, 'tools', name), encoding='utf-8') as f: text[name] = f.read()
     saved, pages = re.search(r'exports\.saved = (".*?")', text['pages.js'])[1], re.search(r'^module\.exports = (.*?);\n', text['pages.js'], re.S | re.M)[1]
-    tour = TOUR.replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('ONLY', json.dumps(ONLY)).replace('STUDENT', json.dumps(text['state-real.json']))
-    files = build.site(); files['js/mac-test.js'] = tour.encode(); files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
+    opens = re.search(r'^module\.exports\.opens = (.*?\n\]);\n', text['pages.js'], re.S | re.M)
+    return TOUR.replace('OPENS', opens[1] if opens else '[]').replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('ONLY', json.dumps(ONLY)).replace('STUDENT', json.dumps(text['state-real.json']))
+
+def app():
+    """The app that build.py made, with the walk in its page."""
+    files = build.site(); files['js/mac-test.js'] = tour().encode(); files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
     # the Macs at GitHub are set to "Reduce motion". This walk sees the school the way most people do, with its normal movement
     for name in files:
         if name.endswith(('.css', '.js')): files[name] = re.sub(rb'\(prefers-reduced-motion: ?reduce\)', b'(max-width: 1px)', files[name])
