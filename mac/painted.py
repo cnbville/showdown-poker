@@ -15,6 +15,12 @@ from PIL import Image
 PART, PARTS = [int(x) for x in (sys.argv[1] if len(sys.argv) > 1 else '1/1').split('/')]; ONLY = sys.argv[2] if len(sys.argv) > 2 else '.'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# Chance: every page gets the same cards and questions with each engine of one run at GitHub, so their pictures can be laid side by side. The next run gets others
+CHANCE = r"""
+{ let s = 0; window.startOver = page => { s = [...page].reduce((n, c) => Math.imul(n, 31) + c.charCodeAt(0) | 0, RUN); }; startOver("");
+  Math.random = () => { s = s + 0x6d2b79f5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+"""
+
 # The page walks through the school by itself. At every stop it says where its texts are and stands still for a picture. When it moves on it says "go", with the
 # texts that were not still there in the same place: at a table a hand goes on in the meantime
 TOUR = r"""
@@ -47,7 +53,7 @@ window.addEventListener("load", () => setTimeout(async () => {
     const still = new Set(texts().map(String)); tell("go " + JSON.stringify(now.flatMap((t, i) => still.has(String(t)) ? [] : [i]))); await wait(50);
   };
   for (const page of (PAGES)().filter(x => new RegExp(ONLY).test(x)).filter((_, i) => i % PARTS === PART - 1)) {
-    location.hash = page; await wait(1000);
+    startOver(page); location.hash = page; await wait(1000);
     for (let k = 0; k < 6; k++) {
       const y = Math.round(k * innerHeight * .8), end = document.documentElement.scrollHeight - innerHeight; if (k && y - innerHeight * .8 >= end) break;
       if (k) { window.scrollTo({ top: y, behavior: "instant" }); await wait(380); }
@@ -55,7 +61,7 @@ window.addEventListener("load", () => setTimeout(async () => {
     }
   }
   for (const [name, page, ...steps] of (OPENS).filter(x => new RegExp(ONLY).test("open-" + x[0])).filter((_, i) => i % PARTS === PART - 1)) {
-    location.hash = "home"; await wait(400); location.hash = page; await wait(1000); let there = true; // two of them can be on the same page
+    location.hash = "home"; await wait(400); startOver(name); location.hash = page; await wait(1000); let there = true; // two of them can be on the same page
     for (const step of steps) {
       if (step > 0) { await wait(step); continue; }
       const maybe = step[0] === "?", [what, words] = step.slice(maybe ? 1 : 0).split(" := "), find = () => [...document.querySelectorAll(what)].find(e => e.getClientRects().length && !e.disabled); let e;
@@ -81,7 +87,8 @@ def tour():
 
 def app():
     """The app that build.py made, with the walk in its page."""
-    files = build.site(); files['js/mac-test.js'] = tour().encode(); files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
+    files = build.site(); files['js/mac-test.js'] = tour().encode(); files['js/mac-chance.js'] = CHANCE.replace('RUN', str(int(os.environ.get('GITHUB_RUN_ID', '1')) % 1000003)).encode()
+    files['index.html'] = files['index.html'].replace(b'<head>', b'<head><script src="js/mac-chance.js"></script>', 1).replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
     # the Macs at GitHub are set to "Reduce motion". This walk sees the school the way most people do, with its normal movement
     for name in files:
         if name.endswith(('.css', '.js')): files[name] = re.sub(rb'\(prefers-reduced-motion: ?reduce\)', b'(max-width: 1px)', files[name])
@@ -129,14 +136,14 @@ def main():
                 for i, (x, y, w, h, _) in enumerate(s['texts']):
                     c = grey[int(Y + y * Z):int(Y + (y + h) * Z), int(X + x * Z):int(X + (x + w) * Z)]
                     if c.size and np.percentile(c, 99.5) - np.percentile(c, .5) < 16: gone.append(i)
-                page = im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))); small.append(page.resize((400, int(400 * s['h'] / s['w']))))
+                page = im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))); small.append((name, page.resize((400, int(400 * s['h'] / s['w'])))))
                 if gone: gone = [s['texts'][i][4] for i in sorted(set(gone) - moved(a, stop))]
                 if gone: bad.append(f"{name}: {len(gone)} of {len(s['texts'])} texts are not on the screen: {gone[:6]}"); print('BAD  ' + bad[-1], flush=True); page.save(f'{test.PICTURES}/missing-{name}.jpg', quality=70)
             said = a.said(); print(re.search(r'page: (engine .*)', said)[1]); stops = said.count('page: stop '); bad += [line for line in said.split('\n') if 'page: ERROR' in line]
     test.tidy()
     for n in range(0, len(small), 24):
-        part = small[n:n + 24]; w, h = part[0].size; sheet = Image.new('RGB', (w * 4 + 12, (h + 4) * -(-len(part) // 4)), (90, 90, 90))
-        for i, im in enumerate(part): sheet.paste(im, (i % 4 * (w + 4), i // 4 * (h + 4)))
+        part = small[n:n + 24]; w, h = part[0][1].size; print(f'SHEET walk-{PART}-{n // 24:02}.jpg', *(name for name, _ in part)); sheet = Image.new('RGB', (w * 4 + 12, (h + 4) * -(-len(part) // 4)), (90, 90, 90))
+        for i, (_, im) in enumerate(part): sheet.paste(im, (i % 4 * (w + 4), i // 4 * (h + 4)))
         sheet.save(f'{test.PICTURES}/walk-{PART}-{n // 24:02}.jpg', quality=70)
     if seen < stops * .8: bad.append('this Mac was too slow, too many stops have no picture')
     print(f'{texts} texts at {seen} of {stops} stops looked at'); print('\n'.join('BAD  ' + b for b in bad) or 'all good'); sys.exit(1 if bad else 0)
