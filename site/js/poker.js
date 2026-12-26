@@ -134,7 +134,7 @@ function higher(hole, board, suit) {
 // In one sentence: what makes a strong hand for anybody because of the shared cards. "" when nothing like that is on the table
 function danger(hole, board) {
   const s = evaluate([...hole, ...board]), { suit, row } = fourUp(board), a = r => (/^[AE]/.test(RNAME[r]) ? "an " : "a ") + RNAME[r].toLowerCase(), v = board.map(rv), bc = boardCat(board), twice = [...new Set(v.filter((r, i) => v.indexOf(r) !== i))].sort((x, y) => y - x);
-  if (s[0] === 6 && bc === 3 && (s[1] === twice[0] ? s[2] : s[1]) < Math.max(...v.filter(r => r !== twice[0]))) return "Anybody with a higher pair beats you.";
+  if (s[0] === 6 && bc === 3 && s[1] === twice[0] && s[2] < Math.max(...v.filter(r => r !== twice[0]))) return "Anybody with a higher pair beats you.";
   if (s[0] > 5) return ""; if (bc === 3) return "Anybody with a pair has a full house."; if (bc === 2) return `Anybody with ${twice.map(a).join(" or ")} has a full house.`;
   if (suit) {
     const one = SUITNAME[suit].slice(0, -1), on = board.filter(c => c[1] === suit).map(rv); if (s[0] < 5) return `Anybody with a ${one} has a flush.`;
@@ -153,7 +153,7 @@ function classify(hole, board) {
   else if (cat > 1 && cat > bc || cat > 3 && cmp(b.score, best(board).score) > 0) cls = "strong";
   if (draw && (cls === "medium" || cls === "weak" && draw !== "gutshot")) cls = "draw";
   // two pair or three of a kind on the table: full houses are near, so a straight or a flush is worth less, and so is a low full house
-  if (cat === 4 || cat === 5) cls = bc === 3 ? "medium" : bc === 2 ? "good" : cls; else if (cat === 6 && bc === 3 && b.score.slice(1).find(r => times(r) < 3) < one) cls = "good";
+  if (cat === 4 || cat === 5) cls = bc === 3 ? "medium" : bc === 2 ? "good" : cls; else if (cat === 6 && times(b.score[1]) === 3 && b.score[2] < one) cls = "good";
   // the same with four to a flush or a straight on the table (measured: two pair beat 57% of all hands there)
   const { suit, row } = fourUp(board), out = suit ? higher(hole, board, suit) : 0;
   if (cat < 6 && (suit || row) && ["strong", "good", "medium"].includes(cls)) {

@@ -120,7 +120,7 @@ function group(a, b, B) {
   else if (cat === 1 && B.cat === 0) g = (v >> 12 & 15) - 1 >= B.top ? 3 : draw ? 1 : 2;
   else g = draw === 2 ? 1 : 0;
   // two pair or three of a kind on the board: full houses are near, so a straight or a flush is worth less, and so is a low full house
-  if (cat === 4 || cat === 5) g = B.cat === 3 ? 2 : B.cat === 2 ? 3 : g; else if (cat === 6 && B.cat === 3) { const p1 = (v >> 4 & 15) - 1, p2 = (v & 15) - 1; if ((B.cnt[p1] > 2 ? p2 : p1) < B.one) g = 3; }
+  if (cat === 4 || cat === 5) g = B.cat === 3 ? 2 : B.cat === 2 ? 3 : g; else if (cat === 6 && B.cat === 3) { if (B.cnt[(v >> 4 & 15) - 1] > 2 && (v & 15) - 1 < B.one) g = 3; }
   // the same with four to a flush or a straight on the board: one card is enough for anybody
   if (g > 1 && cat < 6 && (B.flush4 || B.four)) {
     if (cat === 5) { if (B.flush4) { const s = B.suit.findIndex(k => k > 3); let out = 0; for (let r = Math.max(a >= s * 13 && a < s * 13 + 13 ? ra : -1, b >= s * 13 && b < s * 13 + 13 ? rb : -1) + 1; r < 13; r++) if (!(B.sm[s] >> r & 1)) out++; g = out < 2 ? g : out < 5 ? 3 : 2; } }
