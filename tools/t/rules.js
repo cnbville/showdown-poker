@@ -36,6 +36,7 @@ const rules = (css, file) => { const out = []; let i = 0; css = strip(css);
     for (const c of conds) if (/^@media/.test(c)) for (const q of c.match(/\([^()]*\)/g) || []) if (!matchMedia(q).matches && !matchMedia("not " + q).matches) out.push(["a condition", q, "@media"]); // a known one is true or false
     return out; };
   for (const [a, v, r] of await p.evaluate(`(${test})(${JSON.stringify(ask)}, ${JSON.stringify(sels)}, ${JSON.stringify(conds)})`)) note(a, v, r);
+  for (const r of all) if (/::backdrop/.test(r.sel)) for (const [k, v] of r.say) if (/var\(/.test(v)) note(k, v, `${r.file}: ${r.name}. The Safari of 2023 knows no variables in a ::backdrop`);
   // what the pages write into style="..." themselves
   const pages = await p.evaluate(PAGES), seen = new Set(); for (const h of pages) { await p.evaluate(h => { location.hash = h; }, h); await p.waitForTimeout(90); for (const t of await p.evaluate(() => [...document.querySelectorAll("[style]")].map(e => e.getAttribute("style")))) for (const [k, v] of decls(t)) { const key = k + ":" + v.replace(/[\d.]+/g, "9"); if (k.startsWith("--") || NICE.test(k) || seen.has(key)) continue; seen.add(key); looked++; if (!(await p.evaluate(([k, v]) => CSS.supports(k, v), [k, v]))) note(k, v, `style="" on ${h}`); } }
   console.log(`${kind} ${b.version()}: ${ask.length} rules, ${sels.length} selectors, ${conds.length} conditions and ${looked} kinds of style="" on ${pages.length} pages`);
