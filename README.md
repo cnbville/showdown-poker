@@ -86,7 +86,7 @@ node tools/t/watch.js site            # the told hands, with and without a voice
 node tools/t/listen.js site           # lessons read out loud (also with: phone)
 node tools/t/plan.js site             # weekly plan, game nights, clock
 node tools/t/desk.js site             # installing the online school as an app
-node tools/t/oval.js site             # nothing covers anything at the table, on twenty screen sizes
+node tools/t/oval.js site             # nothing covers anything at the table, on 22 screen sizes (others: --sizes=390x664,1024x768)
 node tools/t/table.js site            # the practice table on seven screen sizes
 node tools/t/sync.js site             # progress on several devices and the class table
 node tools/t/new31.js site            # charts, sprint, luck, deck, search, news, progress code

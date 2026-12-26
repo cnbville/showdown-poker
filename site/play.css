@@ -83,7 +83,8 @@ dialog.ask::backdrop{background:rgba(0,0,0,.5)}:root[data-theme="light"] dialog.
 .mid{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);display:grid;gap:9px;justify-items:center;color:#fff}
 .mid .hand{flex-wrap:nowrap;gap:7px}.mid .pc{--w:clamp(44px, 5.2vw, 60px)}
 .mid .pc.slot{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
-.mid .made{position:absolute;top:calc(100% + 8px);white-space:nowrap;font-size:14px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+/* the line stays between the seats at its left and right, a long one breaks in two */
+.mid .made{position:absolute;top:calc(100% + 8px);width:max-content;max-width:calc(77cqw - 152px);font-size:14px;line-height:1.3;text-align:center;text-wrap:balance;text-shadow:0 1px 6px rgba(0,0,0,.6)}
 .sp{position:absolute;width:max-content;transform:translate(-50%,-50%);display:grid;justify-items:center;transition:opacity .3s}
 .s0{left:50%;bottom:-9px;transform:translate(-50%,0)}.s1{left:11.500%;top:71%}.s2{left:13%;top:25%}.s3{left:50%;top:-12px;transform:translate(-50%,0)}.s4{left:87%;top:25%}.s5{left:88.500%;top:71%}
 .plate{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:1px;min-width:124px;max-width:150px;padding:7px 12px 8px;border:0;border-radius:16px;background:rgba(14,15,19,.9);color:#f4f5f7;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14), 0 12px 26px rgba(0,0,0,.45);line-height:1.15;text-align:center;transition:box-shadow .25s, background .25s}
@@ -108,7 +109,7 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 .dl{position:absolute;z-index:4;right:-13px;top:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:#fff;color:#111;font-size:12px;font-weight:900;display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 0 0 2px #d5d8de}
 .s4 .dl,.s5 .dl{right:auto;left:-13px}.sp.me .dl{right:-32px}
 .bt{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px rgba(0,0,0,.7);animation:st-fade .25s both}
-.b0{left:calc(50% + 122px);top:70%}.b1{left:27.500%;top:64%}.b2{left:29%;top:33.5%}.b3{left:50%;top:21.500%}.b4{left:71%;top:33.5%}.b5{left:72.500%;top:64%}
+.b0{left:calc(50% + 41px + clamp(62px, 6.4vw, 78px));top:78%}.b1{left:31.5%;top:69%}.b2{left:31%;top:33.5%}.b3{left:50%;top:max(21.5%, 88px)}.b4{left:69%;top:33.5%}.b5{left:68.5%;top:69%}
 .bt .chip{width:19px;height:19px}
 /* cards face up at the top seat: the chips move beside them, on a phone below them */
 .tbl:has(.s3.shown) .b3{left:calc(50% + 86px)}
@@ -131,8 +132,8 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 /* on wide screens the coach has a panel of its own beside the table */
 @media (min-width:961px){:is(#tb-dock,.pt-dock) > .verdict{display:none}}
 .verdict > p:only-child{grid-column:1/-1}
-.reads{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .verdict.verdicts{grid-template-columns:minmax(0,1fr);gap:12px}.verdict.verdicts > div + div{padding-top:12px}
+.reads{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .reads button[data-who]{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;width:100%;border:0;background:none;padding:7px 8px;border-radius:12px;text-align:left;align-items:center;margin-inline:-8px;width:calc(100% + 16px)}
 .reads button[data-who]:hover{background:var(--fill-1)}
 .reads b{font-size:15px;font-weight:700}.reads small{grid-row:2;font-size:12.500px;color:var(--fg2)}
@@ -164,12 +165,12 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 /* a small table: on a phone, upright or held sideways */
 @media (max-width:760px), (max-height:480px) and (min-width:600px){
   .cloth{inset:9% 7% 13%;border-radius:150px;box-shadow:0 0 0 9px var(--rail), 0 0 0 10px rgba(255,255,255,.08), inset 0 18px 50px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.4)}
-  .mid{top:43%;gap:7px}.mid .hand{gap:4px}.mid .pc{--w:clamp(36px, 11.200vw, 46px)}.mid .made{font-size:13px;top:calc(100% + 5px);white-space:normal;width:max-content;max-width:min(50vw, 330px);text-align:center;text-wrap:balance;line-height:1.25}.mid .pot{font-size:13px;padding-block:3px}
+  .mid{top:43%;gap:7px}.mid .hand{gap:4px}.mid .pc{--w:clamp(36px, 11.200vw, 46px)}.mid .made{font-size:13px;top:calc(100% + 5px);max-width:clamp(160px, 74cqw - 108px, 330px);line-height:1.25}.mid .pot{font-size:13px;padding-block:3px}
   .plate{min-width:84px;max-width:104px;padding:5px 7px 6px;border-radius:13px}.pl-top b{font-size:12.500px}.pl-top{gap:4px}.pl-top i{font-size:9.500px;padding:1px 4px}.stk{font-size:17px}.plate small{font-size:11px;max-width:92px}.sp.me .plate small{max-width:120px}.sp:not(.me) .open{margin-bottom:-3px}
   .sp.me .plate{min-width:176px;gap:8px}
-  .s0{bottom:-2px}.s1{left:13%;top:69%}.s2{left:13%;top:23%}.s3{top:1px}.s4{left:87%;top:23%}.s5{left:87%;top:69%}
+  .s0{bottom:-2px}.s1{left:13%;top:71.5%}.s2{left:13%;top:23%}.s3{top:1px}.s4{left:87%;top:23%}.s5{left:87%;top:71.5%}
   .sp .shut{margin-bottom:-20px}.s3 .shut{margin-bottom:-26px}.sp .shut .pc{--w:26px}.sp .open .pc{--w:34px}.sp.me .open .pc.lg{--w:clamp(48px, 15.500vw, 62px)}
-  .b0{left:50%;top:69%}.b1{left:15%;top:calc(69% - 45px)}.b2{left:21%;top:calc(23% + 48px)}.b3{left:50%;top:82px}.b4{left:79%;top:calc(23% + 48px)}.b5{left:85%;top:calc(69% - 45px)}
+  .b0{left:calc(50% + 38px + min(15.5vw, 62px));top:calc(100% - 43px)}.b1{left:15%;top:calc(71.5% - 45px)}.b2{left:21%;top:calc(23% + 48px)}.b3{left:50%;top:82px}.b4{left:79%;top:calc(23% + 48px)}.b5{left:85%;top:calc(71.5% - 45px)}
   /* no room for chips next to open cards. The line on the seat still says what it did */
   .sp.shown:not(.me) + .bt{display:none}
   .bt{font-size:13px;gap:4px}.bt .chip{width:15px;height:15px}
@@ -197,7 +198,9 @@ button.plate:hover{background:rgba(32,34,42,.94)}
   .st a.hand-row-link{gap:10px;padding:9px 12px 9px 9px}.mini .pc.sm{--w:27px}.hr-text .pc.sm{--w:21px}
 }
 @media (max-width:380px){.bar .st-brand{font-size:15px}.watch-room .tbl{margin-bottom:12px}}
-@media (max-width:760px) and (max-height:600px){.tbl{height:clamp(300px, calc(100dvh - 246px), 380px)}.sp.me .open .pc.lg{--w:50px}.mid .pc{--w:38px}}
+@media (max-width:760px) and (max-height:600px){.tbl{height:clamp(300px, calc(100dvh - 246px), 380px)}.sp.me .open .pc.lg{--w:46px}.mid .pc{--w:38px}}
+/* the smallest phone, or one with everything enlarged: the table is higher than the screen allows, but nothing on it is covered */
+@media (max-width:339px){.tbl{min-height:364px}.mid .pc{--w:34px}.mid .made{font-size:12.5px}}
 @media (min-width:761px) and (min-height:481px) and (max-height:780px){.tbl{height:clamp(320px, calc(100vh - 310px), 430px)}.sp.me .open .pc.lg{--w:60px}.mid .pc{--w:48px}.sp .open .pc{--w:38px}.table-room{padding-top:10px}.table-room .inner{gap:12px}}
 @media (min-width:761px) and (min-height:481px) and (max-height:660px){.sp.me .open .pc.lg{--w:52px}.mid .pc{--w:43px}.b0{left:calc(50% + 94px)}}
 
@@ -311,10 +314,21 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
   .watch-room .tbl{height:clamp(300px, calc(100dvh - 350px), 470px)}
 }
 /* a low table: the chips of the top seat move beside its name and its open cards to the other side. The chips of the lower seats lie farther out, so that the text under the shared cards has room */
-@container oval (max-height:385px) and (min-width:560px){.b3,.tbl:has(.s3.shown) .b3{left:calc(50% + 118px);top:44px}.sp.shown.s3 .open{position:absolute;right:calc(100% + 6px);top:8px;margin:0}.b2,.b4{top:calc(33.5% - 6px)}.b1{left:23%;top:60%}.b5{left:77%;top:60%}}
-@container oval (max-height:385px) and (min-width:560px) and (max-width:700px){.b0{top:75%}.b1,.b5{top:49%}.b2{left:33%}.b4{left:67%}.s2 .dl,.s4 .dl{top:auto;bottom:4px}.mid .made{font-size:13px}}
+@container oval (max-height:385px) and (min-width:560px){.b3,.tbl:has(.s3.shown) .b3{left:calc(50% + 118px);top:44px}.sp.shown.s3 .open{position:absolute;right:calc(100% + 6px);top:8px;margin:0}.b2,.b4{top:calc(33.5% - 6px)}.b1{left:23%;top:60%}.b5{left:77%;top:60%}.mid .made{max-width:calc(54cqw - 80px)}}
+@container oval (max-height:385px) and (min-width:560px) and (max-width:700px){.mid .pc{--w:44px}.b0{top:75%}.b1{left:22%;top:49%}.b2{left:32%}.b3,.tbl:has(.s3.shown) .b3{left:calc(50% + 102px);top:65px}.b4{left:68%}.b5{left:78%;top:49%}.s2 .dl,.s4 .dl{top:auto;bottom:4px}.mid .made{max-width:calc(77cqw - 152px);font-size:13px}}
+@media (min-width:761px) and (min-height:481px){@container oval (max-height:385px) and (max-width:700px){.bt{font-size:14px;gap:5px}.bt .chip{width:17px;height:17px}}}
 @container oval (max-height:368px) and (max-width:380px){.mid{top:41.5%}.w-main .mid{top:43%}.mid .pc{--w:36px}}
-@container oval (max-height:345px) and (max-width:559px){.b3{top:79px}.b2{left:15%}.b4{left:85%}.b0{left:calc(50% + 94px);top:calc(100% - 43px)}}
+@container oval (max-height:430px) and (min-width:701px){.b2,.b4{top:calc(33.5% - 6px)}}
+@container oval (max-height:320px) and (min-width:560px){.mid{top:42%}.mid .pc{--w:43px}}
+@container oval (max-height:320px) and (min-width:701px){.b1{left:24.5%}.b5{left:75.5%}.mid .made{max-width:calc(50cqw - 80px)}}
+@container oval (max-height:370px) and (max-width:559px){.tbl:has(.s5.shown) .b0{display:none}}
+/* the lowest phone: what lies on the table moves together, and the open cards of the top seat stand beside it */
+@media (max-width:599px), (min-height:481px){@container oval (max-height:352px) and (max-width:559px){
+  .s1,.s5{top:69.5%}.s2,.s4{top:25.8%}.shown:is(.s2,.s4){top:calc(25.8% + 18px)}.s1,.s2,.b1,.b2{left:12%}.s4,.s5,.b4,.b5{left:88%}
+  .b1,.b5{top:calc(69.5% - 45px)}.b2,.b4{top:calc(25.8% + 47px)}.b3{top:76px}.bt{line-height:1.2}
+  .sp:not(.me) .open .pc{--w:30px}.sp.shown.s3 .open{position:absolute;right:calc(100% + 3px);top:-2px;margin:0}
+  .mid .pot{padding-block:1px}.mid .made{top:calc(100% + 3px);max-width:calc(76cqw - 118px);font-size:12px;line-height:1.2}
+}}
 @media (max-width:760px){
   @media (max-height:730px){.watch-room .sp:not(.me) .open .pc{--w:28px}.watch-room .mid .pc{--w:clamp(32px, 9.4vw, 37px)}.watch-room .mid .hand{gap:3px}}
   .w-main{gap:14px}.w-bar{gap:6px}.w-bar .st-icon-btn{width:42px;height:42px}.st .w-bar .st-btn.small{min-width:50px;padding-inline:8px}
