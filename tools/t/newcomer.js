@@ -1,5 +1,5 @@
-// What somebody on their first day gets explained: poker words wherever they turn up, the seats, plain words instead of terms, the walk around the table, today's five.
-// node tools/t/newcomer.js <site folder> [words seats walk daily plain]
+// What somebody on their first day gets explained: poker words wherever they turn up, the seats, plain words instead of terms, the walk around the table, today's five, the hand of a friend.
+// node tools/t/newcomer.js <site folder> [words seats walk daily plain friend]
 const { chromium } = require("playwright"), [dir, ...only] = process.argv.slice(2).filter(a => a !== "-v"), say = process.argv.includes("-v"); let bad = 0; const ok = (c, t, x) => { if (!c) { bad++; console.log("BAD ", t, x === undefined ? "" : JSON.stringify(x).slice(0, 500)); } };
 (async () => {
   const site = await require("../serve.js")(dir || "site"), b = await chromium.launch(), jobs = [], part = (n, f) => { if (!only.length || only.includes(n)) jobs.push(f().catch(e => ok(0, n + ": " + e.message.slice(0, 600)))); };
@@ -68,6 +68,18 @@ const { chromium } = require("playwright"), [dir, ...only] = process.argv.slice(
     const a = await told(); ok(!/station|loose|top pair/i.test(a.join()) && /pair of kings/.test(a[2]) && /high card/.test(a[3]), "plain words on the first day", a); await p.evaluate(() => window.Page.LESSONS.forEach(l => window.Store.lesson(l.id, 100))); const z = await told(); ok(z[0] !== a[0] && /top pair/i.test(z[2]), "the terms once they are known", z);
     // every word of the list that a lesson teaches says which one, and that lesson uses the word
     const odd = await p.evaluate(() => window.School.glossary.filter(g => g.lesson && !window.Page.byId[g.lesson]).map(g => g.term)); ok(!odd.length, "a lesson that is not there", odd); await done(p);
+  });
+
+  // the first table that somebody sees can be the hand of a friend: the class is why they came
+  part("friend", async () => {
+    for (const [width, height] of [[984, 614], [390, 664], [844, 390], [320, 568]]) for (const cards of [0, 5]) {
+      const at = `the hand of a friend, ${cards} shared cards, ${width}x${height}`, hub = require("../fake-claude.js")({ names: { "usr_cleo-01": "Cleo V", "usr_dana-02": "Dana Lee" }, delay: 5 }), cx = await b.newContext({ viewport: { width, height }, reducedMotion: "reduce" }), p = await cx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); await hub.attach(p, { uid: "usr_dana-02", owner: false }); await p.goto(site.url + "index.html#live"); await p.waitForFunction(() => window.Store.link());
+      ok(/New to this\?/.test(await p.textContent("#view")), "the table with friends does not name its lesson");
+      const hand = await p.evaluate(n => { for (const h of window.School.watch.flatMap(w => w.hands)) { const r = { v: 1, w: [0, 0, 0, 0, 0, 0], ...h }; for (let k = r.a.length - 1; k >= 0; k--) if (r.a[k][0] === r.y && window.Table.replay(r, k).board.length === n) return { r, k, kind: "home" }; } }, cards);
+      hub.docs.set("posts/usr_cleo-01", { name: "Cleo V", p: { aaaaaaa1: { ...hand, text: "Would you?", at: Date.now() - 1e6 } } }); await hub.push("posts/usr_cleo-01"); await p.waitForFunction(() => window.Klass.posts().length); await p.evaluate(() => { location.hash = "post-aaaaaaa1"; }); await p.waitForSelector("#post-dock [data-vote]"); await p.waitForTimeout(100);
+      const L = await words(p, ".log .gl"); ok((cards ? ["flop", "turn", "river"] : ["flop", "small blind"]).every(w => L.includes(w)), at + ": words in the list of moves", L); await p.click("#post-dock [data-tour]"); const all = []; for (let i = 0; i < 9 && await p.$("dialog.tour"); i++) { const s = await look(p); all.push(s); ok(s.in && !s.over && s.ring && s.p.length > 40 && !/undefined|NaN|\*\*/.test(s.p), `${at}: step ${i + 1}`, s); await p.keyboard.press("ArrowRight"); await p.waitForTimeout(60); }
+      ok(all.length === 7 && new Set(all.map(s => s.h)).size === 7 && all.slice(0, 3).every(s => !/\byou(r| have)\b/i.test(s.h + s.p)) && /vote/i.test(all[6].h), at + ": seven steps, and the cards are not yours", all.map(s => s.h)); ok(await p.evaluate(() => document.activeElement.matches("[data-vote]") && !document.querySelector(".tour-offer")), at + ": after the walk the vote is next"); await done(p);
+    }
   });
 
   await Promise.all(jobs); console.log(bad ? bad + " problems" : "the first day: all good"); await b.close(); site.close && site.close(); process.exit(bad ? 1 : 0);

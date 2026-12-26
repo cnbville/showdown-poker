@@ -27,7 +27,7 @@ function stop() {
 }
 function show(i) {
   if (i >= now.list.length) return stop(); now.i = i; const { box, list } = now, x = list[i], e = x.at(), r = e.getBoundingClientRect();
-  $("h2", box).textContent = x.h; $("p", box).innerHTML = md(x.p); $(".count", box).textContent = `${i + 1} of ${list.length}`; $('[data-t="next"]', box).textContent = i + 1 < list.length ? "Next" : "Play"; $('[data-t="back"]', box).hidden = !i;
+  $("h2", box).textContent = x.h; $("p", box).innerHTML = md(x.p); $(".count", box).textContent = `${i + 1} of ${list.length}`; $('[data-t="next"]', box).textContent = i + 1 < list.length ? "Next" : x.end || "Play"; $('[data-t="back"]', box).hidden = !i;
   if (document.activeElement !== $('[data-t="next"]', box) && !i) $('[data-t="next"]', box).focus({ preventScroll: true });
   // the part goes to the end of the screen, so that the card has room over it
   const low = innerHeight - $(".phonebar").offsetHeight - 16; if (r.bottom > low) scrollBy(0, r.bottom - low); else if (r.top < 70) scrollBy(0, r.top - 90);
@@ -44,19 +44,25 @@ function place() {
 }
 
 /* ---------- what there is to see ---------- */
-const MOVES = "**Fold** gives your cards up. **Call** pays as much as the others did. **Raise** pays more, and everybody else has to answer. As long as nobody has bet, you can **check**: you stay in for free.";
+const MOVES = "**Fold** gives your cards up. **Call** pays as much as the others did. **Raise** pays more, and everybody else has to answer. As long as nobody has bet, you can **check** and stay in for free, or **bet**, and the others have to pay to stay in.";
 const CARDS = { h: "Your two cards", p: "Only you see these two. Everybody at the table has two cards of their own." }, BOARD = "Up to five cards land here, face up. They belong to everybody. First come three at once, called the **flop**, then a fourth and a fifth.";
-const HOLD = first => first ? "This line names your two cards. **Suited** means both have the same suit, **offsuit** means they have not. After the flop it says what you have, such as a pair. A tap opens the ten hands, the strongest first." : "This line says what you have right now. A tap opens the ten hands, the strongest first, with yours marked.";
-// the full table: a cash game or a tournament
-function table(T, me) {
+const HOLD = (first, name) => first ? `This line names ${name ? "these" : "your"} two cards. **Suited** means both have the same suit, **offsuit** means they have not. After the flop it says what ${name ? name + " has" : "you have"}, such as a pair. A tap opens the ten hands, the strongest first.` : `This line says what ${name ? name + " has" : "you have"} right now. A tap opens the ten hands, the strongest first, with ${name ? "this one" : "yours"} marked.`;
+// the full table: a cash game, a tournament, or the hand of a friend to vote on. Then the name of the friend comes along
+function table(T, me, name) {
   // the seat that stands for all the others: on the far side, where the card has room under it, still in the hand and without the disc
-  const FAR = ":is(.s2, .s3, .s4)", foe = () => [FAR + ":not(.out)", FAR, ""].flatMap(c => $$(`.sp:not(.me)${c} .plate[data-seat]`)).find(x => !$(".dl", x)) || $(".sp:not(.me) .plate[data-seat]");
-  const O = window.Oval, C = window.Coach.chips, two = O.players(T) === 2, one = s => $(s), who = () => T.seats[+foe().dataset.seat] || {};
+  const FAR = ":is(.s2, .s3, .s4)", SEAT = ".plate:is([data-seat], [data-pos])", foe = () => [FAR + ":not(.out)", FAR, ""].flatMap(c => $$(`.sp:not(.me)${c} ${SEAT}`)).find(x => !$(".dl", x)) || $(".sp:not(.me) " + SEAT);
+  const O = window.Oval, C = window.Coach.chips, two = O.players(T) === 2, one = s => $(s), who = () => { const d = foe().dataset; return T.seats.find((s, i) => d.pos ? s.pos === d.pos : i === +d.seat) || {}; };
   return [
-    { at: () => one(".sp.me .hand"), ...CARDS }, { at: () => one(".mid .hand"), h: "The shared cards", p: BOARD }, { at: () => one(".mid .made .held"), h: "What you have", p: HOLD(!T.board.length) },
+    { at: () => one(".sp.me .hand"), ...(name ? { h: "The two cards of " + name, p: `Everybody at the table has two cards of their own. The others did not see these two, and ${name} did not see theirs.` } : CARDS) },
+    { at: () => one(".mid .hand"), h: "The shared cards", p: BOARD }, { at: () => one(".mid .made .held"), h: name ? `What ${name} has` : "What you have", p: HOLD(!T.board.length, name) },
     { at: () => one(".mid .pot"), h: "The pot", p: "All the chips that are bet go in here. Whoever wins the hand takes them." },
-    { at: foe, h: "The other players", get p() { const s = who(); return `Under the name you see how many chips somebody has. The letters are the seat: ${O.seat(s.pos, O.players(T))} Tap a seat to hear what its letters mean and how that player plays.`; } },
+    { at: foe, h: "The other players", get p() { const s = who(); return `Under the name you see how many chips somebody has. The letters are the seat: ${O.seat(s.pos, O.players(T))} Tap a seat to hear what its letters mean${name ? "" : " and how that player plays"}.`; } },
     { at: () => one(".dl"), h: "The dealer button", p: `${two ? "With two players, the one with this disc puts in the small blind and the other one the big blind" : "The next two seats after this disc put in the first chips, the small blind and the big blind"}: ${C(T.sb, T.bb)} and ${C(T.bb, T.bb)} here. After every hand the disc moves one seat to the left, so everybody pays in turn.` },
+    ...(name ? [{ at: () => one("#post-dock .action-bar"), h: "Your vote", end: "Vote", p: `${MOVES} What would you do in this seat? After your vote you see what ${name} did and what the coach says.` }] : moves(one))
+  ];
+}
+function moves(one) {
+  return [
     { at: () => one("#tb-dock .action-bar") || one("#tb-dock"), h: "Your moves", p: MOVES + (one("#tb-dock .sizer") ? " The slider sets how much you raise." : one("#tb-dock .action-bar") ? "" : " The buttons appear here when it is your turn.") },
     { at: () => one('#tb-dock [data-go="hint"]') || one(".side-coach"), h: "The coach", p: one('#tb-dock [data-go="hint"]') ? "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was." : "The coach tells you how good your moves were, and why." }
   ];

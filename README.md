@@ -76,7 +76,7 @@ node tools/test-coach.js play 8000    # the coach during whole hands (also: move
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises
-node tools/t/newcomer.js site         # the first day: words, seats, the walk around the table, today's five
+node tools/t/newcomer.js site         # the first day: words, seats, the walk around the table, today's five, the hand of a friend
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost
