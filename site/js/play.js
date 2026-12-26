@@ -51,8 +51,8 @@ function coach(a) {
     const intro = `You hold ${P.codeWords(code).toLowerCase()}. `;
     // the last chips of one side are in with the blind: only the price counts, and it is a good one
     if (openTo() <= G.opp.in) { const good = open || /[AKQ]|s$/.test(code), all = left("opp") <= 0 ? "Your opponent is all-in with the blind" : "The blind is all you have left"; return a === "fold" ? { grade: good ? "ok" : "best", why: `${intro}${all}. ${good ? "At this price a hand like this can call." : "A fold costs you next to nothing."}` } : { grade: good ? "best" : "ok", why: `${intro}${all}. ${good ? "The price is good, so call and see all five cards." : "The price is good, but this is one of the weakest hands there are."}` }; }
-    const T = prem ? { raise: ["best", "This is one of the best starting hands. Raise and build the pot."], call: [limp, sb ? "You stay in, but a hand this good wants more chips in the pot." : LIMP], fold: ["mistake", "Folding one of the best hands in poker gives away a lot."] }
-      : open ? { raise: ["best", `It is on the opening chart from ${from}. Raising can win the blinds now, or gives you the lead on the flop.`], call: [limp, sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP], fold: [seats.length >= 4 ? "mistake" : "ok", seats.length >= 4 ? "This hand is good enough to open from most seats." : "Folding is safe. The hand is a small winner from this seat."] }
+    const T = prem ? { raise: ["best", "This is one of the best starting hands, and a raise builds the pot right away."], call: [limp, sb ? "You stay in, but a hand this good wants more chips in the pot." : LIMP], fold: ["mistake", "Folding one of the best hands in poker gives away a lot."] }
+      : open ? { raise: ["best", `It is good enough to raise from ${from}. A raise can win the blinds now, or gives you the lead on the flop.`], call: [limp, sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP], fold: [seats.length >= 4 ? "mistake" : "ok", seats.length >= 4 ? "This hand is good enough to raise from most seats." : "Folding is safe, but the hand is a small winner from this seat."] }
       : { fold: ["best", W.fold], call: ["mistake", W.call], raise: [close ? "ok" : "mistake", W.raise] };
     return { grade: T[a][0], why: intro + T[a][1] };
   }
@@ -61,16 +61,16 @@ function coach(a) {
   if (cls === "strong" && P.boardCat(G.board) >= 2) cls = c.b.score[0] >= 4 ? "strong" : "good";
   const price = `You need ${Math.round(need * 100)}% to call.`, last = G.facing ? need < .16 : betSize() < G.pot / 5; // a bet with the last few chips of one side
   const T = G.facing ? {
-    strong: { raise: ["best", "Raise and grow the pot while you are ahead."], call: ["ok", "Calling is fine, but a raise wins more."], fold: ["mistake", "This hand is far too good to fold."] },
+    strong: { raise: ["best", "A raise grows the pot while you are ahead."], call: ["ok", "Calling is fine, but a raise wins more."], fold: ["mistake", "This hand is far too good to fold."] },
     good: { call: ["best", `${price} This hand wins often enough against one bet.`], raise: ["ok", "It can work, but mostly better hands will call you."], fold: ["mistake", "Too strong to give up to a single bet."] },
-    medium: river ? { fold: ["best", "On the river, a bet usually means more than a hand like this."], call: ["ok", `${price} It is close. Some of these bets are bluffs.`], raise: ["mistake", "Only better hands call a raise here."] } : { call: ["best", `${price} A hand like this can take one bet and see another card.`], fold: ["ok", "A careful fold. Fine against someone who rarely bluffs."], raise: ["mistake", "You put more chips in when you are often behind."] },
-    draw: { call: ["best", `${price} You hit about ${Math.round(hit * 100)}% on the next card, and you can win more when you do.`], raise: ["ok", "An aggressive play. They may fold, and you can still hit."], fold: ["ok", "Safe, but you give up a good chance to improve."] },
-    weak: { fold: ["best", "You have very little. Save the chips."], call: ["mistake", `${price} You will rarely win that often.`], raise: ["mistake", "A pure bluff into someone who has already shown strength."] }
+    medium: river ? { fold: ["best", "On the river, a bet usually means more than a hand like this."], call: ["ok", `${price} It is close: some of these bets are bluffs, but most of them mean more than a hand like this.`], raise: ["mistake", "Only better hands call a raise here."] } : { call: ["best", `${price} A hand like this can take one bet and see another card.`], fold: ["ok", "A careful fold, but at this price a hand like this can see another card."], raise: ["mistake", "You put more chips in when you are often behind."] },
+    draw: { call: ["best", `${price} You hit on the next card about ${Math.round(hit * 100)}% of the time, and you can win more when you do.`], raise: ["ok", "An aggressive play: they may fold, and you can still hit. A call costs less when they do not."], fold: ["ok", "Safe, but you give up a good chance to improve."] },
+    weak: { fold: ["best", "You have very little. Save the chips."], call: ["mistake", `${price} You will rarely win that often.`], raise: ["mistake", "That is a pure bluff into someone who has already shown strength."] }
   } : {
-    strong: { bet: ["best", "Bet. Worse hands will pay you."], check: ["ok", "Checking can trap, but it usually wins a smaller pot."] },
-    good: { bet: ["best", "You are usually ahead. Bet for value."], check: ["ok", "Safe, but it lets draws see a free card."] },
-    medium: { check: ["best", "Keep the pot small and see what happens."], bet: ["ok", "Worse hands fold and better hands call, so a bet gains little."] },
-    draw: { bet: ["best", "You can win in two ways: they fold now, or you hit on the next card."], check: ["ok", "A free card is fine too, but a bet can win right away."] },
+    strong: { bet: ["best", "Worse hands will pay you."], check: ["ok", "Checking can trap, but it usually wins a smaller pot."] },
+    good: { bet: ["best", "You are usually ahead, and worse hands will pay you."], check: ["ok", `A check is safe, but it lets ${river ? "worse hands off without paying" : "draws see a free card"}.`] },
+    medium: { check: ["best", river ? "A check gets you to the showdown for free." : "Keep the pot small and see what happens."], bet: ["ok", "Worse hands fold and better hands call, so a bet gains little."] },
+    draw: { bet: ["best", "A bet wins in two ways: they fold now, or you hit on the next card."], check: ["ok", "A free card is fine too, but a bet can win right away."] },
     weak: { check: ["best", "Checking costs nothing."], bet: river ? ["mistake", "They call often enough that this bluff loses chips."] : ["ok", "A small bluff works sometimes, but checking is safer while you learn."] }
   };
   let t = T[cls][a];

@@ -14,7 +14,7 @@ module.exports.opens = [
   ["their-cards", "table-home", "#tb-eye"],
   ["their-two", "drill-table", "#pt-eye", "?[data-act='call']"],
   ["hint", "table-home", "?[data-go='hint']"],
-  ["called", "drill-table", "?[data-act='call']", 600],
+  ["called", "drill-table", "?[data-act='call'], [data-act='check']", 600],
   ["folded", "table-home", "?[data-act='fold']"],
   ["raised", "table-mixed", "?[data-to]", "?[data-act='raise']"],
   ["night", "nights", "#n-new"],
