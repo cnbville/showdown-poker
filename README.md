@@ -77,14 +77,15 @@ node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises
 node tools/t/newcomer.js site         # the first day: words, seats, the walk around the table, today's five
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
-node tools/t/friends.js site all      # three people: shared hands, votes, a slow or broken connection, live table, a dealer who drops out
+node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, a dealer who drops out
+node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost
 node tools/t/ask.js site              # the coach, with a stand-in for Claude
 node tools/t/tell.js site             # a hand told to Claude in words
 node tools/t/watch.js site            # the told hands, with and without a voice
 node tools/t/listen.js site           # lessons read out loud (also with: phone)
 node tools/t/plan.js site             # weekly plan, game nights, clock
 node tools/t/desk.js site             # installing the online school as an app
-node tools/t/oval.js site             # nothing covers anything at the table, on thirteen screen sizes
+node tools/t/oval.js site             # nothing covers anything at the table, on twenty screen sizes
 node tools/t/table.js site            # the practice table on seven screen sizes
 node tools/t/sync.js site             # progress on several devices and the class table
 node tools/t/new31.js site            # charts, sprint, luck, deck, search, news, progress code
@@ -93,10 +94,13 @@ node tools/t/check.js site            # "Check a hand" (also with: phone)
 node tools/t/back.js site             # going back to the place you left, headings (also with: phone)
 node tools/t/games.js site            # the other poker games (also with: phone)
 node tools/t/press.js site            # type into a field, then press a button straight away
+node tools/t/answers.js site          # question after question: is the next one on the screen with all its answers?
+node tools/t/next.js site             # the button to press next is on the screen, at the tables and in the told hands, also on a phone held sideways
+node tools/t/buttons.js http://localhost:8098 dark    # the words on every button of every page can be read in every state, and no button enlarges them (also: light)
 node tools/t/clicks.js 50 1 boxes     # random clicks and typing all over the school, and after each one a look whether every text fits (also with: phone small)
-node tools/t/boxes.js http://localhost:8098 phone    # text that does not fit its box, on every page (also: desk air window tablet half narrow small)
+node tools/t/boxes.js http://localhost:8098 phone    # text that does not fit its box, on every page (also: desk air window tablet half narrow small, or --size=390x664)
 ```
 
 Two more run on GitHub's Macs and look at the screen itself, because a browser can leave out what the page says is there. **Painted** walks through every page in the Mac app after each release. **iPhone** does the same in Safari on an imitated iPhone; start it under Actions after bigger changes. Both leave small pictures of all pages in their logs, and `tools/pictures.py` takes them out.
 
-`tools/all.sh 3 <folder> "name|command" ...` runs several side by side. `watch.js` and `oval.js` depend on time, so give them a quiet computer. `clicks.js` and `boxes.js` need a server beside them: `node tools/serve.js site 8098`.
+`tools/all.sh 3 <folder> "name|command" ...` runs several side by side. `watch.js` and `oval.js` depend on time, so give them a quiet computer. `clicks.js`, `boxes.js`, `buttons.js` and `saves.js` need a server beside them: `node tools/serve.js site 8098`.

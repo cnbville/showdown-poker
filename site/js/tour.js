@@ -6,8 +6,8 @@ const { $, $$, md, icon } = window.UI, KEY = "showdown-tour";
 let now = null; // { box, list, i, done }
 const taken = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } };
 const wanted = () => window.Lesson.isNew() && !taken();
-// a line over the buttons of the full table, a button in the head of the practice table
-const offer = () => wanted() ? '<p class="tour-offer"><span>First time at a table?</span> <button type="button" class="linkish" data-tour="">Show me around</button></p>' : "", button = () => wanted() ? '<button type="button" class="st-btn glass small" data-tour="">Show me around</button>' : "";
+// a line over the buttons of a table
+const offer = () => wanted() ? '<p class="tour-offer"><span>First time at a table?</span> <button type="button" class="linkish" data-tour="">Show me around</button></p>' : "";
 
 /* ---------- the walk ---------- */
 // list: { at, h, p } with a function that finds the part, a heading and the words. A part that is not on the page is left out
@@ -40,7 +40,7 @@ function place() {
   ring.style.cssText = `left:${r.left - pad}px;top:${r.top - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px`;
   const under = within(r.bottom + gap, h, H), over = within(r.top - gap - h, h, H), right = r.right + gap, left = r.left - gap - w; let x = within(r.left + r.width / 2 - w / 2, w, W), y = under, room = true;
   if (under < r.bottom + pad + 3) { y = over; if (over + h > r.top - pad - 3) { if (right + w <= W - 12 || left >= 12) { y = within(r.top + r.height / 2 - h / 2, h, H); x = right + w <= W - 12 ? right : left; } else { room = false; if (r.bottom - under < over + h - r.top) y = under; } } }
-  c.style.left = x + "px"; c.style.top = y + "px"; return room;
+  c.style.left = `clamp(12px + env(safe-area-inset-left, 0px), ${x}px, 100vw - ${w + 12}px - env(safe-area-inset-right, 0px))`; c.style.top = y + "px"; return room;
 }
 
 /* ---------- what there is to see ---------- */
@@ -69,8 +69,8 @@ function practice(G, root) {
     { at: hand(0), h: "Your opponent", p: "At this table you play against one opponent. The others have folded already. You see these cards when the hand is over." },
     { at: () => one(".st-now .st-mark"), h: "Your seat", p: `These letters say where you sit. ${O.seat(G.pos, 6)} After every hand you sit somewhere else.` },
     { at: () => one(".felt .pot"), h: "The pot", p: "All the chips that are bet go in here. Before the cards come, two seats have to put in the first chips: the **small blind** pays 1, the **big blind** 2. Whoever wins the hand takes the pot." },
-    { at: () => one(".action-bar"), h: "Your moves", p: MOVES }, { at: () => one('[data-go="hint"]'), h: "The coach", p: "Not sure? The coach tells you what they would do, and why. After every move you hear how good it was." }
+    { at: () => one(".action-bar"), h: "Your moves", p: MOVES }, { at: () => one('[data-go="hint"]'), h: "The coach", p: "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was." }
   ];
 }
-window.Tour = { start, stop, offer, button, table, practice, get on() { return !!now; } };
+window.Tour = { start, stop, offer, table, practice, get on() { return !!now; } };
 })();

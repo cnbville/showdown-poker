@@ -1,6 +1,6 @@
 // A stand-in for the parts of claude.ai that the school uses, shared by several browser pages: each page is one signed-in person.
 // The rules are the ones the school declares: everybody reads the class, each person writes only their own documents, and data/users/<id> is private.
-// What can be changed while a test runs: ack is the way to the server and back in ms, fail refuses every write, delay is how long the others wait for the news, and
+// What can be changed while a test runs: ack is the way to the server and back in ms, fail (or down, as the other schools say) refuses every write, delay is how long the others wait for the news, and
 // a person with deaf = true hears nothing new, like a page on a laptop that was closed
 const SHARED = /^(class|posts|votes|weekly|tables|live)\/([^/]+)$/;
 module.exports = function hub(o) {
@@ -13,7 +13,7 @@ module.exports = function hub(o) {
       if (o.ack) await wait(o.ack / 2);
       if (!me.on) return { error: "unavailable" }; if (op === "list") return [...docs.entries()].filter(([k]) => k.startsWith(path + "/") && k.split("/").length === path.split("/").length + 1 && readable(k, me.uid)); if (op === "get") return readable(path, me.uid) && docs.has(path) ? docs.get(path) : null;
       const m = path.match(SHARED), own = m ? m[2] === me.uid : path.startsWith(`data/users/${me.uid}/`); if (!own || me.level === "view") { stats.refused.push(me.uid + " → " + path); return { error: "invalid_argument" }; }
-      stats.tries[path] = (stats.tries[path] || 0) + 1; if (o.fail) { if (o.ack) await wait(o.ack / 2); return { error: "unavailable" }; }
+      stats.tries[path] = (stats.tries[path] || 0) + 1; if (o.fail || o.down) { if (o.ack) await wait(o.ack / 2); return { error: "unavailable" }; }
       stats.writes++; if (op === "delete") docs.delete(path); else { const s = JSON.stringify(data); stats.biggest = Math.max(stats.biggest, s.length); if (s.length > 262144) return { error: "invalid_argument" }; docs.set(path, JSON.parse(s)); } if (o.onWrite) o.onWrite(path, docs.get(path)); push(path); if (o.ack) await wait(o.ack / 2); return {};
     });
     await page.addInitScript(({ uid, level, names, owner }) => {
