@@ -47,7 +47,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `circuit.js` | The twelve tournament levels in two seasons, a win opens the next one; Today's special and the theme of Tonight's table, both picked by the date |
-| `sight.js` | The switch that opens the opponents' cards: everybody's chance to win, and every bluff marked and counted |
+| `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
 | `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
@@ -69,7 +69,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 
 The weekly challenge, The climb and the table with friends have fixed players (`Bots.lineup`). Everywhere else they are drawn anew for every game from the odds of that table (`Bots.field`), so one game can have three careful players and the next none. Some players get upset for a few hands after a big loss, some switch to a second style now and then and back (`Bots.moods`, between two hands). `seat.style` is always the style they play right now, so the coach and the cards switch read the real player; `seat.base` is the one they sat down with. Vera (`adapt`) looks at what you do every 5 hands from the 10th and picks the style that works against it (`Bots.counter`).
 
-"Show their cards" opens the cards of the computer players. What somebody decides then does not count for the score, and neither does a win. In The climb and the weekly challenge they open only when there is nothing left to decide. The setting "After I fold" does that at every table.
+When a hand is over, the cards of the computer players open, also of those who folded (setting "Their cards": "After the hand" or "Hidden", and the button under the table). During a hand they stay closed at every table, so every decision and every win counts.
 
 ## Change a lesson
 
@@ -97,7 +97,7 @@ node tools/t/ranks.js site            # the ten hands: the list beside every pag
 node tools/t/newcomer.js site         # the first day: words, seats, the walk around the table, today's five, the hand of a friend
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
 node tools/t/whole.js site 2          # whole games: whoever has no chips left leaves, the chips add up, somebody wins (also one part of it: home mixed tough old climb week duel)
-node tools/t/sight.js site            # the switch for the opponents' cards: are the chances and the bluffs right, does nothing count, do closed cards stay closed (also with: phone hands=100)
+node tools/t/sight.js site            # the opponents' cards after the hand: closed during it, everybody's after it, the bluffs and your chances right, everything counts (also with: phone hands=100)
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost
 node tools/t/ask.js site              # the coach, with a stand-in for Claude

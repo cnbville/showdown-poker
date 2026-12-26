@@ -6,8 +6,8 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
 const site = args.find(a => !/^(dark|light|--.*)$/.test(a)) || "site", look = args.includes("light") ? "light" : "dark", [n, of] = arg("part", "1/1").split("/").map(Number), only = new RegExp(arg("only", ".")), secs = +arg("clicks", 0), seed = +arg("seed", 1), state = fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8");
 // what the rule for easy reading asks for is 4.5, and 3 for large letters. A hair below that is fine
 const LOW = 4, LARGE = 2.8, FADED = 2.1;
-// faded on purpose: cards that do not count or that nobody has won yet, whatever is switched off, the second word of the school's name. These have to be seen, too
-const PALE = ".pc.dim, .dk.gone, .combo.out, .dk-c .pc, .fan.ghost .pc, .watch-room:not(.begun) .w-bar, .st-brand, :disabled, [aria-disabled=true]";
+// faded on purpose: cards that do not count or that nobody has won yet, your own cards after you folded, whatever is switched off, the second word of the school's name. These have to be seen, too
+const PALE = ".pc.dim, .sp.me.out .pc, .dk.gone, .combo.out, .dk-c .pc, .fan.ghost .pc, .watch-room:not(.begun) .w-bar, .st-brand, :disabled, [aria-disabled=true]";
 // runs in the page: every text on the screen that nothing covers and nothing cuts off, with its place. While the meaning of a word is open its shadow lies over the page, so then it is the meaning alone
 const texts = PALE => { const cut = (e, x, y) => { for (; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e), q = e.getBoundingClientRect(); if ((s.overflow !== "visible" || s.clip !== "auto" || s.clipPath !== "none") && (x < q.left || x > q.right || y < q.top || y > q.bottom)) return true; } return false; };
   const out = [], walk = document.createTreeWalker(document.querySelector(".meaning") || document.body, NodeFilter.SHOW_TEXT), r = document.createRange(); for (let t; (t = walk.nextNode());) { const say = t.data.trim(), e = t.parentElement; if (!say || !e || e.closest("[aria-hidden=true]") && !e.closest(".pc") || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; r.selectNodeContents(t);
@@ -28,8 +28,8 @@ const measure = async ([shot, list]) => { const im = new Image(); im.src = "data
     return list.map((t, i) => ({ ...t, low: R[i], at: `${at}, ${down + t.y}px down` })).filter(t => t.low < (t.need === "faded" ? FADED : t.need ? LARGE : LOW)); };
   // a page from top to bottom
   const walk = async (T, h, ms) => { await T[0].evaluate(h => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); location.hash = h; }, h); await T[0].waitForTimeout(ms); return roll(T, h, ms); };
-  // at the tables the cards of the others can be opened, which brings more texts
-  const open = (p, on) => p.evaluate(on => { const e = document.querySelector(".tb-felt > .sight:not([hidden])"); if (e && e.classList.contains("on") !== on) e.click(); return !!e; }, on);
+  // at the tables the cards of the others open when a hand is over, which brings more texts: so fold and wait for the end of the hand
+  const open = (p, on) => p.evaluate(async on => { const find = () => document.querySelector(".tb-felt > .sight:not([hidden])"); let e = find(); if (!e && on && document.querySelector(".tb-felt > .sight")) for (let k = 0; k < 150 && !(e = find()); k++) { const f = document.querySelector('.action-bar [data-act="fold"]'); if (f) f.click(); await new Promise(r => setTimeout(r, 100)); } if (e && e.classList.contains("on") !== on) e.click(); return !!e; }, on);
   const roll = async (T, h, ms) => { const [p] = T, weak = []; for (let k = 0; k < 6; k++) { const y = await p.evaluate(k => { const step = innerHeight * .8, end = document.documentElement.scrollHeight - innerHeight; if (k && (k - 1) * step >= end) return -1; scrollTo({ top: k * step, behavior: "instant" }); return Math.round(scrollY); }, k); if (y < 0) break; await p.waitForTimeout(ms / 3); weak.push(...await see(T, h, y)); } return weak; };
   const first = await tab(), kinds = new Map(), tell = (weak, more = "") => { weak.forEach(t => { const o = kinds.get(t.of); if (!o) kinds.set(t.of, { ...t, more, n: 1 }); else { o.n++; if (t.low < o.low) Object.assign(o, t, { more }); } }); }; let end;
   if (secs) { // anything that can be pressed, at random
