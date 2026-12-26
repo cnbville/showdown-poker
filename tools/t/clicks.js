@@ -23,5 +23,5 @@ const PAGES = ["home", "check", "table-home", "courses", "play", "table-mixed", 
     }, [at, i * 31 + seed, 2600]).catch(async e => { const m = e.message.split("\n")[0]; if (!/context was destroyed|navigation/.test(m)) T.bad.push(at + " crash: " + m); await p.waitForTimeout(400); return null; });
     if (r) { T.clicks += r.clicks; T.bad.push(...r.bad); r.hash.forEach(h => { T.seen[h] = (T.seen[h] || 0) + 1; }); }
   }
-  console.log(`${T.clicks} clicks on ${Object.keys(T.seen).length} kinds of pages${phone ? " on a phone" : ""}`); [...new Map(T.bad.map(x => [boxes ? x.replace(/^.*?": /, "") : x, x])).values()].slice(0, boxes ? 60 : 12).forEach(x => console.log("FAIL", x)); errs.forEach((where, e) => console.log("ERR ", where, e)); if (!T.bad.length && !errs.size) console.log("all good"); await b.close();
+  console.log(`${T.clicks} clicks on ${Object.keys(T.seen).length} kinds of pages${phone ? " on a phone" : ""}`); [...new Map(T.bad.map(x => [boxes ? x.replace(/^.*?": /, "") : x, x])).values()].slice(0, boxes ? 60 : 12).forEach(x => console.log("FAIL", x)); errs.forEach((where, e) => console.log("ERR ", where, e)); if (!T.bad.length && !errs.size) console.log("all good"); else process.exitCode = 1; await b.close();
 })();

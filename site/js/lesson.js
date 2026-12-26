@@ -53,10 +53,12 @@ function link(text, g, soft) {
   const x = document.createElement("button"); x.type = "button"; x.className = soft ? "gl soft" : "gl"; x.textContent = text;
   x.onclick = () => { window.UI.meaning(x, g); if (x.closest("#w-band")) window.Watch.hold(); }; return x; // a hand that is being told waits meanwhile
 }
-// a line may end right after a button. So the full stop or comma that follows such a word stays with it and never stands alone in the next line
+// A line may end right before and right after a button. So what touches such a word stays with it: the number in "100bb", the bracket in "(BB)", a full stop.
+// At the edge of bold print the neighbor stands outside of it
 function tie(x) {
-  const t = x.nextSibling, m = t && t.nodeType === 3 && /^(?:'s\b|[^\s\w])+/.exec(t.data); if (!m) return;
-  const w = document.createElement("span"); w.className = "nw"; t.data = t.data.slice(m[0].length); x.replaceWith(w); w.append(x, m[0]);
+  const near = way => { for (let n = x; ;) { const s = n[way]; if (s ? s.data !== "" : !n.parentElement.matches("b, strong")) return s && s.nodeType === 3 ? s : null; n = s || n.parentElement; } };
+  const p = near("previousSibling"), t = near("nextSibling"), head = p && /\S+$/.exec(p.data), tail = t && /^(?:'s\b|[^\s\w])+/.exec(t.data); if (!head && !tail) return;
+  const w = document.createElement("span"); w.className = "nw"; x.replaceWith(w); if (head) { p.data = p.data.slice(0, head.index); w.append(head[0]); } w.append(x); if (tail) { t.data = t.data.slice(tail[0].length); w.append(tail[0]); }
 }
 // links the first use of each known word in these passages; "seen" holds the words that need no link any more. In "100bb" the unit is a word of its own
 function softLinks(parts, seen, left, skip) {
