@@ -2,7 +2,7 @@ name: Once
 on:
   push:
     branches: ['try/**']
-    paths: [mac/once.py, mac/why.py, mac/film.py, .github/workflows/once.yml]
+    paths: [mac/once.py, mac/why.py, mac/film.py, mac/old.py, .github/workflows/once.yml]
 permissions:
   contents: read
 jobs:
@@ -14,17 +14,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {do: film.py motion, on: macos-15, site: old}
-          - {do: film.py motion, on: macos-15, site: new}
-          - {do: film.py motion, on: macos-26, site: new}
-          - {do: film.py motion, on: xcode-27, site: new}
-          - {do: painted.py 1/3, on: xcode-27, site: new}
-          - {do: painted.py 2/3, on: xcode-27, site: new}
-          - {do: painted.py 3/3, on: xcode-27, site: new}
+          - {do: old.py 1.49.1 1/3, on: macos-15, site: old}
+          - {do: old.py 1.49.1 1/3, on: macos-15, site: new}
+          - {do: old.py 1.49.1 2/3, on: macos-15, site: new}
+          - {do: old.py 1.49.1 3/3, on: macos-15, site: new}
     steps:
       - uses: actions/checkout@v6
       - if: matrix.site == 'old'
-        run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- site content
+        run: git fetch -q --depth 1 origin cfa6d7c77018e74e4c1a794917870efcb2c662b9 && git checkout FETCH_HEAD -- site content
       # On these virtual Macs the pages of macOS 27 stay empty, in Safari as well: a page is not allowed to make the pictures of its layers. Here the graphics process makes them
       - if: matrix.on == 'xcode-27'
         run: defaults write -g WebKitDebugUseGPUProcessForDOMRenderingEnabled -bool YES
