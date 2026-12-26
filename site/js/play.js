@@ -5,6 +5,9 @@ const P = window.Poker, { $, $$, esc, num, capital, felt, icon, say } = window.U
 const START = 100, OPEN = 5; // blinds are 1 and 2, so 5 is an open to 2.5 big blinds
 const STREET = ["Before the flop", "Flop", "Turn", "River", "Showdown"];
 let G = null;
+// How often the opponent calls and bets, by the group of the hand on the flop, the turn and the river: many calls and few bluffs, like most people at a first home game.
+// The coach's words are true against this opponent. tools/test-duel.js plays every option out and compares, so run it after a change here
+const CALLS = { strong: [1, 1, 1], good: [.96, .96, .96], medium: [.9, .87, .92], draw: [.9, .85, 0], weak: [.55, .46, .24] }, BETS = { strong: [.7, .75, .8], good: [.55, .5, .5], medium: [.15, .12, .12], draw: [.25, .2, 0], weak: [.08, .08, .12] };
 const r05 = x => Math.max(1, Math.round(x));
 
 function log(text, who, cards) { G.log.push({ text, street: Math.min(G.street, 4), who: who || "", cards }); }
@@ -18,7 +21,7 @@ function deal(rng) {
   G = { rng: rng || Math.random, d, pos, street: 0, pot: 0, board: [], facing: 0, oppChecked: false, log: [], grades: [], over: false, coach: null, hint: false, fresh: null, you: { cards: [d.pop(), d.pop()], in: 0 }, opp: { cards: [d.pop(), d.pop()], in: 0 } };
   put("opp", 2); if (pos === "SB") put("you", 1); else put("dead", 1);
   G.facing = pos === "SB" ? 1 : 2; G.fresh = new Set([...G.you.cards, "back"]);
-  log("Blinds are 1 and 2. Your opponent is the big blind."); log(`Everybody before you folds. You are ${P.AT[pos]}.`);
+  log("Blinds are 1 and 2. Your opponent is the big blind, calls a lot and seldom bluffs."); log(`Everybody before you folds. You are ${P.AT[pos]}.`);
   if (pos === "UTG") G.log[1].text = "You are under the gun, so you act first.";
   return G;
 }
@@ -59,7 +62,7 @@ function coach(a) {
     strong: { bet: ["best", "Bet. Worse hands will pay you."], check: ["ok", "Checking can trap, but it usually wins a smaller pot."] },
     good: { bet: ["best", "You are usually ahead. Bet for value."], check: ["ok", "Safe, but it lets draws see a free card."] },
     medium: { check: ["best", "Keep the pot small and see what happens."], bet: ["ok", "Worse hands fold and better hands call, so a bet gains little."] },
-    draw: { check: ["best", "A free card is a gift when you are drawing."], bet: ["ok", "They may fold, and you can still improve if they call."] },
+    draw: { bet: ["best", "You can win in two ways: they fold now, or you hit on the next card."], check: ["ok", "A free card is fine too, but a bet can win right away."] },
     weak: { check: ["best", "Checking costs nothing."], bet: river ? ["mistake", "They call often enough that this bluff loses chips."] : ["ok", "A small bluff works sometimes, but checking is safer while you learn."] }
   };
   let t = T[cls][a];
@@ -89,14 +92,13 @@ function act(a) {
   const n = raiseTo(), more = n - G.facing; put("you", n); log(`You raise to ${n}${left("you") === 0 ? ", all in" : ""}.`, "you"); oppAnswer(more);
 }
 function oppAnswer(n) {
-  const c = P.classify(G.opp.cards, G.board).cls, river = G.street === 3, big = n > (G.pot - n) * .6;
-  let p = { strong: 1, good: .92, medium: .58, draw: river ? 0 : .7, weak: river ? .1 : .25 }[c]; if (big && c !== "strong") p *= .75;
+  const c = P.classify(G.opp.cards, G.board).cls, big = n > (G.pot - n) * .6; let p = CALLS[c][G.street - 1];
+  if (c === "weak" && Math.max(...G.opp.cards.map(P.rv)) < 10) p *= .6; if (big && c !== "strong") p *= .75;
   if (G.rng() < p) { put("opp", n); log(`Your opponent calls ${n}.`, "opp"); return next(); }
   log("Your opponent folds.", "opp"); end("oppfold");
 }
 function oppTurn() {
-  const c = P.classify(G.opp.cards, G.board).cls, p = { strong: .7, good: .55, medium: .22, draw: .35, weak: .16 }[c];
-  if (G.rng() < p) { const n = betSize(); put("opp", n); G.facing = n; log(`Your opponent bets ${n}${left("opp") === 0 ? ", all in" : ""}.`, "opp"); return; }
+  if (G.rng() < BETS[P.classify(G.opp.cards, G.board).cls][G.street - 1]) { const n = betSize(); put("opp", n); G.facing = n; log(`Your opponent bets ${n}${left("opp") === 0 ? ", all in" : ""}.`, "opp"); return; }
   G.oppChecked = true; log("Your opponent checks.", "opp"); if (youFirst()) next();
 }
 function next() {
