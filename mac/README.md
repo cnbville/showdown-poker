@@ -8,7 +8,7 @@ The app is a window with the Mac's own web engine around the site, and an update
 | `main.m` | The app. The same for every school |
 | `build.py` | Builds the app, the .dmg, the .zip, `school.pack` and `update.json` |
 | `test.py` | Tries the finished app on a real Mac, with a small server in the place of GitHub |
-| `arrive.py` | After every release (`.github/workflows/arrives.yml`): the release before it, installed on one of GitHub's Macs, has to bring itself up to date |
+| `arrive.py` | After every release (`.github/workflows/arrives.yml`): the release before it, installed on one of GitHub's Macs, has to bring itself up to date. So do the first app of all and the last one with an older `main.m` |
 | `icon.html`, `icon.js`, `icon.png` | The icon. `node mac/icon.js` draws the page as the picture |
 | `DS_Store`, `dsstore.py` | How the window of the disk image looks |
 | `fonts/` | Archivo, so that the school looks right without internet. SIL Open Font License, see `fonts/OFL.txt` |
