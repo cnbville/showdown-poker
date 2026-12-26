@@ -104,6 +104,8 @@ function onto(parts, soft) {
 const toQuestion = root => { const o = $(".opts", root); if (!o) return; const s = o.parentNode, all = $$(":scope > :is(.spot-top,.art:not(:empty),.felt,.hand,.q,.opts)", s); onto([[root], [s], all, all.filter(e => !e.matches(".spot-top"))]); };
 // the reasons, and the button that goes on. The page glides, so that the eye keeps the answer it just gave
 const toReasons = root => { const a = $(".after", root); if (a) onto([[a]], true); };
+// the words of the coach after a move or a hint: in a wide window they stand beside the table, else next to the buttons. near: what has to be on the screen then, as in onto()
+const toCoach = (root, near) => { const c = $(".side-coach", root); onto(c && c.getClientRects().length ? [[c, ...near[0]], [c]] : near, true); };
 /* ---------- the meaning of a word, next to the word ---------- */
 let tip = null;
 function closeTip(focus) { if (!tip) return; const t = tip; tip = null; t.el.remove(); t.at.removeAttribute("aria-expanded"); document.removeEventListener("pointerdown", t.out, true); document.removeEventListener("keydown", t.key, true); if (focus) t.at.focus({ preventScroll: true }); }
@@ -167,5 +169,5 @@ function kept(el, draw, other) {
 // sliders are drawn in school.css, and the light part of the line needs to know how far the knob is (--at). A script that moves a slider does it with slideTo
 const along = i => i.style.setProperty("--at", i.max - i.min ? (i.value - i.min) / (i.max - i.min) : 1), slideTo = (i, v) => { i.value = v; along(i); };
 document.addEventListener("input", e => { if (e.target.type === "range") along(e.target); }, true);
-window.UI = { along, slideTo, calm, onto, toQuestion, toReasons, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+window.UI = { along, slideTo, calm, onto, toQuestion, toReasons, toCoach, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

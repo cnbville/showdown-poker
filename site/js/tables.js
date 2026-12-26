@@ -47,7 +47,7 @@ const count = T => T.log.filter(e => e.i >= 0 && !["sb", "bb", "ante"].includes(
 function play(a, to) {
   const T = X.T, L = Tb.legal(T); if (!L || T.turn !== me) return; const g = Co.grade(T, me, a, to, known());
   X.g.push({ k: count(T), a: a === "raise" && L.bet ? "bet" : a, to, g: g.grade, t: g.topic, p: Tb.pot(T) / T.bb, h: hint ? 1 : 0, why: g.why, b: g.best.a, bt: g.best.to, s: T.street }); if (!hint) window.MyCharts.played(T, me, a); hint = null; fresh = new Set();
-  Tb.act(T, a, to); weigh(); save(); if (T.seats[me].fold) skip = false; drawTable(); drawDock(); drawSide(); if (set.coach === "each") say(`${PILL[g.grade][1]}. ${g.why}`); tick();
+  Tb.act(T, a, to); weigh(); save(); if (T.seats[me].fold) skip = false; drawTable(); drawDock(); drawSide(); if (set.coach === "each") { say(`${PILL[g.grade][1]}. ${g.why}`); if (X.kind !== "week") hear(); } tick();
 }
 // one step at a time: the others think, cards are dealt, then it is your turn or the hand is over
 function tick() {
@@ -140,7 +140,9 @@ function drawDock() {
 function drawWait() { const T = X.T, p = $("#tb-dock > .waiting", root); if (p) p.textContent = T.todo ? T.todo === "end" ? "Counting the pot" : ["", "Dealing the flop", "Dealing the turn", "Dealing the river"][T.street + 1] || "Dealing" : T.turn >= 0 ? `${T.seats[T.turn].name} is thinking` : ""; }
 function drawLog() { const el = $("#sd-log", root); if (!el) return; el.innerHTML = O.logHTML(X.T, me); const l = $(".log", el); if (l) l.scrollTop = l.scrollHeight; }
 const hinted = T => `Coach: ${hint.best.a === "raise" && !T.bet ? "bet" : hint.best.a}${hint.best.to ? ` ${T.bet ? "to " : ""}${Co.chips(hint.best.to, T.bb)}` : ""}`;
-function toggleHint() { const T = X.T; if (hint) hint = null; else { hint = Co.advise(T, me, known()); say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); if (hint) window.UI.onto([[$("#tb-dock", root)]], true); } // on a phone the words of the coach push the buttons down
+function toggleHint() { const T = X.T; if (hint) hint = null; else { hint = Co.advise(T, me, known()); say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); if (hint) hear(); }
+// the list of moves can roll the coach out of sight, and on a phone the words push the buttons down
+const hear = () => window.UI.toCoach(root, [[$("#tb-dock", root)]]);
 
 function drawSide() {
   const T = X.T, el = $("#tb-side", root); if (!el) return; const last = X.g[X.g.length - 1], act = m => `${capital(m.a)}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, T.bb)}` : ""}`, week = X.kind === "week";
@@ -148,8 +150,8 @@ function drawSide() {
   const row = (s, i) => { const open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; return `<li class="${s.place ? "gone" : ""}"><button type="button" data-who="${i}"><b>${esc(s.name)}</b><small>${s.place ? `Out, ${O.nth(s.place)}` : open && y ? O.style(s.style) : "Style unknown"}</small><span>${n ? Math.round(s.seen.v / n * 100) + "%" : "\u2013"}<i>plays</i></span><span>${n ? Math.round(s.seen.r / n * 100) + "%" : "\u2013"}<i>raises</i></span></button>${!open && n >= 12 && !X.guessed[i] ? `<div class="st-chips wrap" role="group" aria-label="What kind of player is ${esc(s.name)}?">${B.KINDS.map(k => `<button type="button" data-guess="${i}" data-k="${k}">${O.style(k)}</button>`).join("")}</div>` : ""}</li>`; };
   const choice = (name, cur, list) => `<div class="choice"><span>${name}</span><div class="st-chips wrap" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-set="${v}" aria-pressed="${String(cur) === v.split(":")[1]}">${t}</button>`).join("")}</div></div>`;
   el.innerHTML = `<section class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain verdicts">${coach}</div></section>
-    <section class="st-glass st-panel"><h2>Players <small>${T.hand > 1 ? `seen in ${plural(T.hand - 1, "hand")}` : ""}</small></h2><ul class="reads">${T.seats.map((s, i) => i === me ? "" : row(s, i)).join("")}</ul></section>
     <section class="st-glass st-panel"><h2>This hand</h2><div id="sd-log"></div></section>
+    <section class="st-glass st-panel"><h2>Players <small>${T.hand > 1 ? `seen in ${plural(T.hand - 1, "hand")}` : ""}</small></h2><ul class="reads">${T.seats.map((s, i) => i === me ? "" : row(s, i)).join("")}</ul></section>
     <section class="st-glass st-panel"><h2>Table settings</h2>${week ? "" : choice("Coach", set.coach, [["coach:each", "After each move"], ["coach:end", "After the hand"], ["coach:off", "Off"]])}${choice("Speed", set.fast, [["fast:false", "Normal"], ["fast:true", "Fast"]])}${week ? "" : choice("Playing styles", set.hide, [["hide:false", "Shown"], ["hide:true", "Guess them"]])}<p class="note keys">Keys: F fold, C check or call, R raise, arrows change the size${week ? "" : ", H hint"}, N next hand.</p><div class="st-actions"><button type="button" class="st-btn glass small" data-tour="">Show me around the table</button></div></section>`; $("[data-tour]", el).onclick = around;
   $$("[data-who]", el).forEach(b => b.onclick = () => about(b, +b.dataset.who)); $$("[data-guess]", el).forEach(b => b.onclick = () => guess(+b.dataset.guess, b.dataset.k));
   $$("[data-set]", el).forEach(b => b.onclick = () => { const [k, v] = b.dataset.set.split(":"); set[k] = v === "true" ? true : v === "false" ? false : v; keep(KEY + "-set", set); drawSide(); drawTable(); drawDock(); const n = $(`[data-set="${b.dataset.set}"]`, root); if (n) n.focus({ preventScroll: true }); });

@@ -2,7 +2,7 @@
 const { spawn } = require("child_process"), fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), W = 3;
 const courses = fs.readdirSync(path.join(root, "content")).filter(f => /^([a-z].*|_glossary)\.json$/.test(f)).map(f => "content/" + f);
 const JOBS = [
-  ["every page and path", "tools/t/flow.js", "site"], ["the words that explain themselves", "tools/t/words.js", "site"], ["updates in the Mac app", "tools/t/update.js", "site"], ["the ten hands", "tools/t/ranks.js", "site"], ["the first day", "tools/t/newcomer.js", "site"],
+  ["every page and path", "tools/t/flow.js", "site"], ["the words that explain themselves", "tools/t/words.js", "site"], ["updates in the Mac app", "tools/t/update.js", "site"], ["the ten hands", "tools/t/ranks.js", "site"], ["the first day", "tools/t/newcomer.js", "site"], ["the coach is in sight", "tools/t/heard.js", "site", "390x664,984x614", "12"],
   ["the engine", "tools/test-poker.js", path.join(root, "engine", "poker.js")], ["the rules at the table", "tools/test-table.js", "5000"], ["the computer players", "tools/test-bots.js", "3000"],
   ["the coach against the lessons", "tools/test-coach.js", "lessons"], ["the words of the coach against its numbers", "tools/test-coach.js", "words", "400"], ["the practice table", "tools/test-play.js", "10000"], ["every option there played out", "tools/test-duel.js", "20000"], ["the drills", "tools/t/gen.js", "200"], ...courses.map(f => [f, "tools/validate.js", f])];
 let next = 0, bad = 0;

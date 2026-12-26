@@ -97,6 +97,7 @@ node tools/t/games.js site            # the other poker games (also with: phone)
 node tools/t/press.js site            # type into a field, then press a button straight away
 node tools/t/answers.js site          # question after question: is the next one on the screen with all its answers?
 node tools/t/next.js site             # the button to press next is on the screen, at the tables and in the told hands, also on a phone held sideways
+node tools/t/heard.js site            # the words of the coach are on the screen after every move and every hint, also when somebody has rolled down to the list of moves
 node tools/t/buttons.js http://localhost:8098 dark    # the words on every button of every page can be read in every state, and no button enlarges them (also: light)
 node tools/t/contrast.js site dark    # how well every text on every page stands out from what is painted behind it (also: light). With --clicks=200: after random clicks
 node tools/t/clicks.js 50 1 boxes     # random clicks and typing all over the school, and after each one a look whether every text fits (also with: phone small)

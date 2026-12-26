@@ -188,6 +188,7 @@
 @media (max-width:760px) and (max-height:600px){.play-grid.full:has(.tour-offer) .tbl{height:clamp(296px, calc(100dvh - 266px), 380px)}}
 
 /* ---------- the practice table: cards, moves and the end of a hand on one screen ---------- */
+@media (max-width:760px){.duel:has(.hand-end) .st-now{display:none}}
 .pt-dock{display:grid;gap:10px;align-content:start;grid-template-columns:minmax(0,1fr)}.pt-dock .tour-offer{position:static;display:flex}
 @media (min-width:761px) and (min-height:481px) and (max-height:720px){
   .duel .stack{gap:9px}.duel .st-now{padding:5px 14px}.duel .st-mark{--s:36px}.duel .st-now h2{font-size:20px}.duel .st-timer b{font-size:32px}.duel:has(.hand-end) .st-now{display:none}
