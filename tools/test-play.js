@@ -1,7 +1,7 @@
 // Plays many hands at the practice table without a page and checks the chips, the rules and the coach's answers.
 const path = require("path"), P = require(path.join(__dirname, "../engine/poker.js"));
 global.window = { Poker: P, UI: { $: () => null, $$: () => [], esc: x => x, num: x => x, felt: () => "", icon: () => "" }, Store: { s: { play: {} } } };
-const Coach = require(path.join(__dirname, "../site/js/coach.js")); let plain = false; window.Oval = { inWords: (h, b) => Coach.describe(h, b, plain = !plain) }; // before and after the lesson about it, in turns
+const Coach = require(path.join(__dirname, "../site/js/coach.js")); let plain = false; window.Coach = Coach; window.Oval = { inWords: (h, b) => Coach.describe(h, b, plain = !plain) }; // before and after the lesson about it, in turns
 require(path.join(__dirname, "../site/js/play.js")); const L = window.Play, N = +process.argv[2] || 60000; let bad = 0; const say = m => { if (bad++ < 12) console.log("BAD", m); };
 const kinds = {}, grades = {}, texts = new Set(); let maxPot = 0, allin = 0, noBest = 0, noBestEx = new Set();
 for (let i = 0; i < N; i++) {

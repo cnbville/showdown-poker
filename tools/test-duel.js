@@ -1,7 +1,7 @@
 // Is the coach right at the table against one opponent? Every option of every decision is played out with the same cards, and afterwards the coach is followed.
 // A move called a mistake may not earn more than the best one, and a move called fine not much more. node tools/test-duel.js [hands] [-v]
 const path = require("path"), P = require("../engine/poker.js"), show = process.argv.includes("-v"), N = +process.argv[2] || 60000;
-global.window = { Poker: P, UI: { $: () => null, $$: () => [], esc: x => x, num: x => x, felt: () => "", icon: () => "" }, Store: { s: { play: {} } }, Oval: { inWords: () => "" } }; require("../site/js/play.js");
+global.window = { Poker: P, UI: { $: () => null, $$: () => [], esc: x => x, num: x => x, felt: () => "", icon: () => "" }, Store: { s: { play: {} } }, Oval: { inWords: () => "" }, Coach: { plus: x => x } }; require("../site/js/play.js");
 const L = window.Play, moves = () => L.options().map(([a]) => [a, L.coach(a).grade]), top = o => (o.find(x => x[1] === "best") || o[0])[0], st = {}; let sum = 0, bad = 0;
 const run = (seed, before, a) => { L.deal(P.seeded(seed)); before.forEach(m => L.act(m)); L.act(a); let k = 0; while (!L.G.over && k++ < 14) L.act(top(moves())); return L.G.result.net; };
 for (let i = 1; i <= N; i++) {

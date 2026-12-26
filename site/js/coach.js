@@ -173,6 +173,8 @@ function describe(hole, board, plain) {
   if (c === 3) return h1 === h2 && !plain ? `three ${many(x)}, a set` : `three ${many(x)}`;
   return P.said(b.name);
 }
+// what you have, and what can still come. After "nothing of your own: the pair of aces is on the table" it must not sound as if the draw were on the table too
+const plus = (say, draw) => /^nothing/.test(say) ? `${say}. But you have a ${draw}` : `${say}, ${/^only /.test(say) ? "but" : / (with|next to) /.test(say) ? "and" : "with"} a ${draw}`;
 // one pair where the best shared card pairs, and the other card is lower than lim
 function weakKicker(T, me, lim) {
   const hole = T.seats[me].cards, b = P.best([...hole, ...T.board]); if (b.score[0] !== 1 || P.boardCat(T.board) > 0) return false; const [x, y] = hole.map(P.rv); if (x === y) return false; return (x === b.score[1] ? y : x) < lim;
@@ -184,7 +186,7 @@ function later(T, me, known) {
   if (many && c === 3 && weakKicker(T, me, 11)) c = 2; else if (many && c === 2) c = E > fair * 1.25 ? 2 : 0;
   // the count has the last word when a hand is much weaker than its name
   if (c === 4 && E < .5) c = E < .34 ? 2 : 3; else if (c === 3 && E < .36) c = 2; if (c === 2 && E < .16) c = dr === 2 ? 1 : 0; if (c === 2 && !many && E > .74 && river) c = 3;
-  const risk = P.danger(s.cards, T.board), hold = `You have ${describe(s.cards, T.board)}${dr && P.best([...s.cards, ...T.board]).score[0] < 4 ? `, with ${dr === 2 ? "a " + low(P.drawOf(s.cards, T.board) || "draw") : "a gutshot"}` : ""}. ${risk ? risk + " " : ""}`, out = { c, cls: B.CLS[c], q, E, topic: "value", target: 0, pot };
+  const risk = P.danger(s.cards, T.board), has = describe(s.cards, T.board), hold = `You have ${dr && P.best([...s.cards, ...T.board]).score[0] < 4 ? plus(has, dr === 2 ? P.drawOf(s.cards, T.board) || "draw" : "gutshot") : has}. ${risk ? risk + " " : ""}`, out = { c, cls: B.CLS[c], q, E, topic: "value", target: 0, pot };
   const wet = T.board.length === 3 ? P.texture(T.board).kind === "wet" : S.info.flush3 || S.info.four, spr = Math.min(s.stack, Math.max(0, ...S.foes.map(j => T.seats[j].stack))) / Math.max(1, pot);
   const fitBet = f => Tb.fit(T, Math.max(L.min, B.nice(pot * f, T)));
   if (!L.call) { // nobody has bet: check, or bet how much?
@@ -282,6 +284,6 @@ function grade(T, me, a, to, known) {
   if (by > 1.15) { r.size = true; down(`This raise is much bigger than it needs to be. About ${say(t)} does the job.`, by > 1.7); }
   else if (r.grade === "best" && !all && !tall && to < T.bet * 2) { r.size = true; down(`Raise a little more, to about ${say(t)}. This small, everybody gets a good price.`); } return r;
 }
-const Coach = { TOPICS, advise, grade, scene, range, kinds, icm, needed, describe, chips };
+const Coach = { TOPICS, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
 if (node) module.exports = Coach; else root.Coach = Coach;
 })(typeof self !== "undefined" ? self : this);

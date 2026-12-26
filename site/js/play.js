@@ -69,7 +69,7 @@ function coach(a) {
   // with everything already in, the best raise is a call
   if (a === "call" && t[0] !== "best" && T[cls].raise && T[cls].raise[0] === "best" && raiseTo() <= G.facing) t = ["best", "There is nothing left to raise with, so call."];
   // in the same words as at the big tables: two pair that lie on the table belong to everybody, and one card may beat you
-  const hold = `${window.Oval.inWords(G.you.cards, G.board)}${c.draw && !river && c.b.score[0] < 4 ? `, with a ${c.draw}` : ""}`;
+  const has = window.Oval.inWords(G.you.cards, G.board), hold = c.draw && !river && c.b.score[0] < 4 ? window.Coach.plus(has, c.draw) : has;
   const risk = P.danger(G.you.cards, G.board);
   return { grade: t[0], why: `You have ${hold}${DEAL[cls] && !hold.includes(":") ? `: ${DEAL[cls]}` : ""}. ${risk ? risk + " " : ""}${t[1]}` };
 }
