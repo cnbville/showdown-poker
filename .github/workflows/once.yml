@@ -14,10 +14,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {do: old.py 1.49.1 1/3, on: macos-15, site: old}
-          - {do: old.py 1.49.1 1/3, on: macos-15, site: new}
-          - {do: old.py 1.49.1 2/3, on: macos-15, site: new}
-          - {do: old.py 1.49.1 3/3, on: macos-15, site: new}
+          - {do: old.py 1.49.0-alpha-2024-11-01 1/3, on: macos-15, site: old}
+          - {do: old.py 1.49.0-alpha-2024-11-01 1/3, on: macos-15, site: new}
+          - {do: old.py 1.49.0-alpha-2024-11-01 2/3, on: macos-15, site: new}
+          - {do: old.py 1.49.0-alpha-2024-11-01 3/3, on: macos-15, site: new}
     steps:
       - uses: actions/checkout@v6
       - if: matrix.site == 'old'

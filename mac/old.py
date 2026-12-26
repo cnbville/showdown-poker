@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The walk of painted.py with the web engine of another Safari: the app runs with Playwright's WebKit in place of the one of this Mac.
 
-python3 mac/old.py <Playwright's version> [part/parts]     1.49.1 brings the engine of Safari 18.2, which a Mac with macOS 15.2 has"""
+python3 mac/old.py <Playwright's version> [part/parts]     1.49.0-alpha-2024-11-01 brings an engine from just before
+WebKit's repair of "Nested backdrop filters don't compute opaque backdrop root state correctly" (bug 282581, 6 November 2024). A Mac with macOS 15.2 has that fault too"""
 import glob, os, subprocess, sys, time
 VERSION = sys.argv.pop(1)
 import painted, test
