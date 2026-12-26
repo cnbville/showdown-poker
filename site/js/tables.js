@@ -140,7 +140,7 @@ function drawDock() {
 function drawWait() { const T = X.T, p = $("#tb-dock > .waiting", root); if (p) p.textContent = T.todo ? T.todo === "end" ? "Counting the pot" : ["", "Dealing the flop", "Dealing the turn", "Dealing the river"][T.street + 1] || "Dealing" : T.turn >= 0 ? `${T.seats[T.turn].name} is thinking` : ""; }
 function drawLog() { const el = $("#sd-log", root); if (!el) return; el.innerHTML = O.logHTML(X.T, me); const l = $(".log", el); if (l) l.scrollTop = l.scrollHeight; }
 const hinted = T => `Coach: ${hint.best.a === "raise" && !T.bet ? "bet" : hint.best.a}${hint.best.to ? ` ${T.bet ? "to " : ""}${Co.chips(hint.best.to, T.bb)}` : ""}`;
-function toggleHint() { const T = X.T; if (hint) hint = null; else { hint = Co.advise(T, me, known()); say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); }
+function toggleHint() { const T = X.T; if (hint) hint = null; else { hint = Co.advise(T, me, known()); say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); if (hint) window.UI.onto([[$("#tb-dock", root)]], true); } // on a phone the words of the coach push the buttons down
 
 function drawSide() {
   const T = X.T, el = $("#tb-side", root); if (!el) return; const last = X.g[X.g.length - 1], act = m => `${capital(m.a)}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, T.bb)}` : ""}`, week = X.kind === "week";
