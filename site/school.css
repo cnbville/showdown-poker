@@ -352,7 +352,15 @@ a.courserow:hover{transform:translateY(-4px)}
 .st-chips a[aria-current]{background:var(--fg);color:var(--on-fg);border-color:var(--fg)}
 .slide{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:15px;font-weight:600}
 .slide output{font-stretch:68%;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
-.slide input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--fg);margin:0}
+.slide input{grid-column:1/-1;width:100%;height:28px;margin:0}
+/* Sliders are drawn here, because every engine has its own: in the Safari of 2024 it was a small grey dot on a line that could hardly be seen. --at says how far the knob is, from 0 to 1 (js/ui.js) */
+.st input[type="range"]{-webkit-appearance:none;appearance:none;background:none;border-radius:10px;cursor:pointer;--knob:22px;--line:linear-gradient(90deg,var(--fg) calc(var(--at,0)*(100% - var(--knob)) + var(--knob)/2),var(--fill-3) 0)}
+.st input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--line)}
+.st input[type="range"]::-moz-range-track{height:6px;border-radius:9px;background:var(--line)}
+.st input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:var(--knob);height:var(--knob);margin-top:calc(3px - var(--knob)/2);border-radius:50%;background:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.st input[type="range"]::-moz-range-thumb{width:var(--knob);height:var(--knob);border:0;border-radius:50%;background:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+@media (pointer:coarse){.st input[type="range"]{--knob:28px}}
+@media (forced-colors:active){.st input[type="range"]{forced-color-adjust:none;--fg:ButtonText;--fill-3:GrayText}}
 .st-tiles div{align-content:start}
 .odds-bar,.eqbar{display:flex;height:12px;border-radius:9px;overflow:hidden;background:var(--fill-2)}
 .odds-bar i,.eqbar i{transition:width .3s var(--ease)}

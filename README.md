@@ -98,6 +98,7 @@ node tools/t/answers.js site          # question after question: is the next one
 node tools/t/next.js site             # the button to press next is on the screen, at the tables and in the told hands, also on a phone held sideways
 node tools/t/buttons.js http://localhost:8098 dark    # the words on every button of every page can be read in every state, and no button enlarges them (also: light)
 node tools/t/clicks.js 50 1 boxes     # random clicks and typing all over the school, and after each one a look whether every text fits (also with: phone small)
+node tools/t/rules.js site webkit     # does this engine know every rule of the look? What it does not know it leaves out without a word (also: chromium). PLAYWRIGHT=<folder of 1.48.2> asks the Safari of October 2024
 node tools/t/boxes.js http://localhost:8098 phone    # text that does not fit its box, on every page (also: desk air window tablet half narrow small, or --size=390x664)
 xvfb-run -a python3 tools/safari.py 393x660    # the same in the engine of Safari and of the Mac app, on Linux. With a page and a file name behind it: a picture of that page
 ```

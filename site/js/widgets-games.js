@@ -1,7 +1,7 @@
 /* Tools for the course "Dealer's choice": the best five in Omaha, pot-limit raises, five-card draw, the best low, dead cards in stud. */
 (function () {
 "use strict";
-const P = window.Poker, O = window.Others, { def, slider, bindSliders, big, refocus } = window.Widgets, { $, $$, esc, md, pct, plural, card, cards, say } = window.UI;
+const P = window.Poker, O = window.Others, { def, slider, bindSliders, big, refocus } = window.Widgets, { slideTo, $, $$, esc, md, pct, plural, card, cards, say } = window.UI;
 let uid = 0; const R = Math.random, low = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 /* Tap five cards, then hear whether they are the best ones. o: rows [[label, cards]], deal() for the next rows, best(rows), judge(five, rows) returns a score, or a sentence when the choice breaks a rule,
@@ -40,7 +40,7 @@ def("low-five", "Find the best low", "Aces are low, straights do not count", (el
 def("pot-limit", "The biggest raise in pot-limit", "Slide the pot and the bet", (el, p) => {
   const a = "pl-" + ++uid, b = "pm-" + uid, f = v => String(v); el.innerHTML = slider(a, "Pot before the bet", 1, 100, 1, p.pot || 20, f) + slider(b, "Bet you face", 0, 100, 1, p.bet == null ? 10 : p.bet, f) + '<div class="st-tiles"></div><p class="note"></p>';
   const draw = () => {
-    const i = $("#" + b, el), pot = +$("#" + a, el).value; if (+i.value > pot) { i.value = pot; $("#" + b + "-o", el).textContent = f(pot); } const bet = +i.value, then = pot + 2 * bet;
+    const i = $("#" + b, el), pot = +$("#" + a, el).value; if (+i.value > pot) { slideTo(i, pot); $("#" + b + "-o", el).textContent = f(pot); } const bet = +i.value, then = pot + 2 * bet;
     $(".st-tiles", el).innerHTML = bet ? big(bet, "To call") + big(then, "Pot after your call") + big(bet + then, "The most you can put in") : big(pot, "The most you can bet");
     $(".note", el).innerHTML = md(bet ? `First you call ${bet}. Now ${pot} + ${bet} + ${bet} = ${then} is in the middle, and you may raise by that much. So you put in ${bet} + ${then} = **${bet + then}**. The quick way: 3 × ${bet} + ${pot} = ${3 * bet + pot}.` : `Nobody has bet, so the pot itself is the limit: **${pot}**. A bet can never be bigger than the pot.`);
   };
@@ -89,7 +89,7 @@ def("dead-cards", "Dead cards", "What you see on the table changes your chances"
   let on = STUD.find(x => x[0] === p.at) || STUD[0]; const a = "dc-" + ++uid, b = "dd-" + uid, f = v => String(v);
   el.innerHTML = `<div class="st-chips wrap" role="group" aria-label="Your cards">${STUD.map(x => `<button type="button" data-v="${x[0]}" aria-pressed="${x === on}">${x[1]}</button>`).join("")}</div>${slider(a, "Other cards you have seen", 0, 24, 1, p.seen == null ? 7 : p.seen, f)}${slider(b, "How many of them are your suit", 0, 9, 1, p.suit == null ? 2 : p.suit, f)}<div class="st-tiles"></div><p class="note"></p>`;
   const draw = () => {
-    const [, , own, have, come] = on, seen = +$("#" + a, el).value, i = $("#" + b, el), top = Math.min(seen, 13 - have); if (+i.value > top) { i.value = top; $("#" + b + "-o", el).textContent = f(top); } const gone = +i.value, left = 52 - own - seen, suit = 13 - have - gone, need = 5 - have;
+    const [, , own, have, come] = on, seen = +$("#" + a, el).value, i = $("#" + b, el), top = Math.min(seen, 13 - have); if (+i.value > top) { slideTo(i, top); $("#" + b + "-o", el).textContent = f(top); } const gone = +i.value, left = 52 - own - seen, suit = 13 - have - gone, need = 5 - have;
     $(".st-tiles", el).innerHTML = big(pct(flush(left, suit, come, need), 1), "You make the flush") + big(pct(flush(52 - own, 13 - have, come, need), 1), "If you had not looked"); $(".note", el).innerHTML = md(`${plural(suit, "card")} of your suit ${suit === 1 ? "is" : "are"} left among the ${left} you have not seen. ${seen ? gone * 4 > seen ? "More of them are gone than usual, so your chance went down." : gone * 4 < seen ? "Fewer are gone than usual, so your chance went up." : "That is what you would expect, so little changes." : "Look at the up cards of the others first."}`);
   };
   $$("[data-v]", el).forEach(x => x.onclick = () => { on = STUD.find(s => s[0] === x.dataset.v); $$("[data-v]", el).forEach(y => y.setAttribute("aria-pressed", String(y === x))); draw(); }); bindSliders(el, [{ id: a, fmt: f }, { id: b, fmt: f }], draw); draw();

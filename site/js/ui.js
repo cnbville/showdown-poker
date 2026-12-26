@@ -164,5 +164,8 @@ function kept(el, draw, other) {
   const a = el.contains(document.activeElement) && document.activeElement, k = a && ["id", "href", "data-vote", "data-wk"].find(n => a.getAttribute(n)), v = k && a.getAttribute(k); draw(); if (!a) return;
   const b = k && $$(`[${k}]`, el).find(x => x.getAttribute(k) === v) || other && $(other, el); if (b) b.focus({ preventScroll: true });
 }
-window.UI = { calm, onto, toQuestion, toReasons, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+// sliders are drawn in school.css, and the light part of the line needs to know how far the knob is (--at). A script that moves a slider does it with slideTo
+const along = i => i.style.setProperty("--at", i.max - i.min ? (i.value - i.min) / (i.max - i.min) : 1), slideTo = (i, v) => { i.value = v; along(i); };
+document.addEventListener("input", e => { if (e.target.type === "range") along(e.target); }, true);
+window.UI = { along, slideTo, calm, onto, toQuestion, toReasons, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();
