@@ -140,6 +140,8 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .st-icon-btn.sm{width:36px;height:36px}
 @media (max-width:760px){.shelf-nav .st-icon-btn{display:none}}
 .st-shelf{min-width:0;padding-block:0}
+/* a row that rolls sideways hides its bar in two ways, and Safari of 2024 then leaves a small grey stub of it in the corner. One way is enough where it works */
+@supports selector(::-webkit-scrollbar){.st :is(.st-chips,.st-rail,.st-cards){scrollbar-width:auto}}
 .st-rail{scroll-padding-left:2px;padding-left:2px;margin-right:calc((100% - 100vw) / 2);padding-right:calc((100vw - 100%) / 2)}
 .st a.st-poster{display:block;width:clamp(158px, 15vw, 196px);color:#fff}
 .st-poster .fan{position:absolute;left:0;right:0;top:17%;--fw:calc(clamp(88px, 8.6vw, 116px) / var(--wide))}
