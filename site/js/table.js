@@ -138,6 +138,16 @@ function finish(T) {
   }
   return T;
 }
+/* Every way the shared cards still to come can fall, or 4,000 drawn boards before the flop. each(score, seats) gets a number for the hand of everybody who is still in.
+   Cards that were folded count as unknown, the way anybody at the table would work it out. */
+function runs(T, each, rng) {
+  const L = T.seats.map((s, i) => s.fold || s.cards.length !== 2 ? -1 : i).filter(i => i >= 0), board = T.board.map(c => ID[c]), need = 5 - board.length, hole = {}, score = {}, dead = new Set(board); L.forEach(i => { hole[i] = T.seats[i].cards.map(c => ID[c]); hole[i].forEach(c => dead.add(c)); });
+  const deck = Array.from({ length: 52 }, (_, i) => i).filter(i => !dead.has(i)), run = more => { const b = [...board, ...more]; L.forEach(i => { score[i] = rank([...hole[i], ...b]); }); each(score, L); }; rng = rng || Math.random;
+  if (!need) run([]); else if (need === 1) deck.forEach(c => run([c])); else if (need === 2) for (let a = 0; a < deck.length; a++) for (let b = a + 1; b < deck.length; b++) run([deck[a], deck[b]]);
+  else for (let k = 0; k < 4000; k++) { const d = deck.slice(), x = []; for (let j = 0; j < need; j++) { const i = j + Math.floor(rng() * (d.length - j)); [d[j], d[i]] = [d[i], d[j]]; x.push(d[j]); } run(x); }
+}
+// how often each seat wins if everybody stays to the end, from 0 to 1, a tie counted as a part. The same cards always give the same numbers
+function odds(T) { const sum = T.seats.map(() => 0); let n = 0; runs(T, (score, L) => { const top = Math.max(...L.map(i => score[i])), w = L.filter(i => score[i] === top); w.forEach(i => { sum[i] += 1 / w.length; }); n++; }, P.seeded(11)); return sum.map(x => x / n); }
 // cash game: buy back up to the starting stack between two hands
 function topUp(T, i, to) { const s = T.seats[i], x = Math.max(0, (to || T.start) - s.stack); s.stack += x; s.bought += x; return x; }
 
@@ -180,6 +190,6 @@ function story(T, k) {
 // does seat i act last on the later streets, among those still in?
 const lastToAct = (T, i) => { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n; return T.seats.every((s, j) => s.fold || j === i || d(j) < d(i)); };
 
-const Table = { ID, CARD, POP, STR, rank, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, reach, left, blinds, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
+const Table = { ID, CARD, POP, STR, rank, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, runs, odds, reach, left, blinds, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
 if (typeof module !== "undefined" && module.exports) module.exports = Table; else root.Table = Table;
 })(typeof self !== "undefined" ? self : this);

@@ -1,9 +1,13 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.7.3";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.9.0";
 const NEW = [
-  ["drill-table", "Around the table", "Eight steps, from your cards to your moves. Press Show me around", "#0e6b45", ["Qs", "Qh"]],
+  ["circuit", "Tournament levels", "Six of them, from the pub to the high roller. Win one and the next opens", "#8a6a12", ["As", "Ah"]],
+  ["table-wild", "Mystery table", "A new mix every game, and players who change while you watch", "#155e75", ["7d", "2c"]],
+  ["table-home", "Win the table", "Whoever has no chips left leaves. Take all the chips and the table is yours", "#0e6b45", ["Ks", "Kd"]],
+  ["table-mixed", "See their cards", "A switch at the table opens them. It shows everybody's chance to win and marks every bluff", "#1f4fbf", ["Qh", "Js"]],
+  ["drill-table", "Around the table", "Nine steps, from your cards to your moves. Press Show me around", "#0e6b45", ["Qs", "Qh"]],
   ["lesson-start-ten-hands", "The ten hands", "The new first lesson. The button Hand rankings opens the list next to every page and every table", "#1f4fbf", ["Kd", "Qd", "Jd"]],
   ["course-other-games", "Dealer's choice", "A new course: Omaha, short deck, five-card draw, stud and more", "#155e75", ["Ah", "Kh", "Qd"]],
   ["choice", "Rule cards", "Eleven games for your next evening. Pick one, or let the deck decide", "#7c2d12", ["As", "Kh"]],
@@ -11,9 +15,6 @@ const NEW = [
   ["drill-words", "Know the words", "One meaning, four words. A drill with the whole word list", "#9d174d", ["Qc", "Jc"]],
   ["check", "Check a hand", `A hand from your real game night: put it in${window.claude ? " or tell it to Claude" : ""}, and the coach grades every move`, "#0e6b45", ["Ad", "Qs"]],
   ["climb", "The climb", "A year as a poker player: from the kitchen table to the big game", "#8a3b12", ["Kh", "Qh"]],
-  ["my-charts", "Your charts", "The 200 close hands fill in as you get them right", "#0e6b45", ["As", "9s"]],
-  ["sprint", "60-second sprint", "Raise or fold: as many hands as you can in one minute", "#b4381a", ["Td", "9d"]],
-  ["deck", "A deck to earn", "52 cards, one for every goal you reach", "#a71930", ["Ah", "2h", "3h"]],
 ];
 const off = () => { try { return localStorage.getItem(KEY) === ID; } catch (e) { return false; } };
 // a card only leads to something that is there

@@ -15,6 +15,8 @@ const STYLES = {
 const KINDS = Object.keys(STYLES);
 // how often each kind enters a pot and raises before the flop at a six-seat table (measured in tools/test-bots.js)
 const TYPICAL = { station: [.5, .03], rock: [.14, .03], lag: [.47, .31], tag: [.17, .12] };
+// the share of its bets and raises after the flop that are bluffs (measured there too)
+const BLUFFS = { station: .08, rock: .03, lag: .43, tag: .28 };
 
 /* ---------- starting hands from best to worst ---------- */
 const TOP = {}; { // a hand counts by its high card, with extra for pairs, suits and cards that are close together
@@ -130,6 +132,13 @@ function group(a, b, B) {
   return g | draw << 3 | (top > B.top ? 32 : 0) | (Math.min(ra, rb) > B.top ? 64 : 0) | cat << 8;
 }
 
+/* A bluff: a bet or a raise after the flop with nothing made yet. A pair that lies on the table belongs to everybody. e: a move from the log of T.
+   1 with nothing at all, 2 with a strong draw, 0 for every other move */
+function bluffed(T, e) {
+  const c = T.seats[e.i] ? T.seats[e.i].cards : []; if (!e.s || e.a !== "bet" && e.a !== "raise" || c.length !== 2) return 0;
+  const b = boardInfo(T.board.slice(0, e.s + 2).map(x => ID[x])), g = group(ID[c[0]], ID[c[1]], b); return (g & 7) < 2 && g >> 8 <= b.cat ? (g & 7) + 1 : 0;
+}
+
 /* ---------- habits after the flop ---------- */
 // chance to bet when nobody has, by group [nothing, draw, medium, good, strong] and street
 const BET = {
@@ -217,6 +226,6 @@ function moods(T, rng) {
   return out;
 }
 
-const Bots = { STYLES, KINDS, TYPICAL, TOP, CODES, CHART, TABLES, FIELDS, UPSET, GEAR, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, decide, nice, lineup, field, moods };
+const Bots = { STYLES, KINDS, TYPICAL, BLUFFS, TOP, CODES, CHART, TABLES, FIELDS, UPSET, GEAR, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, bluffed, decide, nice, lineup, field, moods };
 if (node) module.exports = Bots; else root.Bots = Bots;
 })(typeof self !== "undefined" ? self : this);

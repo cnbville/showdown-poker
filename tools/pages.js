@@ -11,6 +11,8 @@ module.exports.opens = [
   ["checked", "lesson-odds-outs", "#start-check", ".opts button"],
   ["seat", "table-tough", ".plate[data-seat='1']"],
   ["around", "table-home", "[data-tour]", ".tour [data-t='next']"],
+  ["their-cards", "table-home", "#tb-eye"],
+  ["their-two", "drill-table", "#pt-eye", "?[data-act='call']"],
   ["hint", "table-home", "?[data-go='hint']"],
   ["folded", "table-home", "?[data-act='fold']"],
   ["raised", "table-mixed", "?[data-to]", "?[data-act='raise']"],

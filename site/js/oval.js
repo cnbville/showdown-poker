@@ -15,7 +15,7 @@ const players = T => T.seats.filter(s => s.pos).length;
 const style = k => { const y = B.STYLES[k]; return y ? knows("read-player-types") ? y.name : y.plain : ""; };
 const styled = (name, k) => knows("read-player-types") ? `${name} is ${style(k).toLowerCase()}` : `${name} ${style(k).toLowerCase()}`;
 // a hand in words that the student knows
-const inWords = (hole, board) => board.length ? window.Coach.describe(hole, board, !knows("post-what-you-have")) : P.codeWords(P.codeOf(hole));
+const theirs = (hole, board) => inWords(hole, board).replace(/\byour\b/g, "their"), inWords = (hole, board) => board.length ? window.Coach.describe(hole, board, !knows("post-what-you-have")) : P.codeWords(P.codeOf(hole));
 // a move in words: short on the seat, longer in the log
 function word(e, bb, long) {
   const n = chips(e.to, bb), all = e.all ? long ? ", all-in" : " all-in" : "";
@@ -26,15 +26,16 @@ function said(T) { const o = {}; T.log.forEach(e => { if (e.i < 0 || e.a === "an
 
 /* Every seat says what its letters mean when it is tapped. o.tap: the page says more about the player (data-seat).
    o.me: the seat at the bottom. o.show: seats whose cards are open. o.fresh: cards that deal in. o.hl: the five cards that won.
-   o.hide: keep the playing styles secret. o.note: text per seat instead of the last move. o.you: false when nobody at the bottom is you */
+   o.hide: keep the playing styles secret. o.note: text per seat instead of the last move. o.you: false when nobody at the bottom is you.
+   With the cards of the others open (sight.js): o.show gives "peek", the cards stand behind the plate; o.odds: the chance to win per seat as text; o.air: call a bluff by its name */
 function html(T, o) {
   o = o || {}; const me = o.me || 0, own = o.you !== false, show = o.show || (() => false), fresh = o.fresh || new Set(), hl = o.hl || null, last = said(T), bb = T.bb, over = T.over, live = T.seats.filter(s => s.pos).length, res = over && T.result;
   const cls = c => (hl ? hl.includes(c) ? "hl" : "dim" : "") + (fresh.has(c) ? " deal" : "");
   const seats = T.seats.map((s, i) => {
-    const k = slotOf(T, me, i), mine = i === me, gone = !s.pos, open = !gone && s.cards.length === 2 && (mine || show(i)), out = !gone && s.fold, turn = T.turn === i && !over, net = res ? res.net[i] : 0, won = res && res.pots.some(p => !p.back && p.win.includes(i)), e = last[i];
-    const line = o.note && o.note[i] ? o.note[i] : s.place > 1 && (gone || over) ? `Out, ${nth(s.place)}` : (gone || res) && !s.stack ? "No chips left" : gone ? "Sitting out" : won ? `Wins ${chips(res.pots.reduce((a, p) => a + (p.back || !p.win.includes(i) ? 0 : Math.floor(p.size / p.win.length)), 0), bb)}` : e ? word(e, bb) : turn ? "Thinking" : !mine && !o.hide && B.STYLES[s.style] ? style(s.style) : mine && own ? "Your seat" : "";
+    const k = slotOf(T, me, i), mine = i === me, gone = !s.pos, look = !gone && s.cards.length === 2 && (mine || show(i)), open = !!look, out = !gone && s.fold, turn = T.turn === i && !over, net = res ? res.net[i] : 0, won = res && res.pots.some(p => !p.back && p.win.includes(i)), e = last[i];
+    const line = o.note && o.note[i] ? o.note[i] : s.place > 1 && (gone || over) ? `Out, ${nth(s.place)}` : (gone || res) && !s.stack ? "No chips left" : gone ? "Sitting out" : won ? `Wins ${chips(res.pots.reduce((a, p) => a + (p.back || !p.win.includes(i) ? 0 : Math.floor(p.size / p.win.length)), 0), bb)}` : e ? word(e, bb) : turn ? "Thinking" : !mine && !o.hide && B.STYLES[s.style] ? style(s.style) : mine && own ? "Your seat" : "", air = o.air && !mine && e && line === word(e, bb) && B.bluffed(T, e), text = air ? `Bluff${e.all ? ", all-in" : e.a === "raise" ? ` to ${chips(e.to, bb)}` : ` ${chips(e.to, bb)}`}` : line, p = o.odds && !gone && o.odds[i] || "";
     const hand = gone ? "" : open ? `<div class="hand open">${s.cards.map(c => card(c, cls(c) + (mine ? " lg" : ""))).join("")}</div>` : !s.fold && s.pos ? `<div class="hand shut">${card("back", fresh.size && !T.street ? "deal" : "") + card("back", fresh.size && !T.street ? "deal" : "")}</div>` : "";
-    return `<div class="sp s${k}${mine ? " me" : ""}${turn ? " turn" : ""}${out || gone ? " out" : ""}${won ? " won" : ""}${open ? " shown" : ""}">${hand}<${s.pos ? `button type="button" ${o.tap ? `data-seat="${i}"` : `data-pos="${s.pos}" data-of="${live}"`} aria-label="${esc(mine && own ? "You" : s.name)}, ${s.pos}, ${s.stack ? chips(s.stack, bb) : "all-in"}${line ? ", " + esc(line) : ""}. ${o.tap && !mine ? "About this player" : "About this seat"}"` : "div"} class="plate"><span class="pl-top"><b>${esc(mine && own ? "You" : s.name)}</b>${s.pos ? `<i>${s.pos}</i>` : ""}</span><span class="stk">${gone ? "" : s.stack ? chips(s.stack, bb) : over ? "0" : "All-in"}</span><small>${esc(line)}</small>${T.btn === i && live ? '<span class="dl" title="Dealer button" role="img" aria-label="Dealer button">D</span>' : ""}</${s.pos ? "button" : "div"}></div>${s.in && !over ? `<span class="bt b${k}"><span class="chip"></span>${s.in >= 1e4 ? Math.round(s.in / 100) / 10 + "K" : chips(s.in, bb)}</span>` : ""}`;
+    return `<div class="sp s${k}${mine ? " me" : ""}${turn ? " turn" : ""}${out || gone ? " out" : ""}${won ? " won" : ""}${open ? look === "peek" ? " peek" : " shown" : ""}">${hand}<${s.pos ? `button type="button" ${o.tap ? `data-seat="${i}"` : `data-pos="${s.pos}" data-of="${live}"`} aria-label="${esc(mine && own ? "You" : s.name)}, ${s.pos}, ${s.stack ? chips(s.stack, bb) : "all-in"}${p ? `, wins ${p}` : ""}${text ? ", " + esc(text) : ""}. ${o.tap && !mine ? "About this player" : "About this seat"}"` : "div"} class="plate"><span class="pl-top"><b>${esc(mine && own ? "You" : s.name)}</b>${s.pos ? `<i>${s.pos}</i>` : ""}</span><span class="stk">${gone ? "" : s.stack ? chips(s.stack, bb) : over ? "0" : "All-in"}${p ? ` <em>${p}</em>` : ""}</span><small>${air ? `<i>Bluff</i>${esc(text.slice(5))}` : esc(line)}</small>${T.btn === i && live ? '<span class="dl" title="Dealer button" role="img" aria-label="Dealer button">D</span>' : ""}</${s.pos ? "button" : "div"}></div>${s.in && !over ? `<span class="bt b${k}"><span class="chip"></span>${s.in >= 1e4 ? Math.round(s.in / 100) / 10 + "K" : chips(s.in, bb)}</span>` : ""}`;
   }).join("");
   const board = T.board.slice(); while (board.length < 5) board.push(null);
   return `<div class="tbl n${T.seats.length}"><div class="cloth"></div><div class="mid"><span class="pot"><span class="chip"></span>Pot ${chips(over && res ? res.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0) : Tb.pot(T), bb)}</span><div class="hand">${board.map(c => c ? card(c, cls(c)) : card(null)).join("")}</div><span class="made">${o.under || ""}</span></div>${seats}</div>`;
@@ -43,7 +44,7 @@ function html(T, o) {
 function holds(T, i, o) {
   const s = T.seats[i], c = s && s.pos ? s.cards : [], b = T.board; o = o || {}; if (c.length < 2 || s.fold) { window.Ranks.mark(""); return s && s.pos && s.fold ? o.lead ? "Folded" : "You folded" : ""; }
   // with a lead of its own the line is about somebody else's cards
-  return window.Ranks.held(b.length ? `${o.lead || "You have"} <b>${esc(o.lead ? inWords(c, b).replace(/\byour\b/g, "their") : inWords(c, b))}</b>` : `<b>${esc(capital(inWords(c, b)))}</b>`, [...c, ...b], o.who);
+  return window.Ranks.held(b.length ? `${o.lead || "You have"} <b>${esc(o.lead ? theirs(c, b) : inWords(c, b))}</b>` : `<b>${esc(capital(inWords(c, b)))}</b>`, [...c, ...b], o.who);
 }
 // it comes before the table under it hears of the tap: there a tap starts and stops a hand that is being told
 document.addEventListener("click", e => {
@@ -66,17 +67,17 @@ const broke = (T, L) => `${list(L.map(i => T.seats[i].name))} ${L.length > 1 ? "
 const winners = T => { const p = T.result && T.result.show && T.result.pots.find(x => !x.back); return p && T.result.res[p.win[0]] ? T.result.res[p.win[0]].cards : null; };
 
 /* ---------- the moves so far as a list ---------- */
-// own: false when the seat at the bottom is not you. Its moves still stand out, with the name in front
-function log(T, me, own = true) {
+// own: false when the seat at the bottom is not you. Its moves still stand out, with the name in front. air: call the bluffs of the others by their name
+function log(T, me, own = true, air) {
   const you = { posts: "post", pays: "pay", folds: "fold", checks: "check", calls: "call", bets: "bet", raises: "raise" }, rows = T.log.map(e => {
-    if (e.i < 0) return { s: e.s, t: `${STREET[e.s]}: ${e.cards.map(P.label).join(" ")}`, cards: e.cards }; const w = word(e, T.bb, true); return { s: e.s, t: e.i === me && own ? "You " + w.replace(/^\w+/, x => you[x] || x) : `${T.seats[e.i].name} ${w}`, me: e.i === me };
+    if (e.i < 0) return { s: e.s, t: `${STREET[e.s]}: ${e.cards.map(P.label).join(" ")}`, cards: e.cards }; const w = word(e, T.bb, true); return { s: e.s, t: e.i === me && own ? "You " + w.replace(/^\w+/, x => you[x] || x) : `${T.seats[e.i].name} ${w}${air && e.i !== me ? ["", ", a bluff", ", a bluff with a draw"][B.bluffed(T, e)] : ""}`, me: e.i === me };
   });
   return rows;
 }
 // every round has a heading, with the cards that came. rows: { s: the round, t: the move, me: is it yours, cards: on the line of the deal }
 const feed = rows => { let s = -1; return `<ol class="st-feed log">${rows.map((r, k) => { const head = r.s !== s || r.cards, now = k === rows.length - 1 ? " now" : ""; s = r.s;
   return `${head ? `<li class="log-head${r.cards ? now : ""}"><strong>${STREET[r.s] || "Showdown"}</strong>${r.cards ? `<span>${r.cards.map(c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`).join(" ")}</span>` : ""}</li>` : ""}${r.cards ? "" : `<li class="${r.me ? "me" : ""}${now}"><b>${esc(r.t)}</b></li>`}`; }).join("")}</ol>`; };
-const logHTML = (T, me, own) => feed(log(T, me, own));
+const logHTML = (T, me, own, air) => feed(log(T, me, own, air));
 
-window.Oval = { html, holds, inWords, seat, players, style, styled, word, said, result, broke, winners, log, feed, logHTML, slotOf, nth, STREET };
+window.Oval = { html, holds, inWords, theirs, seat, players, style, styled, word, said, result, broke, winners, log, feed, logHTML, slotOf, nth, STREET };
 })();
