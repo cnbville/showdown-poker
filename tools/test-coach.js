@@ -78,6 +78,15 @@ function anything() {
 }
 /* ---------- do the words fit the numbers beside them? ---------- */
 // "You need 35%, you win about 40%, you have very little, fold" helps nobody. When the advice says something else than the number, the sentence has to name the reason
+// whatever somebody does: the move has a name and a reason, and if there is a better one, that is named too, and it is possible
+function told(t, L, a, known) {
+  const say = (n, x) => { if ((told[n] = (told[n] || 0) + 1) < 4) ok("words: " + n, false, `${t.seats[0].cards.join("")} ${t.board.join(" ")} | ${x}`); }, tries = [[L.check ? "check" : "call", 0], ...(L.check ? [] : [["fold", 0]]), ...(L.raise ? [...new Set([L.min, T.fit(t, a.target || L.min), T.fit(t, t.bet + T.pot(t)), L.max])].map(x => ["raise", x]) : [])];
+  for (const [act, to] of tries) {
+    const m = C.judge(t, 0, act, to, known), b = C.better(m, t.bb), all = `You ${C.did(m, t.bb)}.${b} ${m.why}`, x = b && /^ The coach would (fold|check|call|bet|raise to|go all-in)(?: ([\d,.]+))?\.$/.exec(b), n = x && x[2] ? +x[2].replace(/,/g, "") : 0; told.n = (told.n || 0) + 1;
+    if (/undefined|NaN|null|\s\s|\.\.| \./.test(all)) say("a hole in the text", all); if (m.g === "best" && b) say("the best move, but another one is named", all); if (m.g !== "best" && !b && !/bout [\d,]+|heck or keep it small|makes nobody fold|small raise/.test(m.why)) say("no better move is named", all);
+    if (b && !x) say("a move with a strange name", all); else if (x && !({ fold: !L.check, check: L.check, call: !L.check, bet: L.raise && L.bet && n >= L.min && n < L.max, "raise to": L.raise && !L.bet && n >= L.min && n < L.max, "go all-in": L.raise })[x[1]]) say("a better move that is not possible", all);
+  }
+}
 function words() {
   const num = (t, re) => { const m = t.match(re); return m ? +m[1] : null; }, win = t => num(t, /You win about (\d+)%/), need = t => num(t, /so you need (\d+)%/), called = t => num(t, /(?:hen called you (?:still )?win|When a bet is called you still win|When a raise is called you win) about (\d+)%/), seen = {};
   const RULES = [
@@ -89,7 +98,8 @@ function words() {
   const r = P.seeded(77), n = Math.max(200, Math.min(N, 3000)); let asked = 0; for (let k = 0; k < n; k++) { const t = T.create({ stack: [200, 80, 40][k % 3], seed: Math.floor(r() * 1e9), seats: [{ name: "You", you: true }].concat(B.lineup(["home", "mixed", "tough"][k % 3], 1 + k % 5, r)) }), st = t.seats[0].stack;
     for (let h = 0; h < 4; h++) { T.deal(t); while (!t.over) { if (t.todo) { T.step(t); continue; } if (t.turn) { const m = B.decide(t, t.turn); T.act(t, m.a, m.to); continue; }
       const a = C.advise(t, 0, k % 2 === 0), L = T.legal(t), last = t.street === 3 || L.call >= t.seats[0].stack && L.call > 0; asked++; if (t.street) for (const m of ["fold", "call", "raise"]) if (a[m]) for (const [name, f] of RULES) if (f(a[m].why, last) && (seen[name] = (seen[name] || 0) + 1) < 4) ok("words: " + name, false, `${t.seats[0].cards.join("")} ${t.board.join(" ")}: ${a[m].why}`);
-      const m = r() < .8 ? a.best : { a: "call" }; T.act(t, m.a, m.to); } t.seats.forEach(s => { s.stack = st; }); } }
+      told(t, L, a, k % 2 === 0); const m = r() < .8 ? a.best : { a: "call" }; T.act(t, m.a, m.to); } t.seats.forEach(s => { s.stack = st; }); } }
+  console.log(`${told.n} moves have a reason and the name of a better move`);
   console.log(`the words of ${asked} pieces of advice fit their numbers${Object.keys(seen).length ? ", except: " + JSON.stringify(seen) : ""}`);
 }
 

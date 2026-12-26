@@ -1,6 +1,6 @@
 // Every page of the school, one list for all tests. It runs in the page: await p.evaluate(require("../pages.js"))
-module.exports = () => ["home", "courses", "play", "train", "library", "you", "class", "plan", "nights", "clock", "choice", "deck", "my-charts", "notebook", "watch", "climb", "live", "check", "search", "sprint", "placement", "daily",
-  ...["home", "mixed", "tough", "sng", "week"].map(x => "table-" + x), ...["hands", "charts", "odds", "tools", "glossary"].map(x => "library-" + x), ...window.School.watch.map(w => "watch-" + w.id), ...window.Drills.LIST.map(d => "drill-" + d.id),
+module.exports = () => ["home", "courses", "play", "train", "library", "you", "class", "plan", "nights", "clock", "choice", "deck", "my-charts", "notebook", "watch", "climb", "circuit", "live", "check", "search", "sprint", "placement", "daily",
+  ...["home", "mixed", "tough", "wild", "sng", "week"].map(x => "table-" + x), ...["hands", "charts", "odds", "tools", "glossary"].map(x => "library-" + x), ...window.School.watch.map(w => "watch-" + w.id), ...window.Drills.LIST.map(d => "drill-" + d.id),
   ...window.School.courses.flatMap(c => ["course-" + c.id, "exam-" + c.id, "decisions-" + c.id, ...c.lessons.map(l => "lesson-" + l.id)])];
 // Things that open on a click, for the walk on a Mac (mac/painted.py): a name, the page, and what to press there, one after the other.
 // "field := words" types something, a number waits that long, and a ? in front says that this is not always there
@@ -14,6 +14,7 @@ module.exports.opens = [
   ["their-cards", "table-home", "#tb-eye"],
   ["their-two", "drill-table", "#pt-eye", "?[data-act='call']"],
   ["hint", "table-home", "?[data-go='hint']"],
+  ["called", "drill-table", "?[data-act='call']", 600],
   ["folded", "table-home", "?[data-act='fold']"],
   ["raised", "table-mixed", "?[data-to]", "?[data-act='raise']"],
   ["night", "nights", "#n-new"],

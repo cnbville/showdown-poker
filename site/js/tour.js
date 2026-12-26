@@ -67,7 +67,7 @@ function table(T, me, name) {
 function moves(one) {
   return [
     { at: () => one("#tb-dock .action-bar") || one("#tb-dock"), h: "Your moves", p: MOVES + (one("#tb-dock .sizer") ? " The slider sets how much you raise." : one("#tb-dock .action-bar") ? "" : " The buttons appear here when it is your turn.") },
-    { at: () => [one('#tb-dock [data-go="hint"]'), one(".side-coach")].find(x => x && x.offsetWidth), h: "The coach", p: one('#tb-dock [data-go="hint"]') ? "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was." : "The coach tells you how good your moves were, and why." }
+    { at: () => [one('#tb-dock [data-go="hint"]'), one(".side-coach")].find(x => x && x.offsetWidth), h: "The coach", p: one('#tb-dock [data-go="hint"]') ? "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was, and what would have been better." : "The coach tells you how good your moves were, and why." }
   ];
 }
 // the practice table: you against one opponent
@@ -78,7 +78,7 @@ function practice(G, root) {
     { at: hand(0), h: "Your opponent", p: "At this table you play a match against one opponent. The others have folded already. You see these cards when the hand is over." }, EYE(one, "your opponent"),
     { at: () => one(".st-now .st-mark"), h: "Your seat", p: `These letters say where you sit. ${O.seat(G.pos, 6)} After every hand you sit somewhere else.` },
     { at: () => one(".felt .pot"), h: "The pot", p: "All the chips that are bet go in here. Before the cards come, two seats have to put in the first chips: the **small blind** pays 1, the **big blind** 2. Whoever wins the hand takes the pot." },
-    { at: () => one(".action-bar"), h: "Your moves", p: MOVES }, { at: () => one('[data-go="hint"]'), h: "The coach", p: "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was." }
+    { at: () => one(".action-bar"), h: "Your moves", p: MOVES }, { at: () => one('[data-go="hint"]'), h: "The coach", p: "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was, and what would have been better." }
   ];
 }
 window.Tour = { start, stop, offer, table, practice, get on() { return !!now; } };

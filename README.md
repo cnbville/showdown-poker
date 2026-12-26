@@ -44,7 +44,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `ui.js`, `store.js` | Cards, icons, messages; progress, plan and notebook |
 | `ranks.js` | The ten hands: the list that opens beside every page, the exercises of the first lesson and their drill |
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
-| `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move |
+| `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `circuit.js` | The six tournament levels: a win opens the next one |
 | `sight.js` | The switch that opens the opponents' cards: everybody's chance to win, and every bluff marked and counted |
@@ -90,7 +90,7 @@ The longer ones, for bigger changes:
 ```
 node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave
-node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, and words 1500: do its words fit its numbers)
+node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises
@@ -117,7 +117,7 @@ node tools/t/games.js site            # the other poker games (also with: phone)
 node tools/t/press.js site            # type into a field, then press a button straight away
 node tools/t/answers.js site          # question after question: is the next one on the screen with all its answers?
 node tools/t/next.js site             # the button to press next is on the screen, at the tables and in the told hands, also on a phone held sideways
-node tools/t/heard.js site            # the words of the coach are on the screen after every move and every hint, also when somebody has rolled down to the list of moves, and after a hand when the coach speaks only then. It also watches for "1 chips" and the like
+node tools/t/heard.js site            # the words of the coach are on the screen after every move and every hint, also when somebody has rolled down to the list of moves, and after a hand when the coach speaks only then. On your next turn they are marked as words about your last move. It also watches for "1 chips" and the like
 node tools/t/buttons.js http://localhost:8098 dark    # the words on every button of every page can be read in every state, and no button enlarges them (also: light)
 node tools/t/contrast.js site dark    # how well every text on every page stands out from what is painted behind it (also: light). With --clicks=200: after random clicks
 node tools/t/clicks.js 50 1 boxes     # random clicks and typing all over the school, and after each one a look whether every text fits (also with: phone small)

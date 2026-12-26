@@ -45,15 +45,15 @@ const DEAL = { strong: "a strong hand", good: "a solid hand", medium: "a modest 
 
 function coach(a) {
   if (G.street === 0) {
-    const code = P.codeOf(G.you.cards), open = P.RFI[G.pos].has(code), seats = P.seatsFor(code), prem = P.PREMIUM.has(code), from = P.FROM[G.pos], TOO = { UTG: "with five players still to act", HJ: "with four players still to act", CO: "with three players still to act", BTN: "even this late", SB: "because you act first on every later street" }[G.pos];
-    const sb = G.pos === "SB", near = { UTG: "HJ", HJ: "CO", CO: "BTN", SB: "BTN" }[G.pos], close = !!near && P.RFI[near].has(code);
-    const limp = sb ? "ok" : "mistake", LIMP = "A plain call lets everyone behind you in cheaply and cannot win the blinds right away. When you are first in, raise or fold.";
-    const intro = `You hold ${P.codeWords(code)}. `;
+    const code = P.codeOf(G.you.cards), open = P.RFI[G.pos].has(code), seats = P.seatsFor(code), prem = P.PREMIUM.has(code), from = P.FROM[G.pos];
+    const sb = G.pos === "SB", near = { UTG: "HJ", HJ: "CO", CO: "BTN", SB: "BTN" }[G.pos], close = !!near && P.RFI[near].has(code), W = window.Coach.weak(G.pos, seats, { UTG: 5, HJ: 4, CO: 3, BTN: 2, SB: 1 }[G.pos], close);
+    const limp = sb ? "ok" : "mistake", LIMP = "A plain call lets everyone behind you in cheaply and cannot win the blinds right away. When nobody is in before you, raise or fold.";
+    const intro = `You hold ${P.codeWords(code).toLowerCase()}. `;
     // the last chips of one side are in with the blind: only the price counts, and it is a good one
     if (openTo() <= G.opp.in) { const good = open || /[AKQ]|s$/.test(code), all = left("opp") <= 0 ? "Your opponent is all-in with the blind" : "The blind is all you have left"; return a === "fold" ? { grade: good ? "ok" : "best", why: `${intro}${all}. ${good ? "At this price a hand like this can call." : "A fold costs you next to nothing."}` } : { grade: good ? "best" : "ok", why: `${intro}${all}. ${good ? "The price is good, so call and see all five cards." : "The price is good, but this is one of the weakest hands there are."}` }; }
     const T = prem ? { raise: ["best", "This is one of the best starting hands. Raise and build the pot."], call: [limp, sb ? "You stay in, but a hand this good wants more chips in the pot." : LIMP], fold: ["mistake", "Folding one of the best hands in poker gives away a lot."] }
       : open ? { raise: ["best", `It is on the opening chart from ${from}. Raising can win the blinds now, or gives you the lead on the flop.`], call: [limp, sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP], fold: [seats.length >= 4 ? "mistake" : "ok", seats.length >= 4 ? "This hand is good enough to open from most seats." : "Folding is safe. The hand is a small winner from this seat."] }
-      : { fold: ["best", seats.length ? `It is good enough from ${P.seatList(seats)}, but too weak from ${from} ${TOO}.` : "This hand rarely makes anything strong enough to win. Folding costs you nothing more."], call: ["mistake", "Calling with weak hands is the most common way beginners lose chips."], raise: [close ? "ok" : "mistake", close ? "A bit loose from this seat, but not terrible." : seats.length && !sb ? "Too loose from here. With this many players still to act, someone often holds better cards." : "The big blind calls often, and you will rarely have the best hand."] };
+      : { fold: ["best", W.fold], call: ["mistake", W.call], raise: [close ? "ok" : "mistake", W.raise] };
     return { grade: T[a][0], why: intro + T[a][1] };
   }
   const c = P.classify(G.you.cards, G.board), river = G.street === 3, need = G.facing / (G.pot + G.facing);
@@ -85,9 +85,11 @@ function coach(a) {
 }
 const topMove = () => { const o = options().map(([a]) => [a, coach(a)]); return o.find(x => x[1].grade === "best") || o[0]; };
 
+// a move in the words of its button: "Raise to 5", "raised to 5"
+const PAST = { fold: "folded", call: "called", raise: "raised", check: "checked", bet: "bet" };
 function act(a) {
   if (G.over) return;
-  const c = coach(a); G.coach = { ...c, a }; G.grades.push(c.grade); G.hint = false; G.fresh = null;
+  const c = coach(a), b = topMove()[0], said = x => options().find(o => o[0] === x)[1].toLowerCase(); G.coach = { ...c, s: G.street, did: said(a).replace(/^\w+/, PAST[a]), better: c.grade === "best" || b === a ? "" : ` The coach would ${said(b)}.` }; G.grades.push(c.grade); G.hint = false; G.fresh = null;
   if (a === "fold") { log("You fold.", "you"); return end("fold"); }
   if (G.street === 0) {
     if (a === "call") { put("you", G.facing); log(`You call.`, "you"); log("Your opponent checks.", "opp"); return next(); }
@@ -150,19 +152,21 @@ const PILL = { best: ["good", "Great move"], ok: ["gold", "Fine, there is better
 // the next button to press gets the focus and stays on screen
 const show = b => { if (b) { b.focus({ preventScroll: true }); (b.closest(".action-bar, .hand-end") || b).scrollIntoView({ block: "nearest" }); } };
 // for screen readers: the verdict on a move and what happened after it
-const spoken = from => [`${PILL[G.coach.grade][1]}. ${G.coach.why}`, ...G.log.slice(from).map(e => e.text), G.over ? `${G.result.kick}, ${signed(G.result.net)} ${noun(G.result.net, "chip")}. ${G.result.line}${G.match == null ? "" : ` ${WON[G.match]}. ${verdict()}`}` : "Your move."].join(" ");
+const spoken = from => [`${PILL[G.coach.grade][1]}.${G.coach.better} ${G.coach.why}`, ...G.log.slice(from).map(e => e.text), G.over ? `${G.result.kick}, ${signed(G.result.net)} ${noun(G.result.net, "chip")}. ${G.result.line}${G.match == null ? "" : ` ${WON[G.match]}. ${verdict()}`}` : "Your move."].join(" ");
 function draw(root) {
   if (!M) M = begun(); if (!G) deal(null, M); const S_ = Si(), on = sees(), both = { seats: [G.you, G.opp].map(x => ({ cards: x.cards, fold: false })), board: G.board }, pc = on && !G.over ? S_.odds(both) : null, share = i => pc ? ` · ${S_.chance(pc[i])}` : ""; if (on && !G.over) G.peek = true;
   const r = G.result, end = G.over && G.match != null, sd = G.sd, showOpp = on || G.over && r.kind !== "oppfold", winCards = G.over && sd ? (r.kind === "lose" ? sd.res[1].cards : r.kind === "fold" ? null : sd.res[0].cards) : null, h = G.hint && !G.over ? topMove() : null, S = window.Store.s.play;
   const made = G.board.length >= 3 && !(G.over && r.kind === "fold") ? P.best([...G.you.cards, ...G.board]).name : G.board.length ? "" : capital(P.codeWords(P.codeOf(G.you.cards)));
-  const words = h ? `<span class="st-pill gold">Coach: ${h[0]}</span><p>${esc(h[1].why)}</p>` : G.coach ? `<span class="st-pill ${PILL[G.coach.grade][0]}">${PILL[G.coach.grade][1]}</span><p><b>You chose to ${G.coach.a}.</b> ${esc(G.coach.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>";
+  const c = G.coach, words = h ? `<span class="st-pill gold">Coach: ${h[0]}</span><p>${esc(h[1].why)}</p>` : c ? `<span class="ago"><span class="st-pill ${PILL[c.grade][0]}">${PILL[c.grade][1]}</span><small>Your last move</small></span><p><b>You ${c.did}.${c.better}</b> ${esc(c.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>";
+  // your turn again. Without this the words about your last move look like advice for the next one
+  const again = h || !c || G.over ? "" : `<div><p><b>Your turn again.</b> ${c.s < G.street ? `The ${STREET[G.street].toLowerCase()} is out. ` : ""}${G.facing ? `Your opponent bets ${G.facing}. A call costs you ${G.facing}.` : "Nobody has bet, so checking is free."} Not sure? Ask for a hint first.</p></div>`;
   root.innerHTML = `<div class="play-grid duel"><div class="stack">
     <div class="st-glass st-now"><div class="st-now-who"><span class="st-mark">${G.pos}</span><div><h2>${G.over ? r.kick : "Your move"}</h2><p>${STREET[G.street]} · ${window.UI.capital(P.AT[G.pos])}</p></div></div><div class="st-timer"><span class="st-label">Pot</span><b>${G.pot}</b></div></div>
     <div class="tb-felt">${felt({ villain: showOpp ? G.opp.cards : ["back", "back"], villainName: `Opponent · ${plural(left("opp"), "chip")}${share(1)}`, villainHl: r && r.kind === "lose" ? winCards : null, board: G.board, slots: 5, hero: G.you.cards, heroName: `You · ${plural(left("you"), "chip")}${share(0)}`, hl: winCards, fresh: G.fresh, pot: `Pot ${G.pot}${G.facing && !G.over ? ` · ${G.facing} to call` : ""}`, made: made ? window.Ranks.held(`<b>${esc(made)}</b>`, [...G.you.cards, ...G.board]) : "" })}${S_.button("pt-eye", on)}</div>
     <div class="pt-dock">${G.over ? `<div class="st-moment inline hand-end"><div class="st-reveal">${end ? `<p class="he-match"><b>${WON[G.match]}</b>${verdict()}</p>` : ""}<div class="he-score"><span class="st-kicker">${r.kick}</span><span class="st-outline net">${signed(r.net)}</span><span class="st-reveal-sub">${noun(r.net, "chip")} this hand</span></div><div class="st-verdict"><b>${r.grade}</b><span>${r.n === 1 ? `The coach would have played it ${r.agreed ? "the same" : "another"} way.` : `${r.agreed} of ${r.n} moves matched the coach.`} ${esc(r.line)}${on && r.kind === "oppfold" ? ` They had ${esc(theirs())}.` : ""}</span></div><div class="st-actions"><button type="button" class="st-btn primary" data-go="new">${end ? "Start a new match" : "Deal the next hand"}</button></div></div></div>`
       : `${h ? "" : window.Tour.offer()}<div class="action-bar">${options().map(([a, l]) => `<button type="button" class="st-btn ${h && h[0] === a ? "primary" : "glass"}" data-act="${a}">${l}</button>`).join("")}<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button></div>`}<div class="verdict">${words}</div></div>
   </div><aside class="stack">
-    <div class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain">${words}</div></div>
+    <div class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain verdicts"><div>${words}</div>${again}</div></div>
     ${on && !G.over ? `<div class="st-glass st-panel sg-panel"><h2>Their cards <small>chance to win</small></h2>${S_.rows([{ me: true, b: "You", s: capital(words_(G.you.cards)), v: S_.chance(pc[0]), p: pc[0] }, { b: "Opponent", s: capital(theirs()), v: S_.chance(pc[1]), p: pc[1] }])}<p class="explain">${S_.risk(pc[0], G.facing ? G.facing / (G.pot + G.facing) : 0)}</p><p class="note">What you decide with their cards open does not count for your score. The coach speaks as if you could not see them.</p></div>` : ""}
     <div class="st-glass st-panel"><h2>This hand</h2>${window.Oval.feed(G.log.map(e => ({ s: e.street, t: e.text.replace(/^Showdown\. /, "").replace(/\.$/, on && e.air ? `, ${e.air}.` : "."), me: e.who === "you", cards: e.cards })))}</div>
     <div class="st-glass st-panel"><h2>The match <small>hand ${M.n} of ${HANDS}</small></h2><p class="note explain">Both of you begin with ${START} chips and keep what you win. Whoever has no chips left is out. After ${HANDS} hands the one with more chips wins.</p><div class="st-tiles three"><div><b>${S.won}/${S.matches}</b><small>Matches won</small></div><div><b>${S.hands}</b><small>Hands</small></div><div><b>${S.total ? Math.round(S.best / S.total * 100) + "%" : "0%"}</b><small>Coach agrees</small></div></div>${S_.at() === "no" ? "" : `<p class="note explain">${M.b[0] ? `Bluffs of your opponent in this match: ${S_.share(M.b)} bets. Usual: ${USUAL}.` : `Your opponent has not bet in this match yet. Usually ${USUAL} of these bets is a bluff.`} A bluff here is a bet with nothing made yet.</p>`}</div>

@@ -161,6 +161,8 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 @media (hover:none){.keys{display:none}}
 .table-room .log{max-height:210px}
 .side-coach .verdicts > div + div{padding-top:12px}
+/* the coach's words are about a move that is over, also while the next one waits */
+.ago{display:flex;align-items:center;gap:8px}.ago small{font-size:13px;color:var(--fg2)}.verdict .ago{float:left;gap:6px;margin-right:8px}.verdict .ago .st-pill{margin:0}.verdict .ago small{font-size:12.5px;white-space:nowrap}
 .report-top{margin-top:4px}
 .st-reveal .st-kicker{text-align:center}
 

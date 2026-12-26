@@ -88,6 +88,13 @@ function needed(T, me, call) {
 const good = (g, why, to) => ({ grade: g, why, to });
 const names = (T, S) => { const n = S.foes.map(j => T.seats[j].name); return n.length === 1 ? n[0] : n.length === 2 ? n.join(" and ") : `${["three", "four", "five"][n.length - 3]} players`; };
 const SEAT = { UTG: "under the gun", HJ: "the hijack", CO: "the cutoff", BTN: "the button", SB: "the small blind", BB: "the big blind" }, NEXT = { UTG: "HJ", HJ: "CO", CO: "BTN", SB: "BTN" };
+// nobody is in yet, and the hand is too weak for the seat: the reason for every move. behind: how many players still act after that. close: one seat later it would do
+const MANY = ["Nobody", "One player", "Two players", "Three players", "Four players", "Five players"];
+function weak(pos, seats, behind, close) {
+  const from = SEAT[pos], sb = pos === "SB", rare = "It rarely makes anything strong enough to win.", why = seats.length ? `It is good enough to raise from ${P.seatList(seats)}, but too weak from ${from}. ${sb ? "You act first on every later street." : `${MANY[behind]} still act${behind === 1 ? "s" : ""} after you, and somebody often holds better cards.`}` : rare;
+  return { fold: `${why} Folding costs you nothing more.`, call: `${why} ${sb ? "The call costs only half a blind more, but it mostly leads into pots you lose." : "A plain call cannot win the blinds, so when nobody is in before you, raise or fold."}`,
+    raise: close ? `It is a little too weak from ${from}, but a raise can still win the blinds right away.` : seats.length && !sb ? why : `${rare} Somebody calls a raise often, and then you are mostly behind.` };
+}
 function trait(T, j, known) { const s = T.seats[j]; if (!known || !B.STYLES[s.style]) return ""; return { station: `${s.name} raises only with a very strong hand.`, rock: `${s.name} seldom raises, so believe it.`, lag: "", tag: "" }[s.style]; }
 function before(T, me, known) {
   const s = T.seats[me], code = P.codeOf(s.cards), t = TOP[code], q = B.askPre(T, me), L = Tb.legal(T), bb = T.bb, st = Tb.story(T), say = n => chips(Math.round(n), bb), words = low(P.codeWords(code)), hold = `You hold ${words}. `, prem = CHART.best.has(code), hu = q.n === 2;
@@ -109,7 +116,7 @@ function before(T, me, known) {
       else if (CHART.iso2.has(code)) { U(late ? "best" : "ok", `${late ? "From a late seat this is strong enough to raise. " : "A raise is fine. "}About ${amount} gets most of the others out.`); C(late ? "ok" : "best", "A cheap look at the flop is fine with this hand."); F("ok", "Folding costs nothing, but this hand can do a bit better."); }
       else if (free) { C("best", "You see the flop for free, so check."); U(t < .28 ? "ok" : "mistake", t < .28 ? "It can win the pot now, but you will act first after the flop." : "The callers rarely fold now, and you would play a bigger pot with a weak hand."); F("mistake", "Checking costs nothing. Never fold for free."); }
       else if (CHART.behind.has(code)) { const ok = late || nl > 1 && code.length === 2; C(ok ? "best" : "ok", ok ? "Cheap, and it can grow into something big. Several players may pay you when it does." : "Playable at this price, though several players still act after you."); F("ok", "A careful fold. Nothing lost."); U(late && t < .3 ? "ok" : "mistake", "People who just called rarely fold to one raise. Keep the pot small and try to hit."); }
-      else { F("best", "This hand rarely makes anything strong. Let the others have it."); C(sb && t < .62 ? "ok" : "mistake", sb && t < .62 ? "You pay only half a blind more. Just be ready to give up on most flops." : "Joining in because everyone does is how chips leak away."); U("mistake", "People who just called tend to call again, and you will rarely have the best hand."); }
+      else { F("best", "This hand rarely makes anything strong. Let the others have it."); C(sb && t < .62 ? "ok" : "mistake", sb && t < .62 ? "You pay only half a blind more. Just be ready to give up on most flops." : "It rarely makes anything strong, whoever else is in. The call looks cheap, but most flops will miss you, and small losses like this add up."); U("mistake", "People who just called tend to call again, and you will rarely have the best hand."); }
       return out;
     }
     if (q.eff <= 12.5) { // all-in or fold
@@ -118,11 +125,11 @@ function before(T, me, known) {
       if (inn) { U("best", d + "This hand is on the chart for your seat, so push: often everybody folds, and you still win a fair share when called."); C(sb ? "ok" : "mistake", d + "A plain call gives up the folds that make a short stack work."); F(seats.length > 3 || hu && t < .4 ? "mistake" : "ok", d + (seats.length > 3 || hu && t < .4 ? "The blinds eat your stack while you wait, and hands like this do not come often." : "It is a small winner, so a fold costs little.")); }
       else { F("best", d + `It is not on the chart for ${from}. Wait for a better hand.`); U(more ? "ok" : "mistake", d + (more ? "A bit loose, but the folds still earn you something." : "Too many players can wake up with a better hand.")); C("mistake", d + "Calling with a weak hand only shortens your stack."); } return out;
     }
-    target(q.eff > 25 ? 2.5 + .5 * Math.min(2, callers) : 2.5); const amount = say(out.target), TOO = { UTG: "with this many players still to act", HJ: "with this many players still to act", CO: "with three players still to act", BTN: "even this late", SB: "because you act first on every later street" }[q.pos] || "";
-    const LIMP = "A plain call lets everyone behind you in cheaply and cannot win the blinds right away. When you are first in, raise or fold.";
+    target(q.eff > 25 ? 2.5 + .5 * Math.min(2, callers) : 2.5); const amount = say(out.target);
+    const LIMP = "A plain call lets everyone behind you in cheaply and cannot win the blinds right away. When nobody is in before you, raise or fold.";
     if (hu) { if (inn) { U("best", `Heads-up most hands are worth a raise on the button. Make it about ${amount}.`); C("ok", "A cheap flop with the last word is playable, but you give up the chance to win the blinds at once."); F(t < .7 ? "mistake" : "ok", "With one opponent you pay a blind every hand. Fold only your very worst cards."); } else { F("best", "Too weak even heads-up."); C("ok", "Cheap, and you act last. It loses a little in the long run."); U("ok", "Your opponent may fold, but you have little when called."); } return out; }
     if (inn) { U("best", prem ? `One of the best starting hands. Raise to about ${amount} and build the pot.` : chart.has(code) ? `It is on the opening chart from ${from}. A raise to about ${amount} can win the blinds now, or gives you the lead on the flop.` : `You have the most chips, and nobody wants to go out right before the prizes. Open more hands than usual: raise to about ${amount}.`); C(sb ? "ok" : "mistake", sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP); const big = seats.length >= 4 || prem; F(big ? "mistake" : "ok", big ? "This hand is good enough to open from most seats." : "Folding is safe. The hand is a small winner from this seat."); }
-    else { F("best", seats.length ? `Good enough from ${P.seatList(seats)}, but too weak from ${from} ${TOO}.` : "It rarely makes anything strong enough to win. Folding costs you nothing more."); C("mistake", "Calling with weak hands is the most common way beginners lose chips."); U(loose ? "ok" : "mistake", loose ? "A bit loose from this seat, but not terrible." : seats.length && !sb ? "Too loose from here. With this many players still to act, someone often holds better cards." : "Somebody calls often, and you will rarely have the best hand."); } return out;
+    else { const w = weak(q.pos, seats, T.seats.filter((x, i) => i !== me && x.pos && !x.fold).length, loose); F("best", w.fold); C("mistake", w.call); U(loose ? "ok" : "mistake", w.raise); } return out;
   }
   const foe = T.seats[st.last], who = foe.name, tr = trait(T, st.last, known), tail = tr ? " " + tr : "", early = ["UTG", "HJ"].includes(q.opener) && !hu, x = q.call;
   if (st.raises === 1 && !q.mine) {
@@ -284,6 +291,16 @@ function grade(T, me, a, to, known) {
   if (by > 1.15) { r.size = true; down(`This raise is much bigger than it needs to be. About ${say(t)} does the job.`, by > 1.7); }
   else if (r.grade === "best" && !all && !tall && to < T.bet * 2) { r.size = true; down(`Raise a little more, to about ${say(t)}. This small, everybody gets a good price.`); } return r;
 }
-const Coach = { TOPICS, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
+/* ---------- a move and what the coach thinks of it, as the tables keep it ---------- */
+// a, to: the move, n: the chips of a call, g: its grade, why: the reason, t: the subject, b, bt: the move that the coach likes best and its size, bx: that is all-in, s: the street
+function judge(T, me, a, to, known) {
+  const L = Tb.legal(T) || {}, g = grade(T, me, a, to, known), b = g.best, act = x => x === "raise" && L.bet ? "bet" : x;
+  return { a: act(a), to: a === "raise" ? to : 0, n: a === "call" ? L.call : 0, g: g.grade, why: g.why, t: g.topic, b: act(b.a), bt: b.to, bx: b.to && b.to >= L.max ? 1 : 0, s: T.street };
+}
+// what somebody did
+const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ? " " + chips(m.n, bb) : ""}` })[m.a] || `${m.a === "bet" ? "bet" : "raised to"} ${chips(m.to, bb)}`;
+// what the coach would have done, when that is another move. Another size of the same move is in the reason already
+const better = (m, bb) => m.g === "best" || !m.b || m.b === m.a ? "" : ` The coach would ${!m.bt ? m.b : m.bx ? "go all-in" : `${m.b === "bet" ? "bet" : "raise to"} ${chips(m.bt, bb)}`}.`;
+const Coach = { TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
 if (node) module.exports = Coach; else root.Coach = Coach;
 })(typeof self !== "undefined" ? self : this);
