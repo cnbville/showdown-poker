@@ -64,7 +64,7 @@ function table(T, me, name) {
 function moves(one) {
   return [
     { at: () => one("#tb-dock .action-bar") || one("#tb-dock"), h: "Your moves", p: MOVES + (one("#tb-dock .sizer") ? " The slider sets how much you raise." : one("#tb-dock .action-bar") ? "" : " The buttons appear here when it is your turn.") },
-    { at: () => one('#tb-dock [data-go="hint"]') || one(".side-coach"), h: "The coach", p: one('#tb-dock [data-go="hint"]') ? "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was." : "The coach tells you how good your moves were, and why." }
+    { at: () => [one('#tb-dock [data-go="hint"]'), one(".side-coach")].find(x => x && x.offsetWidth), h: "The coach", p: one('#tb-dock [data-go="hint"]') ? "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was." : "The coach tells you how good your moves were, and why." }
   ];
 }
 // the practice table: you against one opponent
