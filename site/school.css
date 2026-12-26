@@ -276,13 +276,13 @@ a.courserow:hover{transform:translateY(-4px)}
 .verdicts{gap:14px}.verdicts > div{display:grid;gap:6px;justify-items:start}
 .verdicts > div + div{border-top:1px solid var(--hair);padding-top:14px;width:100%}
 .spot-top h3{font-size:22px}.seatline{color:var(--fg2);font-size:14px;margin-top:4px}
-.marks{display:flex;gap:5px;flex-wrap:wrap}
-.marks i{width:22px;height:6px;border-radius:9px;background:var(--fill-2)}
+.marks{display:flex;gap:5px;min-width:0}
+.marks i{flex:0 1 auto;width:22px;height:6px;border-radius:9px;background:var(--fill-2)}
 .marks .on{background:var(--fg)}.marks .y{background:var(--good)}.marks .n{background:var(--live)}.marks .h{background:var(--gold)}
 .round{max-width:760px;margin-inline:auto;width:100%}
 .st-room.narrow .inner{max-width:760px}
 .art{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-.roundbar{display:flex;justify-content:space-between;align-items:center}
+.roundbar{display:flex;justify-content:space-between;align-items:center;gap:14px}.roundbar .count{white-space:nowrap}
 .rowlab{display:grid;gap:8px}
 .players{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px), 1fr));gap:12px}
 .show{display:grid;gap:16px}

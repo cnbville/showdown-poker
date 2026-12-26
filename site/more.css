@@ -134,6 +134,10 @@
 .nw{white-space:nowrap}.nw .gl{white-space:normal}
 /* Safari and the Mac app measure 8-5-4-3-2 piece by piece and draw it in one go, with wider gaps after the hyphens. So the next word stuck to it */
 .hy{font-kerning:none}
+/* seven cards to tap stay in one row on a phone. The cards of two ranks make two rows of four on a small one, and the table of a question keeps five in a row */
+.hand.seven{flex-wrap:nowrap;gap:min(8px, 1.5cqw)}.hand.seven .pc{--w:min(58px, 12.9cqw)}
+@media (max-width:380px){.hand.dead{display:grid;grid-template-columns:repeat(4, max-content)}}
+@media (max-width:350px){.qa.pic .hand:has(.pc:nth-child(4)) .pc{--w:11.4vw}.st-table:not(.wordy) :is(td,th):is(:has(~ :nth-child(4)), :nth-child(4)){font-size:13px;padding-inline:4px}}
 /* two hands to choose from */
 .opts.duo{grid-template-columns:repeat(auto-fit, minmax(min(100%, 272px), 1fr))}
 .st .opts.duo .st-btn{display:grid;justify-items:center;gap:8px;padding:16px 12px 10px}.duo .hand{gap:5px;flex-wrap:nowrap}.duo .pc{--w:46px}.duo .hand:has(.pc.hl){padding-top:0}.duo .pc.hl{transform:none}
