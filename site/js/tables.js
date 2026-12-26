@@ -1,4 +1,4 @@
-/* The full table on the page: three tables that somebody wins, the tournament and the weekly challenge, with a coach, reads on the players,
+/* The full table on the page: five tables that somebody wins, the tournament levels of circuit.js and the weekly challenge, with a coach, reads on the players,
    a report after the session and a replay of every hand. The rules are in table.js, the players in bots.js, the advice in coach.js. */
 (function () {
 "use strict";
