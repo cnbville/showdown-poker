@@ -61,6 +61,12 @@ const soft = (t, lim, w) => clamp((lim - t) / Math.max(.008, lim * (w || .3)) + 
 const tri = (raise, call, free) => { raise = clamp(raise, 0, 1); call = clamp(call, 0, 1 - raise); return free ? [0, 1 - raise, raise] : [1 - raise - call, call, raise]; };
 // how good a hand must be to call an all-in or most of a stack, by size in big blinds
 const jamLimit = x => x <= 3 ? .5 : x <= 6 ? .3 : x <= 9 ? .2 : x <= 13 ? .135 : x <= 18 ? .1 : x <= 30 ? .062 : .032;
+/* Somebody raises back after the own first raise. Who raises with many hands has to go on with a good part of them, or raising back with any two cards would always win.
+   So the share grows with the seat, and with only two players it is largest. Halved when the price is high */
+const back = q => (q.n < 4 ? 1 : { UTG: .2, HJ: .35, CO: .6, BTN: .9, SB: .75, BB: .5 }[q.pos] || .3) * (q.call > 10 || q.eff < 6 * q.call ? .5 : 1);
+// the same against an all-in
+const brave = q => q.mine ? q.n === 2 ? 1.6 : q.late ? 1.25 : 1 : 1;
+const LOOSE = { UTG: .38, HJ: .44, CO: .54, BTN: .68, SB: .64, BB: .34 };
 const PRE = {
   station(q, c, t) {
     if (q.jam) return tri(0, soft(t, jamLimit(q.call) * 1.7));
@@ -72,11 +78,11 @@ const PRE = {
     if (q.jam) return tri(0, soft(t, jamLimit(q.call) * .62));
     if (!q.raises) { if (q.eff <= 9) return tri(soft(t, .16), 0, q.call === 0); const lim = { UTG: .1, HJ: .12, CO: .15, BTN: .2, SB: .26, BB: 1 }[q.pos] + (q.n < 4 ? .12 : 0); return tri(.85 * soft(t, q.n === 2 ? .12 : .05), soft(t, lim), q.call === 0); }
     if (q.raises === 1) return tri(.75 * soft(t, .012), soft(t, (q.call <= 2 ? .16 : q.call <= 4 ? .085 : .05) + (q.pos === "BB" ? .05 : 0) + (q.n < 4 ? .06 : 0)));
-    return tri(.75 * soft(t, .008), soft(t, q.mine ? .045 : .02));
+    return tri(.75 * soft(t, .008), soft(t, q.mine ? q.n === 2 ? .08 : .045 : .02));
   },
   tag(q, c, t) {
     const chart = openChart(q.pos, q.n);
-    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * (q.mine ? 1.25 : 1)));
+    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * (q.mine ? 1.25 : 1) * brave(q)));
     if (!q.raises) {
       if (q.eff <= 10) { const wide = q.pos === "SB" ? 1 : 0; return tri(q.limp ? soft(t, .12) : chart.has(c) ? 1 : wide * soft(t, .5), 0, q.call === 0); }
       if (q.limp) { const r = CHART.iso.has(c) ? .92 : CHART.iso2.has(c) ? (q.late ? .7 : .25) : q.late && t < .3 ? .08 : 0; return tri(r, CHART.behind.has(c) && (q.late || q.limp > 1) ? .85 : q.pos === "SB" && t < .5 ? .5 : 0, q.call === 0); }
@@ -88,14 +94,15 @@ const PRE = {
       if (CHART.strong.has(c)) return tri(late ? (q.pos === "SB" ? .75 : .4) : c === "JJ" ? .3 : .08, late || q.last || t < .035 ? .9 : .6);
       if (CHART.pairs.has(c)) return tri(0, cheap && q.pos !== "SB" ? .8 : .1); if (late && q.pos === "BTN" && /^A[2-5]s$/.test(c)) return tri(.4, .3); if (late && q.pos === "BTN" && (CHART.close.has(c) || CHART.play.has(c))) return tri(.06, .55); return tri(0, 0);
     }
+    if (q.mine && q.raises === 2 && !CHART.re4.has(c)) { const w = back(q), few = q.n < 4, hu = q.n === 2; return tri(/^A[2-5]s$/.test(c) ? .1 + (few ? .3 : .15) * w : few && /^[AK][6-9]s$/.test(c) ? .15 * w : 0, CHART.re3.has(c) ? .9 : CHART.re3b.has(c) ? Math.max(q.last ? .6 : .25, w) : CHART.pairs.has(c) || CHART.play.has(c) ? .9 * w : CHART.close.has(c) ? .85 * w : few && CHART.bb.CO.has(c) ? (hu ? .9 : .5) * w : hu && CHART.bb.BTN.has(c) ? .4 * w : 0); }
     if (q.mine) return tri(CHART.re4.has(c) ? (c === "QQ" || c[0] === "A" && c[1] === "K" ? .6 : .85) : /^A[45]s$/.test(c) ? .15 : 0, CHART.re4.has(c) ? 1 : CHART.re3.has(c) ? .85 : CHART.re3b.has(c) ? (q.last ? .6 : .25) : CHART.pairs.has(c) && q.call < 6 && q.eff > 80 ? .2 : 0);
     return tri(t < .012 ? .85 : t < .03 ? .4 : 0, t < .035 ? .4 : 0);
   },
   lag(q, c, t) {
-    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * 1.35));
-    if (!q.raises) { const lim = { UTG: .38, HJ: .44, CO: .54, BTN: .68, SB: .64, BB: .34 }[q.pos] + (q.n < 4 ? .16 : 0); if (q.eff <= 11) return tri(soft(t, lim * 1.05), 0, q.call === 0); return tri((q.limp ? .75 : .92) * soft(t, q.limp ? lim * .7 : lim, .2), q.limp ? .7 * soft(t, lim * 1.3) : .1 * soft(t, lim * 1.5), q.call === 0); }
+    if (q.jam) return tri(0, soft(t, jamLimit(q.call) * 1.35 * brave(q)));
+    const lim = LOOSE[q.pos] + (q.n < 4 ? .16 : 0); if (!q.raises) { if (q.eff <= 11) return tri(soft(t, lim * 1.05), 0, q.call === 0); return tri((q.limp ? .75 : .92) * soft(t, q.limp ? lim * .7 : lim, .2), q.limp ? .7 * soft(t, lim * 1.3) : .1 * soft(t, lim * 1.5), q.call === 0); }
     if (q.raises === 1) { if (q.eff <= 14) return tri(soft(t, .2), 0); return tri(.8 * soft(t, .075) + (t < .42 && t > .075 ? .11 : 0), soft(t, (q.call <= 4 ? .4 : .22) + (q.pos === "BB" ? .16 : 0), .2)); }
-    return tri(.75 * soft(t, .026) + (t < .15 ? .06 : 0), soft(t, q.mine ? .19 : .07));
+    return tri(.75 * soft(t, .026) + (t < .15 ? .06 : 0) + (q.mine && q.n < 4 && t < .35 ? .08 : 0), soft(t, !q.mine ? .07 : q.raises === 2 ? Math.max(.19, lim * .5) : .19));
   }
 };
 
