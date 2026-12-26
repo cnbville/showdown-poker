@@ -379,6 +379,8 @@ a.courserow:hover{transform:translateY(-4px)}
 .dk.yes{box-shadow:0 0 0 3px var(--good)}.dk.missed{box-shadow:0 0 0 3px var(--gold)}.dk.no{box-shadow:0 0 0 3px var(--live)}
 .stepper{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:start}
 @media (max-width:760px){.stepper{grid-template-columns:minmax(0,1fr)}.steps-list{display:none}}
+/* beside the list of steps a small window leaves little room for the table: its five shared cards still lie in one row */
+@media (min-width:761px){.stepper [data-z="felt"]{container-type:inline-size}.stepper .felt{padding-inline:clamp(12px, 8cqw, 48px)}.stepper .felt .pc{--w:clamp(36px, calc((84cqw - 34px) / 5), 58px)}.stepper .felt .pc.lg{--w:clamp(46px, calc((84cqw - 34px) / 4), 72px)}}
 .steps-list li{display:block;padding:0}.steps-list button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:9px 10px;text-align:left}
 .steps-list b{white-space:normal}
 .step-text{display:grid;gap:6px;min-height:104px;align-content:start}.step-text h3{font-size:20px}.step-text p{color:var(--fg2);font-size:16px}.step-text p b{color:var(--fg)}
