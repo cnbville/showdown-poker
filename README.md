@@ -90,7 +90,7 @@ The longer ones, for bigger changes:
 ```
 node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave
-node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
+node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises

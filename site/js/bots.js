@@ -43,16 +43,16 @@ const openChart = (pos, n) => n === 2 ? CHART.hu : P.RFI[pos === "BB" ? "SB" : p
 const ORDER = ["SB", "BB", "UTG", "HJ", "CO", "BTN"]; // who speaks first after the flop
 // before the flop, everything in big blinds. k: position in the log for a move that was already made
 function askPre(T, i, k) {
-  const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), st = Tb.story(T, k), s = T.seats[i], bb = T.bb, gone = new Set(); T.log.slice(0, k == null ? undefined : k).forEach(x => { if (x.a === "fold") gone.add(x.i); });
+  const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), st = Tb.story(T, k), s = T.seats[i], bb = T.bb, gone = new Set(); let done = false; T.log.slice(0, k == null ? undefined : k).forEach(x => { if (x.a === "fold") gone.add(x.i); if (x.a === "raise") done = x.all; });
   const dealt = T.seats.filter(x => x.pos), rest = T.seats.filter((x, j) => x.pos && j !== i && !gone.has(j)), call = (e ? e.call : L.call) / bb, stack = (e ? e.st : s.stack) / bb, eff = Math.min(s.from, Math.max(0, ...rest.map(x => x.from))) / bb;
-  return { pos: s.pos, n: dealt.length, raises: st.raises, limp: st.limp.length, opener: st.opener >= 0 ? T.seats[st.opener].pos : "", to: st.to / bb, callers: st.call.length, mine: st.who.includes(i), call, pot: (e ? e.pot : Tb.reach(T, i, L.call)) / bb, stack, eff, ante: T.ante > 0, late: ["CO", "BTN", "SB"].includes(s.pos), jam: st.raises > 0 && call > .6 * Math.min(stack, eff), last: st.raises ? ORDER.indexOf(s.pos) > ORDER.indexOf(T.seats[st.last].pos) : s.pos === "BTN" };
+  return { pos: s.pos, n: dealt.length, raises: st.raises, limp: st.limp.length, opener: st.opener >= 0 ? T.seats[st.opener].pos : "", to: st.to / bb, callers: st.call.length, mine: st.who.includes(i), call, pot: (e ? e.pot : Tb.reach(T, i, L.call)) / bb, stack, eff, ante: T.ante > 0, late: ["CO", "BTN", "SB"].includes(s.pos), jam: st.raises > 0 && call > .6 * Math.min(stack, eff), done: st.raises > 0 && (done || call >= stack), last: st.raises ? ORDER.indexOf(s.pos) > ORDER.indexOf(T.seats[st.last].pos) : s.pos === "BTN" };
 }
 // after the flop. big: how large the bet to call is, 0 small, 1 normal, 2 big
 function askPost(T, i, k) {
-  const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), log = T.log, end = k == null ? log.length : k, street = e ? e.s : T.street; let agg = 0, lead = -1, mine = 0, prev = -1; const bets = new Set();
-  for (let j = 0; j < end; j++) { const x = log[j]; if (x.a === "bet" || x.a === "raise") { if (x.s < street) prev = x.i; else { agg++; lead = x.i; } if (x.s && x.i === i) bets.add(x.s); } }
+  const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), log = T.log, end = k == null ? log.length : k, street = e ? e.s : T.street; let agg = 0, lead = -1, mine = 0, prev = -1, done = false; const bets = new Set();
+  for (let j = 0; j < end; j++) { const x = log[j]; if (x.a === "bet" || x.a === "raise") { if (x.s < street) prev = x.i; else { agg++; lead = x.i; done = x.all; } if (x.s && x.i === i) bets.add(x.s); } }
   const call = e ? e.call : L.call, pot = e ? e.pot : Tb.reach(T, i, L.call), before = Math.max(1, pot - call), opp = e ? e.opp : T.seats.filter((x, j) => j !== i && !x.fold).length, f = call / before;
-  return { street, opp, agg, lead: prev === i, call, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: lastAt(T, i, end), bets: bets.size, stack: e ? e.st : T.seats[i].stack };
+  return { street, opp, agg, done, lead: prev === i, call, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: lastAt(T, i, end), bets: bets.size, stack: e ? e.st : T.seats[i].stack };
 }
 function lastAt(T, i, end) { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n, gone = new Set(); for (let j = 0; j < end; j++) if (T.log[j].a === "fold") gone.add(T.log[j].i); return T.seats.every((s, j) => !s.pos || gone.has(j) || j === i || d(j) < d(i)); }
 
@@ -76,7 +76,7 @@ const PRE = {
   },
   rock(q, c, t) {
     if (q.jam) return tri(0, soft(t, jamLimit(q.call) * .62));
-    if (!q.raises) { if (q.eff <= 9) return tri(soft(t, .16), 0, q.call === 0); const lim = { UTG: .1, HJ: .12, CO: .15, BTN: .2, SB: .26, BB: 1 }[q.pos] + (q.n < 4 ? .12 : 0); return tri(.85 * soft(t, q.n === 2 ? .12 : .05), soft(t, lim), q.call === 0); }
+    if (!q.raises) { if (q.eff <= 9) return tri(soft(t, q.n === 2 ? .34 : q.n === 3 ? .22 : .16), 0, q.call === 0); const lim = { UTG: .1, HJ: .12, CO: .15, BTN: .2, SB: .26, BB: 1 }[q.pos] + (q.n < 4 ? .12 : 0); return tri(.85 * soft(t, q.n === 2 ? .12 : .05), soft(t, lim), q.call === 0); }
     if (q.raises === 1) return tri(.75 * soft(t, .012), soft(t, (q.call <= 2 ? .16 : q.call <= 4 ? .085 : .05) + (q.pos === "BB" ? .05 : 0) + (q.n < 4 ? .06 : 0)));
     return tri(.75 * soft(t, .008), soft(t, q.mine ? q.n === 2 ? .08 : .045 : .02));
   },
@@ -174,9 +174,17 @@ function post(style, q, g) {
   }
   let stay = CALL[style][c][st][q.big], up = RAISE[style][c][st]; if (c === 0 && g & 64) stay = Math.min(1, stay * 1.6); if (c === 0 && (g >> 3 & 3) === 1) stay = Math.min(1, stay * 1.5);
   if (q.agg > 1) { stay *= [.3, .7, .5, .75, 1][c]; up *= [.2, .5, .3, .4, .9][c]; } if (q.opp > 1) { stay *= [.7, 1, .85, .97, 1][c]; up *= [.4, .7, .6, .9, 1][c]; } if (q.f > 1.5) stay *= c === 4 ? 1 : HUGE[style];
+  if (q.done && q.call < .18 * q.pot) stay = Math.max(stay, (q.call < .12 * q.pot ? .9 : .6) * (st === 2 ? .5 : 1) * PRICE[style]); // the same after the flop: a few chips for a big pot
   up = Math.min(up, stay); return [1 - stay, stay - up, up];
 }
-const preOdds = (style, q, code) => PRE[style](q, code, TOP[code]);
+/* Somebody is all-in and the call costs little for what is in the middle: then almost any two cards are good enough, whatever the style.
+   Nobody gives up a pot of three big blinds to save the last one */
+const PRICE = { station: 1.15, rock: .8, tag: 1, lag: 1.1 };
+const cheap = q => { const x = q.call / q.pot; return !q.done ? 0 : (x <= .22 ? 1.3 : x <= .27 ? .95 : x <= .31 ? .75 : x <= .35 ? .58 : 0) * .8 ** q.callers; };
+const preOdds = (style, q, code) => {
+  const p = PRE[style](q, code, TOP[code]), last = q.n === 2 && !q.raises && q.call && q.eff <= 3, lim = (last ? (q.eff <= 2 ? 1.3 : .85) : cheap(q)) * PRICE[style], stay = lim ? soft(TOP[code], lim) : 0; if (stay <= 1 - p[0]) return p;
+  return last ? [1 - stay, 0, stay] : [1 - stay, stay - p[2], p[2]]; // last: only two players, and one of them has next to nothing left. So the button puts it in
+};
 
 /* ---------- a player's move ---------- */
 function decide(T, i, rng) {
