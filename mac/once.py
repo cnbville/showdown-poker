@@ -31,6 +31,42 @@ def mouse(x, y): js(f'$.CGWarpMouseCursorPosition({{x:{x},y:{y}}}); m(5, {x}, {y
 def double(x, y): js(f'$.CGWarpMouseCursorPosition({{x:{x},y:{y}}}); m(5, {x}, {y}); delay(.15); m(1, {x}, {y}, 1); m(2, {x}, {y}, 1); delay(.11); m(1, {x}, {y}, 2); m(2, {x}, {y}, 2);')
 def tab(): js('key(48, true); key(48, false);')
 
+def walk(tag):
+    global cut
+    test.tidy(); packed = painted.app(); path = test.copy(packed, 1, test.HOME + '/tour'); os.makedirs(test.PICTURES, exist_ok=True); cut = []; where = last = None; whole = 0
+    with test.Server():
+        test.offer('1.0.0', packed)
+        with test.App(path) as a:
+            quiet = time.time()
+            while 'page: done' not in a.said() and time.time() - quiet < 40:
+                time.sleep(.03); said = a.said(); stop = painted.standing(said)
+                if not where and 'page: mark ' in said:
+                    try: where = X, Y, Z = painted.place(int(said.split('page: mark ')[1].split('\n')[0])); print('the page begins at', X, Y, 'and one of its pixels is', Z, flush=True)
+                    except Exception as e: painted.picture().resize((1200, 750)).save(f'{test.PICTURES}/{tag}-screen.jpg'); print('page not found on the main screen', e); break
+                if not stop or stop == last or not where: continue
+                last = stop; quiet = time.time(); s = json.loads(stop); at = lambda t: (X / Z + t[0] + t[2] // 2, Y / Z + t[1] + t[3] // 2)
+                if s['k'] == 'mouse' and len(s['texts']) > 1: mouse(*at(s['texts'][1])); time.sleep(.5)
+                if s['k'] == 'double': double(*at(s['texts'][0])); time.sleep(.45)
+                if s['k'] == 'tab': tab(); continue
+                im = painted.picture()
+                for x, y, w, h, t, css in s['texts']:
+                    dx, dy = (150, 40) if s['k'] == 'double' else (14, 10)
+                    cut.append((f"{s['page']} {s['k']}", im.crop((max(0, int(X + (x - dx) * Z)), max(0, int(Y + (y - dy) * Z)), int(X + (x + min(w, 330) + dx) * Z), int(Y + (y + h + dy) * Z))))); print(len(cut), s['page'], s['k'], repr(t), css)
+                if s['k'] == 'rest' and whole < 6: whole += 1; im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))).save(f"{test.PICTURES}/{tag}-page-{s['page']}.jpg", quality=86)
+            print('\n'.join(l for l in a.said().split('\n') if any(w in l for w in ('fonts', 'ERROR', 'marked', 'tab ', 'no button'))))
+    test.tidy()
+def sheets(tag):
+    W = 2400; x = y = high = 0; pos = []
+    for _, im in cut:
+        if x + im.width > W: x = 0; y += high + 6; high = 0
+        pos.append((x, y)); x += im.width + 6; high = max(high, im.height)
+    for n in range(0, y + high, 1800):
+        sheet = Image.new('RGB', (W, min(1800, y + high - n)), (150, 150, 150))
+        for (_, im), (px, py) in zip(cut, pos): sheet.paste(im, (px, py - n))
+        sheet.save(f'{test.PICTURES}/{tag}-buttons-{n // 1800}.jpg', quality=92)
+    print(len(cut), 'pieces')
+
+print('----- the screen as it is', flush=True); walk('plain'); sheets('plain')
 subprocess.run(['clang', '-fobjc-arc', '-framework', 'Cocoa', 'mac/retina.m', '-o', test.HOME + '/retina'], check=True)
 fine = subprocess.Popen([test.HOME + '/retina'], stdout=open(test.HOME + '/retina.txt', 'w'), stderr=subprocess.STDOUT)
 for _ in range(40):
@@ -38,34 +74,4 @@ for _ in range(40):
     if 'ready' in open(test.HOME + '/retina.txt').read() or fine.poll() is not None: break
 print(open(test.HOME + '/retina.txt').read(), flush=True); time.sleep(1)
 
-test.tidy(); packed = painted.app(); path = test.copy(packed, 1, test.HOME + '/tour'); os.makedirs(test.PICTURES, exist_ok=True); cut = []; where = last = None; whole = 0
-with test.Server():
-    test.offer('1.0.0', packed)
-    with test.App(path) as a:
-        quiet = time.time()
-        while 'page: done' not in a.said() and time.time() - quiet < 40:
-            time.sleep(.03); said = a.said(); stop = painted.standing(said)
-            if not where and 'page: mark ' in said:
-                try: where = X, Y, Z = painted.place(int(said.split('page: mark ')[1].split('\n')[0])); print('the page begins at', X, Y, 'and one of its pixels is', Z, flush=True)
-                except Exception as e: painted.picture().resize((1200, 750)).save(f'{test.PICTURES}/screen.jpg'); print('page not found on the main screen', e); break
-            if not stop or stop == last or not where: continue
-            last = stop; quiet = time.time(); s = json.loads(stop); at = lambda t: (X / Z + t[0] + t[2] // 2, Y / Z + t[1] + t[3] // 2)
-            if s['k'] == 'mouse' and len(s['texts']) > 1: mouse(*at(s['texts'][1])); time.sleep(.5)
-            if s['k'] == 'double': double(*at(s['texts'][0])); time.sleep(.45)
-            if s['k'] == 'tab': tab(); continue
-            im = painted.picture()
-            for x, y, w, h, t, css in s['texts']:
-                dx, dy = (150, 40) if s['k'] == 'double' else (14, 10)
-                cut.append((f"{s['page']} {s['k']}", im.crop((max(0, int(X + (x - dx) * Z)), max(0, int(Y + (y - dy) * Z)), int(X + (x + min(w, 330) + dx) * Z), int(Y + (y + h + dy) * Z))))); print(len(cut), s['page'], s['k'], repr(t), css)
-            if s['k'] == 'rest' and whole < 6: whole += 1; im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))).save(f"{test.PICTURES}/page-{s['page']}.jpg", quality=86)
-        print('\n'.join(l for l in a.said().split('\n') if any(w in l for w in ('fonts', 'ERROR', 'marked', 'tab ', 'no button'))))
-test.tidy(); fine.terminate()
-W = 2400; x = y = high = 0; pos = []
-for _, im in cut:
-    if x + im.width > W: x = 0; y += high + 6; high = 0
-    pos.append((x, y)); x += im.width + 6; high = max(high, im.height)
-for n in range(0, y + high, 1800):
-    sheet = Image.new('RGB', (W, min(1800, y + high - n)), (150, 150, 150))
-    for (_, im), (px, py) in zip(cut, pos): sheet.paste(im, (px, py - n))
-    sheet.save(f'{test.PICTURES}/buttons-{n // 1800}.jpg', quality=92)
-print(len(cut), 'pieces')
+print('----- fine pixels', flush=True); walk('fine'); sheets('fine'); fine.terminate()
