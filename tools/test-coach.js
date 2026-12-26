@@ -1,4 +1,4 @@
-// Does the table coach say what the lessons say, and does its advice win? node tools/test-coach.js [lessons|play|moves|anything|all] [hands]
+// Does the table coach say what the lessons say, do its words fit its numbers, and does its advice win? node tools/test-coach.js [lessons|words|play|moves|anything|all] [hands]
 const fs = require("fs"), path = require("path"), P = require("../site/js/poker.js"), T = require("../site/js/table.js"), B = require("../site/js/bots.js"), C = require("../site/js/coach.js");
 const what = process.argv[2] || "all", N = +process.argv[3] || 6000, show = process.argv.includes("-v"); let bad = 0; const ok = (n, x, m) => { if (!x) { bad++; console.log("FAIL " + n, m == null ? "" : typeof m === "string" ? m : JSON.stringify(m)); } };
 const LV = { best: 2, ok: 1, mistake: 0 };
@@ -76,5 +76,22 @@ function anything() {
   }
   console.log(`${n} decisions with random stacks, ${last} of them without a raise: always a move to recommend`);
 }
-if (what === "lessons" || what === "all") lessons(); if (what === "anything" || what === "all") anything(); if (what === "play" || what === "all") play(); if (what === "moves" || what === "all") moves();
+/* ---------- do the words fit the numbers beside them? ---------- */
+// "You need 35%, you win about 40%, you have very little, fold" helps nobody. When the advice says something else than the number, the sentence has to name the reason
+function words() {
+  const num = (t, re) => { const m = t.match(re); return m ? +m[1] : null; }, win = t => num(t, /You win about (\d+)%/), need = t => num(t, /so you need (\d+)%/), called = t => num(t, /(?:hen called you (?:still )?win|When a bet is called you still win|When a raise is called you win) about (\d+)%/), seen = {};
+  const RULES = [
+    ["mostly better hands call, but it wins half the time then", t => /Mostly better hands|Better hands stay and worse ones fold/.test(t) && called(t) > 52],
+    ["very little, but it wins more than the price asks for", t => /You have very little|too high for the cards|do not win often enough|too expensive for a medium hand/.test(t) && win(t) > need(t) + 1 && !/in prize money/.test(t)],
+    ["behind, but it wins half the time", t => /pot you are behind in/.test(t) && win(t) > 50], ["enough, but less than the price asks for", t => /You win often enough|The price is right/.test(t) && win(t) < need(t) - 2],
+    ["close, but it is not", t => /[Cc]lose[,. ]/.test(t) && need(t) != null && (win(t) > need(t) + 10 || win(t) < need(t) - 9) && !/in prize money/.test(t)], ["ahead, but it is not", t => /while you are ahead|Worse hands will pay/i.test(t) && (called(t) || win(t)) < 45],
+    ["later bets or cards, but there are none", (t, last) => last && /next bet|another bet|ore bets|later street|free card|when you hit|hit later|nobody bet again/.test(t)], ["nothing in it", t => /undefined|NaN|null|\s\s|\.\./.test(t)]];
+  const r = P.seeded(77), n = Math.max(200, Math.min(N, 3000)); let asked = 0; for (let k = 0; k < n; k++) { const t = T.create({ stack: [200, 80, 40][k % 3], seed: Math.floor(r() * 1e9), seats: [{ name: "You", you: true }].concat(B.lineup(["home", "mixed", "tough"][k % 3], 1 + k % 5, r)) }), st = t.seats[0].stack;
+    for (let h = 0; h < 4; h++) { T.deal(t); while (!t.over) { if (t.todo) { T.step(t); continue; } if (t.turn) { const m = B.decide(t, t.turn); T.act(t, m.a, m.to); continue; }
+      const a = C.advise(t, 0, k % 2 === 0), L = T.legal(t), last = t.street === 3 || L.call >= t.seats[0].stack && L.call > 0; asked++; if (t.street) for (const m of ["fold", "call", "raise"]) if (a[m]) for (const [name, f] of RULES) if (f(a[m].why, last) && (seen[name] = (seen[name] || 0) + 1) < 4) ok("words: " + name, false, `${t.seats[0].cards.join("")} ${t.board.join(" ")}: ${a[m].why}`);
+      const m = r() < .8 ? a.best : { a: "call" }; T.act(t, m.a, m.to); } t.seats.forEach(s => { s.stack = st; }); } }
+  console.log(`the words of ${asked} pieces of advice fit their numbers${Object.keys(seen).length ? ", except: " + JSON.stringify(seen) : ""}`);
+}
+
+if (what === "lessons" || what === "all") lessons(); if (what === "words" || what === "all") words(); if (what === "anything" || what === "all") anything(); if (what === "play" || what === "all") play(); if (what === "moves" || what === "all") moves();
 console.log(bad ? bad + " problems" : "all good"); process.exit(bad ? 1 : 0);

@@ -4,7 +4,7 @@ const courses = fs.readdirSync(path.join(root, "content")).filter(f => /^([a-z].
 const JOBS = [
   ["every page and path", "tools/t/flow.js", "site"], ["the words that explain themselves", "tools/t/words.js", "site"], ["updates in the Mac app", "tools/t/update.js", "site"], ["the ten hands", "tools/t/ranks.js", "site"], ["the first day", "tools/t/newcomer.js", "site"],
   ["the engine", "tools/test-poker.js", path.join(root, "engine", "poker.js")], ["the rules at the table", "tools/test-table.js", "5000"], ["the computer players", "tools/test-bots.js", "3000"],
-  ["the coach against the lessons", "tools/test-coach.js", "lessons"], ["the practice table", "tools/test-play.js", "10000"], ["the drills", "tools/t/gen.js", "200"], ...courses.map(f => [f, "tools/validate.js", f])];
+  ["the coach against the lessons", "tools/test-coach.js", "lessons"], ["the words of the coach against its numbers", "tools/test-coach.js", "words", "400"], ["the practice table", "tools/test-play.js", "10000"], ["the drills", "tools/t/gen.js", "200"], ...courses.map(f => [f, "tools/validate.js", f])];
 let next = 0, bad = 0;
 const work = async () => { while (next < JOBS.length) { const [name, ...command] = JOBS[next++], from = Date.now(); let said = "";
   const code = await new Promise(done => { const p = spawn(process.execPath, command, { cwd: root }); for (const s of [p.stdout, p.stderr]) s.on("data", d => { said += d; }); p.on("close", done); });
