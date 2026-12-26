@@ -74,7 +74,7 @@ dialog.ask::backdrop{background:rgba(0,0,0,.5)}:root[data-theme="light"] dialog.
 @media (min-width:761px) and (min-height:481px){.st .tb-ask{display:none}}
 .play-grid.full{grid-template-columns:minmax(0,1fr) 320px;align-items:start}
 /* in a big window the table and its buttons stay in sight while the column beside them is read further down */
-@media (min-width:961px) and (min-height:620px){.play-grid.full > .stack:has(> #tb-dock){position:sticky;top:calc(80px + var(--strip, 0px))}}
+@media (min-width:961px) and (min-height:600px){.play-grid.full > .stack:has(> #tb-dock){position:sticky;top:calc(80px + var(--strip, 0px))}}
 .tbl{position:relative;height:clamp(340px, calc(100vh - 330px), 500px);margin-block:4px;container:oval / size}
 /* a long title reaches over the top seat: leave it some air */
 @media (min-width:761px){:is(#table,#live) .tbl{margin-top:14px}}
