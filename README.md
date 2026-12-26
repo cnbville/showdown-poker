@@ -46,7 +46,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
-| `circuit.js` | The six tournament levels: a win opens the next one |
+| `circuit.js` | The twelve tournament levels in two seasons, a win opens the next one; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The switch that opens the opponents' cards: everybody's chance to win, and every bluff marked and counted |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
@@ -59,15 +59,15 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 
 | Table | Rule |
 | --- | --- |
-| Home game, Mixed table, Tough table, Mystery table, The climb | 200 chips each. Whoever has none left leaves, the student too, and each time the blinds double. The last one with chips wins. An evening in The climb also has a last hand |
-| Tournament | Six levels in `circuit.js`, each with its own players, chips, speed of the blinds and paid places. A win opens the next level |
+| Home game, Mixed table, Tough table, Mystery table, Tonight's table, The climb | 200 chips each. Whoever has none left leaves, the student too, and each time the blinds double. The last one with chips wins. An evening in The climb also has a last hand |
+| Tournament | Twelve levels in `circuit.js`, each with its own players, chips, speed of the blinds and paid places, some with a twist: an ante from the first hand, 10 points for every knockout, secret styles, or Vera. A win opens the next level. Today's special is put together from the date and opens nothing |
 | Practice table | A match of 20 hands with 100 chips each |
 | Weekly challenge | Ten hands. Everybody starts each of them with 200 chips, because friends compare their decisions |
 | Table with friends | A computer player without chips leaves for good. A friend can take 200 new chips, and what they lost still counts |
 
 ### Who sits down
 
-The weekly challenge, The climb and the table with friends have fixed players (`Bots.lineup`). Everywhere else they are drawn anew for every game from the odds of that table (`Bots.field`), so one game can have three careful players and the next none. Some players get upset for a few hands after a big loss, some switch to a second style now and then and back (`Bots.moods`, between two hands). `seat.style` is always the style they play right now, so the coach and the cards switch read the real player; `seat.base` is the one they sat down with.
+The weekly challenge, The climb and the table with friends have fixed players (`Bots.lineup`). Everywhere else they are drawn anew for every game from the odds of that table (`Bots.field`), so one game can have three careful players and the next none. Some players get upset for a few hands after a big loss, some switch to a second style now and then and back (`Bots.moods`, between two hands). `seat.style` is always the style they play right now, so the coach and the cards switch read the real player; `seat.base` is the one they sat down with. Vera (`adapt`) looks at what you do every 5 hands from the 10th and picks the style that works against it (`Bots.counter`).
 
 "Show their cards" opens the cards of the computer players. What somebody decides then does not count for the score, and neither does a win. In The climb and the weekly challenge they open only when there is nothing left to decide. The setting "After I fold" does that at every table.
 
