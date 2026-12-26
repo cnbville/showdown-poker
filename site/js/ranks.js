@@ -1,7 +1,7 @@
 /* The ten kinds of hand. One list for the first lesson, the Library and the panel that opens beside every page, and the exercises that go with it. */
 (function () {
 "use strict";
-const P = window.Poker, { $, $$, esc, md, cards, hand, icon, say } = window.UI, { def, refocus } = window.Widgets;
+const P = window.Poker, { $, $$, esc, md, cards, hand, icon, say, toQuestion, toReasons } = window.UI, { def, refocus } = window.Widgets;
 // strongest first: name, what it takes, an example with the cards that make the hand in front, how many those are, how often it comes in seven cards
 const HANDS = [
   ["Royal flush", "10 to ace, all in one suit", ["Ah", "Kh", "Qh", "Jh", "Th"], 5, "0.003%"],
@@ -74,7 +74,7 @@ function round(el, n, ask) {
       const c = +b.dataset.c, ok = c === q.answer; if (ok) right++;
       $$("[data-c]", el).forEach(x => { x.disabled = true; x.classList.add(+x.dataset.c === q.answer ? "right" : x === b ? "wrong" : "rest"); }); if (q.done) q.done(el);
       $(".after", el).innerHTML = `<p class="note"><b>${ok ? "Right." : "Not quite."}</b> ${md(q.why(c))}</p><div class="st-actions"><button type="button" class="st-btn primary small" data-go="next">${k + 1 < n ? "Next" : "See score"}</button></div>`;
-      const go = $('[data-go="next"]', el); go.onclick = () => { k++; step(); refocus('[data-c], [data-go="again"]', el); if (k >= n) say($(".q", el).textContent); }; go.focus({ preventScroll: true }); go.scrollIntoView({ block: "nearest" });
+      const go = $('[data-go="next"]', el); go.onclick = () => { k++; step(); refocus('[data-c], [data-go="again"]', el); toQuestion(el); if (k >= n) say($(".q", el).textContent); }; go.focus({ preventScroll: true }); toReasons(el);
     });
   };
   step();
@@ -118,6 +118,7 @@ const held = (html, L, who) => { mark(nameOf(L), who); return opener(html, ""); 
 const button = `<button type="button" class="st-icon-btn sm tb-ranks" data-ranks="" aria-label="Hand rankings">${icon("cards")}</button>`;
 const buttons = on => $$("[data-ranks]").forEach(b => b.setAttribute("aria-expanded", String(on)));
 function close(back) { if (!box || box.hidden) return; box.hidden = true; asked = ""; document.body.classList.remove("ranks-open"); buttons(false); const b = from && from.isConnected ? from : $$("[data-ranks]").find(x => x.offsetWidth); from = null; if (back && b) b.focus({ preventScroll: true }); }
+const small = () => innerWidth < 761 || innerHeight < 481; // a phone, upright or held sideways
 function open(at) {
   if (!box) {
     box = document.createElement("aside"); box.className = "ranks-panel"; box.hidden = true; box.setAttribute("aria-labelledby", "rk-t");
@@ -129,10 +130,10 @@ function open(at) {
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-ranks]"); if (b) { e.preventDefault(); if (box && !box.hidden && b.dataset.ranks === asked) close(); else open(b); return; }
   // on a phone the panel covers the page, so a link in it closes it
-  if (box && !box.hidden && e.target.closest && e.target.closest(".ranks-panel a") && innerWidth < 761) close();
+  if (box && !box.hidden && e.target.closest && e.target.closest(".ranks-panel a") && small()) close();
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && box && !box.hidden && !$("dialog[open]")) close(true); });
 // a page without a table has no hand to mark. This runs before the new page is drawn. On a phone the panel would cover it
-addEventListener("hashchange", () => { mark(""); if (innerWidth < 761) close(); });
+addEventListener("hashchange", () => { mark(""); if (small()) close(); });
 window.Ranks = { HANDS, place, placeOf, deal, sorted, lit, why, a, question, example, open, close, mark, held, named, button, get shown() { return !!box && !box.hidden; } };
 })();

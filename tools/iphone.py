@@ -16,7 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SITE, PICTUR
 # The page walks through the school by itself. At every stop it says where its texts are, and waits until the picture is taken
 WALK = r"""
 window.addEventListener("load", () => setTimeout(async () => {
-  const tell = (what, data) => fetch("/" + what, { method: "POST", body: JSON.stringify(data === undefined ? null : data) }).then(r => r.json()), wait = ms => new Promise(f => setTimeout(f, ms)), drawn = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
+  const send = (what, data) => fetch("/" + what, { method: "POST", body: JSON.stringify(data === undefined ? null : data) }).then(r => r.json());
+  const tell = async (what, data) => { let r = await send(what, data); while (r && r.more) r = await send("more", r.more); return r; }, wait = ms => new Promise(f => setTimeout(f, ms)), drawn = () => new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)));
   if (!localStorage.getItem("tour")) { localStorage.setItem("tour", "1"); localStorage.setItem(SAVED, STUDENT); return location.reload(); }
   window.addEventListener("error", e => tell("error", e.message));
   // something that is cut off on purpose, like a word only for screen readers
@@ -52,7 +53,7 @@ window.addEventListener("load", () => setTimeout(async () => {
 }, 900));
 """
 
-said = queue.Queue()
+said, open_ = queue.Queue(), {}
 
 class Site(http.server.SimpleHTTPRequestHandler):
     """The site with the walk in its page. What the page says goes into a queue, and the page gets its answer when somebody has dealt with it."""
@@ -68,7 +69,11 @@ class Site(http.server.SimpleHTTPRequestHandler):
         if name == '/walk.js': return self.give(walk().encode(), 'text/javascript; charset=utf-8')
         super().do_GET()
     def do_POST(self):
-        data = json.loads(self.rfile.read(int(self.headers['Content-Length']))); done = threading.Event(); done.answer = True; said.put((self.path[1:], data, done)); done.wait(55); self.give(json.dumps(done.answer).encode(), 'application/json')
+        data = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        if self.path == '/more': done = open_[data]
+        else: done = threading.Event(); done.answer = True; open_[str(id(done))] = done; said.put((self.path[1:], data, done))
+        # a slow Mac can need more time than Safari waits for an answer: then the page asks for it again
+        self.give(json.dumps(done.answer if done.wait(45) else {'more': str(id(done))}).encode(), 'application/json')
 
 def walk():
     text = {}
@@ -89,10 +94,12 @@ def start():
     print(f"{MODEL} with {runtime['name']}", flush=True); return phone
 
 def visit(phone, address):
-    """Opens the address in Safari. Right after its start an iPhone may not be ready for that."""
-    for _ in range(12):
-        if not subprocess.run(['xcrun', 'simctl', 'openurl', phone, address], capture_output=True).returncode: return
-        time.sleep(10)
+    """Opens the address in Safari. Right after its start an iPhone may not be ready for that, and sometimes it needs a second start."""
+    for i in range(12):
+        did = subprocess.run(['xcrun', 'simctl', 'openurl', phone, address], capture_output=True, text=True)
+        if not did.returncode: return
+        print('Safari does not open yet: ' + ' '.join(did.stderr.split())[-160:], flush=True); time.sleep(10)
+        if i == 5: subprocess.run(['xcrun', 'simctl', 'shutdown', phone], capture_output=True); subprocess.run(['xcrun', 'simctl', 'bootstatus', phone, '-b'], stdout=subprocess.DEVNULL)
     sys.exit('the iPhone does not open Safari')
 
 def picture(phone):

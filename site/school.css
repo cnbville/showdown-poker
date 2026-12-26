@@ -12,11 +12,20 @@ a{color:inherit}
 /* the base sheet resets the type of every button; these keep the type their component asks for */
 .st button.st-btn{font-weight:700;font-size:16px}
 .st button.st-btn.small{font-size:13px}
+/* the words on a button stay easy to read when it is switched off, and a quick second press never marks them */
+.st .st-btn.primary:disabled{opacity:1;background:var(--fill-2);color:var(--fg2)}.st .st-btn.glass:disabled{opacity:.6}
+.st :is(.st-btn,.st-icon-btn,.st-tabs a,.st-chips a){-webkit-user-select:none;user-select:none}
+/* under the mouse the surface of a white button grows and its words stand still. When a button grows as a whole, a Mac enlarges its finished picture:
+   the words turn soft and grey, then jump by a pixel, and at a table they stay soft. A shadow as the ring leaves a thin grey line there */
+.st .st-btn{transition:background .18s}.st .st-btn:is(:hover,:active){transform:none}
+.st .st-btn.primary{position:relative;isolation:isolate}.st .st-btn.primary:active:not(:disabled){background:color-mix(in oklab, var(--fg) 88%, var(--on-fg))}
+.st .st-btn.primary:not(:disabled)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:inherit;transition:inset .18s}
+@media (hover:hover){.st .st-btn.primary:hover:not(:active)::before{inset:-2px}}
 .inner{max-width:1160px;margin-inline:auto;width:100%;min-width:0}
 .stack{display:grid;gap:var(--space-5);min-width:0;grid-template-columns:minmax(0,1fr)}
 .stack.tight{gap:16px}.stack.loose{gap:var(--space-7)}
 .st-hero .stack{animation:none}
-.note{color:var(--fg2);font-size:14px;max-width:66ch}
+.note{color:var(--fg2);font-size:14px;max-width:66ch}.st-actions>.note{align-self:center}
 .note b{color:var(--fg)}
 .sub{font-size:22px;font-weight:700}
 .count{color:var(--fg2);font-size:14px;font-variant-numeric:tabular-nums}
@@ -24,9 +33,9 @@ a{color:inherit}
 .pbar i{display:block;height:100%;border-radius:9px;background:#fff}
 .st-pill.miss{background:var(--miss);color:color-mix(in oklab, var(--live) 45%, var(--fg))}
 @media (prefers-reduced-motion: reduce){.st *,.st *::before,.st *::after{animation-delay:0s!important;transition-property:none!important}}
-.skip{position:fixed;left:14px;top:-80px;z-index:90;padding:12px 18px;border:0;border-radius:999px;background:#fff;color:#0b0c10;font:600 15px/1 var(--font-sans)}.skip:focus{top:12px}
+.st .skip{position:fixed;left:14px;top:-80px;z-index:90;padding:12px 18px;border:0;border-radius:999px;background:#fff;color:#0b0c10;font:600 15px/1 var(--font-sans)}.st .skip:focus{top:12px}
 .bar .st-brand span{color:#8c919c}
-.cd{white-space:nowrap}.cd.r{color:#ff8f9b}.opts .cd.r{color:#ffaab3}
+.cd{white-space:nowrap}.cd.r{color:#ff8f9b}.opts .cd.r{color:#ffc4ca}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #toast{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:90;display:grid;place-items:center;pointer-events:none}
 
@@ -130,7 +139,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .st-ranked > .st-outline{margin-right:-14px}
 .drillcard{position:relative;display:grid;align-content:end;width:236px;aspect-ratio:4/3;border-radius:var(--radius-lg);overflow:hidden;background:linear-gradient(165deg, var(--accent), color-mix(in oklab, var(--accent) 34%, #000) 85%);box-shadow:var(--shadow-card);transition:transform .35s var(--ease)}
 .st a.drillcard{color:#fff}
-.drillcard:hover{transform:scale(1.03)}
+.drillcard:hover{transform:translateY(-4px)}
 .drillcard .fan{position:absolute;right:10px;top:18px;--fw:54px;rotate:6deg}
 .drillcard .dc-text{position:relative;display:grid;gap:3px;padding:22px 16px 15px;background:linear-gradient(transparent, rgba(0,0,0,.72) 60%)}
 .st-rail .drillcard .fan{--fw:46px;top:14px}
@@ -234,7 +243,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .side-feed li{display:block;padding:0}
 .side-feed a{display:grid;grid-template-columns:18px minmax(0,1fr) 16px;gap:10px;align-items:center;padding:8px 10px;text-decoration:none;border-radius:var(--radius-md)}
 .side-feed b{white-space:normal}.side-feed svg{width:16px;height:16px;color:var(--good)}
-.side-feed li.future{opacity:.72}
+:is(.side-feed,.steps-list) li.future{opacity:.72}:is(.side-feed,.steps-list) li.future .n{color:var(--fg2)}
 .lesson-nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .checkbox{margin-top:14px}
 .st-btn svg{flex:none}
@@ -242,13 +251,14 @@ a.courserow:hover{transform:translateY(-4px)}
 /* ---------- questions ---------- */
 .q{font-size:18px;font-weight:700;line-height:1.35;text-wrap:pretty}
 .q.story{font-weight:500}
-.opts{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 170px), 1fr));gap:10px}
+/* four answers stand in one row, never three and one */
+.opts{display:grid;grid-template-columns:repeat(auto-fit, minmax(max(120px, 25% - 8px), 1fr));gap:10px}
 .opts.three{grid-template-columns:repeat(3, minmax(0,1fr))}.opts.two{grid-template-columns:repeat(2, minmax(0,1fr))}.opts.list{grid-template-columns:minmax(0,1fr)}
-.opts .st-btn{min-height:50px;padding:12px 16px;line-height:1.2}
+.opts .st-btn{min-height:50px;padding:12px 16px;line-height:1.2;text-wrap:balance}.opts:not(.list) .st-btn{padding-inline:10px}
 .opts.list .st-btn{justify-content:flex-start;text-align:left;font-weight:600}
 .opts.three .st-btn{padding-inline:8px;font-size:15px}
-/* three moves stand side by side where there is room, never two and one */
-@media (min-width:761px){.opts.trio{grid-template-columns:repeat(3, minmax(0,1fr))}.opts.trio .st-btn{padding-inline:8px;font-size:15px}}
+/* three moves stand side by side, never two and one */
+.opts.trio{grid-template-columns:repeat(3, minmax(0,1fr))}.opts.trio .st-btn{padding-inline:6px;font-size:15px}
 .st .opts .st-btn:hover{transform:none;background:var(--fill-3)}
 .st .opts .st-btn:disabled{opacity:1}
 .st .opts .st-btn.right{background:color-mix(in oklab, var(--good) 62%, #000);color:#fff}
@@ -258,6 +268,8 @@ a.courserow:hover{transform:translateY(-4px)}
 .after{display:grid;gap:14px}.after:empty{display:none}
 .feedback{display:grid;gap:10px;justify-items:start;padding:16px 18px;border-radius:var(--radius-lg);background:var(--fill-1);animation:st-rise .4s var(--ease) both}
 .feedback.plain{padding:0;background:none}
+/* the cards that help stand in rows of the same length */
+.hand.outs{display:block;text-wrap:balance}.outs .pc{margin:0 4px 4px 0;vertical-align:top}
 .feedback p{color:var(--fg2);font-size:15px;line-height:1.5;max-width:64ch}.feedback p b{color:var(--fg)}
 .verdicts{gap:14px}.verdicts > div{display:grid;gap:6px;justify-items:start}
 .verdicts > div + div{border-top:1px solid var(--hair);padding-top:14px;width:100%}
@@ -291,8 +303,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .seatstrip span:has(~ .me){text-decoration:line-through}
 
 /* ---------- practice table ---------- */
-.play-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:var(--space-5);align-items:start;scroll-margin-top:84px}
-#drill{scroll-margin-top:84px}
+.play-grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:var(--space-5);align-items:start}
 @media (max-width:960px){.play-grid{grid-template-columns:minmax(0,1fr)}}
 .st-now{padding:16px 22px;grid-template-columns:minmax(0,1fr) auto}
 .st-now .st-mark{--s:58px;--accent:var(--felt)}

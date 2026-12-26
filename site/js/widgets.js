@@ -1,7 +1,7 @@
 /* Interactive tools used inside lessons and in the Library. Each one draws itself into an element. */
 (function () {
 "use strict";
-const P = window.Poker, { $, $$, esc, md, pct, num, plural, card, cards, slots, hand, felt, say } = window.UI;
+const P = window.Poker, { $, $$, esc, md, pct, num, plural, card, cards, slots, hand, felt, say, toQuestion, toReasons } = window.UI;
 let uidN = 0;
 const W = {}, TITLE = {};
 const def = (id, title, note, fn) => { TITLE[id] = [title, note]; W[id] = fn; };
@@ -45,7 +45,7 @@ def("rank-check", "Which is stronger?", "Five quick questions", el => {
       $$("[data-c]", el).forEach(x => { x.disabled = true; x.classList.add(+x.dataset.c === ans ? "right" : +x.dataset.c === c ? "wrong" : "rest"); });
       $$("[data-c]", el).forEach((x, k) => x.insertAdjacentHTML("afterbegin", window.Ranks.example([a, b][k]))); // what the two look like
       $(".after", el).innerHTML = `<p class="note"><b>${c === ans ? "Right." : "Not quite."}</b> ${why}</p><div class="st-actions"><button type="button" class="st-btn primary small">${i + 1 < Q.length ? "Next" : "See score"}</button></div>`;
-      $(".after button", el).onclick = () => { i++; show(); refocus("[data-c], .st-actions button", el); if (i >= Q.length) say($(".q", el).textContent); }; $(".after button", el).focus();
+      $(".after button", el).onclick = () => { i++; show(); refocus("[data-c], .st-actions button", el); toQuestion(el); if (i >= Q.length) say($(".q", el).textContent); }; $(".after button", el).focus({ preventScroll: true }); toReasons(el);
     });
   };
   show();

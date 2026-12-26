@@ -151,7 +151,7 @@ function draw(moved, text) {
   if (moved) { const q = $("h2, .hc-ask, .de-text b", el); if (text || q) say(`${text || ""} ${q ? q.textContent : ""}`); if (held) { const f = $('[data-act="call"], .dk:not(:disabled), #hc-see, #hc-go, [data-n][aria-pressed="true"], button', el); if (f) f.focus({ preventScroll: true }); } inView(); }
 }
 // the question in full on the screen: from its top when it is taller than the window
-function inView() { const el = $("#hc-dock", root), r = el.getBoundingClientRect(), bar = $(".phonebar"), low = innerHeight - (bar ? bar.offsetHeight : 0) - 10; if (r.top < 64 || r.bottom > low) window.scrollBy(0, r.height > low - 64 ? r.top - 64 : r.bottom > low ? r.bottom - low : r.top - 64); }
+function inView() { const r = $("#hc-dock", root).getBoundingClientRect(), stays = s => { const e = $(s); return e && getComputedStyle(e).position !== "static" ? e.offsetHeight : 0; }, top = stays(".bar"), low = innerHeight - stays(".phonebar"); if (r.top < top || r.bottom > low) window.scrollBy(0, r.bottom <= low || r.height > low - top - 10 ? r.top - top - 8 : r.bottom - low + 8); }
 // the names, chips and styles of the others: only for those who want it more exact
 function others() {
   const el = $("#hc-who", root), L = seats().filter(i => i !== my()).sort((a, b) => far(a) - far(b));

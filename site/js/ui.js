@@ -10,7 +10,9 @@ const CODES = /(^|[^\w+&#-])((?:10|[2-9TJQKA])[shdc](?: (?:10|[2-9TJQKA])[shdc])
 const coded = (s, f) => String(s).replace(CODES, (m, pre, run) => /^(?:As|\d+s)$/.test(run) && m !== s ? m : pre + run.split(" ").map(c => f(c.replace("10", "T"))).join(" "));
 // course text supports card codes and **bold**, and nothing else. Cards that are written like 7-2 or 9-8-7 stay in one line
 const RUNS = /(^|[^\w-])((?:10|[2-9TJQKA])(?:-(?:10|[2-9TJQKA]))+)(?![\w-])/g;
-const md = s => coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`).replace(RUNS, '$1<span class="nw">$2</span>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+// a sum like 12 − 4 = 8 goes to the next line only in front of its result
+const sums = s => s.replace(/ ([−×÷/+]) (?=[\d.($])/g, "\u00a0$1\u00a0").replace(/ = (?=[\d.($])/g, " =\u00a0");
+const md = s => sums(coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`)).replace(RUNS, '$1<span class="nw">$2</span>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const pct = (x, d) => (x * 100).toFixed(d == null ? 0 : d) + "%";
 const num = x => String(Math.round(x * 100) / 100);
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -87,22 +89,36 @@ const toastLater = msg => { if ($("#toast").firstChild) setTimeout(() => toastLa
 /* ---------- for screen readers ---------- */
 // spoken after a part of the page was redrawn; card signs become words
 const say = text => { const el = $("#say"); el.textContent = ""; setTimeout(() => { el.textContent = coded(text, c => P.cardName(c)).replace(/\*\*/g, "").replace(/(10|[2-9JQKA])([\u2660\u2665\u2666\u2663])\uFE0E?/g, (m, r, s) => P.cardName((r === "10" ? "T" : r) + "shdc"["\u2660\u2665\u2666\u2663".indexOf(s)])); }, 80); };
-// the answers are a group named after the cards and the question, so both are read on the way in
+// the answers are a group named after the cards and the question, so both are read on the way in. A question with a picture can stand beside it
 let partId = 0;
-const nameAnswers = el => { const o = $(".opts", el); o.setAttribute("role", "group"); o.setAttribute("aria-labelledby", $$(":scope > :is(.art,.spot-top,.felt,.hand,.q)", el).map(x => x.id = "part-" + ++partId).join(" ")); };
+const nameAnswers = el => { const o = $(".opts", el); el.classList.add("qa"); el.classList.toggle("pic", !!$(":scope > :is(.art:not(:empty),.felt,.hand)", el)); o.setAttribute("role", "group"); o.setAttribute("aria-labelledby", $$(":scope > :is(.art,.spot-top,.felt,.hand,.q)", el).map(x => x.id = "part-" + ++partId).join(" ")); };
+/* ---------- onto the screen ---------- */
+// the part of the window that no bar covers, with a little air
+const free = () => { const [t, b] = [".bar", ".phonebar"].map(x => { const e = $(x); return getComputedStyle(e).position === "static" ? 0 : e.offsetHeight; }); return [t + 8, innerHeight - b - 8]; };
+// moves the page as little as possible until a part of it is all there: the first of these lists of elements that fits. If none does, the last one begins at the top
+function onto(parts, soft) {
+  const [hi, lo] = free(); let top, end; for (const p of parts) { const r = p.map(e => e.getBoundingClientRect()); top = Math.min(...r.map(x => x.top)); end = Math.max(...r.map(x => x.bottom)); if (end - top <= lo - hi) break; }
+  const y = top < hi || end - top > lo - hi ? top - hi : Math.max(0, end - lo); if (Math.abs(y) >= 1) scrollBy({ top: y, behavior: soft && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+}
+// a new question with its answers. When they do not fit together with what is above them, the heading may leave the screen, but never the cards
+const toQuestion = root => { const o = $(".opts", root); if (!o) return; const s = o.parentNode, all = $$(":scope > :is(.spot-top,.art:not(:empty),.felt,.hand,.q,.opts)", s); onto([[root], [s], all, all.filter(e => !e.matches(".spot-top"))]); };
+// the reasons, and the button that goes on. The page glides, so that the eye keeps the answer it just gave
+const toReasons = root => { const a = $(".after", root); if (a) onto([[a]], true); };
 /* ---------- the meaning of a word, next to the word ---------- */
 let tip = null;
 function closeTip(focus) { if (!tip) return; const t = tip; tip = null; t.el.remove(); t.at.removeAttribute("aria-expanded"); document.removeEventListener("pointerdown", t.out, true); document.removeEventListener("keydown", t.key, true); if (focus) t.at.focus({ preventScroll: true }); }
 function meaning(at, g) {
   const again = tip && tip.at === at; closeTip(); if (again) return;
   const el = document.createElement("div"), r = at.getBoundingClientRect(), w = Math.min(320, innerWidth - 32); el.className = "meaning";
-  el.style.cssText = `width:${w}px;left:${Math.max(16, Math.min(innerWidth - w - 16, r.left - 12)) + scrollX}px;top:${r.bottom + scrollY + 10}px`; document.body.append(el);
+  // never under the camera of a phone that is held sideways
+  const at_ = (x, y) => { el.style.left = `clamp(16px + env(safe-area-inset-left, 0px), ${x + scrollX}px, 100vw - ${w + 16}px - env(safe-area-inset-right, 0px))`; el.style.top = y + scrollY + "px"; }; el.style.width = w + "px"; at_(r.left - 12, r.bottom + 10); document.body.append(el);
   const b = document.createElement("b"), p = document.createElement("p"); b.textContent = g.term; p.innerHTML = md(g.def); el.append(b, p); if (g.cards) { const c = document.createElement("div"); c.className = "hand"; c.innerHTML = cards(g.cards); b.after(c); }
   // where the school teaches the word, unless that is the page we are on
   const l = g.lesson && window.Page.byId[g.lesson], a = l && location.hash !== "#lesson-" + l.id && document.createElement("a"); if (a) { a.href = "#lesson-" + l.id; a.textContent = "Lesson: " + l.title; el.append(a); }
   at.setAttribute("aria-expanded", "true"); if (!g.quiet) say(`${g.term}: ${g.def}`);
-  // above the word when there is no room below it
-  const h = el.offsetHeight, over = r.top - h - 10; if (r.bottom + 10 + h > innerHeight - $(".phonebar").offsetHeight && over > 8) el.style.top = over + scrollY + "px";
+  // above the word when there is no room below it, and beside it when the window is too low for both
+  const h = el.offsetHeight, low = innerHeight - $(".phonebar").offsetHeight, over = r.top - h - 10, side = r.right + 10 + w < innerWidth - 8 ? r.right + 10 : r.left - 10 - w;
+  if (r.bottom + 10 + h > low) { if (over > 8) at_(r.left - 12, over); else if (side > 8) at_(side, Math.max(8, Math.min(r.top, low - h - 8))); }
   tip = { el, at, out: e => { if (!el.contains(e.target) && e.target !== at) closeTip(); }, key: e => {
     if (e.key === "Escape") return closeTip(true); if (!a || e.key !== "Tab") return; const on = document.activeElement; // the box stands at the end of the page, the keyboard goes there and back
     if (on === at && !e.shiftKey) { e.preventDefault(); a.focus({ preventScroll: true }); } else if (on === a) { e.preventDefault(); closeTip(true); }
@@ -148,5 +164,5 @@ function kept(el, draw, other) {
   const a = el.contains(document.activeElement) && document.activeElement, k = a && ["id", "href", "data-vote", "data-wk"].find(n => a.getAttribute(n)), v = k && a.getAttribute(k); draw(); if (!a) return;
   const b = k && $$(`[${k}]`, el).find(x => x.getAttribute(k) === v) || other && $(other, el); if (b) b.focus({ preventScroll: true });
 }
-window.UI = { calm, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+window.UI = { calm, onto, toQuestion, toReasons, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

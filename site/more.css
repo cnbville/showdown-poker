@@ -20,7 +20,7 @@
 .mc-mini .whole{fill:var(--fill-1)}.mc-mini .k1{--k:#4ade80}.mc-mini .k0{--k:#93a4bd}.mc-mini .lv0{fill:var(--fill-3)}.mc-mini .lv1{fill:#ff8ba0}.mc-mini .lv2{fill:color-mix(in oklab, var(--k) 55%, transparent)}.mc-mini .lv3{fill:var(--k)}
 .st .mychart .chart button{color:#fff}.st .mychart .chart .k1{--k:var(--yes)}.st .mychart .chart .k0{--k:var(--no)}
 .st .mychart .chart .lv0{background:var(--fill-1);color:var(--fg);box-shadow:inset 0 0 0 1px var(--fg3)}.st .mychart .chart .lv1{background:none;box-shadow:inset 0 0 0 2px #ff8ba0}.st .mychart .chart .lv2{background:color-mix(in oklab, var(--k) 48%, transparent)}.st .mychart .chart .lv3{background:var(--k)}
-.st .mychart .chart .plain{background:none;color:var(--fg3)}.st .mychart .chart .plain.k1{background:color-mix(in oklab, var(--yes) 20%, transparent)}
+.st .mychart .chart .plain{background:none;color:var(--fg2)}.st .mychart .chart .plain.k1{background:color-mix(in oklab, var(--yes) 20%, transparent)}
 .st .mychart .chart button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff}
 .mychart .legend .fo{background:var(--no)}.mc-legend i.lv0{background:var(--fill-1);box-shadow:inset 0 0 0 1px var(--fg3)}.mc-legend i.lv1{background:none;box-shadow:inset 0 0 0 2px #ff8ba0}.mc-legend i.lv2{background:color-mix(in oklab, var(--yes) 48%, transparent)}.mc-legend i.plain{background:color-mix(in oklab, var(--yes) 20%, transparent)}
 @media (max-width:900px){.mc-top{grid-template-columns:minmax(0,1fr)}}
@@ -81,7 +81,7 @@
 .ch-name{flex:1;min-width:0;min-height:48px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:1px}.ch-name b{font-weight:650}.ch-name small{color:var(--fg2);font-size:14px}.ch-g.off .ch-name b{color:var(--fg2);font-weight:500}
 @media (hover:hover){.ch-name:hover{background:rgba(255,255,255,.06)}}
 .ch-sw{flex:none;width:52px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}.ch-sw i{display:block;width:46px;height:28px;border-radius:999px;background:rgba(255,255,255,.16);position:relative;transition:background .2s}.ch-sw i:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}.ch-sw[aria-checked=true] i{background:var(--good,#30b35e)}.ch-sw[aria-checked=true] i:after{transform:translateX(18px)}.ch-sw:disabled{opacity:.35;cursor:default}
-.ch-card{outline:0;scroll-margin-top:84px}.ch-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-bottom:8px}.ch-top h2{font-size:clamp(24px,3vw,32px);margin:2px 0 4px}.ch-card .numbered p{font-size:17px}
+.ch-card{outline:0}.ch-top{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-bottom:8px}.ch-top h2{font-size:clamp(24px,3vw,32px);margin:2px 0 4px}.ch-card .numbered p{font-size:17px}
 
 /* a lesson read out loud */
 .lesson-crumbs #listen{margin-left:auto;white-space:nowrap}.lesson-crumbs .count{white-space:nowrap}.lesson-crumbs .count i{font-style:normal}.lesson-crumbs #listen svg{width:18px;height:18px}.lesson-crumbs #listen small{opacity:.7;font-weight:500}
@@ -147,12 +147,12 @@
 .ranks-panel header{display:flex;align-items:center;justify-content:space-between;padding-right:10px}.ranks-panel h2{font-size:22px}
 .rk-scroll{overflow-y:auto;overscroll-behavior:contain;padding:0 10px 12px 0;display:grid;gap:8px;align-content:start;outline-offset:-2px}.rk-scroll .note{font-size:13.5px}
 /* beside the page where there is room for both; at a table it lies over the coach's column, which gets as wide as the list */
-@media (min-width:1080px){body.ranks-open.at-table .play-grid.full{grid-template-columns:minmax(0,1fr) 384px}}
+@media (min-width:1080px){body.ranks-open.at-table .play-grid:is(.full,.duel){grid-template-columns:minmax(0,1fr) 384px}}
 @media (min-width:880px){body.ranks-open:not(.at-table) #view .st-wrap{padding-right:calc(436px + min(var(--gutter), 24px))}}
 @media (min-width:880px) and (max-width:1500px){body.ranks-open .lesson-grid{grid-template-columns:minmax(0,1fr)}body.ranks-open .lesson-side{display:none}}
 /* the words that name a hand open the list */
 .st .held{border:0;margin:-8px -10px;padding:8px 10px;border-radius:12px;background:none;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}.st .held b{text-decoration:underline dotted color-mix(in oklab, currentColor 55%, transparent);text-decoration-thickness:1.5px;text-underline-offset:.22em}.st .held:hover b{text-decoration-style:solid}
-@media (min-width:761px){.st .tb-ranks{display:none}}
+@media (min-width:761px) and (min-height:481px){.st .tb-ranks{display:none}}
 /* the button at the top: words where they fit */
 @media (max-width:1240px){.ranks-btn span{display:none}.st-btn.small.ranks-btn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;justify-content:center}}
 @media (max-width:760px){
@@ -174,11 +174,113 @@
 .to-card > .st-icon-btn{position:absolute;top:11px;right:11px}
 @media (max-height:480px) and (min-width:540px){.to-card{width:min(600px, calc(100vw - 24px));gap:6px;padding:12px 16px}.to-card h2{font-size:19px}.to-card p{margin-top:4px;font-size:15px;line-height:1.4}.to-card > .st-icon-btn{top:7px;right:9px}}
 .tour-offer{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;padding-inline:4px;font-size:15px;color:var(--fg2)}
-.table-head [data-tour]{flex:none;white-space:nowrap}
-@media (max-width:760px){.table-head [data-tour]{margin-left:auto;padding-inline:12px;font-size:13.5px}.table-head:has([data-tour]) .back{padding-inline:10px 12px}}
 @media (max-width:760px){.page-room:not(.table-room) .table-head h1{align-self:center}}
-@media (max-width:380px){.table-head:has([data-tour]) .back{gap:0;padding-inline:11px;font-size:0}}
 /* on a desk there is room beside your own seat. On a phone the line takes its room from the table, so that the buttons under it stay on the screen */
-@media (min-width:761px){#tb-dock{position:relative}.tour-offer{position:absolute;left:0;bottom:calc(100% + 6px);display:grid;justify-items:start;line-height:1.3}}
+@media (min-width:761px) and (min-height:481px){#tb-dock{position:relative}.tour-offer{position:absolute;left:0;bottom:calc(100% + 6px);display:grid;justify-items:start;line-height:1.3}}
 @media (max-width:760px){.play-grid.full:has(.tour-offer) .tbl{height:clamp(300px, calc(100dvh - 276px), 500px)}}
 @media (max-width:760px) and (max-height:600px){.play-grid.full:has(.tour-offer) .tbl{height:clamp(296px, calc(100dvh - 266px), 380px)}}
+
+/* ---------- the practice table: cards, moves and the end of a hand on one screen ---------- */
+.pt-dock{display:grid;gap:10px;align-content:start;grid-template-columns:minmax(0,1fr)}.pt-dock .tour-offer{position:static;display:flex}
+@media (min-width:761px) and (min-height:481px) and (max-height:720px){
+  .duel .stack{gap:9px}.duel .st-now{padding:5px 14px}.duel .st-mark{--s:36px}.duel .st-now h2{font-size:20px}.duel .st-timer b{font-size:32px}.duel:has(.hand-end) .st-now{display:none}
+  .duel .felt{padding-block:12px;gap:5px}.duel .felt .pc{--w:42px}.duel .felt .pc.lg{--w:50px}.duel .action-bar [data-act]{min-height:50px}
+  .duel .hand-end{padding:11px 16px}.duel .hand-end .st-reveal{grid-template-columns:auto minmax(0,1fr) auto;gap:14px}.duel .he-score{grid-template-columns:auto;justify-items:center;gap:4px}.duel .he-score .net{grid-area:auto;font-size:40px}.duel .he-score .st-kicker{font-size:11px;letter-spacing:.06em}.duel .he-score .st-reveal-sub{font-size:12.5px}
+  .duel .hand-end .st-verdict{padding:9px 12px;gap:10px;font-size:13.5px;line-height:1.38}.duel .hand-end .st-verdict b{font-size:34px}.duel .hand-end .st-btn{padding-inline:15px;font-size:15px}
+}
+
+/* ---------- a question and all its answers on one small screen ---------- */
+/* while there is something to press, a short message stands at the top and never on the buttons */
+body.at-table #toast,body:has(:is(#drill,#check) .opts) #toast{top:calc(76px + var(--strip, 0px));bottom:auto}
+@media (max-width:760px){body.at-table #toast{top:calc(8px + env(safe-area-inset-top,0px))}}
+/* on a phone the short answers stand in pairs, the button that goes on stays at hand while long reasons are read, and in a low window the table of a question is lower */
+@media (max-width:760px),(max-height:480px) and (min-width:600px){
+  .after > .st-actions:last-child{position:sticky;z-index:3;bottom:calc(77px + env(safe-area-inset-bottom,0px))}.after > .st-actions:last-child > .st-btn{flex:1 1 auto;box-shadow:0 6px 20px rgba(0,0,0,.34)}
+}
+@media (max-width:760px){
+  .opts:not(.list,.two,.three,.trio,.duo){grid-template-columns:repeat(2, minmax(0,1fr))}.opts:not(.list,.two,.three,.trio,.duo) > :last-child:nth-child(odd){grid-column:1/-1}
+}
+@media (max-width:760px) and (max-height:760px){
+  :is(.drill,.round,.checkbox) .felt{gap:8px;padding-block:18px}:is(.drill,.round,.checkbox) .felt .pc{--w:46px}:is(.drill,.round,.checkbox) .felt .pc.lg{--w:54px}
+}
+
+/* ---------- a phone held sideways, or a window with very large letters ---------- */
+/* the table has the whole height, and what to press stands beside it. Everything else on the page comes below */
+@media (max-height:480px) and (min-width:600px){
+  /* the upper bar rolls away with the page, the lower one is only a line high */
+  html{scroll-padding-top:12px}.bar{position:static;padding-block:calc(6px + env(safe-area-inset-top,0px)) 6px}.page-room{padding-block:12px 48px}.phonebar{padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.after > .st-actions:last-child{bottom:calc(50px + env(safe-area-inset-bottom,0px))}.phonebar a{grid-auto-flow:column;justify-content:center;align-items:center;gap:7px;min-height:42px;padding:0;font-size:12px}.phonebar svg{width:19px;height:19px}.phonebar .has-news::after{top:8px;right:auto;left:calc(50% - 20px)}
+  #toast{bottom:calc(52px + env(safe-area-inset-bottom,0px))}body:has(:is(#drill,#check) .opts) #toast{top:8px}body.at-table #toast{left:auto;right:calc(12px + env(safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px));width:auto;max-width:clamp(204px, 31vw, 290px);transform:none}
+  /* beside a camera in the screen there is less room for the menu */
+  .bar .inner{gap:12px}.bar .st-tabs a{padding-inline:12px}
+  body.at-table :is(.phonebar,.bar){display:none}body.at-table main{padding-bottom:0}html:has(body.at-table){scroll-padding:0}
+  .table-room{--high:clamp(284px, calc(100dvh - 16px), 430px);--side:clamp(204px, 31vw, 290px);--top:42px}body.at-table .table-room{padding-block:8px calc(16px + env(safe-area-inset-bottom,0px))}
+  .table-room .st-wrap{--gutter:12px}
+  .table-room :has(> .play-grid.full > .stack:first-child .tbl){display:grid;grid-template:var(--top) 44px calc(var(--high) - var(--top) - 60px) auto / minmax(0,1fr) var(--side);gap:8px 12px}
+  .play-grid.full:has(> .stack:first-child .tbl),.play-grid.full > .stack:first-child:has(.tbl){display:contents}
+  .play-grid.full > .stack:first-child:has(.tbl) > :first-child{grid-area:1/1/4/2}
+  .play-grid.full > .stack:first-child:has(.tbl) > :nth-child(2){grid-area:2/2}
+  .play-grid.full > .stack:first-child:has(.tbl) > :nth-child(2):last-child{grid-area:2/2/4/3}
+  .play-grid.full > .stack:first-child:has(.tbl) > :nth-child(3){grid-area:3/2}
+  .play-grid.full > .stack:first-child:has(.tbl) > *{min-width:0;min-height:0}
+  .play-grid.full:has(> .stack:first-child .tbl) > aside{grid-area:4/1/5/3;display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
+  .table-room .tbl,.watch-room .tbl,:is(#table,#live) .tbl,.play-grid.full:has(.tour-offer) .tbl{height:var(--high);margin:0}
+  /* the practice table in the same way: the felt, beside it the head, whose move it is and what to press */
+  .table-room .inner:has(.duel){display:grid;grid-template:var(--top) 44px calc(var(--high) - var(--top) - 60px) auto / minmax(0,1fr) var(--side);gap:8px 12px}
+  #drill:has(.duel),.duel,.duel > .stack:first-child{display:contents}
+  .duel .felt{grid-area:1/1/4/2;height:var(--high);padding-block:12px;gap:4px;align-content:space-evenly;border-radius:clamp(44px, 9vw, 90px)}.duel .felt .pc{--w:calc((var(--high) - 142px) / 4.5)}.duel .felt .pc.lg{--w:calc((var(--high) - 142px) / 3.8)}
+  .duel .st-now{grid-area:2/2;padding:4px 10px;border-radius:14px}.duel .st-mark{--s:32px}.duel .st-now h2{font-size:16px}.duel .st-now p{margin:0;font-size:12px;white-space:nowrap}.duel .st-timer{display:none}
+  .pt-dock{grid-area:3/2;align-content:end;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:-5px;padding:5px}.duel:has(.hand-end) .st-now{display:none}.pt-dock:has(.hand-end){grid-area:2/2/4/3}
+  .duel > aside{grid-area:4/1/5/3;display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
+  .duel .hand-end{padding:9px 11px}.duel .hand-end .st-reveal{gap:8px}.duel .hand-end .st-outline.net{font-size:38px}.duel .hand-end .st-verdict{padding:8px 10px;gap:9px;font-size:13px;line-height:1.35}.duel .hand-end .st-verdict b{font-size:30px}.duel .hand-end .st-btn{min-height:44px;padding-inline:8px;font-size:15px}
+  .table-room:has(#hc-dock){--side:44vw}
+  /* a low table: the seats at the sides move together, the open cards and the chips of the top seat stand beside it, and yours beside your plate */
+  .s1,.s2{left:max(54px, 13%)}.s4,.s5{left:min(100% - 54px, 87%)}.s1,.s5{top:70%}.s2,.s4{top:30%}.shown:is(.s2,.s4){top:calc(30% + 11px)}
+  .mid{top:calc(30% - 13px);transform:translate(-50%,0);gap:5px}.mid .made{top:calc(100% + 4px);font-size:12.5px;max-width:max(160px, calc(100cqw - 220px))}
+  .mid .pc,.watch-room .mid .pc{--w:clamp(30px, min(13.4cqh, 8.4cqw), 46px)}.sp .open .pc,.watch-room .sp:not(.me) .open .pc{--w:clamp(28px, 10cqh, 34px)}.sp.me .open .pc.lg{--w:clamp(44px, 15.8cqh, 62px)}
+  .sp.shown.s3 .open{position:absolute;right:calc(100% + 5px);top:4px;margin:0}
+  .b1{left:max(54px, 13%);top:calc(70% - 47.5px)}.b2{left:max(54px, 13%);top:calc(30% + 46px)}.b4{left:min(100% - 54px, 87%);top:calc(30% + 46px)}.b5{left:min(100% - 54px, 87%);top:calc(70% - 47.5px)}
+  .b3,.tbl:has(.s3.shown) .b3{left:calc(50% + 88px);top:22px}.b0{left:calc(50% + 110px);top:calc(100% - 17px);transform:translate(0,-50%)}
+  .sp.me .dl{right:auto;left:-26px}.s2 .dl,.s4 .dl{top:calc(50% - 10px);bottom:auto}
+  /* the buttons of the page in one row, and under them what is going on */
+  .table-room:has(.play-grid.full .tbl, .duel) .table-head .count:not(:empty){order:9;flex:1 0 100%;min-width:0;margin:0;font-size:12.5px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .table-room:has(.play-grid.full .tbl, .duel):has(.table-head .count:not(:empty)){--top:60px}
+  .table-room:has(.play-grid.full .tbl, .duel) .table-head{grid-area:1/2;display:flex;flex-wrap:wrap;align-content:start;gap:3px 6px;min-height:0;margin:0}
+  .table-room:has(.play-grid.full .tbl, .duel) .table-head h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .table-room:has(.play-grid.full .tbl, .duel) .table-head .hide-s{display:none}.table-room:has(.play-grid.full .tbl, .duel) .table-head .back{margin-right:auto;padding-inline:12px}
+  .table-room:has(.play-grid.full .tbl, .duel) .table-head :is(.w-slot,.tb-ranks,.tb-ask,#tb-end,.hc-new){margin-left:0}.table-room:has(.play-grid.full .tbl, .duel) .table-head :is(#tb-end,.hc-new){padding-inline:12px}
+  .table-room:has(.play-grid.full .tbl, .duel) .table-head :is(.tb-ranks,.tb-ask,.w-slot){width:38px;height:38px;align-self:center}
+  /* what to press stands at the bottom. A long text above it rolls */
+  #tb-dock,#hc-dock,#post-dock{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:-5px;padding:5px}
+  :is(#tb-dock,#hc-dock,#post-dock) > *{flex:none}:is(#tb-dock,#hc-dock,#post-dock) > :first-child{margin-top:auto}
+  #tb-dock > .verdict{flex:0 1 auto;min-height:44px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .hinted + .sizer{display:none}.table-room .waiting{padding:4px 2px}
+  .sizer{grid-template-columns:minmax(0,1fr);gap:4px}.sizer .st-chips{flex-wrap:nowrap;justify-content:space-between;gap:4px}.sizer .st-chips button{flex:1 1 auto;min-width:0;min-height:38px;padding:6px 2px;font-size:13px;white-space:nowrap}
+  .table-room .action-bar{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:8px}.table-room .action-bar > :last-child:nth-child(odd){grid-column:1/-1}
+  .table-room .action-bar :is([data-act],.ask){min-height:46px;padding-inline:4px;font-size:15px;line-height:1.1;white-space:normal}
+  .verdict{display:block;padding:9px 12px}.verdict :is(p,.big p){font-size:14px;line-height:1.4}.verdict .st-pill{float:left;height:19px;margin:0 8px 0 0;padding:0 8px;line-height:19px}
+  .dock-end{display:block;padding:10px}.dock-end .net{float:right;margin:0 0 4px 10px;font-size:34px}.dock-end :is(.de-text,.de-text b,.de-text small){display:block}.de-text small{margin-top:3px}.dock-end .st-actions{clear:both;gap:8px;padding-top:9px}.dock-end .st-actions .st-btn{flex:1;min-height:44px;padding-inline:4px;font-size:14.5px;white-space:nowrap}.de-text b{font-size:14.5px}.de-text small{font-size:12.5px}
+  .ranks-panel{inset:8px max(8px, env(safe-area-inset-right,0px)) 8px auto;z-index:70;width:min(404px, 58vw);max-height:none;padding-top:10px;border-radius:var(--radius-2xl)}
+  .w-opts{gap:6px}.st .w-opts .st-btn{min-height:40px;padding-block:7px}.w-end{gap:11px}.w-end h2{font-size:18px}.w-end ol{grid-template-columns:minmax(0,1fr);gap:9px}.w-end li .st-outline{width:24px;font-size:34px;text-align:center}.w-end li b{font-size:15px;line-height:1.3}
+  .vote{grid-template-columns:auto minmax(0,1fr) 18px auto;gap:2px 8px;padding:8px 10px}.vote b{font-size:15px}.vote-bar .st-btn{min-height:46px}
+  .ask-hello{padding:10px 20px}.ask-hello .st-outline{display:none}
+  /* a question: its cards at the left, the words and the answers beside them */
+  .qa{padding:14px 16px;gap:10px}.qa > .opts.list{grid-template-columns:repeat(2, minmax(0,1fr))}
+  .qa.pic{grid-template:repeat(5, auto) minmax(0,1fr) auto / minmax(0,1.08fr) minmax(0,1fr);gap:0 18px}.qa.pic > *{grid-column:1/-1;margin-bottom:10px}
+  .qa.pic > :is(.art,.felt,.hand){grid-area:5/1/7/2;align-self:start;margin:0}.qa.pic > .q{grid-area:5/2}.qa.pic > .opts{grid-area:6/2;align-self:start;margin:0}.qa.pic > .opts.list{grid-template-columns:minmax(0,1fr)}.qa.pic > .after{grid-area:7/1/8/3;margin:12px 0 0}.qa > .after:empty{margin:0}
+  .qa.pic:has(> .hand){grid-template-columns:auto minmax(0,1fr)}.qa.pic > .hand ~ .opts.list{grid-template-columns:repeat(2, minmax(0,1fr))}.qa .players:not(.five){grid-template-columns:repeat(2, minmax(0,1fr))}
+  .qa .q{font-size:16.5px}.qa .opts{gap:8px}.qa .opts .st-btn{min-height:44px;padding-block:8px;font-size:15px}.qa .spot-top h3{font-size:19px}.qa .seatline{margin-top:1px;font-size:13px}
+  .qa .felt{gap:6px;padding:16px 12px;border-radius:64px}.qa.pic :is(.art,.felt,.hand) .pc,.qa.pic > .hand .pc{--w:clamp(38px, 5.4vw, 46px)}.qa.pic .felt .pc.lg{--w:clamp(44px, 6.2vw, 54px)}
+  /* the top of the home page and of a course: the title and its button beside the cards */
+  .st-hero{min-height:0}.st-hero-copy{padding-block:14px 24px}.st-hero-copy .inner.stack{gap:10px;padding-right:calc(24vw + 8px)}.st-hero h1{max-width:none;font-size:clamp(36px, 5.8vw, 54px)}
+  .hero-fan{right:max(5vw, calc(50vw - 480px));top:50%;translate:0 -52%;--fw:calc(20vw / var(--wide))}.st-hero > .st-outline{left:auto;right:25vw;top:-8px;font-size:200px}
+  .rp-bar,.w-bar{gap:5px}.rp-bar .st-icon-btn,.w-bar .st-icon-btn{width:40px;height:40px}
+  .rp-bar{display:flex}.rp-bar input,.w-bar input{flex:1;min-width:0}
+  .rp-say,.w-band{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .w-band{grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}.w-cap{font-size:15.5px;line-height:1.4}.w-text{gap:10px}
+  /* a hand of your own: all the cards beside the table, and three moves in one row */
+  #hc-dock .hc-deck{gap:8px;padding:10px 12px}.hc-deck .hc-top h2{font-size:15px}.hc-deck .hc-slots .pc{--w:24px}.hc-deck .dk{min-height:0;height:clamp(34px, 12.5dvh, 46px);padding:0}
+  .table-room #hc-dock .action-bar{display:flex;flex-wrap:wrap}.table-room #hc-dock .action-bar [data-act]{flex:1 1 28%}.st #hc-dock .action-bar .small{min-height:46px;flex:1 1 130px;padding-inline:6px}.hc-n{flex:1 1 130px}.st .hc-n input{flex:1;width:50px}
+}
+@media (max-height:480px) and (min-width:600px) and (max-width:760px){html{scroll-padding-bottom:calc(52px + env(safe-area-inset-bottom,0px))}.page-room{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}}
+/* a small phone held sideways: the place in the story goes, the arrows beside it stay */
+@media (max-height:480px) and (min-width:600px) and (max-width:800px){.sizer .st-chips button{font-size:12px}:is(.rp-bar,.w-bar) input{display:none}:is(.rp-bar,.w-bar){justify-content:space-between}.st .w-bar .st-btn.small{min-width:46px;padding-inline:6px}}

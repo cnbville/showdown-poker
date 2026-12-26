@@ -56,7 +56,7 @@ const nth = n => n + (["th", "st", "nd", "rd"][n] || "th");
 function result(T, me) {
   const r = T.result, bb = T.bb, main = r.pots.filter(p => !p.back), who = i => i === me ? "You" : T.seats[i].name, list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; if (!main.length) return "";
   if (!r.show) { const w = main[0].win[0]; return `${who(w)} ${w === me ? "win" : "wins"} ${chips(main[0].size, bb)}. Everybody else folded.`; }
-  return main.map((p, k) => { const n = p.win.length, name = r.res[p.win[0]] ? ` with ${r.res[p.win[0]].name.toLowerCase().replace(/^(pair|straight|flush|full|royal)/, "a $1")}` : "", pot = main.length > 1 ? k ? "the side pot of " : "the main pot of " : ""; return n > 1 ? `${list(p.win.map(who))} split ${pot}${chips(p.size, bb)}${name}.` : `${who(p.win[0])} ${p.win[0] === me ? "win" : "wins"} ${pot}${chips(p.size, bb)}${name}.`; }).join(" ");
+  return main.map((p, k) => { const n = p.win.length, name = r.res[p.win[0]] ? ` with ${r.res[p.win[0]].name.toLowerCase().replace(/^(pair|straight|flush|full|royal)/, "a $1")}` : "", pot = main.length > 1 ? k ? "the side pot of " : "the main pot of " : ""; return n > 1 ? `${list(p.win.slice().sort((a, b) => (b === me) - (a === me)).map(who))} split ${pot}${chips(p.size, bb)}${name}.` : `${who(p.win[0])} ${p.win[0] === me ? "win" : "wins"} ${pot}${chips(p.size, bb)}${name}.`; }).join(" ");
 }
 // the five cards that won the main pot
 const winners = T => { const p = T.result && T.result.show && T.result.pots.find(x => !x.back); return p && T.result.res[p.win[0]] ? T.result.res[p.win[0]].cards : null; };
