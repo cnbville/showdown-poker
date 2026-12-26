@@ -249,6 +249,11 @@ body.at-table #toast,body:has(:is(#drill,#check) .opts) #toast{top:calc(76px + v
   .b1{left:max(54px, 13%);top:calc(70% - 47.5px)}.b2{left:max(54px, 13%);top:calc(30% + 46px)}.b4{left:min(100% - 54px, 87%);top:calc(30% + 46px)}.b5{left:min(100% - 54px, 87%);top:calc(70% - 47.5px)}
   .b3,.tbl:has(.s3.shown) .b3{left:calc(50% + 88px);top:22px}.b0{left:calc(50% + 110px);top:calc(100% - 17px);transform:translate(0,-50%)}
   .sp.me .dl{right:auto;left:-26px}.s2 .dl,.s4 .dl{top:calc(50% - 10px);bottom:auto}
+  /* "Check a hand" on the smallest phones: the table is no wider than on a phone held upright, and much lower. The seats stand at its edges, the shared cards between them. What a seat did is in the list and in its chips */
+  @container oval (max-width:372px){
+    .sp:not(.me) .plate{width:84px;min-width:0;padding-inline:5px}.sp:not(.me) .plate small{display:none}.s1,.s2,.b1,.b2{left:45px}.s4,.s5,.b4,.b5{left:calc(100% - 45px)}.s4 .dl,.s5 .dl{left:-16px}
+    .mid .pc{--w:min(34px, (100cqw - 194px) / 5)}.mid .made{max-width:calc(100cqw - 178px)}
+  }
   /* the buttons of the page in one row, and under them what is going on */
   .table-room:has(.play-grid.full .tbl, .duel) .table-head .count:not(:empty){order:9;flex:1 0 100%;min-width:0;margin:0;font-size:12.5px;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .table-room:has(.play-grid.full .tbl, .duel):has(.table-head .count:not(:empty)){--top:60px}
