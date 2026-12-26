@@ -27,18 +27,18 @@ jobs:
       - run: npm test
 
   read:
-    name: Can every text be read (${{ matrix.look }}, ${{ matrix.part }})
+    # one job for each look, about five minutes. More parts are faster only while GitHub has no line: every job waits for itself
+    name: Can every text be read (${{ matrix.look }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
         look: [dark, light]
-        part: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v6
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run build
-      - run: node tools/t/contrast.js site ${{ matrix.look }} --part=${{ matrix.part }}
+      - run: node tools/t/contrast.js site ${{ matrix.look }}
 
   mac:
     name: Build and try the Mac app
