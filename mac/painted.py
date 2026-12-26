@@ -72,7 +72,7 @@ window.addEventListener("load", () => setTimeout(async () => {
       e.scrollIntoView({ block: "center", behavior: "instant" }); if (words) { e.value = words; e.dispatchEvent(new Event("input", { bubbles: true })); } else e.click(); await wait(1100);
     }
     if (there) await stand("open-" + name, 0);
-    document.querySelectorAll('[aria-label^="Close"]').forEach(b => b.getClientRects().length && b.click()); document.querySelectorAll("dialog[open]").forEach(d => d.close());
+    document.querySelectorAll('[aria-label^="Close"], .sight.on').forEach(b => b.getClientRects().length && b.click()); document.querySelectorAll("dialog[open]").forEach(d => d.close());
   }
   tell("done");
 }, 700));

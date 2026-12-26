@@ -28,6 +28,8 @@ const measure = async ([shot, list]) => { const im = new Image(); im.src = "data
     return list.map((t, i) => ({ ...t, low: R[i], at: `${at}, ${down + t.y}px down` })).filter(t => t.low < (t.need === "faded" ? FADED : t.need ? LARGE : LOW)); };
   // a page from top to bottom
   const walk = async (T, h, ms) => { await T[0].evaluate(h => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); location.hash = h; }, h); await T[0].waitForTimeout(ms); return roll(T, h, ms); };
+  // at the tables the cards of the others can be opened, which brings more texts
+  const open = (p, on) => p.evaluate(on => { const e = document.querySelector(".tb-felt > .sight:not([hidden])"); if (e && e.classList.contains("on") !== on) e.click(); return !!e; }, on);
   const roll = async (T, h, ms) => { const [p] = T, weak = []; for (let k = 0; k < 6; k++) { const y = await p.evaluate(k => { const step = innerHeight * .8, end = document.documentElement.scrollHeight - innerHeight; if (k && (k - 1) * step >= end) return -1; scrollTo({ top: k * step, behavior: "instant" }); return Math.round(scrollY); }, k); if (y < 0) break; await p.waitForTimeout(ms / 3); weak.push(...await see(T, h, y)); } return weak; };
   const first = await tab(), kinds = new Map(), tell = (weak, more = "") => { weak.forEach(t => { const o = kinds.get(t.of); if (!o) kinds.set(t.of, { ...t, more, n: 1 }); else { o.n++; if (t.low < o.low) Object.assign(o, t, { more }); } }); }; let end;
   if (secs) { // anything that can be pressed, at random
@@ -41,7 +43,7 @@ const measure = async ([shot, list]) => { const im = new Image(); im.src = "data
     // beside them what exists only online, with other people in it
     let more = 0; const friends = async () => { if (n < of || !only.test("online")) return; const empty = await c.newPage(); await require("../online.js")(b, S.url, { rest: 250, context: { viewport: { width: 1200, height: 700 }, colorScheme: look, deviceScaleFactor: 2 }, ready: p => quiet(p).then(() => p.evaluate(look => document.documentElement.setAttribute("data-theme", look), look)) },
       async (name, p) => { more++; let weak = await roll([p, empty], name, 500); if (weak.length) weak = await roll([p, empty], name, 1500); tell(weak); }); };
-    await Promise.all([friends(), ...tabs.map(async T => { for (let h; (h = todo.shift());) if ((await walk(T, h, 700)).length) again.push(h); })]); for (const h of again) { const weak = await walk(first, h, 2000); tell(weak); if (!weak.length) console.log(`${h}: a text was too weak at first, but not at the second look`); }
+    await Promise.all([friends(), ...tabs.map(async T => { for (let h; (h = todo.shift());) { if ((await walk(T, h, 700)).length) again.push(h); if (await open(T[0], true)) { const at = h + ", their cards open"; await T[0].waitForTimeout(400); let weak = await roll(T, at, 700); if (weak.length) weak = await roll(T, at, 1500); tell(weak); await open(T[0], false); } } })]); for (const h of again) { const weak = await walk(first, h, 2000); tell(weak); if (!weak.length) console.log(`${h}: a text was too weak at first, but not at the second look`); }
     end = `${pages.length} pages${more ? ` and ${more} more with friends in them` : ""}`;
   }
   console.log(`${look}: ${count} texts, ${end}`); for (const t of [...kinds.values()].sort((x, y) => x.low - y.low)) console.log(`TOO WEAK  ${t.low.toFixed(2)}  ${t.n} times  ${t.of}  "${t.say}"  ${t.at}${t.more}`);

@@ -46,12 +46,25 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
+| `sight.js` | The switch that opens the opponents' cards: everybody's chance to win, and every bluff marked and counted |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
 | `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
 | `check.js`, `climb.js`, `mycharts.js`, `sprint.js`, `choice.js`, `widgets-*.js` | Check a hand, The climb, the opening charts that fill in, the 60-second sprint, rule cards for eleven games, the tools of single lessons |
 | `update.js`, `desk.js` | What the page shows about updates in the Mac app; installing the online school from the Claude app |
 | `app.js` | Pages, navigation, Home, Courses, Library, You |
+
+### How the games end
+
+| Table | Rule |
+| --- | --- |
+| Home game, Mixed table, Tough table, The climb | 200 chips each. Whoever has none left leaves, the student too, and each time the blinds double. The last one with chips wins. An evening in The climb also has a last hand |
+| Tournament | 5,000 chips each, the blinds go up every eight hands, two get paid |
+| Practice table | A match of 20 hands with 100 chips each |
+| Weekly challenge | Ten hands. Everybody starts each of them with 200 chips, because friends compare their decisions |
+| Table with friends | A computer player without chips leaves for good. A friend can take 200 new chips, and what they lost still counts |
+
+"Show their cards" opens the cards of the computer players. What somebody decides then does not count for the score, and neither does a win. In The climb and the weekly challenge they open only when there is nothing left to decide. The setting "After I fold" does that at every table.
 
 ## Change a lesson
 
@@ -78,7 +91,9 @@ node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises
 node tools/t/newcomer.js site         # the first day: words, seats, the walk around the table, today's five, the hand of a friend
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
-node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, a dealer who drops out
+node tools/t/whole.js site 2          # whole games: whoever has no chips left leaves, the chips add up, somebody wins (also one part of it: home mixed tough old climb week duel)
+node tools/t/sight.js site            # the switch for the opponents' cards: are the chances and the bluffs right, does nothing count, do closed cards stay closed (also with: phone hands=100)
+node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost
 node tools/t/ask.js site              # the coach, with a stand-in for Claude
 node tools/t/tell.js site             # a hand told to Claude in words
@@ -86,7 +101,7 @@ node tools/t/watch.js site            # the told hands, with and without a voice
 node tools/t/listen.js site           # lessons read out loud (also with: phone)
 node tools/t/plan.js site             # weekly plan, game nights, clock
 node tools/t/desk.js site             # installing the online school as an app
-node tools/t/oval.js site             # nothing covers anything at the table, on 22 screen sizes, also at a table with friends, a shared hand and "Check a hand" (others: --sizes=390x664,1024x768)
+node tools/t/oval.js site             # nothing covers anything at the table, on 33 screen sizes, with their cards closed, open and at an all-in, also at a table with friends, a shared hand and "Check a hand" (others: --sizes=390x664,1024x768)
 node tools/t/table.js site            # the practice table on seven screen sizes
 node tools/t/sync.js site             # progress on several devices and the class table
 node tools/t/new31.js site            # charts, sprint, luck, deck, search, news, progress code

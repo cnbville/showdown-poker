@@ -2,7 +2,7 @@
    A decision that somebody makes with open cards does not count for the score, so the tables ask here whether they are open. */
 (function () {
 "use strict";
-const { esc, icon, pct } = window.UI, Tb = window.Table, B = window.Bots, KEY = "showdown-open", read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const { $, esc, icon, pct } = window.UI, Tb = window.Table, B = window.Bots, KEY = "showdown-open", read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 // no: closed. after: they open as soon as you have folded or the hand is over. yes: always open
 const MODES = [["no", "Hidden"], ["after", "After I fold"], ["yes", "Open"]];
 let mode = MODES.some(m => m[0] === read(KEY)) ? read(KEY) : "no", before = "no", again = read(KEY + "-review");
@@ -15,6 +15,11 @@ const words = on => `${icon(on ? "shut" : "eye")}<span>${on ? "Hide" : "Show"} <
 const button = (id, on) => `<button type="button" class="sight${on ? " on" : ""}" id="${id}">${words(on)}</button>`;
 // the button stays the same one while the table under it is drawn again, so that no tap gets lost
 function paint(b, on) { if (b.classList.contains("on") !== on) { b.classList.toggle("on", on); b.innerHTML = words(on); } }
+// the key O presses it, at every table that has one
+document.addEventListener("keydown", e => {
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey || String(e.key).toLowerCase() !== "o" || /textarea|select/i.test(e.target.tagName) || e.target.tagName === "INPUT" && e.target.type !== "range" || $("dialog[open]")) return;
+  const b = $(".tb-felt > .sight"); if (b && !b.hidden) { e.preventDefault(); b.click(); }
+});
 
 /* ---------- the chance to win ---------- */
 // the table is drawn again after every move, and the cards change seldom
