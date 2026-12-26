@@ -102,6 +102,6 @@ node tools/t/boxes.js http://localhost:8098 phone    # text that does not fit it
 xvfb-run -a python3 tools/safari.py 393x660    # the same in the engine of Safari and of the Mac app, on Linux. With a page and a file name behind it: a picture of that page
 ```
 
-Two more run on GitHub's Macs and look at the screen itself, because a browser can leave out what the page says is there. **Painted** walks through every page in the Mac app after each release. **iPhone** does the same in Safari on an imitated iPhone; start it under Actions after bigger changes. Both leave small pictures of all pages in their logs, and `tools/pictures.py` takes them out.
+Two more run on GitHub's Macs and look at the screen itself, because a browser can leave out what the page says is there. **Painted** walks through every page in the Mac app after each release, once with the newest engine of Safari and once with one from October 2024, because many Macs still have such an old one. **iPhone** does the same in Safari on an imitated iPhone; start it under Actions after bigger changes. Both leave small pictures of all pages in their logs, and `tools/pictures.py` takes them out.
 
 `tools/all.sh 3 <folder> "name|command" ...` runs several side by side. `watch.js` and `oval.js` depend on time, so give them a quiet computer. `clicks.js`, `boxes.js`, `buttons.js` and `saves.js` need a server beside them: `node tools/serve.js site 8098`.

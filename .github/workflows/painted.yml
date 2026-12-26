@@ -1,6 +1,7 @@
 name: Painted
 
 # After every release: a walk through every page of the school in the app on a real Mac. Each text has to be on the screen.
+# A Mac draws with the web engine of its own system, so the walk is done twice: with the newest one, and with one from October 2024, like in macOS 15.2.
 on:
   workflow_run:
     workflows: [Release]
@@ -14,19 +15,27 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: painted-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   mac:
-    name: Part ${{ matrix.part }}
+    name: ${{ matrix.engine }} engine, part ${{ matrix.part }}
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: macos-latest
+    runs-on: ${{ matrix.engine == 'newest' && 'macos-latest' || 'macos-15' }}
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
+        engine: [older, newest]
         part: [1/3, 2/3, 3/3]
     steps:
       - uses: actions/checkout@v6
       - run: python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy
+      - if: matrix.engine == 'older'
+        run: npx -y playwright@1.48.2 install webkit && echo "ENGINE=$(echo ~/Library/Caches/ms-playwright/webkit-2*)" >> "$GITHUB_ENV"
       - run: python3 mac/painted.py ${{ matrix.part }}
       - name: Pictures, for tools/pictures.py
         if: always()

@@ -2,7 +2,7 @@
 """Walks through every page of the school in the finished app on this Mac and looks at the screen itself: each text that the page says is there has to be
 painted. The web engine of a Mac can leave out parts of a page without an error, and a test that only asks the page does not see that.
 
-python3 mac/build.py && python3 mac/painted.py [part/parts]     needs Pillow and NumPy
+python3 mac/build.py && python3 mac/painted.py [part/parts] [only these pages, a regular expression]     needs Pillow and NumPy
 
 One part of three takes about seven minutes. out/pictures/ gets sheets with small pictures of everything it saw, and a large one of every place where
 something is missing. The pages come from tools/pages.js, the student from tools/state-real.json."""
@@ -12,7 +12,7 @@ import build, test
 import numpy as np
 from PIL import Image
 
-PART, PARTS = [int(x) for x in (sys.argv[1] if len(sys.argv) > 1 else '1/1').split('/')]
+PART, PARTS = [int(x) for x in (sys.argv[1] if len(sys.argv) > 1 else '1/1').split('/')]; ONLY = sys.argv[2] if len(sys.argv) > 2 else '.'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # The page walks through the school by itself. At every stop it says where its texts are and stands still for a picture. When it moves on it says "go", with the
@@ -41,8 +41,8 @@ window.addEventListener("load", () => setTimeout(async () => {
     return out;
   };
   // where the page is on the screen: one picture of a page in one color
-  const mark = document.body.appendChild(document.createElement("div")); mark.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f0f"; await wait(1200); tell("mark " + innerHeight); await wait(2500); mark.remove();
-  for (const page of (PAGES)().filter((_, i) => i % PARTS === PART - 1)) {
+  const mark = document.body.appendChild(document.createElement("div")); mark.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f0f"; await wait(1200); tell("mark " + innerHeight); tell("engine " + ["text-wrap:pretty", "field-sizing:content", "text-box-trim:trim-both", "view-transition-name:x"].map(x => x.split(":")[0] + (CSS.supports(x) ? " yes" : " no")).join(", ")); await wait(2500); mark.remove();
+  for (const page of (PAGES)().filter(x => new RegExp(ONLY).test(x)).filter((_, i) => i % PARTS === PART - 1)) {
     location.hash = page; await wait(1000);
     for (let k = 0; k < 6; k++) {
       const y = Math.round(k * innerHeight * .8), end = document.documentElement.scrollHeight - innerHeight; if (k && y - innerHeight * .8 >= end) break;
@@ -61,11 +61,11 @@ def app():
     for name in ('state-real.json', 'pages.js'):
         with open(os.path.join(ROOT, 'tools', name), encoding='utf-8') as f: text[name] = f.read()
     saved, pages = re.search(r'exports\.saved = (".*?")', text['pages.js'])[1], re.search(r'^module\.exports = (.*?);\n', text['pages.js'], re.S | re.M)[1]
-    tour = TOUR.replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('STUDENT', json.dumps(text['state-real.json']))
+    tour = TOUR.replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('ONLY', json.dumps(ONLY)).replace('STUDENT', json.dumps(text['state-real.json']))
     files = build.site(); files['js/mac-test.js'] = tour.encode(); files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
-    # GitHub's Macs are set to "Reduce motion". The walk sees the school as most people do, with its normal movement
+    # the Macs at GitHub are set to "Reduce motion". This walk sees the school the way most people do, with its normal movement
     for name in files:
-        if name.endswith(('.css', '.js')): files[name] = re.sub(rb'prefers-reduced-motion: ?reduce', b'prefers-reduced-motion: reduce) and (max-width: 1px', files[name])
+        if name.endswith(('.css', '.js')): files[name] = re.sub(rb'\(prefers-reduced-motion: ?reduce\)', b'(max-width: 1px)', files[name])
     return build.pack(files, '1.0.0', '2026-01-01')
 
 def picture():
@@ -113,7 +113,7 @@ def main():
                 page = im.crop((X, Y, X + int(s['w'] * Z), Y + int(s['h'] * Z))); small.append(page.resize((400, int(400 * s['h'] / s['w']))))
                 if gone: gone = [s['texts'][i][4] for i in sorted(set(gone) - moved(a, stop))]
                 if gone: bad.append(f"{name}: {len(gone)} of {len(s['texts'])} texts are not on the screen: {gone[:6]}"); print('BAD  ' + bad[-1], flush=True); page.save(f'{test.PICTURES}/missing-{name}.jpg', quality=70)
-            said = a.said(); stops = said.count('page: stop '); bad += [line for line in said.split('\n') if 'page: ERROR' in line]
+            said = a.said(); print(re.search(r'page: (engine .*)', said)[1]); stops = said.count('page: stop '); bad += [line for line in said.split('\n') if 'page: ERROR' in line]
     test.tidy()
     for n in range(0, len(small), 24):
         part = small[n:n + 24]; w, h = part[0].size; sheet = Image.new('RGB', (w * 4 + 12, (h + 4) * -(-len(part) // 4)), (90, 90, 90))

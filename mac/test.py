@@ -59,11 +59,14 @@ class Server:
     def __enter__(self): self.s = Local(('127.0.0.1', 0), functools.partial(Quiet, directory=SERVED)); threading.Thread(target=self.s.serve_forever, daemon=True).start(); Server.port = self.s.server_port; return self
     def __exit__(self, *_): self.s.shutdown(); self.s.server_close()
 
+# another web engine than the one of this Mac: the folder of a WebKit build, like the one that Playwright keeps for each version of Safari
+ENGINE = os.environ.get('ENGINE'); OTHER = [x for k in ('DYLD_FRAMEWORK_PATH', 'DYLD_LIBRARY_PATH', '__XPC_DYLD_FRAMEWORK_PATH', '__XPC_DYLD_LIBRARY_PATH') for x in ('--env', f'{k}={ENGINE}')] if ENGINE else []
+
 class App:
     """One run of the app, started the way a double click starts it."""
     count = 0; starts = 0; saves = 0
     def __init__(self, path): self.path = path; App.count += 1; self.log = f'{HOME}/run{App.count}.txt'; open(self.log, 'w').close()
-    def __enter__(self): print(f'run {App.count}: {self.path}'); subprocess.run(['open', '-n', '-F', '--stderr', self.log, self.path, '--args', '-feed', f'http://localhost:{Server.port}/latest/update.json'], check=True); return self
+    def __enter__(self): print(f'run {App.count}: {self.path}'); subprocess.run(['open', '-n', '-F', *OTHER, '--stderr', self.log, self.path, '--args', '-feed', f'http://localhost:{Server.port}/latest/update.json'], check=True); return self
     def __exit__(self, kind, *_):
         if kind: picture('failed'); print(self.said())
         for pid in self.pids(): os.kill(pid, signal.SIGTERM)
