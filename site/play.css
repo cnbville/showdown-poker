@@ -231,6 +231,7 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 dialog.ask.sheet{inset:auto;left:50%;top:50%;translate:-50% -50%;width:min(520px, calc(100vw - 32px));max-height:min(86vh, 760px);overflow-y:auto}
 dialog.ask.sheet[open]{animation:st-fade .25s both}
 .sheet-in{display:grid;gap:16px;padding:20px 22px 22px}.sheet-in header{display:flex;justify-content:space-between;align-items:center}.sheet-in h2{font-size:22px}
+.sheet-in .st-actions{position:sticky;bottom:0;margin:-6px -21px -21px;padding:10px 21px 21px;background:var(--raised)} /* in a low window the form rolls, and its button stays in sight */
 .pick{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}.pick legend{font-size:14px;color:var(--fg2);font-weight:600;padding:0 0 8px}
 .pick label{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--radius-md);background:var(--fill-1);font-size:15px;font-weight:600;cursor:pointer}.pick label:has(:checked){background:var(--fill-3);box-shadow:inset 0 0 0 1.5px var(--fg)}.pick input{accent-color:var(--fg);width:18px;height:18px;margin:0}
 @media (max-width:760px){dialog.ask.sheet{inset:auto 0 0 0;translate:none;width:100vw;max-height:90dvh;height:auto}
