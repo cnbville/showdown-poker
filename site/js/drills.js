@@ -34,7 +34,7 @@ const make = {
       const d = P.newDeck(r), board = d.slice(0, 5), pl = [{ name: "Player A", cards: d.slice(5, 7) }, { name: "Player B", cards: d.slice(7, 9) }], s = P.showdown(board, pl), [A, B] = s.res;
       if (A.score[0] === 0 && B.score[0] === 0 && r() < .85) continue; if (s.winners.length > 1 && r() < .5) continue;
       const answer = s.winners.length > 1 ? 1 : s.winners[0] ? 2 : 0, art = on => `<div class="rowlab"><span class="st-label">Shared cards</span>${hand(board, { fresh: !on })}</div><div class="players">${pl.map((p, i) => `<div class="player ${on && s.winners.includes(i) ? "win" : ""}"><span class="st-label">${p.name}</span>${hand(p.cards, { fresh: !on, hl: on ? s.res[i].cards : null })}${on ? `<span class="made"><b>${s.res[i].name}</b></span>` : ""}</div>`).join("")}</div>`;
-      return { q: "Who wins the pot?", art: art(false), artAfter: art(true), options: ["Player A", "Split pot", "Player B"], answer, cols: 3, why: answer === 1 ? `Both best hands are worth the same (${A.name.toLowerCase()}), so the pot is split.` : `${pl[answer ? 1 : 0].name} wins. ${answer ? P.explain(B, A) : P.explain(A, B)}` };
+      return { q: "Who wins the pot?", art: art(false), artAfter: art(true), options: ["Player A", "Split pot", "Player B"], answer, cols: 3, why: answer === 1 ? `Both best hands are worth the same (${P.said(A.name)}), so the pot is split.` : `${pl[answer ? 1 : 0].name} wins. ${answer ? P.explain(B, A) : P.explain(A, B)}` };
     }
   },
   name(r) {
@@ -42,7 +42,7 @@ const make = {
     for (let t = 0; t < 30000; t++) { d = P.newDeck(r); if (P.evaluate(d.slice(0, 7))[0] === want) break; }
     b = P.best(d.slice(0, 7)); const c = b.score[0], near = shuffled([c - 2, c - 1, c + 1, c + 2, c + 3, c - 3].filter(x => x >= 0 && x <= 8), r).slice(0, 3), opts = [c, ...near].sort((x, y) => x - y);
     const art = hl => felt({ board: d.slice(2, 7), slots: 5, hero: d.slice(0, 2), hl, fresh: !hl });
-    return { q: "What is your best hand?", art: art(null), artAfter: art(b.cards), options: opts.map(x => P.CATS[x]), answer: opts.indexOf(c), why: `Your best five make **${b.name.toLowerCase()}**. The bright cards are the ones that play.` };
+    return { q: "What is your best hand?", art: art(null), artAfter: art(b.cards), options: opts.map(x => P.CATS[x]), answer: opts.indexOf(c), why: `Your best five make **${P.said(b.name)}**. The bright cards are the ones that play.` };
   },
   outs(r) {
     for (;;) {
@@ -69,7 +69,7 @@ const make = {
   },
   omaha(r) {
     const [h, bd] = window.GameTools.omahaDeal(r), x = window.Others.omaha(h, bd), any = P.best([...h, ...bd]).score[0], c = x.score[0], other = shuffled([c - 2, c - 1, c + 1, c + 2, c + 3, c - 3].filter(k => k >= 0 && k < 8 && k !== any), r), opts = [c, ...(any === c ? [] : [any]), ...other].slice(0, 4).sort((a, b) => a - b), art = hl => felt({ board: bd, slots: 5, hero: h, hl, fresh: !hl });
-    return { q: "This is Omaha. What is your best hand?", art: art(null), artAfter: art(x.cards), options: opts.map(k => P.CATS[k]), answer: opts.indexOf(c), why: `Two of yours and three shared cards make **${x.name.toLowerCase()}**. ${window.GameTools.trap(h, bd)}`.trim() };
+    return { q: "This is Omaha. What is your best hand?", art: art(null), artAfter: art(x.cards), options: opts.map(k => P.CATS[k]), answer: opts.indexOf(c), why: `Two of yours and three shared cards make **${P.said(x.name)}**. ${window.GameTools.trap(h, bd)}`.trim() };
   },
   texture(r) { const f = window.Widgets.Texture.deal(r), k = P.texture(f).kind; return { q: "What kind of flop is this?", art: `<div class="felt"><div class="hand big">${cards(f, { size: "lg", fresh: true })}</div></div>`, options: ["Dry", "Wet", "Paired"], answer: ["dry", "wet", "paired"].indexOf(k), cols: 3, why: window.Widgets.Texture.why(f) }; },
   nuts(r) {

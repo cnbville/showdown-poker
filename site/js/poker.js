@@ -82,12 +82,16 @@ function handName(s) {
   return "";
 }
 function article(cat) { const c = cat.toLowerCase(); return /^(one|two|three|four)/.test(c) ? c : (/^[aeiou]/.test(c) ? "an " : "a ") + c; }
+// a hand's name inside of a sentence: "a pair of kings", but "two pair, kings and nines" and "ace high". before: something follows it
+const said = (name, before) => name.toLowerCase().replace(/^(pair|straight|flush|full|royal)/, "a $1") + (before && name.includes(",") ? "," : "");
+const first = s => s[0].toUpperCase() + s.slice(1);
 // Why hand w beats hand l, in plain words
 function explain(w, l) {
-  if (w.score[0] !== l.score[0]) return `${w.cat} beats ${l.cat.toLowerCase()}.`;
-  if (w.name !== l.name) return `Both made ${article(w.cat)}, so the higher one wins: ${w.name.toLowerCase()} beats ${l.name.toLowerCase()}.`;
+  if (w.score[0] !== l.score[0]) return first(`${article(w.cat)} beats ${article(l.cat)}.`);
+  if (w.name !== l.name && !w.score[0]) return `Neither has a pair, so the highest card decides: ${said(w.name)} beats ${said(l.name)}.`;
+  if (w.name !== l.name) return `Both made ${article(w.cat)}, so the higher one wins: ${said(w.name, true)} beats ${said(l.name)}.`;
   let i = 1; while (w.score[i] === l.score[i]) i++;
-  return `Both have ${w.name.toLowerCase()}. The next best card, called the kicker, decides it: ${RNAME[w.score[i]].toLowerCase()} beats ${RNAME[l.score[i]].toLowerCase()}.`;
+  return `Both have ${said(w.name)}. The next best card, called the kicker, decides it: ${RNAME[w.score[i]].toLowerCase()} beats ${RNAME[l.score[i]].toLowerCase()}.`;
 }
 // Showdown between players [{cards}] on a 5-card board
 function showdown(board, players) {
@@ -233,7 +237,7 @@ function texture(board) {
 
 const Poker = { RANKS, SUITS, SYM, SUITNAME, RNAME, PLUR, CATS, POSITIONS, POSNAME, AT, FROM, seatList, R13,
   rv, isCard, label, cardName, fullDeck, shuffle, newDeck, deckWithout, seeded,
-  evaluate, cmp, combos, best, handName, article, explain, showdown,
+  evaluate, cmp, combos, best, handName, article, said, explain, showdown,
   boardCat, drawOf, classify, codeOf, codeWords, allCodes, comboCount, parseRange,
   RFI_TEXT, RFI, PREMIUM, STRONG, rangePercent, seatsFor,
   equity, outs, catIndex, hitChance, texture };

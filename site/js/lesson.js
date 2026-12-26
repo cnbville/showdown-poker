@@ -9,7 +9,7 @@ const bestIn = (game, own, board) => game ? window.Others[game](own, board) : P.
 const named = (b, html, five) => b.game ? html : window.Ranks.named(html, five);
 function handBlock(b) {
   const x = bestIn(b.game, b.hero, b.board);
-  return felt({ board: b.board, slots: b.board.length, hero: b.hero, hl: x.cards, made: `You have ${named(b, `<b>${esc(x.name.toLowerCase())}</b>`, x.cards)}` });
+  return felt({ board: b.board, slots: b.board.length, hero: b.hero, hl: x.cards, made: `You have ${/^a /.test(P.said(x.name)) ? "a " : ""}${named(b, `<b>${esc(x.name.toLowerCase())}</b>`, x.cards)}` });
 }
 function showdownBlock(b) {
   const res = b.players.map(p => bestIn(b.game, p.cards, b.board)), top = res.reduce((a, x) => P.cmp(x.score, a) > 0 ? x.score : a, res[0].score), r = { res, winners: res.map((x, i) => P.cmp(x.score, top) ? -1 : i).filter(i => i >= 0) }, split = r.winners.length > 1, hl = r.res[r.winners[0]].cards;

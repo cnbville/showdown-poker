@@ -65,7 +65,7 @@ function coach(a) {
   let t = T[cls][a];
   // with everything already in, the best raise is a call
   if (a === "call" && t[0] !== "best" && T[cls].raise && T[cls].raise[0] === "best" && raiseTo() <= G.facing) t = ["best", "There is nothing left to raise with, so call."];
-  return { grade: t[0], why: `You have ${c.b.name.toLowerCase()}${c.draw && !river ? ` and a ${c.draw}` : ""}: ${DEAL[cls]}. ${t[1]}` };
+  return { grade: t[0], why: `You have ${P.said(c.b.name)}${c.draw && !river ? ` and a ${c.draw}` : ""}: ${DEAL[cls]}. ${t[1]}` };
 }
 const topMove = () => { const o = options().map(([a]) => [a, coach(a)]); return o.find(x => x[1].grade === "best") || o[0]; };
 
@@ -102,11 +102,11 @@ function next() {
   G.board.push(...add); G.fresh = new Set([...(G.fresh || []), ...add]); log(`${STREET[G.street]}: ${add.map(P.label).join(" ")}`, "", add);
   if (allIn()) return next(); if (!youFirst()) oppTurn();
 }
-function showdown() { G.street = 4; const r = P.showdown(G.board, [G.you, G.opp].map(x => ({ cards: x.cards }))); G.sd = r; log(`Showdown. You: ${r.res[0].name.toLowerCase()}. Opponent: ${r.res[1].name.toLowerCase()}.`); end(r.winners.length > 1 ? "split" : r.winners[0] === 0 ? "win" : "lose"); }
+function showdown() { G.street = 4; const r = P.showdown(G.board, [G.you, G.opp].map(x => ({ cards: x.cards }))); G.sd = r; log(`Showdown. You: ${P.said(r.res[0].name)}. Opponent: ${P.said(r.res[1].name)}.`); end(r.winners.length > 1 ? "split" : r.winners[0] === 0 ? "win" : "lose"); }
 function end(kind) {
   G.over = true; const best = G.grades.filter(g => g === "best").length, n = G.grades.length, pts = G.grades.reduce((s, g) => s + (g === "best" ? 2 : g === "ok" ? 1 : 0), 0) / (n * 2);
   const net = kind === "win" || kind === "oppfold" ? G.pot - G.you.in : kind === "split" ? G.pot / 2 - G.you.in : -G.you.in; let line, kick = { win: "You win the pot", lose: "Opponent wins", split: "Split pot", fold: "You folded", oppfold: "They folded" }[kind];
-  if (kind === "fold") { const b = G.board.slice(), d = G.d.slice(); while (b.length < 5) b.push(d.pop()); const s = P.showdown(b, [G.you, G.opp].map(x => ({ cards: x.cards }))), w = s.winners.length > 1 ? "split the pot" : s.winners[0] === 0 ? "won" : "lost"; G.ghost = G.board.length; G.board = b; G.sd = s; line = `${G.ghost < 5 ? "The rest of the board is shown faded. " : ""}Had both of you stayed to the end, you would have ${w}: ${s.res[0].name.toLowerCase()} against ${s.res[1].name.toLowerCase()}. One result does not make a fold right or wrong.`; }
+  if (kind === "fold") { const b = G.board.slice(), d = G.d.slice(); while (b.length < 5) b.push(d.pop()); const s = P.showdown(b, [G.you, G.opp].map(x => ({ cards: x.cards }))), w = s.winners.length > 1 ? "split the pot" : s.winners[0] === 0 ? "won" : "lost"; G.ghost = G.board.length; G.board = b; G.sd = s; line = `${G.ghost < 5 ? "The rest of the board is shown faded. " : ""}Had both of you stayed to the end, you would have ${w}: ${P.said(s.res[0].name, true)} against ${P.said(s.res[1].name)}. One result does not make a fold right or wrong.`; }
   else if (kind === "oppfold") line = "Your opponent gave up, so you win without showing your cards.";
   else if (kind === "split") line = "Both hands are worth the same, so you share the pot.";
   else line = kind === "win" ? P.explain(G.sd.res[0], G.sd.res[1]) : P.explain(G.sd.res[1], G.sd.res[0]);

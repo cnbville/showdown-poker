@@ -1,7 +1,7 @@
 /* Interactive tools used inside lessons and in the Library. Each one draws itself into an element. */
 (function () {
 "use strict";
-const P = window.Poker, { along, $, $$, esc, md, pct, num, plural, card, cards, slots, hand, felt, say, toQuestion, toReasons } = window.UI;
+const P = window.Poker, { along, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, felt, say, toQuestion, toReasons } = window.UI;
 let uidN = 0;
 const W = {}, TITLE = {};
 const def = (id, title, note, fn) => { TITLE[id] = [title, note]; W[id] = fn; };
@@ -28,8 +28,8 @@ def("best-five", "Find your best five", "Tap five cards", (el, p) => {
     $$("[data-card]", el).forEach(x => x.onclick = () => { const c = x.dataset.card; full = !sel.has(c) && sel.size === 5; if (sel.has(c)) sel.delete(c); else if (!full) sel.add(c); draw(); refocus(`[data-card="${c}"]`, el); if (full) say(note.textContent); });
     if (!done) $$("[data-card]", el).forEach(x => x.setAttribute("aria-pressed", String(sel.has(x.dataset.card))));
     const over = () => { draw(); refocus('[data-go="check"]', el); if (done) say($(".note", el).textContent); };
-    btn.onclick = () => { if (done) { done = false; sel = new Set(); return over(); } const s = P.evaluate([...sel]); done = P.cmp(s, b.score) === 0 ? `<b>Right.</b> That is ${esc(b.name.toLowerCase())}.` : `You picked ${esc(P.handName(s).toLowerCase())}. The best five make <b>${esc(b.name.toLowerCase())}</b>.`; over(); };
-    $('[data-go="show"]', el).onclick = () => { done = `The best five make <b>${esc(b.name.toLowerCase())}</b>.`; over(); };
+    btn.onclick = () => { if (done) { done = false; sel = new Set(); return over(); } const s = P.evaluate([...sel]); done = P.cmp(s, b.score) === 0 ? `<b>Right.</b> That is ${esc(P.said(b.name))}.` : `You picked ${esc(P.said(P.handName(s)))}. The best five make <b>${esc(P.said(b.name))}</b>.`; over(); };
+    $('[data-go="show"]', el).onclick = () => { done = `The best five make <b>${esc(P.said(b.name))}</b>.`; over(); };
   };
   draw();
 });
@@ -58,7 +58,7 @@ def("hand-flow", "One hand, step by step", "Tap Next, or any step", el => {
   const draw = () => {
     const [t, text, nb, pot] = S[i], end = i === S.length - 1, fresh = new Set(i === 1 ? you : board.slice(shown, nb)); shown = nb;
     const A = P.best([...you, ...board]), B = P.best([...opp, ...board]);
-    $('[data-z="felt"]', el).innerHTML = felt({ villain: i === 0 ? [null, null] : end ? opp : ["back", "back"], board: board.slice(0, nb), slots: 5, pot: `Pot ${pot}`, hero: i === 0 ? [null, null] : you, fresh, hl: end ? A.cards : null, made: end ? `<b>${A.name}</b> beats <b>${B.name.toLowerCase()}</b>` : "" });
+    $('[data-z="felt"]', el).innerHTML = felt({ villain: i === 0 ? [null, null] : end ? opp : ["back", "back"], board: board.slice(0, nb), slots: 5, pot: `Pot ${pot}`, hero: i === 0 ? [null, null] : you, fresh, hl: end ? A.cards : null, made: end ? `<b>${capital(P.said(A.name, true))}</b> beats <b>${P.said(B.name)}</b>` : "" });
     $("h3", el).textContent = t; $(".step-text p", el).innerHTML = md(text);
     $('[data-go="b"]', el).disabled = i === 0; $('[data-go="n"]', el).textContent = end ? "Start over" : "Next step";
     $(".steps-list", el).innerHTML = S.map((s, k) => `<li class="${k === i ? "now" : k > i ? "future" : ""}"><button type="button" data-k="${k}" ${k === i ? 'aria-current="step"' : ""}><span class="n">${k + 1}</span><b>${s[0]}</b></button></li>`).join("");

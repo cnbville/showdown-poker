@@ -1,7 +1,7 @@
 /* Tools for the course "Dealer's choice": the best five in Omaha, pot-limit raises, five-card draw, the best low, dead cards in stud. */
 (function () {
 "use strict";
-const P = window.Poker, O = window.Others, { def, slider, bindSliders, big, refocus } = window.Widgets, { slideTo, $, $$, esc, md, pct, plural, card, cards, say } = window.UI;
+const P = window.Poker, O = window.Others, { def, slider, bindSliders, big, refocus } = window.Widgets, { slideTo, $, $$, esc, md, pct, plural, capital, card, cards, say } = window.UI;
 let uid = 0; const R = Math.random, low = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 /* Tap five cards, then hear whether they are the best ones. o: rows [[label, cards]], deal() for the next rows, best(rows), judge(five, rows) returns a score, or a sentence when the choice breaks a rule,
@@ -28,7 +28,7 @@ def("omaha-five", "Omaha: find your five", "Two of yours, three shared", (el, p)
   const rows = (h, b) => [["Your four cards", h], ["Shared cards", b]];
   tapFive(el, { rows: rows(p.hero, p.board), deal: () => rows(...omahaDeal(R)), hint: "Tap exactly two of your own cards and three shared cards.", best: ([[, h], [, b]]) => O.omaha(h, b), same: (a, b) => P.cmp(a, b) === 0,
     judge: (five, [[, h]]) => { const n = mineOf(five, h); return n === 2 ? P.evaluate(five) : `Omaha takes two of your own cards and three shared ones. You picked ${n ? WORD[n] : "none"} of your own.`; },
-    said: (five, b, [[, h], [, bd]], ok) => md(`${ok ? `**Right.** That is ${low(b.name)}.` : `${five ? `You picked ${low(P.handName(P.evaluate(five)))}. ` : ""}The best five make **${low(b.name)}**.`} ${trap(h, bd)}`) });
+    said: (five, b, [[, h], [, bd]], ok) => md(`${ok ? `**Right.** That is ${P.said(b.name)}.` : `${five ? `You picked ${P.said(P.handName(P.evaluate(five)))}. ` : ""}The best five make **${P.said(b.name)}**.`} ${trap(h, bd)}`) });
 });
 /* ---------- lowball ---------- */
 const lowDeal = () => { for (;;) { const d = P.newDeck(R).slice(0, 7), x = O.low(d); if (!x.score[0] && x.score[1] < 11) return [["Your seven cards", d]]; } };
@@ -76,7 +76,7 @@ def("draw-five", "Five-card draw", "Choose what to throw away", (el, p) => {
       return;
     }
     const { mine, top, five, fresh } = after, good = Math.abs(mine.v - top.v) < 5e-4, made = top.now > 3, goal = top.now ? "It gets better" : "It ends as two pair or better", ex = x => `**${pct(x.up, 1)}** of the time`;
-    const text = made ? (good ? `**Right.** ${P.handName(P.evaluate(h))} is a finished hand. You keep every card.` : `This was ${low(P.handName(P.evaluate(h)))}, a finished hand. Keep all five.`) : good ? `**Good draw.** ${goal} ${ex(mine)}, and no other choice does better.${top.up < .1 && !top.now ? " That is rarely enough. When somebody bets before the draw, fold a hand like this." : ""}` : `${mine.down ? "You broke a good hand." : `With your choice: ${low(goal)} ${ex(mine)}.`} Keep the cards below, and it happens ${ex(top)}.`;
+    const text = made ? (good ? `**Right.** ${capital(P.said(P.handName(P.evaluate(h)), true))} is a finished hand. You keep every card.` : `This was ${P.said(P.handName(P.evaluate(h)))}, a finished hand. Keep all five.`) : good ? `**Good draw.** ${goal} ${ex(mine)}, and no other choice does better.${top.up < .1 && !top.now ? " That is rarely enough. When somebody bets before the draw, fold a hand like this." : ""}` : `${mine.down ? "You broke a good hand." : `With your choice: ${low(goal)} ${ex(mine)}.`} Keep the cards below, and it happens ${ex(top)}.`;
     el.innerHTML = `<div class="rowlab"><span class="st-label">After the draw</span><div class="hand">${cards(five, { fresh })}</div></div><p class="body"><b>${esc(P.handName(P.evaluate(five)))}</b></p><p class="note" aria-live="polite">${md(text)}</p>${good ? "" : `<div class="hand tight">${cards(top.keep, { size: "sm" })}</div>`}<div class="st-actions"><button type="button" class="st-btn primary small" data-go="next">Next hand</button></div>`;
     $("[data-go]", el).onclick = () => { h = drawDeal(); out = new Set(); after = null; draw(); refocus("[data-card]", el); };
   };
