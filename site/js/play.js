@@ -1,7 +1,7 @@
 /* Practice table: one opponent, a coach who grades every move. Game logic only touches P; draw() renders it. */
 (function () {
 "use strict";
-const P = window.Poker, { $, $$, esc, num, capital, felt, icon, say } = window.UI;
+const P = window.Poker, { $, $$, esc, num, noun, plural, capital, felt, icon, say } = window.UI;
 const START = 100, OPEN = 5; // blinds are 1 and 2, so 5 is an open to 2.5 big blinds
 const STREET = ["Before the flop", "Flop", "Turn", "River", "Showdown"];
 let G = null;
@@ -124,15 +124,15 @@ const PILL = { best: ["good", "Great move"], ok: ["gold", "Fine, there is better
 // the next button to press gets the focus and stays on screen
 const show = b => { if (b) { b.focus({ preventScroll: true }); (b.closest(".action-bar, .hand-end") || b).scrollIntoView({ block: "nearest" }); } };
 // for screen readers: the verdict on a move and what happened after it
-const spoken = from => [`${PILL[G.coach.grade][1]}. ${G.coach.why}`, ...G.log.slice(from).map(e => e.text), G.over ? `${G.result.kick}, ${signed(G.result.net)} chips. ${G.result.line}` : "Your move."].join(" ");
+const spoken = from => [`${PILL[G.coach.grade][1]}. ${G.coach.why}`, ...G.log.slice(from).map(e => e.text), G.over ? `${G.result.kick}, ${signed(G.result.net)} ${noun(G.result.net, "chip")}. ${G.result.line}` : "Your move."].join(" ");
 function draw(root) {
   if (!G) deal(); const r = G.result, sd = G.sd, showOpp = G.over && r.kind !== "oppfold", winCards = G.over && sd ? (r.kind === "lose" ? sd.res[1].cards : r.kind === "fold" ? null : sd.res[0].cards) : null, h = G.hint && !G.over ? topMove() : null, S = window.Store.s.play;
   const made = G.board.length >= 3 && !(G.over && r.kind === "fold") ? P.best([...G.you.cards, ...G.board]).name : G.board.length ? "" : capital(P.codeWords(P.codeOf(G.you.cards)));
   const words = h ? `<span class="st-pill gold">Coach: ${h[0]}</span><p>${esc(h[1].why)}</p>` : G.coach ? `<span class="st-pill ${PILL[G.coach.grade][0]}">${PILL[G.coach.grade][1]}</span><p><b>You chose to ${G.coach.a}.</b> ${esc(G.coach.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>";
   root.innerHTML = `<div class="play-grid duel"><div class="stack">
     <div class="st-glass st-now"><div class="st-now-who"><span class="st-mark">${G.pos}</span><div><h2>${G.over ? r.kick : "Your move"}</h2><p>${STREET[G.street]} · ${window.UI.capital(P.AT[G.pos])}</p></div></div><div class="st-timer"><span class="st-label">Pot</span><b>${G.pot}</b></div></div>
-    ${felt({ villain: showOpp ? G.opp.cards : ["back", "back"], villainName: `Opponent · ${left("opp")} chips`, villainHl: r && r.kind === "lose" ? winCards : null, board: G.board, slots: 5, hero: G.you.cards, heroName: `You · ${left("you")} chips`, hl: winCards, fresh: G.fresh, pot: `Pot ${G.pot}${G.facing && !G.over ? ` · ${G.facing} to call` : ""}`, made: made ? window.Ranks.held(`<b>${esc(made)}</b>`, [...G.you.cards, ...G.board]) : "" })}
-    <div class="pt-dock">${G.over ? `<div class="st-moment inline hand-end"><div class="st-reveal"><div class="he-score"><span class="st-kicker">${r.kick}</span><span class="st-outline net">${signed(r.net)}</span><span class="st-reveal-sub">chips this hand</span></div><div class="st-verdict"><b>${r.grade}</b><span>${r.agreed} of ${r.n} moves matched the coach. ${esc(r.line)}</span></div><div class="st-actions"><button type="button" class="st-btn primary" data-go="new">Deal the next hand</button></div></div></div>`
+    ${felt({ villain: showOpp ? G.opp.cards : ["back", "back"], villainName: `Opponent · ${plural(left("opp"), "chip")}`, villainHl: r && r.kind === "lose" ? winCards : null, board: G.board, slots: 5, hero: G.you.cards, heroName: `You · ${plural(left("you"), "chip")}`, hl: winCards, fresh: G.fresh, pot: `Pot ${G.pot}${G.facing && !G.over ? ` · ${G.facing} to call` : ""}`, made: made ? window.Ranks.held(`<b>${esc(made)}</b>`, [...G.you.cards, ...G.board]) : "" })}
+    <div class="pt-dock">${G.over ? `<div class="st-moment inline hand-end"><div class="st-reveal"><div class="he-score"><span class="st-kicker">${r.kick}</span><span class="st-outline net">${signed(r.net)}</span><span class="st-reveal-sub">${noun(r.net, "chip")} this hand</span></div><div class="st-verdict"><b>${r.grade}</b><span>${r.n === 1 ? `The coach would have played it ${r.agreed ? "the same" : "another"} way.` : `${r.agreed} of ${r.n} moves matched the coach.`} ${esc(r.line)}</span></div><div class="st-actions"><button type="button" class="st-btn primary" data-go="new">Deal the next hand</button></div></div></div>`
       : `${h ? "" : window.Tour.offer()}<div class="action-bar">${options().map(([a, l]) => `<button type="button" class="st-btn ${h && h[0] === a ? "primary" : "glass"}" data-act="${a}">${l}</button>`).join("")}<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button></div>`}<div class="verdict">${words}</div></div>
   </div><aside class="stack">
     <div class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain">${words}</div></div>

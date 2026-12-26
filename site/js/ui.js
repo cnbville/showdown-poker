@@ -16,7 +16,7 @@ const md = s => sums(coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r"
 const pct = (x, d) => (x * 100).toFixed(d == null ? 0 : d) + "%";
 const num = x => String(Math.round(x * 100) / 100);
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + "s"}`;
+const noun = (n, one, many) => Math.abs(n) === 1 ? one : many || one + "s", plural = (n, one, many) => `${n} ${noun(n, one, many)}`; // noun: where the number is written in another way, such as +1
 
 /* ---------- playing cards ---------- */
 function card(c, cls, tag) {
@@ -169,5 +169,5 @@ function kept(el, draw, other) {
 // sliders are drawn in school.css, and the light part of the line needs to know how far the knob is (--at). A script that moves a slider does it with slideTo
 const along = i => i.style.setProperty("--at", i.max - i.min ? (i.value - i.min) / (i.max - i.min) : 1), slideTo = (i, v) => { i.value = v; along(i); };
 document.addEventListener("input", e => { if (e.target.type === "range") along(e.target); }, true);
-window.UI = { along, slideTo, calm, onto, toQuestion, toReasons, toCoach, stayOn, twice, kept, $, $$, esc, md, pct, num, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+window.UI = { along, slideTo, calm, onto, toQuestion, toReasons, toCoach, stayOn, twice, kept, $, $$, esc, md, pct, num, noun, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();
