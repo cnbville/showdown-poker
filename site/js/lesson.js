@@ -86,11 +86,13 @@ function linkWords(root, blocks, basics) {
 }
 // The same for everything that a page says to explain something: answers, the coach, stories, captions. Pages write those at any time, so this
 // follows the page. Somebody who is still in the first course gets more words, and those of that course as well
-const SAYS = ".feedback p, .verdict p, .story, .seatline, .drill > .q, .widget .note, .w-cap, .st-now-who p, .st-verdict span, .log b, .explain", said = new WeakMap(), page = $("#view");
+const SAYS = ".feedback p, .verdict p, .story, .seatline, .drill > .q, .widget .note, .w-cap, .st-now-who p, .st-verdict span, .log b, .log-head strong, .explain", said = new WeakMap(), page = $("#view");
 const isNew = () => !window.Page.C[0].lessons.every(l => window.Page.knows(l.id));
 function explain() {
   const parts = $$(SAYS, page).filter(p => said.get(p) !== p.textContent); if (!parts.length || !window.Page) return; const fresh = isNew(), by = new Map();
   parts.forEach(p => { said.set(p, p.textContent); const g = p.closest(".w-cap, .seatline, .feedback, .verdict, .log, section") || p; by.set(g, [...(by.get(g) || []), p]); });
+  // the heading of a round is the word itself. There even "turn" is the poker word
+  parts.filter(p => p.matches(".log-head strong") && !$(".gl", p)).forEach(p => { const w = lookUp(p.textContent); if (!w || !fresh && learned(w)) return; const x = link(p.textContent, w, true); p.replaceChildren(x); tie(x); });
   by.forEach((list, g) => { const on = $$(".gl", g); softLinks(list, new Set(on.map(x => lookUp(x.textContent))), Math.max(0, (fresh ? 6 : 3) - on.length), fresh ? () => false : learned); });
 }
 new MutationObserver(explain).observe(page, { childList: true, subtree: true });
