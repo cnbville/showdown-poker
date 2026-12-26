@@ -476,5 +476,7 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .cc-text small{font-size:14px;line-height:1.4;color:var(--fg2)}
 .cc-text .st-pill{margin-top:4px}
 @media (max-width:520px){.cc-stops li{grid-template-columns:36px minmax(0,1fr);gap:12px}.cc-n{width:36px;height:36px;font-size:16px}.cc-stops .st-btn{grid-column:1/-1}}
-.tablegrid.four{grid-template-columns:repeat(4, minmax(0,1fr))}
-@media (max-width:1100px){.tablegrid.four{grid-template-columns:repeat(2, minmax(0,1fr))}}
+.tablegrid.wins{grid-template-columns:repeat(5, minmax(0,1fr));gap:16px}
+@media (max-width:1100px){.tablegrid.wins{grid-template-columns:repeat(3, minmax(0,1fr))}}
+@media (max-width:760px){.tablegrid.wins{grid-template-columns:repeat(2, minmax(0,1fr))}}
+.cc-n svg{width:20px;height:20px}

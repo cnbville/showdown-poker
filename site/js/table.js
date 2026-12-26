@@ -55,7 +55,7 @@ function put(T, s, n) { n = Math.min(n, s.stack); s.stack -= n; s.in += n; s.all
 // starts the next hand. fixed: { cards: [[a, b], ...] by seat, run: five shared cards }
 function deal(T, fixed) {
   if (T.end) return T;
-  T.hand++; if (T.kind === "sng" && T.per) { T.level = Math.min(LEVELS.length - 1, Math.floor((T.hand - 1) / T.per)); [T.sb, T.bb] = LEVELS[T.level]; T.ante = T.level >= 5 ? T.bb : 0; }
+  T.hand++; if (T.kind === "sng" && T.per) { T.level = Math.min(LEVELS.length - 1, Math.floor((T.hand - 1) / T.per)); [T.sb, T.bb] = LEVELS[T.level]; T.ante = T.level >= (T.anteAt == null ? 5 : T.anteAt) ? T.bb : 0; }
   if (T.up) [T.sb, T.bb] = blinds(T);
   const has = s => s.stack > 0 && !s.place; if (!(fixed && fixed.btn != null)) T.btn = after(T, T.btn, has); else T.btn = fixed.btn;
   const n = T.seats.filter(has).length, deck = fixed && !fixed.shuffle ? null : P.newDeck(() => rand(T));

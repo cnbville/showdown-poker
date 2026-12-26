@@ -14,6 +14,11 @@ const state = fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8"
   ok(same.rock > 40 && same.lag > 40, "some games have three careful or three wild players", same);
   const a = B.lineup("mixed", 5, P.seeded(7)), b = B.lineup("mixed", 5, P.seeded(7)); ok(JSON.stringify(a) === JSON.stringify(b) && a.every(x => !x.base), "the weekly challenge keeps its fixed players", [a, b]);
 }
+{ // Vera: she answers what she has seen of you, and only from the 10th hand
+  const you = n => ({ seen: { n, v: 0, r: 0 } }), at = (n, v, r) => B.counter({ seen: { n, v, r } }, 15);
+  ok(B.counter(you(5), 15) === null && at(30, 3, 3)[0] === "lag" && at(30, 20, 10)[0] === "tag" && at(30, 10, 1)[1] === "calls", "Vera answers your style", [at(30, 3, 3), at(30, 20, 10), at(30, 10, 1)]);
+  const L = B.field({ w: { tag: 1 }, boss: true }, 5, P.seeded(3)); ok(L[0].name === B.BOSS && L[0].adapt && L.slice(1).every(x => x.name !== B.BOSS && !x.adapt), "Vera sits in the first seat, once", L);
+}
 { // moods: a player changes only between hands, is always one of the four styles, and comes back to the one it sat down with
   const r = P.seeded(5), kinds = {}; let hands = 0;
   for (let g = 0; g < 120; g++) { const f = B.field(g % 2 ? "wild" : "tough", 5, r).concat({ name: "You", you: true }), T = Tb.create({ kind: "cash", stack: 200, ko: true, up: 1, seed: g, seats: f });
@@ -29,16 +34,18 @@ const state = fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8"
   const site = await require("../serve.js")(dir), b = await chromium.launch(), errs = [];
   const cx = await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: "reduce" }); await cx.addInitScript(s => { try { if (!localStorage.getItem("showdown-school")) localStorage.setItem("showdown-school", s); localStorage.setItem("showdown-table-set", JSON.stringify({ fast: true, coach: "each" })); } catch (e) {} }, state);
   const p = await cx.newPage(); p.on("pageerror", e => errs.push(e.message)); await p.goto(site.url + "index.html#circuit"); await p.waitForSelector(".cc-stops");
-  const levels = () => p.$$eval(".cc-stops li", L => L.map(li => ({ shut: li.classList.contains("shut"), play: !!li.querySelector("[data-stop]"), text: li.innerText.replace(/\s+/g, " ") })));
-  let L = await levels(); const C = await p.evaluate(() => window.Circuit.STOPS.map(s => ({ name: s.name, seats: s.seats, stack: s.stack, per: s.per, prizes: s.prizes })));
-  ok(L.length === 6 && L.filter(x => !x.shut).length === 1 && L[0].play && !L[1].play && /Win level 1 to open it/.test(L[1].text), "only the first level is open at first", L);
+  const levels = () => p.$$eval("section:not(.cc-special) > .cc-stops li", L => L.map(li => ({ shut: li.classList.contains("shut"), play: !!li.querySelector("[data-stop]"), text: li.innerText.replace(/\s+/g, " ") })));
+  let L = await levels(); const C = await p.evaluate(() => window.Circuit.STOPS.map(s => ({ id: s.id, name: s.name, seats: s.seats, stack: s.stack, per: s.per, prizes: s.prizes, ante: s.ante, bounty: !!s.bounty, mask: !!s.mask, boss: !!s.field.boss })));
+  ok(L.length === 12 && L.filter(x => !x.shut).length === 1 && L[0].play && !L[1].play && /Win level 1 to open it/.test(L[1].text), "only the first level is open at first", L);
   // the card on the Play page leads here
-  await p.evaluate(() => { location.hash = "play"; }); await p.waitForSelector(".tablegrid"); ok(await p.$eval('.tablecard[href="#circuit"]', e => /Level 1 of 6/.test(e.innerText)), "the Tournament card says the level");
+  await p.evaluate(() => { location.hash = "play"; }); await p.waitForSelector(".tablegrid"); ok(await p.$eval('.tablecard[href="#circuit"]', e => /Level 1 of 12/.test(e.innerText)), "the Tournament card says the level");
   ok(await p.$('.tablecard[href="#table-wild"]') !== null, "the Mystery table is on the Play page");
+  ok(await p.$eval('.tablecard[href="#table-night"]', e => e.innerText.includes("Tonight: " + window.Circuit.tonight().name)), "Tonight's table says its theme");
   let lost = false; for (let i = 0; i < C.length; i++) {
     const tag = `level ${i + 1} (${C[i].name})`; await p.evaluate(() => { location.hash = "circuit"; }); await p.waitForSelector(".cc-stops"); await p.click(`[data-stop="${i}"]`); await p.waitForSelector("#tb-dock");
-    const s = await p.evaluate(() => { const X = window.Tables.X, T = X.T; return { stop: X.stop, name: X.name, n: T.seats.length, stack: T.seats.map(x => x.stack + x.all), per: T.per, prizes: T.prizes, h1: document.querySelector("h1").textContent, styles: T.seats.slice(1).map(x => x.base) }; });
-    ok(s.stop === i && s.name === C[i].name && s.h1 === C[i].name && s.n === C[i].seats && s.stack.every(x => x === C[i].stack) && s.per === C[i].per && JSON.stringify(s.prizes) === JSON.stringify(C[i].prizes) && s.styles.every(x => x), tag + " starts as it says", s);
+    const s = await p.evaluate(() => { const X = window.Tables.X, T = X.T; return { stop: X.stop, name: X.name, n: T.seats.length, stack: T.seats.map(x => x.stack + x.all), dead: T.dead, per: T.per, prizes: T.prizes, ante: T.anteAt, bounty: X.bounty === 0, mask: !!X.mask, boss: T.seats.some(x => x.adapt && x.name === "Vera"), styles: T.seats.slice(1).map(x => x.base), h1: document.querySelector("h1").textContent, hidden: document.querySelector("#tb-side .reads").innerText.includes("Style unknown") }; });
+    ok(s.stop === i && s.name === C[i].name && s.h1 === C[i].name && s.n === C[i].seats && s.stack.every(x => x <= C[i].stack) && s.stack.reduce((a, x) => a + x, s.dead) === C[i].stack * C[i].seats && s.per === C[i].per && JSON.stringify(s.prizes) === JSON.stringify(C[i].prizes) && s.styles.every(x => x), tag + " starts as it says", s);
+    ok(s.ante === C[i].ante && s.bounty === C[i].bounty && s.mask === C[i].mask && s.hidden === C[i].mask && s.boss === C[i].boss, tag + ": its twists", [s, C[i]]);
     // a sure end: you against one player with one chip left
     const lose = i === 2 && !lost; await p.evaluate(([n, total, lose]) => { const X = JSON.parse(JSON.stringify(window.Tables.X)), T = X.T, all = n * total; T.seats.forEach((s, j) => { s.place = j > 1 ? j + 1 : 0; s.stack = j > 1 ? 0 : j ? lose ? all - 25 : 25 : lose ? 25 : all - 25; s.pos = ""; s.all = s.in = 0; s.mood = null; if (s.base) s.style = s.base; }); T.hand = 30; T.over = true; T.todo = ""; T.turn = -1; T.result = { show: false, res: {}, pots: [], net: T.seats.map(() => 0), out: [] }; X.fin = true; X.done = false; localStorage.setItem("showdown-table", JSON.stringify(X)); }, [C[i].seats, C[i].stack, lose]);
     await p.evaluate(() => { location.hash = "you"; }); await p.reload(); await p.evaluate(() => { location.hash = "table-sng"; }); await p.waitForSelector('#tb-dock [data-go="next"]'); await p.click('#tb-dock [data-go="next"]');
@@ -46,14 +53,23 @@ const state = fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8"
     await p.click('#tb-dock [data-go="next"]'); await p.waitForSelector(".st-moment");
     const r = await p.evaluate(() => ({ t: document.querySelector(".st-moment").innerText.replace(/\s+/g, " "), up: !!document.querySelector('[data-go="up"]'), c: window.Store.s.circuit, place: window.Tables.X.T.seats[0].place }));
     const won = r.place === 1; ok(won !== lose, tag + ": the sure end", r);
-    if (won) { ok(/You win the tournament/i.test(r.t) && r.c.top === Math.min(5, i + 1) && r.c.won[["pub", "league", "turbo", "four", "deep", "high"][i]] >= 1, tag + ": a win opens the next level", r); ok(r.up === (i < 5) && (i === 5 || r.t.includes(`Level ${i + 2} is open: ${C[i + 1].name}`)), tag + ": the report offers the next level", r); }
+    if (won) { ok(/You win the tournament/i.test(r.t) && r.c.top === Math.min(11, i + 1) && r.c.won[C[i].id] >= 1, tag + ": a win opens the next level", r); ok(r.up === (i < 11) && (i === 11 || r.t.includes(`Level ${i + 2} is open: ${C[i + 1].name}`)), tag + ": the report offers the next level", r); }
     else ok(r.c.top === i && !r.up && /In the money|Out of the tournament/i.test(r.t), tag + ": no win, no new level", r);
     L = await (async () => { await p.evaluate(() => { location.hash = "circuit"; }); await p.waitForSelector(".cc-stops"); return levels(); })();
     ok(L.filter(x => !x.shut).length === r.c.top + 1, tag + ": the list shows the open levels", L);
     if (lose) { lost = true; i--; } // the same level again, this time to win it
   }
+  // Today's special: the tournament of the day, the same all day, and it opens no level
+  { const sp = await p.evaluate(() => window.Circuit.today()), again = await p.evaluate(() => window.Circuit.today()); ok(JSON.stringify(sp) === JSON.stringify(again) && sp.seats >= 3 && sp.seats <= 6 && sp.prizes.length < sp.seats, "the special is the same all day", sp);
+    const top = await p.evaluate(() => window.Store.s.circuit.top); await p.evaluate(() => { location.hash = "circuit"; }); await p.waitForSelector(".cc-special"); ok((await p.$eval(".cc-special", e => e.innerText)).includes(sp.name), "the special is on the page of levels");
+    await p.click('[data-stop="special"]'); await p.waitForSelector("#tb-dock"); const x = await p.evaluate(() => { const X = window.Tables.X; return { special: X.special, name: X.name, n: X.T.seats.length, stack: X.T.seats[0].stack + X.T.seats[0].all }; });
+    ok(x.special && x.name === sp.name && x.n === sp.seats && x.stack === sp.stack, "the special starts as it says", [x, sp]);
+    await p.evaluate(() => { const X = JSON.parse(JSON.stringify(window.Tables.X)), T = X.T, all = T.seats.length * T.start; T.seats.forEach((s, j) => { s.place = j > 1 ? j + 1 : 0; s.stack = j > 1 ? 0 : j ? 25 : all - 25; s.pos = ""; s.all = s.in = 0; }); T.over = true; T.todo = ""; T.turn = -1; T.result = { show: false, res: {}, pots: [], net: T.seats.map(() => 0), out: [] }; X.fin = true; X.done = false; localStorage.setItem("showdown-table", JSON.stringify(X)); });
+    await p.evaluate(() => { location.hash = "you"; }); await p.reload(); await p.evaluate(() => { location.hash = "table-sng"; }); await p.waitForSelector('#tb-dock [data-go="next"]'); await p.click('#tb-dock [data-go="next"]');
+    for (let k = 0; k < 600; k++) { const y = await p.evaluate(() => { const X = window.Tables.X, T = X.T; return { mine: T.turn === 0 && !T.over && !T.todo, done: !!X.done && T.over, next: !!document.querySelector('#tb-dock [data-go="next"]') }; }); if (y.done) break; if (y.mine) await p.evaluate(() => { const c = [...document.querySelectorAll("#tb-dock [data-to]")].pop(); if (c) c.click(); (document.querySelector('#tb-dock [data-act="raise"]') || document.querySelector('#tb-dock [data-act="call"]')).click(); }); else if (y.next) await p.click('#tb-dock [data-go="next"]'); else await p.waitForTimeout(150); }
+    const c = await p.evaluate(() => window.Store.s.circuit); ok(c.top === top && c.today.day === sp.day && c.today.best >= 1, "the special counts for the day and opens no level", c); }
   // a tournament that runs: the page of levels offers to play on, and the Play page goes straight back to it
-  await p.click('[data-stop="1"]'); await p.waitForSelector("#tb-dock"); await p.evaluate(() => { location.hash = "circuit"; }); await p.waitForSelector(".cc-stops");
+  await p.evaluate(() => { location.hash = "circuit"; }); await p.waitForSelector(".cc-stops"); await p.click('[data-stop="1"]'); await p.waitForSelector("#tb-dock"); await p.evaluate(() => { location.hash = "circuit"; }); await p.waitForSelector(".cc-stops");
   ok(/still running/.test(await p.$eval(".daily.play-top", e => e.innerText)) && await p.$eval('[data-stop="1"]', e => e.textContent) === "Play on", "a running tournament can be played on");
   await p.evaluate(() => { location.hash = "play"; }); await p.waitForSelector(".tablegrid"); ok(await p.$('.tablecard[href="#table-sng"]') !== null, "the card goes back to the running tournament");
   // a tournament saved before the levels: it goes on, and counts as level 1
