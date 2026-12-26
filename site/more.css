@@ -132,8 +132,9 @@
 /* all 13 ranks in one line, on a phone in two */
 .cardrow:has(.many){container-type:inline-size}.hand.many{gap:5px}.hand.many .pc{--w:min(44px, calc((100cqw - 62px) / 13))}
 .nw{white-space:nowrap}.nw .gl{white-space:normal}
-/* Safari and the Mac app measure 8-5-4-3-2 piece by piece and draw it in one go, with wider gaps after the hyphens. So the next word stuck to it */
-.hy{font-kerning:none}
+/* Safari and the Mac app measure 8-5-4-3-2 piece by piece, because a line may break after a hyphen, and draw it in one go, a little wider. So the next word stuck to it.
+   In a text whose words may not break they measure it in one go, too */
+.hy{word-break:keep-all}
 /* seven cards to tap stay in one row on a phone. The cards of two ranks make two rows of four on a small one, and the table of a question keeps five in a row */
 .hand.seven{flex-wrap:nowrap;gap:min(8px, 1.5cqw)}.hand.seven .pc{--w:min(58px, 12.9cqw)}
 @media (max-width:380px){.hand.dead{display:grid;grid-template-columns:repeat(4, max-content)}}
