@@ -180,8 +180,8 @@ const api = {
   begun: key => S.today.day === key ? S.today.marks.slice() : [],
   mark(key, points) { if (S.today.day !== key) S.today = { day: key, marks: [] }; S.today.marks.push(points); changed(true); },
   daily(key, score) { if (S.daily[key] == null) { S.daily[key] = score; addXp(10); changed(); return true; } return false; },
-  // one hand at the practice table. match: 1 won, -1 lost, 0 a draw, null when the match goes on
-  play(r, match) { const p = S.play; p.hands++; p.net = Math.round((p.net + r.net) * 10) / 10; p.best += r.agreed; p.total += r.n; if (match != null) { p.matches++; if (match > 0) p.won++; } addXp(match > 0 ? 13 : 3); changed(); },
+  // one hand at the practice table. match: 1 won, -1 lost, 0 a draw, null when the match goes on or does not count. open: the opponent's cards were open, so it is one more hand and nothing else
+  play(r, match, open) { const p = S.play; p.hands++; if (!open) { p.net = Math.round((p.net + r.net) * 10) / 10; p.best += r.agreed; p.total += r.n; } if (match != null) { p.matches++; if (match > 0) p.won++; } addXp(match > 0 ? 13 : 3); changed(); },
   // one hand at the full table. net in big blinds; moves: [{ t: topic, g: grade }] without the ones made with the coach's help
   table(r) {
     const t = S.table; t.hands++; t.net = Math.round((t.net + r.net) * 10) / 10; r.moves.forEach(m => { const p = m.g === "best" ? 1 : m.g === "ok" ? .5 : 0, x = t.topics[m.t] || (t.topics[m.t] = { n: 0, p: 0 }); t.n++; t.p += p; x.n++; x.p += p; });
