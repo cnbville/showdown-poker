@@ -101,25 +101,33 @@ const PRE = {
 function boardInfo(ids) {
   const cnt = new Array(13).fill(0), suit = [0, 0, 0, 0], sm = [0, 0, 0, 0]; let mask = 0; ids.forEach(x => { const r = x % 13, s = Math.floor(x / 13); cnt[r]++; suit[s]++; sm[s] |= 1 << r; mask |= 1 << r; });
   const rs = ids.map(x => x % 13), sorted = cnt.slice().sort((a, b) => b - a); let cat = sorted[0] === 4 ? 7 : sorted[0] === 3 ? 3 : sorted[0] === 2 && sorted[1] === 2 ? 2 : sorted[0] === 2 ? 1 : 0; if (ids.length === 5) cat = rank(ids, 5) >> 20;
-  const bp = cnt.lastIndexOf(2), b14 = mask << 1 | mask >> 12; let four = false; for (let lo = 0; lo < 10; lo++) if (POP[(b14 >> lo & 31)] >= 4) four = true;
-  return { ids, n: ids.length, cnt, suit, sm, mask, b14, cat, top: Math.max(...rs), bp, unp: Math.max(-1, ...rs.filter(r => r !== bp)), flush4: Math.max(...suit) >= 4, flush3: Math.max(...suit) >= 3, four };
+  const one = cnt.lastIndexOf(1), b14 = mask << 1 | mask >> 12; let row = 0; for (let lo = 0; lo < 10; lo++) if (POP[(b14 >> lo & 31)] >= 4) row = lo + 4; // the highest straight that one more card makes
+  return { ids, n: ids.length, v: ids.length === 5 ? rank(ids, 5) : 0, one, cnt, suit, sm, mask, b14, cat, top: Math.max(...rs), flush4: Math.max(...suit) >= 4, flush3: Math.max(...suit) >= 3, four: !!row, row };
 }
 const BUF = new Array(7), CLS = ["weak", "draw", "medium", "good", "strong"];
-// 0 nothing, 1 draw, 2 medium, 3 good, 4 strong: the five groups from the lesson "What the flop gave you"
+// 0 nothing, 1 draw, 2 medium, 3 good, 4 strong: the five groups from the lesson "What the flop gave you", the same as Poker.classify
 function group(a, b, B) {
   const n = B.n; for (let i = 0; i < n; i++) BUF[i] = B.ids[i]; BUF[n] = a; BUF[n + 1] = b; const v = rank(BUF, n + 2), cat = v >> 20, ra = a % 13, rb = b % 13; let draw = 0; // 2 a strong draw, 1 a gutshot
   if (n < 5) {
     const sa = Math.floor(a / 13), sb = Math.floor(b / 13); if (B.suit[sa] + 1 + (sa === sb) === 4 || B.suit[sb] + 1 + (sa === sb) === 4) draw = 2;
     else { const m = B.mask | 1 << ra | 1 << rb, x = m << 1 | m >> 12; let fill = 0; for (let lo = 0; lo < 10; lo++) { const w = x >> lo & 31; if (POP[w] === 4 && (w & ~(B.b14 >> lo) & 31)) { const miss = lo + 31 - Math.clz32(~w & 31); fill |= 1 << (miss === 0 ? 13 : miss); } } draw = fill ? (fill & fill - 1 ? 2 : 1) : 0; }
   }
-  let g;
-  if (cat === 2 && B.cat === 1) { const p1 = (v >> 8 & 15) - 1, p2 = (v >> 4 & 15) - 1, mine = p1 === B.bp ? p2 : p1; g = mine >= B.unp ? 3 : draw ? 1 : 2; }
+  let g; const top = Math.max(ra, rb);
+  if (cat === 2 && B.cat) { const p1 = (v >> 8 & 15) - 1, p2 = (v >> 4 & 15) - 1, own = B.cnt[p1] < 2 ? p1 : B.cnt[p2] < 2 ? p2 : -1; g = own < 0 && !(top === 12 && B.one < 12) ? (draw === 2 ? 1 : 0) : own >= B.one && own >= 0 ? 3 : draw ? 1 : 2; } // the other pair is everybody's
+  else if (cat === B.cat && (cat === 3 || cat === 7)) g = top <= B.one || cat === 3 && top < 12 ? (draw === 2 ? 1 : 0) : cat === 7 && top === 12 ? 3 : draw ? 1 : 2; // only the side card counts
   else if (cat >= 2 && cat > B.cat) g = B.cat >= 2 && cat < 4 ? 3 : 4;
+  else if (cat > 3 && v > B.v) g = 4;
   else if (cat === 1 && B.cat === 0) g = (v >> 12 & 15) - 1 >= B.top ? 3 : draw ? 1 : 2;
   else g = draw === 2 ? 1 : 0;
-  // four to a flush or a straight on the board: two pair or three of a kind is no longer a big hand
-  if (g === 4 && cat < 4 && (B.flush4 || B.four)) g = cat === 3 ? 3 : 2; else if (g === 3 && B.flush4) g = 2;
-  return g | draw << 3 | (Math.max(ra, rb) > B.top ? 32 : 0) | (Math.min(ra, rb) > B.top ? 64 : 0) | cat << 8;
+  // two pair or three of a kind on the board: full houses are near, so a straight or a flush is worth less, and so is a low full house
+  if (cat === 4 || cat === 5) g = B.cat === 3 ? 2 : B.cat === 2 ? 3 : g; else if (cat === 6 && B.cat === 3) { const p1 = (v >> 4 & 15) - 1, p2 = (v & 15) - 1; if ((B.cnt[p1] > 2 ? p2 : p1) < B.one) g = 3; }
+  // the same with four to a flush or a straight on the board: one card is enough for anybody
+  if (g > 1 && cat < 6 && (B.flush4 || B.four)) {
+    if (cat === 5) { if (B.flush4) { const s = B.suit.findIndex(k => k > 3); let out = 0; for (let r = Math.max(a >= s * 13 && a < s * 13 + 13 ? ra : -1, b >= s * 13 && b < s * 13 + 13 ? rb : -1) + 1; r < 13; r++) if (!(B.sm[s] >> r & 1)) out++; g = out < 2 ? g : out < 5 ? 3 : 2; } }
+    else if (cat === 4) g = B.flush4 ? 2 : (v & 15) < B.row ? 3 : g;
+    else g = B.flush4 ? (g === 2 ? 0 : 2) : cat === 3 ? 3 : 2;
+  }
+  return g | draw << 3 | (top > B.top ? 32 : 0) | (Math.min(ra, rb) > B.top ? 64 : 0) | cat << 8;
 }
 
 /* ---------- habits after the flop ---------- */

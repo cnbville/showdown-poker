@@ -91,7 +91,7 @@ function explain(w, l) {
   if (w.name !== l.name && !w.score[0]) return `Neither has a pair, so the highest card decides: ${said(w.name)} beats ${said(l.name)}.`;
   if (w.name !== l.name) return `Both made ${article(w.cat)}, so the higher one wins: ${said(w.name, true)} beats ${said(l.name)}.`;
   let i = 1; while (w.score[i] === l.score[i]) i++;
-  return `Both have ${said(w.name)}. The next best card, called the kicker, decides it: ${RNAME[w.score[i]].toLowerCase()} beats ${RNAME[l.score[i]].toLowerCase()}.`;
+  return `Both have ${said(w.name)}. ${w.score[0] === 5 ? "The next highest card of the flush" : "The next best card, called the kicker,"} decides it: ${RNAME[w.score[i]].toLowerCase()} beats ${RNAME[l.score[i]].toLowerCase()}.`;
 }
 // Showdown between players [{cards}] on a 5-card board
 function showdown(board, players) {
@@ -121,20 +121,48 @@ function drawOf(hole, board) {
   }
   return fills.size > 1 ? "straight draw" : fills.size ? "gutshot" : null; // 8 outs or 4
 }
-// strong, good, medium, draw, weak
-function classify(hole, board) {
-  const b = best([...hole, ...board]), cat = b.score[0], bc = boardCat(board), draw = drawOf(hole, board);
-  const top = Math.max(...board.map(rv));
-  if (cat === 2 && bc === 1) {
-    const cnt = {}; board.forEach(c => cnt[rv(c)] = (cnt[rv(c)] || 0) + 1);
-    const bp = +Object.keys(cnt).find(k => cnt[k] === 2);
-    const mine = b.score[1] === bp ? b.score[2] : b.score[1];
-    const unpaired = Math.max(...board.map(rv).filter(v => v !== bp), 0);
-    return { cls: mine >= unpaired ? "good" : (draw ? "draw" : "medium"), b, draw };
+// Four to a flush or a straight on the table, so one card is enough for anybody. suit: which one, row: the highest straight one card makes
+function fourUp(board) {
+  const n = {}; let m = 0, row = 0; board.forEach(c => { n[c[1]] = (n[c[1]] || 0) + 1; m |= 1 << rv(c); });
+  for (let r = 2; r < 15; r++) row = Math.max(row, straightHigh(m | 1 << r));
+  return { suit: SUITS.split("").find(s => n[s] > 3) || "", row };
+}
+// how many cards of the suit are still out that are higher than yours
+function higher(hole, board, suit) {
+  const mine = Math.max(1, ...hole.filter(c => c[1] === suit).map(rv)); let n = 0; for (let r = 14; r > mine; r--) if (!board.includes(RANKS[r - 2] + suit)) n++; return n;
+}
+// In one sentence: what makes a strong hand for anybody because of the shared cards. "" when nothing like that is on the table
+function danger(hole, board) {
+  const s = evaluate([...hole, ...board]), { suit, row } = fourUp(board), a = r => (/^[AE]/.test(RNAME[r]) ? "an " : "a ") + RNAME[r].toLowerCase(), v = board.map(rv), bc = boardCat(board), twice = [...new Set(v.filter((r, i) => v.indexOf(r) !== i))].sort((x, y) => y - x);
+  if (s[0] === 6 && bc === 3 && (s[1] === twice[0] ? s[2] : s[1]) < Math.max(...v.filter(r => r !== twice[0]))) return "Anybody with a higher pair beats you.";
+  if (s[0] > 5) return ""; if (bc === 3) return "Anybody with a pair has a full house."; if (bc === 2) return `Anybody with ${twice.map(a).join(" or ")} has a full house.`;
+  if (suit) {
+    const one = SUITNAME[suit].slice(0, -1), on = board.filter(c => c[1] === suit).map(rv); if (s[0] < 5) return `Anybody with a ${one} has a flush.`;
+    return !hole.some(c => c[1] === suit && rv(c) > Math.min(...on)) && on.length > 4 ? `Anybody with a ${one} higher than the ${RNAME[Math.min(...on)].toLowerCase()} beats you.` : higher(hole, board, suit) ? `Anybody with a ${one} higher than your ${RNAME[Math.max(...hole.filter(c => c[1] === suit).map(rv))].toLowerCase()} beats you.` : "";
   }
-  if (cat >= 2 && cat > bc) return { cls: "strong", b, draw };
-  if (cat === 1 && bc === 0) return { cls: b.score[1] >= top ? "good" : (draw ? "draw" : "medium"), b, draw };
-  return { cls: draw && draw !== "gutshot" ? "draw" : (draw ? "weak" : "weak"), b, draw };
+  if (!row || s[0] > 4) return ""; let m = 0; v.forEach(r => m |= 1 << r); const L = []; for (let r = 14; r > 1; r--) if (straightHigh(m | 1 << r) > (s[0] === 4 ? s[1] : 0)) L.push(a(r));
+  return L.length ? `Anybody with ${L.join(" or ")} has a ${s[0] === 4 ? "higher " : ""}straight.` : "";
+}
+// strong, good, medium, draw, weak: how good your hand is, seen together with what the shared cards make by themselves
+function classify(hole, board) {
+  const b = best([...hole, ...board]), cat = b.score[0], bc = boardCat(board), draw = drawOf(hole, board), v = board.map(rv), times = r => v.filter(x => x === r).length;
+  const one = Math.max(0, ...v.filter(r => times(r) === 1)), high = Math.max(...hole.map(rv)); let cls = "weak"; // one: the highest card on the table without a partner there
+  if (cat === 1 && !bc) cls = b.score[1] >= one ? "good" : "medium";
+  else if (cat === 2 && bc) { const own = b.score.slice(1, 3).find(r => times(r) < 2); cls = own ? own >= one ? "good" : "medium" : high === 14 && one < 14 ? "medium" : "weak"; } // the other pair is everybody's
+  else if (cat === bc && (cat === 3 || cat === 7)) cls = high <= one || cat === 3 && high < 14 ? "weak" : cat === 7 && high === 14 ? "good" : "medium"; // only the side card counts
+  else if (cat > 1 && cat > bc || cat > 3 && cmp(b.score, best(board).score) > 0) cls = "strong";
+  if (draw && (cls === "medium" || cls === "weak" && draw !== "gutshot")) cls = "draw";
+  // two pair or three of a kind on the table: full houses are near, so a straight or a flush is worth less, and so is a low full house
+  if (cat === 4 || cat === 5) cls = bc === 3 ? "medium" : bc === 2 ? "good" : cls; else if (cat === 6 && bc === 3 && b.score.slice(1).find(r => times(r) < 3) < one) cls = "good";
+  // the same with four to a flush or a straight on the table (measured: two pair beat 57% of all hands there)
+  const { suit, row } = fourUp(board), out = suit ? higher(hole, board, suit) : 0;
+  if (cat < 6 && (suit || row) && ["strong", "good", "medium"].includes(cls)) {
+    if (cat === 5) cls = out < 2 ? cls : out < 5 ? "good" : "medium";
+    else if (cat === 4) cls = suit ? "medium" : b.score[1] < row ? "good" : cls;
+    else if (suit) cls = cls === "medium" ? "weak" : "medium";
+    else cls = cat === 3 ? "good" : "medium";
+  }
+  return { cls, b, draw };
 }
 
 /* ---------- starting hands and ranges ---------- */
@@ -238,7 +266,7 @@ function texture(board) {
 const Poker = { RANKS, SUITS, SYM, SUITNAME, RNAME, PLUR, CATS, POSITIONS, POSNAME, AT, FROM, seatList, R13,
   rv, isCard, label, cardName, fullDeck, shuffle, newDeck, deckWithout, seeded,
   evaluate, cmp, combos, best, handName, article, said, explain, showdown,
-  boardCat, drawOf, classify, codeOf, codeWords, allCodes, comboCount, parseRange,
+  boardCat, drawOf, fourUp, higher, danger, classify, codeOf, codeWords, allCodes, comboCount, parseRange,
   RFI_TEXT, RFI, PREMIUM, STRONG, rangePercent, seatsFor,
   equity, outs, catIndex, hitChance, texture };
 if (typeof module !== "undefined" && module.exports) module.exports = Poker; else root.Poker = Poker;

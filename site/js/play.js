@@ -32,7 +32,7 @@ function options() {
   if (G.facing) { const o = [["fold", "Fold"], ["call", `Call ${G.facing}`]]; if (raiseTo() > G.facing) o.push(["raise", `Raise to ${raiseTo()}`]); return o; }
   return [["check", "Check"], ["bet", `Bet ${betSize()}`]];
 }
-const DEAL = { strong: "a strong hand", good: "a solid hand", medium: "a modest pair", draw: "a draw", weak: "nothing much yet" };
+const DEAL = { strong: "a strong hand", good: "a solid hand", medium: "a modest hand" };
 
 function coach(a) {
   if (G.street === 0) {
@@ -52,7 +52,7 @@ function coach(a) {
   const T = G.facing ? {
     strong: { raise: ["best", "Raise and grow the pot while you are ahead."], call: ["ok", "Calling is fine, but a raise wins more."], fold: ["mistake", "This hand is far too good to fold."] },
     good: { call: ["best", `${price} This hand wins often enough against one bet.`], raise: ["ok", "It can work, but mostly better hands will call you."], fold: ["mistake", "Too strong to give up to a single bet."] },
-    medium: river ? { fold: ["best", "On the river, a bet usually means more than a small pair."], call: ["ok", `${price} It is close. Some of these bets are bluffs.`], raise: ["mistake", "Only better hands call a raise here."] } : { call: ["best", `${price} A pair can take one bet and see another card.`], fold: ["ok", "A careful fold. Fine against someone who rarely bluffs."], raise: ["mistake", "You put more chips in when you are often behind."] },
+    medium: river ? { fold: ["best", "On the river, a bet usually means more than a hand like this."], call: ["ok", `${price} It is close. Some of these bets are bluffs.`], raise: ["mistake", "Only better hands call a raise here."] } : { call: ["best", `${price} A hand like this can take one bet and see another card.`], fold: ["ok", "A careful fold. Fine against someone who rarely bluffs."], raise: ["mistake", "You put more chips in when you are often behind."] },
     draw: { call: ["best", `${price} You hit about ${Math.round(hit * 100)}% on the next card, and you can win more when you do.`], raise: ["ok", "An aggressive play. They may fold, and you can still hit."], fold: ["ok", "Safe, but you give up a good chance to improve."] },
     weak: { fold: ["best", "You have very little. Save the chips."], call: ["mistake", `${price} You will rarely win that often.`], raise: ["mistake", "A pure bluff into someone who has already shown strength."] }
   } : {
@@ -65,7 +65,10 @@ function coach(a) {
   let t = T[cls][a];
   // with everything already in, the best raise is a call
   if (a === "call" && t[0] !== "best" && T[cls].raise && T[cls].raise[0] === "best" && raiseTo() <= G.facing) t = ["best", "There is nothing left to raise with, so call."];
-  return { grade: t[0], why: `You have ${P.said(c.b.name)}${c.draw && !river ? ` and a ${c.draw}` : ""}: ${DEAL[cls]}. ${t[1]}` };
+  // in the same words as at the big tables: two pair that lie on the table belong to everybody, and one card may beat you
+  const hold = `${window.Oval.inWords(G.you.cards, G.board)}${c.draw && !river && c.b.score[0] < 4 ? `, with a ${c.draw}` : ""}`;
+  const risk = P.danger(G.you.cards, G.board);
+  return { grade: t[0], why: `You have ${hold}${DEAL[cls] && !hold.includes(":") ? `: ${DEAL[cls]}` : ""}. ${risk ? risk + " " : ""}${t[1]}` };
 }
 const topMove = () => { const o = options().map(([a]) => [a, coach(a)]); return o.find(x => x[1].grade === "best") || o[0]; };
 

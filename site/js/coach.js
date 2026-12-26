@@ -164,14 +164,14 @@ const an = w => (/^[aeiou]/.test(w) ? "an " : "a ") + w;
 function describe(hole, board, plain) {
   const b = P.best([...hole, ...board]), [c, x, y] = b.score, bc = P.boardCat(board), v = board.map(P.rv), top = Math.max(...v), [h1, h2] = hole.map(P.rv), many = r => low(P.PLUR[r]), one = r => low(P.RNAME[r]);
   if (c === bc && c > 0) { // the shared cards make it; your cards add at most a better part of the same
-    const same = board.length === 5 && P.cmp(b.score, P.best(board).score) === 0; if (same) return `only what is on the table, ${low(b.name)}`; const mine = one(Math.max(h1, h2));
+    const same = board.length === 5 && P.cmp(b.score, P.best(board).score) === 0; if (same) return `only what is on the table, ${P.said(b.name)}`; const mine = one(Math.max(h1, h2));
     if (c === 1) return `nothing of your own: the pair of ${many(x)} is on the table`; if (c === 2) return h1 === h2 && h1 >= y ? `your ${many(h1)} and a pair from the table` : y !== undefined && [h1, h2].some(r => r === x || r === y) ? `two pair, ${many(x)} and ${many(y)}` : `the two pair on the table, with your ${mine}`;
-    if (c === 3 || c === 7) return `the ${c === 3 ? "three" : "four"} ${many(x)} on the table, with your ${mine}`; return c === 6 ? "a better full house than the one on the table" : `${an(low(b.name))} that beats the one on the table`; }
+    if (c === 3 || c === 7) return `the ${c === 3 ? "three" : "four"} ${many(x)} on the table, with your ${mine}`; return c === 6 ? "a better full house than the one on the table" : `${P.said(b.name, true)} that beats the one on the table`; }
   if (c === 0) return plain ? "only a high card, no pair" : `only ${one(Math.max(h1, h2))} high in your hand`;
   if (c === 1) { if (h1 === h2) return h1 > top && !plain ? `an overpair, ${many(h1)}` : `a pair of ${many(h1)} in your hand`; if (plain) return `a pair of ${many(x)}`; const k = h1 === x ? h2 : h1, over = new Set(v.filter(r => r > x)).size; return over ? `${over === 1 ? "second pair" : "a low pair"}, ${many(x)}` : `top pair, ${many(x)} with ${an(one(k))} kicker`; }
   if (c === 2 && bc === 1) { const p = v.find((r, i) => v.indexOf(r) !== i), m = x === p ? y : x; return `a pair of ${many(m)} next to the pair on the table`; }
   if (c === 3) return h1 === h2 && !plain ? `three ${many(x)}, a set` : `three ${many(x)}`;
-  return c === 2 ? low(b.name) : c === 4 || c === 5 || c === 6 || c === 8 ? an(low(b.name)) : low(b.name);
+  return P.said(b.name);
 }
 // one pair where the best shared card pairs, and the other card is lower than lim
 function weakKicker(T, me, lim) {
@@ -184,7 +184,7 @@ function later(T, me, known) {
   if (many && c === 3 && weakKicker(T, me, 11)) c = 2; else if (many && c === 2) c = E > fair * 1.25 ? 2 : 0;
   // the count has the last word when a hand is much weaker than its name
   if (c === 4 && E < .5) c = E < .34 ? 2 : 3; else if (c === 3 && E < .36) c = 2; if (c === 2 && E < .16) c = dr === 2 ? 1 : 0; if (c === 2 && !many && E > .74 && river) c = 3;
-  const hold = `You have ${describe(s.cards, T.board)}${dr && P.best([...s.cards, ...T.board]).score[0] < 4 ? `, with ${dr === 2 ? "a " + low(P.drawOf(s.cards, T.board) || "draw") : "a gutshot"}` : ""}. `, out = { c, cls: B.CLS[c], q, E, topic: "value", target: 0, pot };
+  const risk = P.danger(s.cards, T.board), hold = `You have ${describe(s.cards, T.board)}${dr && P.best([...s.cards, ...T.board]).score[0] < 4 ? `, with ${dr === 2 ? "a " + low(P.drawOf(s.cards, T.board) || "draw") : "a gutshot"}` : ""}. ${risk ? risk + " " : ""}`, out = { c, cls: B.CLS[c], q, E, topic: "value", target: 0, pot };
   const wet = T.board.length === 3 ? P.texture(T.board).kind === "wet" : S.info.flush3 || S.info.four, spr = Math.min(s.stack, Math.max(0, ...S.foes.map(j => T.seats[j].stack))) / Math.max(1, pot);
   const fitBet = f => Tb.fit(T, Math.max(L.min, B.nice(pot * f, T)));
   if (!L.call) { // nobody has bet: check, or bet how much?
@@ -236,7 +236,7 @@ function later(T, me, known) {
     if (c === 4) { const yes = up.won > .5 && rg > -.12; ra = [yes ? "best" : "ok", yes ? `${paid} Raise to about ${say(up.to)} and grow the pot while you are ahead.` : `${paid} Mostly better hands would pay a raise, so a call is enough.`]; if (yes && ca[0] === "best") ca = ["ok", "Calling is fine, but worse hands would pay a raise."]; }
     else if (c === 3) { const lone = P.best([...s.cards, ...T.board]).score[0] === 1, yes = up.won > .56 && rg > .04 && !raised && (behind < 1.8 * (pot + L.call) || known && T.seats[foe.i].style === "station" && q.big < 2); ra = [yes ? "best" : (flop ? E > .5 : !lone && up.won > .4) && m > -.03 ? "ok" : "mistake", yes ? `${paid} Enough worse hands will pay, so raise to about ${say(up.to)}.` : `${paid} Better hands stay and worse ones fold.`]; if (yes && ca[0] === "best") ca = ["ok", "Calling is fine. A raise earns a bit more here."]; }
     else if (c === 1) ra = [rg > -.12 && !many ? "ok" : "mistake", rg > -.12 && !many ? "An aggressive play. They may fold, and you can still hit." : "They will rarely fold, so you put in more chips while you are behind."];
-    else ra = ["mistake", c === 2 ? "Worse hands fold and better hands stay. A raise turns your pair into a bluff." : "A pure bluff into someone who has already shown strength."];
+    else ra = ["mistake", c === 2 ? "Worse hands fold and better hands stay. A raise turns your hand into a bluff." : "A pure bluff into someone who has already shown strength."];
   }
   // with nothing left to raise, a call is the strongest move there is
   if (!L.raise && c === 4 && ca[0] === "ok") ca[0] = "best";
