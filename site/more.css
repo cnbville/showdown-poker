@@ -132,6 +132,8 @@
 /* all 13 ranks in one line, on a phone in two */
 .cardrow:has(.many){container-type:inline-size}.hand.many{gap:5px}.hand.many .pc{--w:min(44px, calc((100cqw - 62px) / 13))}
 .nw{white-space:nowrap}.nw .gl{white-space:normal}
+/* Safari and the Mac app measure 8-5-4-3-2 piece by piece and draw it in one go, with wider gaps after the hyphens. So the next word stuck to it */
+.hy{font-kerning:none}
 /* two hands to choose from */
 .opts.duo{grid-template-columns:repeat(auto-fit, minmax(min(100%, 272px), 1fr))}
 .st .opts.duo .st-btn{display:grid;justify-items:center;gap:8px;padding:16px 12px 10px}.duo .hand{gap:5px;flex-wrap:nowrap}.duo .pc{--w:46px}.duo .hand:has(.pc.hl){padding-top:0}.duo .pc.hl{transform:none}

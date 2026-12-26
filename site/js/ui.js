@@ -8,11 +8,11 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&a
 // card codes in a text become cards: 8h 6h 3c is shown as 8\u2665 6\u2665 3\u2663. "As" and "4s" on their own stay words (a pair of 4s), unless the text is nothing else
 const CODES = /(^|[^\w+&#-])((?:10|[2-9TJQKA])[shdc](?: (?:10|[2-9TJQKA])[shdc])*)(?![\w+])/g;
 const coded = (s, f) => String(s).replace(CODES, (m, pre, run) => /^(?:As|\d+s)$/.test(run) && m !== s ? m : pre + run.split(" ").map(c => f(c.replace("10", "T"))).join(" "));
-// course text supports card codes and **bold**, and nothing else. Cards that are written like 7-2 or 9-8-7 stay in one line
+// course text supports card codes and **bold**, and nothing else. Cards that are written like 7-2 or 9-8-7 stay in one line, and without kerning: see .hy
 const RUNS = /(^|[^\w-])((?:10|[2-9TJQKA])(?:-(?:10|[2-9TJQKA]))+)(?![\w-])/g;
 // a sum like 12 − 4 = 8 goes to the next line only in front of its result
 const sums = s => s.replace(/ ([−×÷/+]) (?=[\d.($])/g, "\u00a0$1\u00a0").replace(/ = (?=[\d.($])/g, " =\u00a0");
-const md = s => sums(coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`)).replace(RUNS, '$1<span class="nw">$2</span>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const md = s => sums(coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`)).replace(RUNS, '$1<span class="nw hy">$2</span>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const pct = (x, d) => (x * 100).toFixed(d == null ? 0 : d) + "%";
 const num = x => String(Math.round(x * 100) / 100);
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
