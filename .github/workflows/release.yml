@@ -77,7 +77,14 @@ jobs:
         with:
           name: school
           path: out
+      # GitHub refuses to release a commit as soon as a newer one on main has changed a file in .github/workflows. If only such files or notes are new, the newest
+      # commit is the same school and gets the release. If more is new, that commit has a run of its own, which brings all of it.
       - run: |
+          target="$GITHUB_SHA"; git fetch -q origin main; newest="$(git rev-parse FETCH_HEAD)"
+          if ! git diff --quiet "$target" "$newest" -- .github/workflows; then
+            git diff --quiet "$target" "$newest" -- . ':!.github' ':!*.md' || { echo "::notice::A newer commit follows and brings this version too."; exit 0; }
+            target="$newest"
+          fi
           version="v$(jq -r .version out/update.json)"; before="$(git describe --tags --abbrev=0 2>/dev/null || true)"
-          { echo "To install the school on a Mac for the first time, download the .dmg below. Apps that are already installed update themselves."; echo; echo "What changed:"; echo; git log --no-merges --format='- %s' ${before:+"$before.."}HEAD | head -40; } > notes.md
-          gh release create "$version" out/*.dmg out/*.zip out/school.pack out/update.json --target "$GITHUB_SHA" --title "$version" --notes-file notes.md --latest
+          { echo "To install the school on a Mac for the first time, download the .dmg below. Apps that are already installed update themselves."; echo; echo "What changed:"; echo; git log --no-merges --format='- %s' ${before:+"$before.."}"$target" | head -40; } > notes.md
+          gh release create "$version" out/*.dmg out/*.zip out/school.pack out/update.json --target "$target" --title "$version" --notes-file notes.md --latest
