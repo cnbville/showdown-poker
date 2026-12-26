@@ -69,6 +69,7 @@ class App:
     def __enter__(self): print(f'run {App.count}: {self.path}'); subprocess.run(['open', '-n', '-F', *OTHER, '--stderr', self.log, self.path, '--args', '-feed', f'http://localhost:{Server.port}/latest/update.json'], check=True); return self
     def __exit__(self, kind, *_):
         if kind: picture('failed'); print(self.said())
+        asked = self.said()   # what the page has done until now has to be there the next time. It goes on for a blink, and what it does then may be lost
         for pid in self.pids(): os.kill(pid, signal.SIGTERM)
         end = time.time() + 10
         while self.pids() and time.time() < end: time.sleep(.1)
@@ -78,9 +79,9 @@ class App:
         lines = self.said(); starts = [int(n) for n in re.findall(r' start (\d+) at ', lines)]; found = re.findall(r'(\d+) saves', lines); saved = re.findall(r'page: saved (\d+)', lines)
         # a start that was stopped before the page could report it leaves a gap; a number that comes again is lost progress
         if starts and (starts[0] <= App.starts or starts != list(range(starts[0], starts[0] + len(starts)))): raise SystemExit(f'Progress was lost: after {App.starts} starts came {starts}.\n{lines}')
-        if found and int(found[0]) < App.saves - 2:   # the page goes on for a blink after the app was asked to stop
+        if found and int(found[0]) < App.saves - 2:   # two saves may fall into that blink
             raise SystemExit(f'Progress was lost: {App.saves} saves before, {found[0]} now.\n{lines}')
-        App.starts = starts[-1] if starts else App.starts; App.saves = int(saved[-1]) if saved else App.saves; print(f'  ok   nothing lost in {App.starts} starts and {App.saves} saves')
+        App.starts = max([App.starts] + [int(n) for n in re.findall(r' start (\d+) at ', asked)]); App.saves = int(saved[-1]) if saved else App.saves; print(f'  ok   nothing lost in {App.starts} starts and {App.saves} saves')
     def pids(self): return [int(p) for p in subprocess.run(['pgrep', '-f', self.path + '/Contents/MacOS/'], capture_output=True, text=True).stdout.split()]
     def said(self):
         with open(self.log, encoding='utf-8', errors='replace') as f: return f.read()
