@@ -86,7 +86,7 @@ node tools/t/watch.js site            # the told hands, with and without a voice
 node tools/t/listen.js site           # lessons read out loud (also with: phone)
 node tools/t/plan.js site             # weekly plan, game nights, clock
 node tools/t/desk.js site             # installing the online school as an app
-node tools/t/oval.js site             # nothing covers anything at the table, on 22 screen sizes (others: --sizes=390x664,1024x768)
+node tools/t/oval.js site             # nothing covers anything at the table, on 22 screen sizes, also at a table with friends, a shared hand and "Check a hand" (others: --sizes=390x664,1024x768)
 node tools/t/table.js site            # the practice table on seven screen sizes
 node tools/t/sync.js site             # progress on several devices and the class table
 node tools/t/new31.js site            # charts, sprint, luck, deck, search, news, progress code
@@ -109,5 +109,7 @@ tools/older.sh 2.40 xvfb-run -a python3 tools/walk.py out/walk    # the same in 
 ```
 
 Two more run on GitHub's Macs and look at the screen itself, because a browser can leave out what the page says is there. **Painted** walks through every page in the Mac app after each release and opens what opens on a click (the list is in `tools/pages.js`), once with the newest engine of Safari and once with one from October 2024, because many Macs still have such an old one. **iPhone** does the same in Safari on an imitated iPhone; start it under Actions after bigger changes. Both leave small pictures of all pages in their logs, and `tools/pictures.py` takes them out. `tools/beside.py` lays the pictures of the two engines side by side, the biggest differences in front: that is how three flaws of the older Safari were found that no other test had seen.
+
+Some pages exist only online and only with other people in the class. `tools/online.js` builds such a class, with a stand-in for claude.ai (`tools/fake-claude.js`): results of the week, shared hands with votes and comments, and a table with friends up to the last hand. `contrast.js`, `buttons.js` and `boxes.js` look at these 30 pages too, `--only=online` at them alone.
 
 `tools/all.sh 3 <folder> "name|command" ...` runs several side by side. `watch.js` and `oval.js` depend on time, so give them a quiet computer. `clicks.js`, `boxes.js`, `buttons.js` and `saves.js` need a server beside them: `node tools/serve.js site 8098`.

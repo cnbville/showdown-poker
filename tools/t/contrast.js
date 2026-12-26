@@ -1,6 +1,6 @@
 // Can every text be read? Takes a picture of every page and measures how well each text stands out from what is really painted behind it:
 // gradients, the felt and faded parts included, which no list of colors can tell. Says which texts are too weak.
-// node tools/t/contrast.js site dark [--part=1/2] [--only=<regular expression>]     every page, about three minutes (also: light)
+// node tools/t/contrast.js site dark [--part=1/2] [--only=<regular expression>]     every page, about three minutes (also: light). The last part, or --only=online, also looks at what exists only online, with friends in it
 // node tools/t/contrast.js site dark --clicks=200 [--seed=3]                        200 seconds of random clicks, and a look after each one
 const { chromium } = require("playwright"), fs = require("fs"), path = require("path"), PAGES = require("../pages.js"), serve = require("../serve.js"), args = process.argv.slice(2), arg = (k, or) => (args.find(a => a.startsWith(`--${k}=`)) || `--${k}=${or}`).slice(k.length + 3);
 const site = args.find(a => !/^(dark|light|--.*)$/.test(a)) || "site", look = args.includes("light") ? "light" : "dark", [n, of] = arg("part", "1/1").split("/").map(Number), only = new RegExp(arg("only", ".")), secs = +arg("clicks", 0), seed = +arg("seed", 1), state = fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8");
@@ -22,13 +22,13 @@ const measure = async ([shot, list]) => { const im = new Image(); im.src = "data
   const S = /^http/.test(site) ? { url: site, close: () => {} } : await serve(site), b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1200, height: 700 }, reducedMotion: "reduce", colorScheme: look, deviceScaleFactor: 2 }); let count = 0;
   await c.addInitScript(([k, s, look]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, s); } catch (e) {} const set = () => document.documentElement && document.documentElement.setAttribute("data-theme", look); set(); document.addEventListener("DOMContentLoaded", set); window.print = () => {}; }, [PAGES.saved, state, look]);
   // a tab with the school in it, and an empty one to measure in. The short messages that lie over a page for a moment stay away
-  const tab = async () => { const p = await c.newPage(), empty = await c.newPage(); p.on("dialog", d => d.accept()); p.on("download", d => d.cancel().catch(() => {})); await p.goto(S.url); await p.waitForSelector("h1"); await p.addStyleTag({ content: "#toast{display:none!important}" }); return [p, empty]; };
+  const quiet = p => p.addStyleTag({ content: "#toast{display:none!important}" }), tab = async () => { const p = await c.newPage(), empty = await c.newPage(); p.on("dialog", d => d.accept()); p.on("download", d => d.cancel().catch(() => {})); await p.goto(S.url); await p.waitForSelector("h1"); await quiet(p); return [p, empty]; };
   // the weak texts on the screen. What moves while the picture is taken is left out: at a table the others play on
   const see = async ([p, empty], at, down = 0) => { const before = await p.evaluate(texts, PALE), shot = (await p.screenshot()).toString("base64"), key = t => [t.x, t.y, t.w, t.say].join(), still = new Set((await p.evaluate(texts, PALE)).map(key)), list = before.filter(t => still.has(key(t))), R = await empty.evaluate(measure, [shot, list]); count += list.length;
     return list.map((t, i) => ({ ...t, low: R[i], at: `${at}, ${down + t.y}px down` })).filter(t => t.low < (t.need === "faded" ? FADED : t.need ? LARGE : LOW)); };
   // a page from top to bottom
-  const walk = async (T, h, ms) => { const [p] = T, weak = []; await p.evaluate(h => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); location.hash = h; }, h); await p.waitForTimeout(ms);
-    for (let k = 0; k < 6; k++) { const y = await p.evaluate(k => { const step = innerHeight * .8, end = document.documentElement.scrollHeight - innerHeight; if (k && (k - 1) * step >= end) return -1; scrollTo({ top: k * step, behavior: "instant" }); return Math.round(scrollY); }, k); if (y < 0) break; await p.waitForTimeout(ms / 3); weak.push(...await see(T, h, y)); } return weak; };
+  const walk = async (T, h, ms) => { await T[0].evaluate(h => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); location.hash = h; }, h); await T[0].waitForTimeout(ms); return roll(T, h, ms); };
+  const roll = async (T, h, ms) => { const [p] = T, weak = []; for (let k = 0; k < 6; k++) { const y = await p.evaluate(k => { const step = innerHeight * .8, end = document.documentElement.scrollHeight - innerHeight; if (k && (k - 1) * step >= end) return -1; scrollTo({ top: k * step, behavior: "instant" }); return Math.round(scrollY); }, k); if (y < 0) break; await p.waitForTimeout(ms / 3); weak.push(...await see(T, h, y)); } return weak; };
   const first = await tab(), kinds = new Map(), tell = (weak, more = "") => { weak.forEach(t => { const o = kinds.get(t.of); if (!o) kinds.set(t.of, { ...t, more, n: 1 }); else { o.n++; if (t.low < o.low) Object.assign(o, t, { more }); } }); }; let end;
   if (secs) { // anything that can be pressed, at random
     let r = seed * 7919 + 13, clicks = 0; const R = () => { r = Math.imul(r ^ r >>> 15, 0x2c1b3c6d) + 0x6d2b79f5 | 0; return ((r ^ r >>> 13) >>> 0) / 4294967296; }, [p] = first, t0 = Date.now(), L = (await p.evaluate(PAGES)).filter(h => only.test(h));
@@ -38,8 +38,11 @@ const measure = async ([shot, list]) => { const im = new Image(); im.src = "data
     end = `${clicks} clicks`;
   } else { // four pages at a time. Where something is weak it looks again, alone and without haste: a busy computer can show a page half done
     const pages = (await first[0].evaluate(PAGES)).filter(h => only.test(h)).filter((_, i) => i % of === n - 1), todo = [...pages], again = [], tabs = [first]; while (tabs.length < Math.min(4, pages.length)) tabs.push(await tab());
-    await Promise.all(tabs.map(async T => { for (let h; (h = todo.shift());) if ((await walk(T, h, 700)).length) again.push(h); })); for (const h of again) { const weak = await walk(first, h, 2000); tell(weak); if (!weak.length) console.log(`${h}: a text was too weak at first, but not at the second look`); }
-    end = `${pages.length} pages`;
+    // beside them what exists only online, with other people in it
+    let more = 0; const friends = async () => { if (n < of || !only.test("online")) return; const empty = await c.newPage(); await require("../online.js")(b, S.url, { rest: 250, context: { viewport: { width: 1200, height: 700 }, colorScheme: look, deviceScaleFactor: 2 }, ready: p => quiet(p).then(() => p.evaluate(look => document.documentElement.setAttribute("data-theme", look), look)) },
+      async (name, p) => { more++; let weak = await roll([p, empty], name, 500); if (weak.length) weak = await roll([p, empty], name, 1500); tell(weak); }); };
+    await Promise.all([friends(), ...tabs.map(async T => { for (let h; (h = todo.shift());) if ((await walk(T, h, 700)).length) again.push(h); })]); for (const h of again) { const weak = await walk(first, h, 2000); tell(weak); if (!weak.length) console.log(`${h}: a text was too weak at first, but not at the second look`); }
+    end = `${pages.length} pages${more ? ` and ${more} more with friends in them` : ""}`;
   }
   console.log(`${look}: ${count} texts, ${end}`); for (const t of [...kinds.values()].sort((x, y) => x.low - y.low)) console.log(`TOO WEAK  ${t.low.toFixed(2)}  ${t.n} times  ${t.of}  "${t.say}"  ${t.at}${t.more}`);
   console.log(kinds.size ? `${kinds.size} kinds of text are hard to read` : "every text can be read"); await b.close(); S.close(); process.exit(kinds.size ? 1 : 0);

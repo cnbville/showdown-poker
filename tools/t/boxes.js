@@ -49,6 +49,8 @@ module.exports = look; if (require.main === module) (async () => {
       const more = await p.evaluate(() => [...document.querySelectorAll('#view a[href^="#"]')].map(a => a.getAttribute("href").slice(1))); more.forEach(m => { if (m && !seen.has(m) && !/^lesson|^(post|vote|hand)-/.test(m)) { seen.add(m); if (part === 1) queue.push(m); } });
     }
     await c.close();
+    // what exists only online, with friends in it
+    const friends = require("path").join(__dirname, "../online.js"); if (part === of && only.test("online") && require("fs").existsSync(friends)) await require(friends)(b, url + "/index.html", { context: { viewport: { width: w, height: h }, hasTouch: w < 900 } }, async (name, p) => { n++; (await p.evaluate(look)).forEach(l => { bad++; if (bad < 60 || args.includes("--all")) console.log(`${size} ${name}: ${l}`); }); });
   }));
   await b.close(); console.log(`${n} pages on ${sizes.join(", ")}: ${bad ? bad + " places where text does not fit" : "every text fits its box"}`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.log("BAD ", e.message.slice(0, 400)); process.exit(1); });
