@@ -158,7 +158,7 @@
 @media (min-width:880px){body.ranks-open:not(.at-table) #view .st-wrap{padding-right:calc(436px + min(var(--gutter), 24px))}}
 @media (min-width:880px) and (max-width:1500px){body.ranks-open .lesson-grid{grid-template-columns:minmax(0,1fr)}body.ranks-open .lesson-side{display:none}}
 /* the words that name a hand open the list */
-.st .held{border:0;margin:-8px -10px;padding:8px 10px;border-radius:12px;background:none;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}.st .held b{text-decoration:underline dotted color-mix(in oklab, currentColor 55%, transparent);text-decoration-thickness:1.5px;text-underline-offset:.22em}.st .held:hover b{text-decoration-style:solid}
+.st .held{border:0;margin:-8px -10px;padding:8px 10px;border-radius:12px;background:none;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}.st .held b{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in oklab, currentColor 55%, transparent);text-decoration-thickness:1.5px;text-underline-offset:.22em}.st .held:hover b{text-decoration-style:solid}
 @media (min-width:761px) and (min-height:481px){.st .tb-ranks{display:none}}
 /* the button at the top: words where they fit */
 @media (max-width:1240px){.ranks-btn span{display:none}.st-btn.small.ranks-btn{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;justify-content:center}}
