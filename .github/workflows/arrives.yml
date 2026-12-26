@@ -21,11 +21,16 @@ concurrency:
 
 jobs:
   mac:
-    name: An installed app gets the new version
+    name: An installed app gets the new version (from ${{ matrix.from || 'the one before' }})
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.7.0 is the first app that updates itself and has to replace itself, 3.7.3 the last one with an older main.m that stays
+        from: ['', '3.7.0', '3.7.3']
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v6
-      - run: python3 mac/arrive.py
+      - run: python3 mac/arrive.py ${{ matrix.from }}
