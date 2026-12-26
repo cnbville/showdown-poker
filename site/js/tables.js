@@ -64,7 +64,7 @@ function yourTurn() {
   say(`${foes.length ? foes.join(". ") + ". " : ""}Your move. You have ${made}. ${L.check ? "You can check." : `${Co.chips(L.call, T.bb)} to call.`}`);
 }
 function ended() {
-  const T = X.T; if (!X.fin) {
+  const T = X.T, now = !X.fin && !skip; if (!X.fin) {
     X.fin = true; const net = T.kind === "sng" ? 0 : T.result.net[me] / T.bb, moves = X.g.filter(m => !m.h); X.net = half(X.net + net); X.hands.unshift({ no: T.hand, r: Tb.record(T, me, false), g: X.g, net: T.result.net[me], bb: T.bb, at: Date.now() }); X.hands.length = Math.min(X.hands.length, 100);
     moves.forEach(m => { X.moves++; X.n += m.g === "best" ? 1 : m.g === "ok" ? .5 : 0; }); if (T.seats[me].pos) {
       const cashed = T.kind === "cash", luck = X.fair == null ? 0 : (T.result.net[me] - (X.fair - T.seats[me].all)) / T.bb, k = X.sum = X.sum || { n: 0, net: 0, luck: 0, ai: 0 }; k.n++; k.net += net; k.luck += luck; k.ai += X.fair == null ? 0 : 1;
@@ -76,7 +76,7 @@ function ended() {
     if (X.kind === "week" && T.hand >= WEEK_HANDS) { X.done = true; X.first = St.weekly(X.week, score(X), X.net, X.hands.slice(0, WEEK_HANDS).reverse().map(h => [half(h.net / h.bb), h.g.length ? Math.round(h.g.reduce((a, m) => a + (m.g === "best" ? 1 : m.g === "ok" ? .5 : 0), 0) / h.g.length * 100) : -1])); if (window.Klass && X.first) window.Klass.weekly(X); }
     save(); say(`${O.result(T, me)} ${X.g.length ? `${plural(X.g.filter(m => m.g === "best").length, "move")} of ${X.g.length} matched the coach.` : ""}`);
   }
-  fresh = new Set(); drawTable(); drawDock(); drawSide();
+  fresh = new Set(); drawTable(); drawDock(); drawSide(); if (now && judged()) window.UI.toCoach(root, [[]]); // beside the table. On a phone the words begin under the result
 }
 // decisions out of 100: what the challenge compares
 const score = x => x.moves ? Math.round(x.n / x.moves * 100) : 0;
@@ -131,7 +131,7 @@ function drawDock() {
   }
   if (T.over || T.seats[me].fold) {
     const r = T.result, net = r ? r.net[me] : -T.seats[me].all, best = X.g.filter(m => m.g === "best").length, worst = X.g.find(m => m.g === "mistake") || X.g.find(m => m.g === "ok"), text = T.over ? O.result(T, me) : "You folded. The others play on.", told = X.kind === "week" ? "" : !X.g.length ? "" : best === X.g.length ? `The coach would have played it the same way.` : `The coach agrees with ${best} of ${plural(X.g.length, "move")}.`;
-    el.innerHTML = `<div class="dock-end"><span class="st-outline net" aria-hidden="true">${signed(T.kind === "sng" ? net : net)}</span><div class="de-text"><b>${esc(text)}</b><small>${told}</small></div><div class="st-actions">${T.over && X.g.length && X.kind !== "week" ? `<a class="st-btn glass" href="#hand-${X.kind === "climb" ? "c" : "s"}${T.hand}">Review</a>` : ""}<button type="button" class="st-btn primary" data-go="next">${X.done ? X.kind === "week" ? "See your result" : X.kind === "climb" ? "Go on" : "See how you did" : "Next hand"}</button></div></div>${verdict(worst || last)}`;
+    el.innerHTML = `<div class="dock-end"><span class="st-outline net" aria-hidden="true">${signed(T.kind === "sng" ? net : net)}</span><div class="de-text"><b>${esc(text)}</b><small>${told}</small></div><div class="st-actions">${T.over && X.g.length && X.kind !== "week" ? `<a class="st-btn glass" href="#hand-${X.kind === "climb" ? "c" : "s"}${T.hand}">Review</a>` : ""}<button type="button" class="st-btn primary" data-go="next">${X.done ? X.kind === "week" ? "See your result" : X.kind === "climb" ? "Go on" : "See how you did" : "Next hand"}</button></div></div>${judged() ? `<div class="verdict verdicts">${judged()}</div>` : verdict(worst || last)}`;
     const b = $('[data-go="next"]', el); b.onclick = e => { byKey = !e.detail; next(); }; if (held || byKey) b.focus({ preventScroll: true }); return;
   }
   el.innerHTML = `<p class="waiting"></p>${verdict(last)}`; drawWait();
@@ -139,14 +139,17 @@ function drawDock() {
 // who is thinking, without touching the rest of the dock
 function drawWait() { const T = X.T, p = $("#tb-dock > .waiting", root); if (p) p.textContent = T.todo ? T.todo === "end" ? "Counting the pot" : ["", "Dealing the flop", "Dealing the turn", "Dealing the river"][T.street + 1] || "Dealing" : T.turn >= 0 ? `${T.seats[T.turn].name} is thinking` : ""; }
 function drawLog() { const el = $("#sd-log", root); if (!el) return; el.innerHTML = O.logHTML(X.T, me); const l = $(".log", el); if (l) l.scrollTop = l.scrollHeight; }
+const acted = m => `${capital(m.a)}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, X.T.bb)}` : ""}`;
+// the coach set to speak after the hand: every move of yours and what it was worth
+const judged = () => set.coach === "end" && X.kind !== "week" && X.T.over ? X.g.map(m => `<div>${pill(m.g)}<p><b>${esc(acted(m))}.</b> ${esc(m.why)}</p></div>`).join("") : "";
 const hinted = T => `Coach: ${hint.best.a === "raise" && !T.bet ? "bet" : hint.best.a}${hint.best.to ? ` ${T.bet ? "to " : ""}${Co.chips(hint.best.to, T.bb)}` : ""}`;
 function toggleHint() { const T = X.T; if (hint) hint = null; else { hint = Co.advise(T, me, known()); say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); if (hint) hear(); }
 // the list of moves can roll the coach out of sight, and on a phone the words push the buttons down
 const hear = () => window.UI.toCoach(root, [[$("#tb-dock", root)]]);
 
 function drawSide() {
-  const T = X.T, el = $("#tb-side", root); if (!el) return; const last = X.g[X.g.length - 1], act = m => `${capital(m.a)}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, T.bb)}` : ""}`, week = X.kind === "week";
-  const coach = hint ? `<span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(hint.best.why)}</p>` : week ? "<p>In the challenge the coach stays quiet until the last hand. Your score is the quality of your decisions, not your luck. Your friends see it on the Class page.</p>" : set.coach === "off" ? "<p>The coach is off. You can still ask for a hint, and every hand can be reviewed.</p>" : set.coach === "each" ? last ? `${pill(last.g)}<p><b>${esc(act(last))}.</b> ${esc(last.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>" : T.over && X.g.length ? X.g.map(m => `<div>${pill(m.g)}<p><b>${esc(act(m))}.</b> ${esc(m.why)}</p></div>`).join("") : "<p>You will hear about every move when the hand is over.</p>";
+  const T = X.T, el = $("#tb-side", root); if (!el) return; const last = X.g[X.g.length - 1], week = X.kind === "week";
+  const coach = hint ? `<span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(hint.best.why)}</p>` : week ? "<p>In the challenge the coach stays quiet until the last hand. Your score is the quality of your decisions, not your luck. Your friends see it on the Class page.</p>" : set.coach === "off" ? "<p>The coach is off. You can still ask for a hint, and every hand can be reviewed.</p>" : set.coach === "each" ? last ? `${pill(last.g)}<p><b>${esc(acted(last))}.</b> ${esc(last.why)}</p>` : "<p>Make a move and you will hear how it rates. Not sure? Ask for a hint first.</p>" : judged() || (T.over ? "<p>You had nothing to decide in this hand.</p>" : "<p>You will hear about every move when the hand is over.</p>");
   const row = (s, i) => { const open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; return `<li class="${s.place ? "gone" : ""}"><button type="button" data-who="${i}"><b>${esc(s.name)}</b><small>${s.place ? `Out, ${O.nth(s.place)}` : open && y ? O.style(s.style) : "Style unknown"}</small><span>${n ? Math.round(s.seen.v / n * 100) + "%" : "\u2013"}<i>plays</i></span><span>${n ? Math.round(s.seen.r / n * 100) + "%" : "\u2013"}<i>raises</i></span></button>${!open && n >= 12 && !X.guessed[i] ? `<div class="st-chips wrap" role="group" aria-label="What kind of player is ${esc(s.name)}?">${B.KINDS.map(k => `<button type="button" data-guess="${i}" data-k="${k}">${O.style(k)}</button>`).join("")}</div>` : ""}</li>`; };
   const choice = (name, cur, list) => `<div class="choice"><span>${name}</span><div class="st-chips wrap" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-set="${v}" aria-pressed="${String(cur) === v.split(":")[1]}">${t}</button>`).join("")}</div></div>`;
   el.innerHTML = `<section class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain verdicts">${coach}</div></section>

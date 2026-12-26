@@ -132,6 +132,7 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 @media (min-width:961px){:is(#tb-dock,.pt-dock) > .verdict{display:none}}
 .verdict > p:only-child{grid-column:1/-1}
 .reads{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.verdict.verdicts{grid-template-columns:minmax(0,1fr);gap:12px}.verdict.verdicts > div + div{padding-top:12px}
 .reads button[data-who]{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;width:100%;border:0;background:none;padding:7px 8px;border-radius:12px;text-align:left;align-items:center;margin-inline:-8px;width:calc(100% + 16px)}
 .reads button[data-who]:hover{background:var(--fill-1)}
 .reads b{font-size:15px;font-weight:700}.reads small{grid-row:2;font-size:12.500px;color:var(--fg2)}
