@@ -135,7 +135,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .strip .st-label{letter-spacing:.02em;text-transform:none;font-size:13px}.strip .st-label,.st-timer .st-label{color:var(--fg2)}
 .s-daily{transition:background .2s}.strip .s-daily{background:var(--lift)}.s-daily:hover{background:var(--fill-2)}
 .week{display:flex;justify-content:space-between;max-width:260px}
-.week span{display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--fg3)}
+.week span{display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--fg2)}
 .week i{width:24px;height:24px;border-radius:50%;background:var(--fill-2)}
 .week .on i{background:radial-gradient(circle, var(--good) 0 32%, #fff 34% 44%, transparent 45%),repeating-conic-gradient(var(--good) 0 30deg, #fff 30deg 60deg)}
 .week .today{color:var(--fg)}.week .today i{box-shadow:0 0 0 2px var(--fg)}
