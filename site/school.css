@@ -23,6 +23,13 @@ a{color:inherit}
 .st .st-btn.primary{position:relative;isolation:isolate}.st .st-btn.primary:active:not(:disabled){background:color-mix(in oklab, var(--fg) 88%, var(--on-fg))}
 .st .st-btn.primary:not(:disabled)::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:inherit;transition:inset .18s}
 @media (hover:hover){.st .st-btn.primary:hover:not(:active)::before{inset:-2px}}
+/* No blur behind anything on a page. A blur inside a panel that has a blur of its own comes out as solid white on some Macs, and then the light words of a glass button
+   stand on white. On the quiet ground of a panel or a room nobody sees the difference. Only the two bars that a page rolls under keep their blur, with more ground of their own:
+   they can be read even if there is white behind them. tools/t/buttons.js counts every blur as white. And no button takes over the look of the system */
+.st :is(.st-btn,.st-icon-btn,.st-tabs,.st-pill,.st-glass,.st-banner,.st-toast,.st-moment){-webkit-backdrop-filter:none;backdrop-filter:none}
+.st button{-webkit-appearance:none;appearance:none}
+.st :is(.st-top,.st-tabbar){background:rgba(12,13,17,.86)}:root[data-theme="light"] .st :is(.st-top,.st-tabbar){background:rgba(250,250,252,.86)}
+.st .st-toast{background:var(--lift)}
 .inner{max-width:1160px;margin-inline:auto;width:100%;min-width:0}
 .stack{display:grid;gap:var(--space-5);min-width:0;grid-template-columns:minmax(0,1fr)}
 .stack.tight{gap:16px}.stack.loose{gap:var(--space-7)}
