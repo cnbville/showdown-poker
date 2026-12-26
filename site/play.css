@@ -282,7 +282,7 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 @media (max-width:760px), (max-height:860px){.w-start{display:flex;justify-content:center;align-items:center;gap:0;padding-bottom:26px}.w-start span{width:58px;height:58px;padding-left:12px;border-radius:29px 0 0 29px;box-shadow:none}.w-start svg{width:30px;height:30px}.w-start:hover span{transform:none}
   .w-start b{display:grid;align-items:center;height:58px;margin-left:-1px;padding:0 24px 0 6px;border-radius:0 29px 29px 0;background:#fff;color:#0b0c10}}
 .begun .w-start{display:none}
-.watch-room:not(.begun) .w-bar{opacity:.45}
+.watch-room:not(.begun) .w-bar{opacity:.6}
 .w-bar{display:flex;gap:10px;align-items:center;transition:opacity .3s}
 .w-bar input{flex:1;min-width:60px;height:32px;margin:0}.w-bar button:disabled{opacity:.35;cursor:default}
 .st .w-bar .st-btn.small{min-width:58px;font-size:15px;font-variant-numeric:tabular-nums}

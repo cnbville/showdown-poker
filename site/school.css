@@ -87,7 +87,8 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .pc.deal{animation:deal .5s var(--ease) both}
 .hand:has(.pc.hl){padding-top:6px}
 .pc.hl{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold), 0 14px 26px rgba(0,0,0,.45)}
-.pc.dim{opacity:.38}
+/* faded means: does not count here. It still has to be readable */
+.pc.dim{opacity:.54}
 .pc.sm{--w:38px}.pc.lg{--w:72px}
 .pc.sm .pc-c{display:none}.pc.sm .pc-i{left:0;right:0;top:9%}
 .hand{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
@@ -278,7 +279,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .st .opts .st-btn.right{background:color-mix(in oklab, var(--good) 62%, #000);color:#fff}
 .st .opts .st-btn.fine{background:color-mix(in oklab, var(--gold) 42%, #000);color:#fff}
 .st .opts .st-btn.wrong{background:color-mix(in oklab, var(--live) 62%, #000);color:#fff}
-.st .opts .st-btn.rest{opacity:.45}
+.st .opts .st-btn.rest{opacity:.64;background:var(--fill-2)}
 .after{display:grid;gap:14px}.after:empty{display:none}
 .feedback{display:grid;gap:10px;justify-items:start;padding:16px 18px;border-radius:var(--radius-lg);background:var(--fill-1);animation:st-rise .4s var(--ease) both}
 .feedback.plain{padding:0;background:none}
@@ -374,7 +375,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .dk{border:0;border-radius:6px;padding:5px 0;background:var(--face);font-stretch:68%;font-weight:800;font-size:clamp(13px, 2.4vw, 18px);line-height:1;display:grid;justify-items:center;gap:1px;min-height:42px;align-content:center;transition:transform .15s}
 .st button.dk{color:var(--ink);font-stretch:68%;font-weight:800;font-size:clamp(13px, 2.4vw, 18px)}.st button.dk.red{color:var(--pip)}
 .dk i{font-style:normal;font-size:.8em}
-.dk.gone{opacity:.16}.dk.on{box-shadow:0 0 0 3px var(--gold);transform:translateY(-2px)}
+.dk.gone{opacity:.36}.dk.on{box-shadow:0 0 0 3px var(--gold);transform:translateY(-2px)}
 .dk.yes{box-shadow:0 0 0 3px var(--good)}.dk.missed{box-shadow:0 0 0 3px var(--gold)}.dk.no{box-shadow:0 0 0 3px var(--live)}
 .stepper{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px;align-items:start}
 @media (max-width:760px){.stepper{grid-template-columns:minmax(0,1fr)}.steps-list{display:none}}
@@ -382,11 +383,13 @@ a.courserow:hover{transform:translateY(-4px)}
 .steps-list b{white-space:normal}
 .step-text{display:grid;gap:6px;min-height:104px;align-content:start}.step-text h3{font-size:20px}.step-text p{color:var(--fg2);font-size:16px}.step-text p b{color:var(--fg)}
 .moves{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px), 1fr));gap:10px}
-.move{padding:14px;border-radius:var(--radius-md);background:var(--fill-1);display:grid;gap:6px;align-content:start;transition:opacity .3s,background .3s}
+.move{padding:14px;border-radius:var(--radius-md);display:grid;gap:6px;align-content:start;box-shadow:inset 0 0 0 1px var(--hair);transition:background .3s}
 .move b{font-stretch:112%;font-weight:800;font-size:17px}.move p{font-size:14px;line-height:1.4;color:var(--fg2)}
-.move.on{background:var(--fill-2);box-shadow:inset 0 0 0 1px var(--edge)}.move.off{opacity:.38}
+.move.on{background:var(--fill-2);box-shadow:inset 0 0 0 1px var(--edge)}
+/* a move that is not possible right now is not faded: here a beginner reads for the first time what the word means */
+.move.off b{color:var(--fg2)}.move i{font-style:normal;font-stretch:100%;font-weight:600;font-size:12.5px;margin-left:3px;color:var(--fg2)}
 .seatmap{position:relative;width:100%;max-width:560px;aspect-ratio:16/10;margin:6px auto}
-.oval{position:absolute;inset:14% 9%;border-radius:999px;display:grid;place-items:center;text-align:center;padding:0 22%;font-weight:700;font-size:15px;color:rgba(255,255,255,.85);background:radial-gradient(80% 70% at 50% 38%, color-mix(in oklab, var(--felt) 86%, #fff), var(--felt) 55%, color-mix(in oklab, var(--felt) 50%, #000));box-shadow:inset 0 0 0 9px var(--rail), inset 0 24px 60px rgba(0,0,0,.45), var(--shadow-card)}
+.oval{position:absolute;inset:14% 9%;border-radius:999px;display:grid;place-items:center;text-align:center;padding:0 22%;font-weight:700;font-size:15px;color:#fff;background:radial-gradient(80% 70% at 50% 38%, color-mix(in oklab, var(--felt) 86%, #fff), var(--felt) 55%, color-mix(in oklab, var(--felt) 50%, #000));box-shadow:inset 0 0 0 9px var(--rail), inset 0 24px 60px rgba(0,0,0,.45), var(--shadow-card)}
 .seat{position:absolute;transform:translate(-50%,-50%);width:clamp(50px, 10vw, 66px);aspect-ratio:1;border-radius:50%;border:0;padding:0;display:grid;place-items:center;font-stretch:68%;font-weight:900;font-size:19px;background:#1c1f27;box-shadow:var(--shadow-card), inset 0 0 0 1px var(--edge)}
 .st button.seat{font-stretch:68%;font-weight:900;font-size:19px}
 .st .seat[aria-pressed="true"]{background:var(--fg);color:var(--on-fg)}
@@ -400,7 +403,7 @@ a.courserow:hover{transform:translateY(-4px)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--fg2)}.legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{width:14px;height:14px;border-radius:4px;background:var(--fill-2)}.legend .k1{background:color-mix(in oklab, var(--good) 62%, #000)}.legend .share{margin-left:auto}
 .combos{display:flex;flex-wrap:wrap;gap:6px}
-.combo{display:inline-flex;gap:4px;padding:5px 8px;border-radius:8px;background:var(--face);color:var(--ink);font-weight:800;font-stretch:80%;font-size:14px}.combo .red{color:var(--pip)}.combo.out{opacity:.22;text-decoration:line-through}
+.combo{display:inline-flex;gap:4px;padding:5px 8px;border-radius:8px;background:var(--face);color:var(--ink);font-weight:800;font-stretch:80%;font-size:14px}.combo .red{color:var(--pip)}.combo.out{opacity:.44;text-decoration:line-through}
 .fields{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.fields .st-label{flex-basis:100%;text-transform:none;letter-spacing:.02em;font-size:13px}
 .fields label,.field{display:grid;gap:5px;font-size:14px;color:var(--fg2);font-weight:600}
 .fields input{width:104px}

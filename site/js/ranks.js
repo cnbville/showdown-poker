@@ -55,7 +55,7 @@ const example = name => { const i = HANDS.findIndex(h => h[0] === name); return 
 const spoken = i => `Number ${i + 1}: ${HANDS[i][0]}. ${HANDS[i][1]}.`;
 
 def("ten-hands", "The ten hands", "The strongest first", el => {
-  el.innerHTML = `<ol class="ranks big">${HANDS.map((h, i) => `<li data-say="${spoken(i)}"><button type="button" class="rk-row" data-k="${i}">${inner(i)}</button></li>`).join("")}</ol><p class="note">Every hand beats all the hands below it. The bright cards make the hand, the pale ones only fill it up to five. Tap a hand to see another example of it.</p>`;
+  el.innerHTML = `<ol class="ranks big">${HANDS.map((h, i) => `<li data-say="${spoken(i)}"><button type="button" class="rk-row" data-k="${i}">${inner(i)}</button></li>`).join("")}</ol><p class="note">Every hand beats all the hands below it. The bright cards make the hand, the faded ones only fill it up to five. Tap a hand to see another example of it.</p>`;
   $$("[data-k]", el).forEach(b => b.onclick = () => { const i = +b.dataset.k, L = deal(i); b.innerHTML = inner(i, L); say(`${HANDS[i][0]}: ${L.map(P.cardName).join(", ")}`); });
 });
 
@@ -122,7 +122,7 @@ const small = () => innerWidth < 761 || innerHeight < 481; // a phone, upright o
 function open(at) {
   if (!box) {
     box = document.createElement("aside"); box.className = "ranks-panel"; box.hidden = true; box.setAttribute("aria-labelledby", "rk-t");
-    box.innerHTML = `<header><h2 id="rk-t">Hand rankings</h2><button type="button" class="st-icon-btn sm" data-x aria-label="Close the hand rankings">${icon("x")}</button></header><div class="rk-scroll" tabindex="0" aria-label="The ten hands, the strongest first"><p class="note">The strongest first. Every hand beats all the hands below it.</p><ol class="ranks">${HANDS.map((h, i) => `<li>${inner(i, null, '<em class="rk-you"></em>')}</li>`).join("")}</ol><p class="note">The pale cards only fill the hand up to five. <a href="#lesson-start-ten-hands">Learn the ten hands</a> or <a href="#drill-ranks">practice them</a>.</p></div>`;
+    box.innerHTML = `<header><h2 id="rk-t">Hand rankings</h2><button type="button" class="st-icon-btn sm" data-x aria-label="Close the hand rankings">${icon("x")}</button></header><div class="rk-scroll" tabindex="0" aria-label="The ten hands, the strongest first"><p class="note">The strongest first. Every hand beats all the hands below it.</p><ol class="ranks">${HANDS.map((h, i) => `<li>${inner(i, null, '<em class="rk-you"></em>')}</li>`).join("")}</ol><p class="note">The faded cards only fill the hand up to five. <a href="#lesson-start-ten-hands">Learn the ten hands</a> or <a href="#drill-ranks">practice them</a>.</p></div>`;
     document.body.append(box); $("[data-x]", box).onclick = () => close(true);
   }
   from = at || null; asked = at && at.dataset.ranks || ""; box.hidden = false; document.body.classList.add("ranks-open"); paint(); buttons(true); const m = $(".mine", box), s = $(".rk-scroll", box); s.scrollTop = m ? Math.max(0, m.offsetTop - s.offsetTop - 120) : 0; $("[data-x]", box).focus({ preventScroll: true });

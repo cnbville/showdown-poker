@@ -3,7 +3,7 @@
 // node tools/t/rules.js [folder of the site] [chromium|webkit]     PLAYWRIGHT=<folder> takes another Playwright: 1.48.2 has the Safari of October 2024
 const fs = require("fs"), path = require("path"), dir = path.resolve(process.argv[2] || "site"), kind = process.argv[3] || "chromium", engine = require(process.env.PLAYWRIGHT || "playwright")[kind], PAGES = require("../pages.js"), serve = require("../serve.js"), student = fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8");
 // these only make something nicer. Where they are not known, nothing is missing
-const NICE = /^(text-wrap|text-wrap-style|field-sizing|interpolate-size|overscroll-behavior|-webkit-|-moz-)/;
+const NICE = /^(text-wrap|text-wrap-style|field-sizing|interpolate-size|overscroll-behavior|forced-color-adjust|-webkit-|-moz-)/;
 const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, " ");
 // cuts a text at a sign, but not inside of brackets or quotation marks
 const cut = (t, sign) => { const out = []; let deep = 0, q = "", from = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === "\\") i++; else if (c === q) q = ""; } else if (c === '"' || c === "'") q = c; else if ("([".includes(c)) deep++; else if (")]".includes(c)) deep--; else if (c === sign && !deep) { out.push(t.slice(from, i)); from = i + 1; } } out.push(t.slice(from)); return out.map(x => x.trim()).filter(Boolean); };

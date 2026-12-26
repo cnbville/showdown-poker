@@ -72,7 +72,7 @@ def("moves", "Which moves do you get?", "Pick a situation", el => {
   const M = [["Check", "Pass without betting. You stay in for free.", "no"], ["Bet", "Be the first to put chips in this round.", "no"], ["Fold", "Give up your cards and any chips you already put in.", "yes"], ["Call", "Match the bet to stay in.", "yes"], ["Raise", "Make the bet bigger. Everyone else must match it or fold.", "yes"]];
   const N = { no: "Nobody has bet, so you can **check** for free or **bet**. There is no reason to fold when checking costs nothing.", yes: "Someone bet, so checking is gone. You can **fold**, **call** or **raise**." };
   el.innerHTML = chips("Situation", [["no", "Nobody has bet"], ["yes", "Someone bet 4 chips"]], "no") + `<div class="moves"></div><p class="note" aria-live="polite"></p>`;
-  const draw = s => { press($(".st-chips", el), s); $(".moves", el).innerHTML = M.map(m => `<div class="move ${m[2] === s ? "on" : "off"}"><b>${m[0]}</b><p>${m[1]}</p></div>`).join(""); $(".note", el).innerHTML = md(N[s]); };
+  const draw = s => { press($(".st-chips", el), s); $(".moves", el).innerHTML = M.map(m => `<div class="move ${m[2] === s ? "on" : "off"}"><b>${m[0]}${m[2] === s ? "" : " <i>not now</i>"}</b><p>${m[1]}</p></div>`).join(""); $(".note", el).innerHTML = md(N[s]); };
   $$(".st-chips button", el).forEach(b => b.onclick = () => draw(b.dataset.v)); draw("no");
 });
 def("seats", "A six-seat table", "Tap a seat", el => {

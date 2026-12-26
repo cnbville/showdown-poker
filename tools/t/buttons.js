@@ -3,8 +3,8 @@
 // and nothing may have a blur behind it: on some Macs a blur is solid white. No row that rolls may hide its bar in two ways.
 // node tools/t/buttons.js <page> [dark|light] [presses] [seed]
 const { chromium } = require("playwright"), url = process.argv[2] || "http://localhost:8099/index.html", theme = process.argv[3] || "dark", presses = +(process.argv[4] ?? 4), seed0 = +(process.argv[5] || 1);
-// pale on purpose: a card that is out of play, an answer that nobody chose, the buttons under a told hand before it begins, and the second word of the school's name
-const PALE = ".dk.gone, .pc.dim, .opts .rest, .watch-room:not(.begun) .w-bar button, .st-brand";
+// pale on purpose: a card that is out of play, the buttons under a told hand before it begins, and the second word of the school's name
+const PALE = ".dk.gone, .pc.dim, .watch-room:not(.begun) .w-bar button, .st-brand";
 const PAGES = require("../pages.js"), LOW = 4, state = require("fs").readFileSync(require("path").join(__dirname, "../state-real.json"), "utf8");
 
 // runs in the page once: every rule for the mouse and the keyboard gets a twin that a class can switch on
