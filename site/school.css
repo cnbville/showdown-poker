@@ -1,5 +1,8 @@
 /* Showdown School. Everything here builds on the Showtime tokens and st- components in showtime.css.
    Layout: frosted bar, one hero or one lit room per page in the subject's colours, playing cards as the bright objects. */
+/* --live and --gold one step away from the edge of what a screen can show (showtime.css has #ff375f, #ffd60a and #a67c00). A WebKit of spring 2024 that mixes a color
+   on the edge in oklab never comes back: the page stood still as soon as a gold label was on the screen */
+:root{--live:#fe375f;--gold:#fed60a}:root[data-theme="light"]{--live:#e0244b;--gold:#a67c01}
 :root{--felt:#0e6b45;--rail:#1b130d;--face:#fbfaf6;--ink:#15171c;--pip:#cf1f3b;--accent:#0e6b45;--accent-2:#a71930;--miss:color-mix(in oklab, var(--live) 26%, transparent)}
 *{box-sizing:border-box}
 html{scroll-padding-top:84px}
@@ -113,7 +116,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .st-hero-line{max-width:44ch;color:rgba(255,255,255,.9)}
 .st-hero-copy{z-index:1}
 :root[data-theme="light"]{--shadow-card:0 10px 22px rgba(0,0,0,.16)}
-:root[data-theme="light"] :is(.st-room,.st-hero,.st-moment,.daily){--good:#30d158;--gold:#ffd60a;--live:#ff375f}
+:root[data-theme="light"] :is(.st-room,.st-hero,.st-moment,.daily){--good:#30d158;--gold:#fed60a;--live:#fe375f}
 :root[data-theme="light"] .st-hero + .st-wrap{padding-top:28px}
 :root[data-theme="light"] .st-hero{--ground:#07080b;--fg:#f4f5f7;--fg2:#b1b6c0;--fg3:#8d929c;--on-fg:#08090c;--fill-1:rgba(255,255,255,.06);--fill-2:rgba(255,255,255,.14);--fill-3:rgba(255,255,255,.22);--glass:rgba(255,255,255,.075);--edge:rgba(255,255,255,.14);--hair:rgba(255,255,255,.10)}
 .hero-fan{position:absolute;right:max(3vw, calc(50vw - 580px));top:50%;translate:0 -54%;rotate:7deg;--fw:calc(clamp(187px, 26vw, 360px) / var(--wide));z-index:0}
