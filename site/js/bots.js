@@ -181,10 +181,42 @@ const nice = (n, T) => { const u = T.unit; if (u > 1) return Math.round(n / u) *
 
 /* ---------- who sits down ---------- */
 const NAMES = ["Ada", "Bruno", "Carla", "Dev", "Elif", "Finn", "Greta", "Hugo", "Ines", "Jonas", "Kira", "Luca", "Mona", "Nils", "Olga", "Pavel", "Rosa", "Sami", "Tara", "Viktor"];
-// back and club are two rooms of the climb (climb.js)
+// fixed line-ups, the same every time: the weekly challenge, the table with friends and two rooms of the climb (climb.js)
 const TABLES = { home: ["station", "station", "rock", "lag", "station"], back: ["station", "station", "lag", "rock", "tag"], club: ["station", "lag", "lag", "tag", "tag"], mixed: ["station", "rock", "lag", "tag", "tag"], tough: ["tag", "lag", "tag", "lag", "tag"] };
 function lineup(kind, n, rng) { const names = P.shuffle(NAMES.slice(), rng), st = P.shuffle(TABLES[kind].slice(), rng); return Array.from({ length: n }, (_, k) => ({ name: names[k], style: st[k % st.length] })); }
 
-const Bots = { STYLES, KINDS, TYPICAL, TOP, CODES, CHART, TABLES, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, decide, nice, lineup };
+/* Line-ups that are drawn anew for every game. w: how likely each kind is, so one evening can bring three careful players and the next none.
+   temper: how easily players get upset after a big loss, 0 to 1. gears: the share of players who switch to another style now and then. */
+const FIELDS = {
+  home: { w: { station: 5, rock: 1.5, lag: 1.5, tag: .5 }, temper: .5, gears: .15 },
+  mixed: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: .5, gears: .3 },
+  tough: { w: { station: .3, rock: .4, lag: 2, tag: 2.5 }, temper: .35, gears: .45 },
+  wild: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: 1, gears: .8, same: .3 }
+};
+// what a player turns into for a while: when upset after a big loss, and when changing gears
+const UPSET = { station: "lag", rock: "station", tag: "lag", lag: "" }, GEAR = { station: "rock", rock: "tag", tag: "lag", lag: "tag" };
+// f: a field above, or { w, temper, gears, same }. same: the chance that a whole table is one kind but one
+function field(f, n, rng) {
+  f = typeof f === "string" ? FIELDS[f] : f; const names = P.shuffle(NAMES.slice(), rng), w = Object.entries(f.w).filter(([, x]) => x > 0), sum = w.reduce((a, [, x]) => a + x, 0);
+  const draw = () => { let x = rng() * sum; for (const [k, v] of w) if ((x -= v) < 0) return k; return w[w.length - 1][0]; }, one = f.same && rng() < f.same ? draw() : "";
+  return Array.from({ length: n }, (_, k) => { const style = one && k ? one : draw(), temper = (f.temper == null ? .5 : f.temper) * [0, .4, .7, 1][Math.floor(rng() * 4)];
+    return { name: names[k], style, base: style, temper: Math.round(temper * 100) / 100, gear: rng() < (f.gears || 0) ? GEAR[style] : "" }; });
+}
+/* Between two hands, players who sat down with a temper or a second style may change. A player who lost a big pot can get upset for a few hands;
+   one with a second style switches to it now and then and back again. The current style is always seat.style, so the coach reads the player
+   who is really there. Gives back what changed: [{ i, k: "upset" | "calm" | "gear" | "back", from, to }] */
+function moods(T, rng) {
+  const out = [], r = T.result, bb = T.bb; if (!r) return out;
+  T.seats.forEach((s, i) => {
+    if (!s.base || s.you || s.place || !s.stack) { if (s.mood && s.place) { s.style = s.base; s.mood = null; } return; } const was = s.style;
+    if (s.mood) { if (--s.mood.left > 0) return; const k = s.mood.k === "upset" ? "calm" : "back"; s.mood = null; s.style = s.base; if (was !== s.style) out.push({ i, k, from: was, to: s.style }); return; }
+    const lost = -(r.net[i] || 0), big = lost >= 12 * bb && lost >= .25 * Math.max(1, s.from);
+    if (big && UPSET[s.base] && rng() < s.temper) { s.mood = { k: "upset", left: 3 + Math.floor(rng() * 5) }; s.style = UPSET[s.base]; out.push({ i, k: "upset", from: was, to: s.style }); return; }
+    if (s.gear && rng() < .05) { s.mood = { k: "gear", left: 6 + Math.floor(rng() * 9) }; s.style = s.gear; out.push({ i, k: "gear", from: was, to: s.style }); }
+  });
+  return out;
+}
+
+const Bots = { STYLES, KINDS, TYPICAL, TOP, CODES, CHART, TABLES, FIELDS, UPSET, GEAR, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, decide, nice, lineup, field, moods };
 if (node) module.exports = Bots; else root.Bots = Bots;
 })(typeof self !== "undefined" ? self : this);

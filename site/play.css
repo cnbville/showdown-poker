@@ -436,3 +436,16 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .hc-p option{color:#111;background:#fff}
 .hc-new{margin-left:auto;gap:.3em}
 @media (max-width:760px){.table-room #hc-dock .action-bar{flex-wrap:wrap}.table-room #hc-dock .action-bar [data-act]{flex:1 1 84px}.hc-n{flex:1 1 140px}.st .hc-n input{flex:1;width:60px}.st #hc-dock .action-bar .small{min-height:46px;flex:1 1 130px}.hc-q .fields{display:grid;grid-template-columns:repeat(2, minmax(0,1fr))}}
+/* the tournament levels (circuit.js) */
+.cc-stops{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cc-stops li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:16px;padding:14px 16px;border-radius:var(--radius-lg);background:var(--fill-1)}
+.cc-stops li.here{box-shadow:inset 0 0 0 2px var(--gold)}
+.cc-stops li.shut .cc-n{background:none;box-shadow:inset 0 0 0 1px var(--fill-2)}
+.cc-n{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--fill-2);font-weight:800;font-size:18px}
+.cc-text{display:grid;gap:4px;justify-items:start}
+.cc-text b{font-size:17px}
+.cc-text small{font-size:14px;line-height:1.4;color:var(--fg2)}
+.cc-text .st-pill{margin-top:4px}
+@media (max-width:520px){.cc-stops li{grid-template-columns:36px minmax(0,1fr);gap:12px}.cc-n{width:36px;height:36px;font-size:16px}.cc-stops .st-btn{grid-column:1/-1}}
+.tablegrid.four{grid-template-columns:repeat(4, minmax(0,1fr))}
+@media (max-width:1100px){.tablegrid.four{grid-template-columns:repeat(2, minmax(0,1fr))}}
