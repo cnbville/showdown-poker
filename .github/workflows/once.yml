@@ -1,0 +1,37 @@
+name: Once
+on:
+  push:
+    branches: ['try/**']
+    paths: [.github/workflows/once.yml]
+permissions:
+  contents: read
+jobs:
+  older:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: rules old site, old: yes, do: "node tools/t/rules.js site webkit"}
+          - {name: rules, do: "node tools/t/rules.js site webkit"}
+          - {name: boxes air, do: "node tools/t/boxes.js http://localhost:8098 air"}
+          - {name: boxes phone, do: "node tools/t/boxes.js http://localhost:8098 phone"}
+          - {name: clicks, do: "node tools/t/clicks.js 240 5 boxes"}
+          - {name: clicks phone, do: "node tools/t/clicks.js 240 6 phone boxes"}
+          - {name: buttons, do: "node tools/t/buttons.js http://localhost:8098/index.html dark 2"}
+          - {name: next, do: "node tools/t/next.js site"}
+          - {name: answers, do: "node tools/t/answers.js site"}
+          - {name: table and ranks, do: "node tools/t/table.js site && node tools/t/ranks.js site"}
+          - {name: flow, do: "node tools/t/flow.js site"}
+    env:
+      PLAYWRIGHT: /home/runner/pw/node_modules/playwright
+    steps:
+      - uses: actions/checkout@v6
+      - run: mkdir -p ~/pw && cd ~/pw && npm init -y > /dev/null && npm i -s playwright@1.48.2 && npx playwright install --with-deps webkit
+      - run: npm run build
+      - if: matrix.old
+        run: git fetch -q --depth 1 origin afb0ef13454d01b3748b1d7e50dce23dda86eed9 && git checkout FETCH_HEAD -- site || (git fetch -q origin main && git checkout afb0ef1 -- site)
+      - run: sed -i -e 's#require("playwright")#require(process.env.PLAYWRIGHT)#' -e 's/const { chromium }/const { webkit:chromium }/' tools/t/*.js && grep -c 'webkit:chromium' tools/t/*.js | grep -c ':1'
+      - run: (node tools/serve.js site 8098 > /dev/null &) ; sleep 1; ${{ matrix.do }}
