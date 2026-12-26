@@ -65,7 +65,7 @@ After an update with something new for the students, change `ID` and the list in
 
 ## Tests
 
-`npm test` runs the quick ones, and nothing is released without them. They need Playwright: `npm ci`, then `npx playwright install chromium`.
+`npm test` runs the quick ones, and nothing is released without them and without `contrast.js`, which looks whether every text can be read. They need Playwright: `npm ci`, then `npx playwright install chromium`.
 
 The longer ones, for bigger changes:
 
@@ -97,6 +97,7 @@ node tools/t/press.js site            # type into a field, then press a button s
 node tools/t/answers.js site          # question after question: is the next one on the screen with all its answers?
 node tools/t/next.js site             # the button to press next is on the screen, at the tables and in the told hands, also on a phone held sideways
 node tools/t/buttons.js http://localhost:8098 dark    # the words on every button of every page can be read in every state, and no button enlarges them (also: light)
+node tools/t/contrast.js site dark    # how well every text on every page stands out from what is painted behind it (also: light). With --clicks=200: after random clicks
 node tools/t/clicks.js 50 1 boxes     # random clicks and typing all over the school, and after each one a look whether every text fits (also with: phone small)
 node tools/t/rules.js site webkit     # does this engine know every rule of the look? What it does not know it leaves out without a word (also: chromium). PLAYWRIGHT=<folder of 1.48.2> asks the Safari of October 2024
 node tools/t/boxes.js http://localhost:8098 phone    # text that does not fit its box, on every page (also: desk air window tablet half narrow small, or --size=390x664)

@@ -26,6 +26,20 @@ jobs:
       - run: npm run build
       - run: npm test
 
+  read:
+    name: Can every text be read (${{ matrix.look }}, ${{ matrix.part }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        look: [dark, light]
+        part: [1/2, 2/2]
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run build
+      - run: node tools/t/contrast.js site ${{ matrix.look }} --part=${{ matrix.part }}
+
   mac:
     name: Build and try the Mac app
     runs-on: macos-latest
@@ -48,7 +62,7 @@ jobs:
 
   release:
     name: Release
-    needs: [site, mac]
+    needs: [site, read, mac]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
