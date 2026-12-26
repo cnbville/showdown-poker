@@ -3,7 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.10.0";
 const NEW = [
-  ["circuit", "Season 2 and Today's special", "Six more levels with twists, a rival who adapts to you, and a new tournament every day", "#8a6a12", ["As", "Ac"]],
+  ["circuit", "Season 2", "Six more tournament levels with twists, a rival who adapts to you, and a new special every day", "#8a6a12", ["As", "Ac"]],
   ["table-night", "Tonight's table", "A new theme every day: a table full of maniacs, hotheads or shape-shifters", "#5b21b6", ["Js", "Jh"]],
   ["table-wild", "Mystery table", "A new mix every game, and players who change while you watch", "#155e75", ["7d", "2c"]],
   ["table-home", "Win the table", "Whoever has no chips left leaves. Take all the chips and the table is yours", "#0e6b45", ["Ks", "Kd"]],
