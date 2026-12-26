@@ -1,4 +1,4 @@
-/* The full table: two to six seats, no-limit betting, side pots, cash games and one-table tournaments.
+/* The full table: two to six seats, no-limit betting, side pots, tables with one winner, cash games and one-table tournaments.
    Rules only, no drawing. T is plain data, so a table can be saved and picked up again. In Node it exports the same object. */
 (function (root) {
 "use strict";
@@ -33,8 +33,9 @@ const LEVELS = [[25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [200, 40
 function rand(T) { const a = T.r = T.r + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, a | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
 const mix = (...a) => a.reduce((h, x) => { h = Math.imul(h ^ x, 0x9E3779B1) >>> 0; return (h ^ h >>> 15) >>> 0; }, 0x811C9DC5);
 
+// ko: whoever has no chips left is out, as in every tournament. up: the small blind of the first hand, at a table where the blinds double whenever somebody leaves
 function create(o) {
-  const T = { v: 1, kind: o.kind === "sng" ? "sng" : "cash", r: (o.seed == null ? Math.random() * 4294967296 : o.seed) >>> 0, unit: o.unit || 1, sb: o.sb || 1, bb: o.bb || 2, ante: 0, per: o.per || 0, level: 0, start: o.stack, hand: 0, btn: o.btn == null ? -1 : o.btn,
+  const T = { v: 1, kind: o.kind === "sng" ? "sng" : "cash", ko: o.kind === "sng" || !!o.ko, up: o.up || 0, r: (o.seed == null ? Math.random() * 4294967296 : o.seed) >>> 0, unit: o.unit || 1, sb: o.sb || 1, bb: o.bb || 2, ante: 0, per: o.per || 0, level: 0, start: o.stack, hand: 0, btn: o.btn == null ? -1 : o.btn,
     seats: o.seats.map(s => ({ name: s.name, style: s.style || "", you: !!s.you, stack: s.stack == null ? o.stack : s.stack, bought: s.stack == null ? o.stack : s.stack, place: 0, pos: "", cards: [], in: 0, all: 0, fold: true, done: true, acted: -1, from: 0, seen: { n: 0, v: 0, r: 0, b: 0, c: 0, sd: 0 } })),
     board: [], run: [], street: 0, bet: 0, step: 0, raises: 0, dead: 0, turn: -1, todo: "", over: true, end: false, log: [], result: null };
   if (T.kind === "sng") { T.unit = 25; [T.sb, T.bb] = LEVELS[0]; }
@@ -47,11 +48,15 @@ const left = T => T.seats.filter(s => !s.place);
 // the part of the pot seat i plays for when it calls: from each player at most as much as it will have put in itself
 const reach = (T, i, call) => { const s = T.seats[i], top = s.all + call; return T.dead + T.seats.reduce((a, x) => a + (x === s ? x.all : Math.min(x.all, top)), 0); };
 
+// the blinds of the next hand where they double with everybody who has left
+const blinds = T => { const x = T.up * 2 ** (T.seats.length - left(T).length); return [x, 2 * x]; };
+
 function put(T, s, n) { n = Math.min(n, s.stack); s.stack -= n; s.in += n; s.all += n; return n; }
 // starts the next hand. fixed: { cards: [[a, b], ...] by seat, run: five shared cards }
 function deal(T, fixed) {
   if (T.end) return T;
   T.hand++; if (T.kind === "sng" && T.per) { T.level = Math.min(LEVELS.length - 1, Math.floor((T.hand - 1) / T.per)); [T.sb, T.bb] = LEVELS[T.level]; T.ante = T.level >= 5 ? T.bb : 0; }
+  if (T.up) [T.sb, T.bb] = blinds(T);
   const has = s => s.stack > 0 && !s.place; if (!(fixed && fixed.btn != null)) T.btn = after(T, T.btn, has); else T.btn = fixed.btn;
   const n = T.seats.filter(has).length, deck = fixed && !fixed.shuffle ? null : P.newDeck(() => rand(T));
   Object.assign(T, { board: [], street: 0, bet: T.bb, step: T.bb, raises: 0, dead: 0, todo: "", over: false, log: [], result: null, face: false });
@@ -127,7 +132,7 @@ function finish(T) {
   T.log.forEach(e => { if (e.i < 0 || !e.pot) return; if (!e.s && (e.a === "call" || e.a === "raise")) voluntary.add(e.i); if (!e.s && e.a === "raise") raised.add(e.i); if (e.s && (e.a === "bet" || e.a === "raise")) T.seats[e.i].seen.b++; if (e.s && e.a === "call") T.seats[e.i].seen.c++; });
   T.seats.forEach((s, i) => { if (!s.pos) return; s.seen.n++; if (voluntary.has(i)) s.seen.v++; if (raised.has(i)) s.seen.r++; if (show && !s.fold) s.seen.sd++; });
   T.result = { show, res, pots: list, net, out: [] };
-  if (T.kind === "sng") { // those who lost everything are out; with two at once, the bigger stack at the deal finishes higher
+  if (T.ko || T.kind === "sng") { // those who lost everything are out; with two at once, the bigger stack at the deal finishes higher
     const gone = T.seats.map((s, i) => i).filter(i => T.seats[i].pos && !T.seats[i].stack).sort((a, b) => T.seats[a].from - T.seats[b].from || (a - T.btn - 1 + n) % n - (b - T.btn - 1 + n) % n); let k = left(T).length;
     gone.forEach(i => { T.seats[i].place = k--; T.result.out.push(i); }); if (left(T).length === 1) { left(T)[0].place = 1; T.end = true; }
   }
@@ -175,6 +180,6 @@ function story(T, k) {
 // does seat i act last on the later streets, among those still in?
 const lastToAct = (T, i) => { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n; return T.seats.every((s, j) => s.fold || j === i || d(j) < d(i)); };
 
-const Table = { ID, CARD, POP, STR, rank, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, reach, left, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
+const Table = { ID, CARD, POP, STR, rank, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, reach, left, blinds, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
 if (typeof module !== "undefined" && module.exports) module.exports = Table; else root.Table = Table;
 })(typeof self !== "undefined" ? self : this);

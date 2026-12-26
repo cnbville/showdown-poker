@@ -29,10 +29,10 @@ function words(x) {
   const luck = !x.ai ? "You were never all-in with cards still to come, so no luck could be measured." : a < 1 ? `${was}, and you got about what you could expect.` : `${was}. Your fair share was **${bbs(x.luck)} ${x.luck > 0 ? "less" : "more"}** than what you got. ${x.luck > 0 ? "Enjoy it, and do not take it for skill." : "That is bad luck, not bad play."}`;
   const sd = SWING * Math.sqrt(x.n), wide = Math.round(sd / 5) * 5; return `${luck} The cards you were dealt are luck too, and nobody can measure that. Over ${plural(x.n, "hand")}, a result ${wide}bb above or below your average is normal.`;
 }
-// after a session at a cash table
+// after a session at a table
 const session = x => x && x.n >= 5 ? `<section class="st-glass st-panel sk-panel"><h2>Luck or skill? <small>in big blinds, ${plural(x.n, "hand")}</small></h2>${bars(x)}<p class="note">${md(words(x))} What you control is the score for your decisions.</p></section>` : "";
 // everything measured so far, on the Play page
 const total = () => { const t = St.s.table; return { n: t.k, net: t.res, luck: t.luck, ai: t.ai }; };
-function board() { const x = total(); return x.n < 20 ? "" : `<section class="stack"><h2 class="sub">Luck or skill?</h2><div class="pair"><div class="stack tight">${bars(x)}</div><p class="note">Your cash games so far, in big blinds. ${md(words(x))}</p></div></section>`; }
+function board() { const x = total(); return x.n < 20 ? "" : `<section class="stack"><h2 class="sub">Luck or skill?</h2><div class="pair"><div class="stack tight">${bars(x)}</div><p class="note">Your hands outside of tournaments so far, in big blinds. ${md(words(x))}</p></div></section>`; }
 window.Skill = { fair, now, session, board, bars, words, total, SWING };
 })();

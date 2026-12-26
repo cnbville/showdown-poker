@@ -4,10 +4,10 @@
 "use strict";
 const KEY = "showdown-school";
 const listeners = new Set();
-const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: "", at: { name: 0, board: 0, last: 0, start: 0 }, days: {}, lessons: {}, exams: {}, certs: {}, miss: {}, drills: {}, spots: {}, daily: {}, today: { day: "", marks: [] }, play: { hands: 0, net: 0, best: 0, total: 0 },
-  // the full table: hands, result in big blinds, moves graded, points, moves by topic; tournaments; guessed players. week: the challenge, by week. watch: hands watched
-  // luck: k hands of cash games measured, their result, and what luck did in all-ins (ai of them), in big blinds
-  table: { hands: 0, net: 0, n: 0, p: 0, topics: {}, sng: 0, won: 0, paid: 0, guess: 0, right: 0, k: 0, res: 0, luck: 0, ai: 0 }, week: {}, watch: {},
+const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: "", at: { name: 0, board: 0, last: 0, start: 0 }, days: {}, lessons: {}, exams: {}, certs: {}, miss: {}, drills: {}, spots: {}, daily: {}, today: { day: "", marks: [] }, play: { hands: 0, net: 0, best: 0, total: 0, matches: 0, won: 0 },
+  // the full table: hands, result in big blinds, moves graded, points, moves by topic; tournaments; guessed players; tables won, by table. week: the challenge, by week. watch: hands watched
+  // luck: k hands outside of tournaments measured, their result, and what luck did in all-ins (ai of them), in big blinds
+  table: { hands: 0, net: 0, n: 0, p: 0, topics: {}, sng: 0, won: 0, paid: 0, guess: 0, right: 0, home: 0, mixed: 0, tough: 0, k: 0, res: 0, luck: 0, ai: 0 }, week: {}, watch: {},
   // hands at the edge of the opening charts [asked, right, right in a row, day]; the 60-second sprint; cards of the deck with the time they were earned
   cells: {}, sprint: { best: 0, n: 0, at: 0 }, cards: {},
   // the climb: years finished, the most money at the end of one, the best room (1 to 5); the year that is being played, and when it was changed
@@ -67,7 +67,7 @@ function merge(a, b) {
   for (const k in b.spots) { const x = m.spots[k], y = b.spots[k]; if (!x || y.at > x.at) m.spots[k] = { ...y }; }
   if (b.play.hands > m.play.hands) m.play = { ...b.play };
   for (const k in b.certs) m.certs[k] = m.certs[k] ? Math.min(m.certs[k], b.certs[k]) : b.certs[k];
-  { const x = m.table, y = b.table, big = y.hands > x.hands ? y : x; m.table = { ...big, topics: { ...big.topics } }; for (const k of ["sng", "won", "paid", "guess", "right"]) m.table[k] = Math.max(x[k], y[k]); }
+  { const x = m.table, y = b.table, big = y.hands > x.hands ? y : x; m.table = { ...big, topics: { ...big.topics } }; for (const k of ["sng", "won", "paid", "guess", "right", "home", "mixed", "tough"]) m.table[k] = Math.max(x[k], y[k]); }
   for (const k in b.week) { const x = m.week[k], y = b.week[k]; if (!x || y.at < x.at) m.week[k] = { ...y }; } // the first try is the one that counts
   for (const k in b.watch) m.watch[k] = m.watch[k] ? Math.min(m.watch[k], b.watch[k]) : b.watch[k];
   for (const k in b.cells) { const x = m.cells[k], y = b.cells[k]; if (!x || (y[0] - x[0] || y[3] - x[3] || y[1] - x[1] || y[2] - x[2]) > 0) m.cells[k] = y.slice(); } // the copy with more answers
@@ -180,7 +180,8 @@ const api = {
   begun: key => S.today.day === key ? S.today.marks.slice() : [],
   mark(key, points) { if (S.today.day !== key) S.today = { day: key, marks: [] }; S.today.marks.push(points); changed(true); },
   daily(key, score) { if (S.daily[key] == null) { S.daily[key] = score; addXp(10); changed(); return true; } return false; },
-  play(r) { S.play.hands++; S.play.net = Math.round((S.play.net + r.net) * 10) / 10; S.play.best += r.agreed; S.play.total += r.n; addXp(3); changed(); },
+  // one hand at the practice table. match: 1 won, -1 lost, 0 a draw, null when the match goes on
+  play(r, match) { const p = S.play; p.hands++; p.net = Math.round((p.net + r.net) * 10) / 10; p.best += r.agreed; p.total += r.n; if (match != null) { p.matches++; if (match > 0) p.won++; } addXp(match > 0 ? 13 : 3); changed(); },
   // one hand at the full table. net in big blinds; moves: [{ t: topic, g: grade }] without the ones made with the coach's help
   table(r) {
     const t = S.table; t.hands++; t.net = Math.round((t.net + r.net) * 10) / 10; r.moves.forEach(m => { const p = m.g === "best" ? 1 : m.g === "ok" ? .5 : 0, x = t.topics[m.t] || (t.topics[m.t] = { n: 0, p: 0 }); t.n++; t.p += p; x.n++; x.p += p; });
@@ -188,6 +189,8 @@ const api = {
     addXp(!r.moves.length ? 1 : r.moves.length > 1 && r.moves.every(m => m.g === "best") ? 4 : 2); changed();
   },
   tourney(place, paid) { const t = S.table; t.sng++; if (place === 1) t.won++; if (paid) t.paid++; addXp(place === 1 ? 40 : paid ? 20 : 10); changed(); },
+  // a table played to its end. kind: home, mixed or tough
+  played(kind, place) { if (place === 1) S.table[kind]++; addXp(place === 1 ? 40 : 10); changed(); },
   guess(ok) { S.table.guess++; if (ok) { S.table.right++; addXp(5); } changed(true); },
   // the challenge of a week counts once
   weekly(key, score, net, h) { if (S.week[key]) return false; S.week[key] = { score, net, at: Date.now(), h: h || [] }; addXp(50); changed(); return true; },

@@ -87,7 +87,7 @@ const chips = (pot, bet) => `<div class="felt"><div class="potrow"><span><small>
 // "from" is the lesson that teaches what a drill asks
 const LIST = [
   { id: "spots", title: "Decisions", sub: "Real situations from the courses. Every choice is graded.", art: ["Ad", "Kd"], color: "#a71930", n: 8, from: "start-first-hands" },
-  { id: "table", title: "Practice table", sub: "Play full hands against one opponent with a coach beside you.", art: ["As", "Qs"], color: "#0e6b45", from: "start-first-hands" },
+  { id: "table", title: "Practice table", sub: "A match of 20 hands against one opponent, with a coach beside you.", art: ["As", "Qs"], color: "#0e6b45", from: "start-first-hands" },
   { id: "ranks", title: "The ten hands", sub: "Name five cards, and find the stronger of two hands.", art: ["Kd", "Qd", "Jd"], color: "#1f4fbf", n: 10, from: "start-ten-hands" },
   { id: "review", title: "Review mistakes", sub: "Questions you missed come back until they stick.", art: ["Kc", "Ks"], color: "#5b2a86", n: 10 },
   { id: "preflop", title: "Raise or fold", sub: "Your seat, your two cards, one decision.", art: ["Kh", "Jh"], color: "#b45309", n: 10, from: "pre-late-seats" },

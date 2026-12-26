@@ -47,7 +47,7 @@ function place() {
 const MOVES = "**Fold** gives your cards up. **Call** pays as much as the others did. **Raise** pays more, and everybody else has to answer. As long as nobody has bet, you can **check** and stay in for free, or **bet**, and the others have to pay to stay in.";
 const CARDS = { h: "Your two cards", p: "Only you see these two. Everybody at the table has two cards of their own." }, BOARD = "Up to five cards land here, face up. They belong to everybody. First come three at once, called the **flop**, then a fourth and a fifth.";
 const HOLD = (first, name) => first ? `This line names ${name ? "these" : "your"} two cards. **Suited** means both have the same suit, **offsuit** means they have not. After the flop it says what ${name ? name + " has" : "you have"}, such as a pair. A tap opens the ten hands, the strongest first.` : `This line says what ${name ? name + " has" : "you have"} right now. A tap opens the ten hands, the strongest first, with ${name ? "this one" : "yours"} marked.`;
-// the full table: a cash game, a tournament, or the hand of a friend to vote on. Then the name of the friend comes along
+// the full table: one that somebody wins, a tournament, or the hand of a friend to vote on. Then the name of the friend comes along
 function table(T, me, name) {
   // the seat that stands for all the others: on the far side, where the card has room under it, still in the hand and without the disc
   const FAR = ":is(.s2, .s3, .s4)", SEAT = ".plate:is([data-seat], [data-pos])", foe = () => [FAR + ":not(.out)", FAR, ""].flatMap(c => $$(`.sp:not(.me)${c} ${SEAT}`)).find(x => !$(".dl", x)) || $(".sp:not(.me) " + SEAT);
@@ -56,8 +56,8 @@ function table(T, me, name) {
     { at: () => one(".sp.me .hand"), ...(name ? { h: "The two cards of " + name, p: `Everybody at the table has two cards of their own. The others did not see these two, and ${name} did not see theirs.` } : CARDS) },
     { at: () => one(".mid .hand"), h: "The shared cards", p: BOARD }, { at: () => one(".mid .made .held"), h: name ? `What ${name} has` : "What you have", p: HOLD(!T.board.length, name) },
     { at: () => one(".mid .pot"), h: "The pot", p: "All the chips that are bet go in here. Whoever wins the hand takes them." },
-    { at: foe, h: "The other players", get p() { const s = who(); return `Under the name you see how many chips somebody has. The letters are the seat: ${O.seat(s.pos, O.players(T))} Tap a seat to hear what its letters mean${name ? "" : " and how that player plays"}.`; } },
-    { at: () => one(".dl"), h: "The dealer button", p: `${two ? "With two players, the one with this disc puts in the small blind and the other one the big blind" : "The next two seats after this disc put in the first chips, the small blind and the big blind"}: ${C(T.sb, T.bb)} and ${C(T.bb, T.bb)} here. After every hand the disc moves one seat to the left, so everybody pays in turn.` },
+    { at: foe, h: "The other players", get p() { const s = who(); return `Under the name you see how many chips somebody has. ${T.ko && !name ? "Whoever has none left is out. " : ""}The letters are the seat: ${O.seat(s.pos, O.players(T))} Tap a seat to hear what its letters mean${name ? "" : " and how that player plays"}.`; } },
+    { at: () => one(".dl"), h: "The dealer button", p: `${two ? "With two players, the one with this disc puts in the small blind and the other one the big blind" : "The next two seats after this disc put in the first chips, the small blind and the big blind"}: ${C(T.sb, T.bb)} and ${C(T.bb, T.bb)} here. ${T.up && !name ? "They double each time somebody leaves the table. " : ""}After every hand the disc moves one seat to the left, so everybody pays in turn.` },
     ...(name ? [{ at: () => one("#post-dock .action-bar"), h: "Your vote", end: "Vote", p: `${MOVES} What would you do in this seat? After your vote you see what ${name} did and what the coach says.` }] : moves(one))
   ];
 }
@@ -72,7 +72,7 @@ function practice(G, root) {
   const O = window.Oval, one = s => $(s, root), hand = k => () => $$(".felt .hand", root)[k];
   return [
     { at: hand(2), ...CARDS }, { at: hand(1), h: "The shared cards", p: BOARD }, { at: () => one(".felt .held"), h: "What you have", p: HOLD(!G.board.length) },
-    { at: hand(0), h: "Your opponent", p: "At this table you play against one opponent. The others have folded already. You see these cards when the hand is over." },
+    { at: hand(0), h: "Your opponent", p: "At this table you play a match against one opponent. The others have folded already. You see these cards when the hand is over." },
     { at: () => one(".st-now .st-mark"), h: "Your seat", p: `These letters say where you sit. ${O.seat(G.pos, 6)} After every hand you sit somewhere else.` },
     { at: () => one(".felt .pot"), h: "The pot", p: "All the chips that are bet go in here. Before the cards come, two seats have to put in the first chips: the **small blind** pays 1, the **big blind** 2. Whoever wins the hand takes the pot." },
     { at: () => one(".action-bar"), h: "Your moves", p: MOVES }, { at: () => one('[data-go="hint"]'), h: "The coach", p: "Not sure? **Hint** tells you what the coach would do, and why. After every move you hear how good it was." }

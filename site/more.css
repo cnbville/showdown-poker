@@ -240,6 +240,7 @@ body.at-table #toast,body:has(:is(#drill,#check) .opts) #toast{top:calc(76px + v
   .pt-dock{grid-area:3/2;align-content:end;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;margin:-5px;padding:5px}.duel:has(.hand-end) .st-now{display:none}.pt-dock:has(.hand-end){grid-area:2/2/4/3}
   .duel > aside{grid-area:4/1/5/3;display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:12px;align-items:start;margin-top:8px}
   .duel .hand-end{padding:9px 11px}.duel .hand-end .st-reveal{gap:8px}.duel .hand-end .st-outline.net{font-size:38px}.duel .hand-end .st-verdict{padding:8px 10px;gap:9px;font-size:13px;line-height:1.35}.duel .hand-end .st-verdict b{font-size:30px}.duel .hand-end .st-btn{min-height:44px;padding-inline:8px;font-size:15px}
+  .duel .he-match{font-size:13.5px;line-height:1.35}.duel .he-match b{font-size:20px}.duel .he-match ~ .he-score{display:none}
   .table-room:has(#hc-dock){--side:44vw}
   /* a low table: the seats at the sides move together, the open cards and the chips of the top seat stand beside it, and yours beside your plate */
   .s1,.s2{left:max(54px, 13%)}.s4,.s5{left:min(100% - 54px, 87%)}.s1,.s5{top:70%}.s2,.s4{top:30%}.shown:is(.s2,.s4){top:calc(30% + 11px)}
@@ -271,7 +272,7 @@ body.at-table #toast,body:has(:is(#drill,#check) .opts) #toast{top:calc(76px + v
   .table-room .action-bar{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:8px}.table-room .action-bar > :last-child:nth-child(odd){grid-column:1/-1}
   .table-room .action-bar :is([data-act],.ask){min-height:46px;padding-inline:4px;font-size:15px;line-height:1.1;white-space:normal}
   .verdict{display:block;padding:9px 12px}.verdict :is(p,.big p){font-size:14px;line-height:1.4}.verdict .st-pill{float:left;height:19px;margin:0 8px 0 0;padding:0 8px;line-height:19px}
-  .dock-end{display:block;padding:10px}.dock-end .net{float:right;margin:0 0 4px 10px;font-size:34px}.dock-end :is(.de-text,.de-text b,.de-text small){display:block}.de-text small{margin-top:3px}.dock-end .st-actions{clear:both;gap:8px;padding-top:9px}.dock-end .st-actions .st-btn{flex:1;min-height:44px;padding-inline:4px;font-size:14.5px;white-space:nowrap}.de-text b{font-size:14.5px}.de-text small{font-size:12.5px}
+  .dock-end{display:block;padding:10px}.dock-end .net{float:right;margin:0 0 4px 10px;font-size:34px}.dock-end :is(.de-text,.de-text b,.de-text small){display:block}.de-text small{margin-top:3px}.dock-end .st-actions{clear:both;gap:8px;padding-top:9px}.dock-end .st-actions .st-btn{flex:1;min-height:44px;padding-inline:4px;font-size:14.5px;white-space:nowrap}.de-text b{font-size:14.5px}.de-text small{font-size:12.5px}.de-out{padding-top:5px;font-size:13px;line-height:1.35}
   .ranks-panel{inset:8px max(8px, env(safe-area-inset-right,0px)) 8px auto;z-index:70;width:min(404px, 58vw);max-height:none;padding-top:10px;border-radius:var(--radius-2xl)}
   .w-opts{gap:6px}.st .w-opts .st-btn{min-height:40px;padding-block:7px}.w-end{gap:11px}.w-end h2{font-size:18px}.w-end ol{grid-template-columns:minmax(0,1fr);gap:9px}.w-end li .st-outline{width:24px;font-size:34px;text-align:center}.w-end li b{font-size:15px;line-height:1.3}
   .vote{grid-template-columns:auto minmax(0,1fr) 18px auto;gap:2px 8px;padding:8px 10px}.vote b{font-size:15px}.vote-bar .st-btn{min-height:46px}
