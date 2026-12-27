@@ -154,7 +154,7 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 .sg-rows.slim{gap:11px}.sg-rows.slim li{grid-template-columns:54px minmax(0,1fr) auto;gap:0 10px}.sg-rows.slim b{grid-column:1;grid-row:1}.sg-rows.slim small{grid-column:2;grid-row:1}.sg-rows.slim span{grid-column:3;grid-row:1;font-size:20px}.sg-rows.slim i{margin-top:7px}
 #table > :is(.st-moment, .pair, .sg-panel) + *{margin-top:var(--space-5)}
 .sg-panel p{margin:0;font-size:14.500px;line-height:1.45}.sg-panel .note{font-size:13px}
-.reads .gone{opacity:.5}.reads .st-chips{padding:4px 0 10px}
+.reads .gone{opacity:.68}.reads .st-chips{padding:4px 0 10px}
 .choice{display:grid;gap:7px;font-size:13px;color:var(--fg2);font-weight:600}
 .choice .st-chips button{min-height:36px}
 .keys{font-size:13px}.st .st-btn .keys{color:inherit;opacity:.82}
