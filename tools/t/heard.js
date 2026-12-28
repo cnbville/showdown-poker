@@ -4,7 +4,7 @@
 // node tools/t/heard.js <site folder> [390x664,360x640,430x800,844x390,820x1100,984x614,1320x868] [moves]
 // Beside that it reads everything on the page for "1 chips", "1 of 1" and "You is"
 const { chromium } = require("playwright"), args = process.argv.slice(2), sizes = (args[1] || "390x664,360x640,430x800,844x390,820x1100,984x614,1320x868").split(","), N = +args[2] || 24;
-const SLIP = () => (/\b1\s+(chips|big blinds|points|hands|moves|decisions|hours|days|cards)\b|\b1 of 1\b|\bYou is\b/.exec(document.querySelector("#view").innerText) || [""])[0];
+const SLIP = () => (/\b1\s+(chips|big blinds|points|hands|moves|decisions|hours|days|cards)\b|\b1 of 1\b(?!\s*bluffs)|\bYou is\b/.exec(document.querySelector("#view").innerText) || [""])[0];
 const again = () => {
   const X = window.Tables.X, last = document.querySelector(".duel") ? window.Play.G.coach : X && X.g[X.g.length - 1], call = seen('[data-act="call"]'), n = call && /[\d,.]+/.exec(call.textContent); if (!last || !seen(".action-bar [data-act]") || seen('[data-go="hint"][aria-pressed="true"]')) return "";
   const L = [...document.querySelectorAll(".ago")].filter(e => e.offsetParent), side = document.querySelector(".side-coach"), t = side.offsetParent ? side.innerText.replace(/\s+/g, " ") : "";

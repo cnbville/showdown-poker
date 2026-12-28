@@ -45,6 +45,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `ranks.js` | The ten hands: the list that opens beside every page, the exercises of the first lesson and their drill |
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
+| `talk.js` | What the computer players say now and then, and how long they think. Both never depend on cards that are still closed |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `circuit.js` | The twelve tournament levels in two seasons, a win opens the next one; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
@@ -67,7 +68,11 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 
 ### Who sits down
 
-The weekly challenge, The climb and the table with friends have fixed players (`Bots.lineup`). Everywhere else they are drawn anew for every game from the odds of that table (`Bots.field`), so one game can have three careful players and the next none. Some players get upset for a few hands after a big loss, some switch to a second style now and then and back (`Bots.moods`, between two hands). `seat.style` is always the style they play right now, so the coach and the cards switch read the real player; `seat.base` is the one they sat down with. Everybody also remembers what they saw of a person in the last 30 hands (`Bots.remember`, called when a hand ends): bluffs and good hands that were shown, pots taken without a showdown, folds against a bet, raises before the flop. `Bots.image` turns that into three numbers, and the habits of the players and the coach's count both use them, so the coach knows when a bluff has a better chance. How much a kind of player cares is in `EAR`. The weekly challenge has no memory (`T.plain`), so that it stays the same for all friends. At the table with friends the memory stays on the dealer's device. The practice table against one player has none either.
+The weekly challenge, The climb and the table with friends have fixed players (`Bots.lineup`). Everywhere else they are drawn anew for every game from the odds of that table (`Bots.field`), so one game can have three careful players and the next none. Some players get upset for a few hands after a big loss, some switch to a second style now and then and back (`Bots.moods`, between two hands). `seat.style` is always the style they play right now, so the coach and the cards switch read the real player; `seat.base` is the one they sat down with. Everybody also remembers what they saw of a person in the last 30 hands (`Bots.remember`, called when a hand ends): bluffs and good hands that were shown, pots taken without a showdown, folds against a bet, raises before the flop. `Bots.image` turns that into a few numbers, and the habits of the players and the coach's count both use them, so the coach knows when a bluff has a better chance. How much a kind of player cares is in `EAR`. The weekly challenge has no memory (`T.plain`), so that it stays the same for all friends. At the table with friends the memory stays on the dealer's device. The practice table against one player has none either.
+
+The first levels have to push back. A table that only calls and waits feels dead: everybody folds, and a good hand earns nothing. Three things take care of that. `fire` in a field is the least number of players who bet a lot. `fed` in `Bots.image` says how much people have had enough of somebody who takes pot after pot without showing a card, or raises all the time: they call more and raise back (`HEAT`). And `eyes` (`T.eyes`, set by the level) is how closely a table looks at the good hands a person showed. At the first levels they hardly look, so they do not all fold when the student bets. A caller's raise still means a strong hand, as the lessons say.
+
+Every drawn player also has small habits on top of the style (`OWN`: bluffs more or less, hates to fold or folds soon, waits with strong hands, bets big or small). Over many players they even out, so the coach's numbers for a kind stay right. After some hands (`own.at`) the list of players names the habit that stands out, and only from then on does the coach count with it (`Bots.read`). Raises come in different sizes (`OPEN`), drawn without a look at the cards, because nobody at a real table raises to the same number every time.
 
 ### How the coach judges a bluff
 
@@ -97,7 +102,7 @@ The longer ones, for bigger changes:
 
 ```
 node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
-node tools/test-bots.js 12000         # how the computer players behave
+node tools/test-bots.js 12000         # how the computer players behave, that your cards change nothing for them, and that what they say is true
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, bluffs 20: does every bluff it praises win more than a check or a fold, and as many folds as it says, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each

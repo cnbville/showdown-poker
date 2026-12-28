@@ -66,7 +66,7 @@ module.exports = [
 },
 {
   id: "two-bets", course: "after-the-flop", lesson: "post-planning-streets", title: "Bet, bet, check", line: "One pair, one plan, three streets", art: ["As", "Js"],
-  hands: [{ btn: 0, names: N("Ada", "Kira", "Pavel", "Olga", "Finn"), styles: ["", "tag", "tag", "tag", "rock", "tag"], cards: { 0: "AsJs", 2: "JdTd" }, board: "Jh8d4c2sQh", moves: "3f 4f 5f 0r5 1f 2c / 2k 0b6 2c / 2k 0b12 2c / 2k 0k" }],
+  hands: [{ btn: 0, names: N("Ada", "Kira", "Pavel", "Olga", "Finn"), styles: ["", "tag", "rock", "tag", "rock", "tag"], cards: { 0: "AsJs", 2: "JdTd" }, board: "Jh8d4c2sQh", moves: "3f 4f 5f 0r5 1f 2c / 2k 0b6 2c / 2k 0b12 2c / 2k 0k" }],
   steps: [
     { at: 3, hl: ["As", "Js"], say: "Winning a pot is one skill. Winning the right number of chips with the right hand is another. You are on the button with the ace and jack of spades." },
     { at: 6, cut: 0, say: "You raise to 5, and Kira calls in the big blind. The pot is 11." },
@@ -78,7 +78,7 @@ module.exports = [
     { at: 12, say: "Kira calls. The pot is 47 now, and the river is the queen of hearts." },
     { at: 13, ask: "Kira checks. What do you do?", opts: ["Bet 24", "Check", "Move all-in"], right: 1, why: "You have had your two bets, and this is a bad card for you. Queen-jack has just passed you, and ten-nine made a straight. If you bet now, mostly better hands call." },
     { at: 99, say: "You check, and both of you show. Kira has the jack and ten of diamonds: the same pair with a smaller second card. You win the pot of 47." },
-    { at: 99, say: "Would Kira have paid a third bet? Maybe. But when a bet gets called on this river, you win only about half the time. The check cost you next to nothing. Big hand, big pot. Medium hand, small pot." }
+    { at: 99, say: "Would Kira have paid a third bet? Maybe. But Kira is careful, and when a careful player calls on this river, you win less than half the time. The check cost you next to nothing. Big hand, big pot. Medium hand, small pot." }
   ],
   keep: ["Decide on the flop how many bets your hand is worth.", "Top pair: usually two bets, sometimes three.", "Look at every new card. Who does it help?"]
 },

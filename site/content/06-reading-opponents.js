@@ -137,6 +137,12 @@
      "tone": "tip",
      "title": "Start with one person",
      "text": "Next time, pick the player on your left and count only them for 20 hands. They act after you most of the time, so that read helps you most."
+    },
+    {
+     "t": "callout",
+     "tone": "example",
+     "title": "Two of a kind, two people",
+     "text": "Inside each type everybody has small habits. One bets small with everything, one waits with a strong hand, one hates to fold. The computer players at the six-seat tables have them as well. After some hands the list of players beside the table tells you what stands out about somebody."
     }
    ],
    "check": [
@@ -1528,7 +1534,7 @@
      "t": "callout",
      "tone": "example",
      "title": "They watch you too",
-     "text": "The computer players at the six-seat tables remember what you showed. Look for \"What they think of you\" beside the table. Careful players react the most. Somebody who calls with everything hardly notices."
+     "text": "The computer players at the six-seat tables remember what you showed. Look for \"What they think of you\" beside the table. Careful players react the most, and at the first levels people hardly look. But nobody likes to be pushed around. If you take pot after pot and never show a card, some have had enough: they call and raise you back. Then your next good hand earns more."
     },
     {
      "t": "callout",

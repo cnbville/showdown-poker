@@ -14,9 +14,9 @@ const STYLES = {
 };
 const KINDS = Object.keys(STYLES);
 // how often each kind enters a pot and raises before the flop at a six-seat table (measured in tools/test-bots.js)
-const TYPICAL = { station: [.5, .03], rock: [.14, .03], lag: [.47, .31], tag: [.17, .12] };
+const TYPICAL = { station: [.53, .03], rock: [.14, .03], lag: [.5, .3], tag: [.17, .11] };
 // the share of its bets and raises after the flop that are bluffs (measured there too)
-const BLUFFS = { station: .08, rock: .03, lag: .43, tag: .28 };
+const BLUFFS = { station: .14, rock: .05, lag: .44, tag: .28 };
 
 /* ---------- starting hands from best to worst ---------- */
 const TOP = {}; { // a hand counts by its high card, with extra for pairs, suits and cards that are close together
@@ -46,7 +46,7 @@ function askPre(T, i, k) {
   const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), st = Tb.story(T, k), s = T.seats[i], bb = T.bb, gone = new Set(); let done = false; T.log.slice(0, k == null ? undefined : k).forEach(x => { if (x.a === "fold") gone.add(x.i); if (x.a === "raise") done = x.all; });
   const dealt = T.seats.filter(x => x.pos), rest = T.seats.filter((x, j) => x.pos && j !== i && !gone.has(j)), call = (e ? e.call : L.call) / bb, stack = (e ? e.st : s.stack) / bb, eff = Math.min(s.from, Math.max(0, ...rest.map(x => x.from))) / bb;
   const by = st.raises ? st.last : -1, pimg = by >= 0 && by !== i && person(T.seats[by]) ? image(T, by).pre : 0;
-  return { pimg, pos: s.pos, n: dealt.length, raises: st.raises, limp: st.limp.length, opener: st.opener >= 0 ? T.seats[st.opener].pos : "", to: st.to / bb, callers: st.call.length, mine: st.who.includes(i), call, pot: (e ? e.pot : Tb.reach(T, i, L.call)) / bb, stack, eff, ante: T.ante > 0, late: ["CO", "BTN", "SB"].includes(s.pos), jam: st.raises > 0 && call > .6 * Math.min(stack, eff), done: st.raises > 0 && (done || call >= stack), last: st.raises ? ORDER.indexOf(s.pos) > ORDER.indexOf(T.seats[st.last].pos) : s.pos === "BTN" };
+  return { own: s.own, pimg, pos: s.pos, n: dealt.length, raises: st.raises, limp: st.limp.length, opener: st.opener >= 0 ? T.seats[st.opener].pos : "", to: st.to / bb, callers: st.call.length, mine: st.who.includes(i), call, pot: (e ? e.pot : Tb.reach(T, i, L.call)) / bb, stack, eff, ante: T.ante > 0, late: ["CO", "BTN", "SB"].includes(s.pos), jam: st.raises > 0 && call > .6 * Math.min(stack, eff), done: st.raises > 0 && (done || call >= stack), last: st.raises ? ORDER.indexOf(s.pos) > ORDER.indexOf(T.seats[st.last].pos) : s.pos === "BTN" };
 }
 // after the flop. big: how large the bet to call is, 0 small, 1 normal, 2 big
 function askPost(T, i, k) {
@@ -54,11 +54,31 @@ function askPost(T, i, k) {
   for (let j = 0; j < end; j++) { const x = log[j]; if (x.a === "bet" || x.a === "raise") { if (x.s < street) prev = x.i; else { agg++; lead = x.i; done = x.all; } if (x.s && x.i === i) bets.add(x.s); } }
   const call = e ? e.call : L.call, pot = e ? e.pot : Tb.reach(T, i, L.call), before = Math.max(1, pot - call), opp = e ? e.opp : T.seats.filter((x, j) => j !== i && !x.fold).length, f = call / before;
   // a person bet into this player: what the table has seen of them. Nobody bet, and only a person is left: how easily that person gives up
-  const img = call && lead >= 0 && lead !== i && person(T.seats[lead]) ? image(T, lead).doubt : 0; let prey = 0;
+  const of = call && lead >= 0 && lead !== i && person(T.seats[lead]) ? image(T, lead) : null, img = of ? of.doubt : 0, fed = of ? of.fed : 0; let prey = 0;
   if (!call && opp === 1) { const gone = new Set(); for (let j = 0; j < end; j++) if (log[j].a === "fold") gone.add(log[j].i); const o = T.seats.findIndex((x, j) => j !== i && x.pos && !gone.has(j)); if (o >= 0 && person(T.seats[o])) prey = image(T, o).soft; }
-  return { img, prey, street, opp, agg, done, lead: prev === i, call, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: lastAt(T, i, end), bets: bets.size, stack: e ? e.st : T.seats[i].stack };
+  return { own: T.seats[i].own, img, fed, prey, street, opp, agg, done, lead: prev === i, call, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: lastAt(T, i, end), bets: bets.size, stack: e ? e.st : T.seats[i].stack };
 }
 function lastAt(T, i, end) { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n, gone = new Set(); for (let j = 0; j < end; j++) if (T.log[j].a === "fold") gone.add(T.log[j].i); return T.seats.every((s, j) => !s.pos || gone.has(j) || j === i || d(j) < d(i)); }
+
+/* ---------- small habits of one person ---------- */
+/* On top of the style, so that two careful players are not the same person. bold: how readily somebody bets and raises with little. glue: how hard it is for them to let a hand go.
+   sly: how readily they bet a strong hand, below 1 they wait and let you bet. big: the size of their bets. 1 is what most people of that kind do, and on average over many people the habits
+   change nothing, so what the coach says about a kind stays right. Drawn in field(). at: the hands it takes until you can know the person (read) */
+const OWN = { bold: [.55, .8, 1, 1, 1.25, 1.8], glue: [.6, .87, 1, 1, 1.15, 1.65], sly: [.25, 1, 1.4, 1.8, 1.8], big: [.72, 1, 1, 1, 1.28] };
+const lean = (p, x) => p * x / (1 - p + p * x); // a chance that got x times as likely, compared with the chance that it does not happen
+// the same in words: short for the list of players, and as the end of a sentence that begins with the name
+const HABITS = {
+  "bold+": ["bluffs more", "bluffs more often than most people who play that way"], "bold-": ["bluffs less", "bluffs less often than most people who play that way"],
+  "glue+": ["hates to fold", "hates to let a hand go, so a bluff works less often there"], "glue-": ["folds sooner", "gives up sooner than most, so a bluff works more often there"],
+  "sly-": ["sets traps", "often checks a strong hand and waits for you to bet"], "big+": ["bets big", "makes bigger bets than most, with good and with bad hands"], "big-": ["bets small", "makes smaller bets than most, with good and with bad hands"]
+};
+// what stands out about a person, if anything does: the habit furthest from what is usual, and whether it is more or less
+const FAR = { bold: 1.4, glue: 1.35, sly: 3, big: 1.25 };
+function habit(s) {
+  if (!s.own) return ""; const [k, x] = Object.keys(FAR).map(k => [k, Math.log(s.own[k]) / Math.log(FAR[k])]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0]; return Math.abs(x) < 1 ? "" : k + (x > 0 ? "+" : "-");
+}
+// has the student seen enough hands of this person to know the habit?
+const read = s => !!s.own && s.seen.n >= s.own.at;
 
 /* ---------- habits before the flop: [fold, call or check, raise] ---------- */
 const soft = (t, lim, w) => clamp((lim - t) / Math.max(.008, lim * (w || .3)) + .5, 0, 1);
@@ -74,14 +94,14 @@ const LOOSE = { UTG: .38, HJ: .44, CO: .54, BTN: .68, SB: .64, BB: .34 };
 const PRE = {
   station(q, c, t) {
     if (q.jam) return tri(0, soft(t, jamLimit(q.call) * 1.7));
-    if (!q.raises) { const lim = { UTG: .46, HJ: .5, CO: .56, BTN: .64, SB: .72, BB: 1 }[q.pos] + (q.n < 4 ? .2 : 0); return tri(.8 * soft(t, q.n === 2 ? .12 : .045), soft(t, lim, .2), q.call === 0); }
-    if (q.raises === 1) return tri(.75 * soft(t, .013), soft(t, (q.call <= 2 ? .6 : q.call <= 4 ? .44 : q.call <= 8 ? .24 : .1) + (q.pos === "BB" ? .12 : 0), .2));
+    if (!q.raises) { const lim = { UTG: .46, HJ: .5, CO: .56, BTN: .64, SB: .72, BB: 1 }[q.pos] + (q.n < 4 ? .2 : 0); return tri(.8 * soft(t, q.n === 2 ? .12 : .055), soft(t, lim, .2), q.call === 0); }
+    if (q.raises === 1) return tri(.75 * soft(t, .016), soft(t, (q.call <= 2 ? .64 : q.call <= 4 ? .54 : q.call <= 8 ? .3 : .12) + (q.pos === "BB" ? .12 : 0), .2));
     return tri(.7 * soft(t, .009), soft(t, q.mine || q.call <= 4 ? .24 : q.call <= 10 ? .1 : .05));
   },
   rock(q, c, t) {
     if (q.jam) return tri(0, soft(t, jamLimit(q.call) * .62));
     if (!q.raises) { if (q.eff <= 9) return tri(soft(t, q.n === 2 ? .34 : q.n === 3 ? .22 : .16), 0, q.call === 0); const lim = { UTG: .1, HJ: .12, CO: .15, BTN: .2, SB: .26, BB: 1 }[q.pos] + (q.n < 4 ? .12 : 0); return tri(.85 * soft(t, q.n === 2 ? .12 : .05), soft(t, lim), q.call === 0); }
-    if (q.raises === 1) return tri(.75 * soft(t, .012), soft(t, (q.call <= 2 ? .16 : q.call <= 4 ? .085 : .05) + (q.pos === "BB" ? .05 : 0) + (q.n < 4 ? .06 : 0)));
+    if (q.raises === 1) return tri(.75 * soft(t, .012), soft(t, (q.call <= 2 ? .19 : q.call <= 4 ? .12 : .06) + (q.pos === "BB" ? .05 : 0) + (q.n < 4 ? .06 : 0)));
     return tri(.75 * soft(t, .008), soft(t, q.mine ? q.n === 2 ? .08 : .045 : .02));
   },
   tag(q, c, t) {
@@ -105,7 +125,7 @@ const PRE = {
   lag(q, c, t) {
     if (q.jam) return tri(0, soft(t, jamLimit(q.call) * 1.35 * brave(q)));
     const lim = LOOSE[q.pos] + (q.n < 4 ? .16 : 0); if (!q.raises) { if (q.eff <= 11) return tri(soft(t, lim * 1.05), 0, q.call === 0); return tri((q.limp ? .75 : .92) * soft(t, q.limp ? lim * .7 : lim, .2), q.limp ? .7 * soft(t, lim * 1.3) : .1 * soft(t, lim * 1.5), q.call === 0); }
-    if (q.raises === 1) { if (q.eff <= 14) return tri(soft(t, .2), 0); return tri(.8 * soft(t, .075) + (t < .42 && t > .075 ? .11 : 0), soft(t, (q.call <= 4 ? .4 : .22) + (q.pos === "BB" ? .16 : 0), .2)); }
+    if (q.raises === 1) { if (q.eff <= 14) return tri(.75 * soft(t, .19), soft(t, q.call <= 3 ? .34 : .2)); return tri(.8 * soft(t, .075) + (t < .42 && t > .075 ? .13 : 0), soft(t, (q.call <= 4 ? .44 : .24) + (q.pos === "BB" ? .16 : 0), .2)); }
     return tri(.75 * soft(t, .026) + (t < .15 ? .06 : 0) + (q.mine && q.n < 4 && t < .35 ? .08 : 0), soft(t, !q.mine ? .07 : q.raises === 2 ? Math.max(.19, lim * .5) : .19));
   }
 };
@@ -153,34 +173,37 @@ function bluffed(T, e) {
 /* ---------- habits after the flop ---------- */
 // chance to bet when nobody has, by group [nothing, draw, medium, good, strong] and street
 const BET = {
-  station: [[.05, .03, .02], [.1, .08, .02], [.1, .07, .04], [.3, .25, .15], [.5, .6, .7]],
-  rock: [[.05, .02, .01], [.08, .05, .01], [.06, .03, .01], [.5, .35, .15], [.75, .8, .8]],
-  tag: [[.5, .2, .15], [.65, .45, .15], [.35, .15, .06], [.85, .7, .45], [.9, .9, .95]],
-  lag: [[.62, .45, .34], [.8, .7, .34], [.55, .4, .2], [.82, .75, .6], [.85, .88, .92]]
+  station: [[.12, .07, .06], [.2, .16, .06], [.22, .16, .08], [.5, .42, .28], [.6, .7, .75]],
+  rock: [[.08, .03, .02], [.14, .1, .02], [.14, .07, .02], [.62, .5, .25], [.8, .85, .85]],
+  tag: [[.52, .26, .18], [.68, .5, .18], [.4, .2, .08], [.86, .74, .48], [.88, .9, .95]],
+  lag: [[.64, .48, .36], [.82, .72, .36], [.58, .44, .24], [.84, .78, .62], [.85, .88, .92]]
 };
-const QUIET = { station: .7, rock: .6, tag: .72, lag: .85 }; // the same without the lead from the street before
+const QUIET = { station: .85, rock: .7, tag: .82, lag: 1 }; // the same without the lead from the street before
 const SIZE = { // chances for a small, a normal and a big bet, by group
   station: [[.75, .23, .02], [.75, .23, .02], [.75, .23, .02], [.45, .45, .1], [.1, .45, .45]], rock: [[.85, .15, 0], [.85, .15, 0], [.85, .15, 0], [.4, .55, .05], [.15, .6, .25]],
   tag: [[.6, .35, .05], [.35, .55, .1], [.8, .2, 0], [.3, .6, .1], [.25, .6, .15]], lag: [[.2, .5, .3], [.15, .5, .35], [.3, .5, .2], [.2, .5, .3], [.15, .45, .4]]
 };
-const RAISE = { station: [[0, 0, 0], [.02, .02, 0], [0, 0, 0], [.03, .03, .02], [.28, .4, .5]], rock: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [.01, .01, 0], [.5, .5, .45]], tag: [[.05, .02, .01], [.16, .08, 0], [.01, .01, 0], [.07, .03, .01], [.5, .6, .55]], lag: [[.13, .09, .07], [.32, .22, .07], [.1, .06, .04], [.18, .12, .08], [.55, .6, .6]] };
+const RAISE = { station: [[.01, .01, 0], [.04, .03, 0], [.01, .01, 0], [.07, .06, .03], [.45, .52, .56]], rock: [[0, 0, 0], [.01, 0, 0], [0, 0, 0], [.04, .03, .01], [.55, .55, .5]], tag: [[.08, .04, .03], [.22, .14, .01], [.03, .02, .01], [.15, .09, .04], [.58, .65, .6]], lag: [[.17, .12, .1], [.36, .27, .1], [.14, .1, .07], [.27, .2, .13], [.6, .65, .65]] };
 const CALL = { // chance to stay in, by group, street and size of the bet
-  station: [[[.38, .25, .12], [.18, .1, .04], [.12, .06, .02]], [[.97, .93, .82], [.93, .85, .65], [.12, .06, .02]], [[.95, .88, .7], [.88, .78, .55], [.8, .65, .45]], [[.99, .97, .92], [.97, .93, .85], [.95, .88, .75]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]]],
-  rock: [[[.04, .02, 0], [.01, 0, 0], [0, 0, 0]], [[.7, .45, .2], [.5, .25, .08], [0, 0, 0]], [[.45, .25, .07], [.2, .1, .02], [.15, .06, .01]], [[.92, .8, .55], [.75, .5, .3], [.6, .35, .15]], [[1, 1, 1], [1, 1, .97], [1, 1, .95]]],
-  tag: [[[.22, .1, .03], [.06, .03, 0], [.03, .02, 0]], [[.95, .85, .55], [.85, .6, .25], [.03, .02, 0]], [[.7, .5, .2], [.45, .28, .1], [.35, .2, .07]], [[.97, .93, .8], [.93, .8, .6], [.85, .65, .4]], [[1, 1, 1], [1, 1, .98], [1, 1, .95]]],
-  lag: [[[.35, .2, .08], [.15, .08, .03], [.1, .05, .02]], [[.97, .92, .75], [.9, .75, .45], [.1, .05, .02]], [[.88, .72, .45], [.68, .5, .28], [.55, .4, .2]], [[.98, .95, .85], [.92, .85, .7], [.88, .75, .55]], [[1, 1, 1], [1, 1, 1], [1, 1, .98]]]
+  station: [[[.43, .29, .12], [.3, .19, .08], [.2, .11, .04]], [[.97, .93, .82], [.93, .85, .65], [.2, .11, .04]], [[.95, .88, .7], [.88, .78, .55], [.8, .65, .45]], [[.99, .97, .92], [.97, .93, .85], [.95, .88, .75]], [[1, 1, 1], [1, 1, 1], [1, 1, 1]]],
+  rock: [[[.05, .02, 0], [.02, .01, 0], [0, 0, 0]], [[.7, .45, .2], [.5, .25, .08], [0, 0, 0]], [[.75, .55, .2], [.45, .25, .06], [.28, .14, .03]], [[.92, .8, .55], [.75, .5, .3], [.6, .35, .15]], [[1, 1, 1], [1, 1, .97], [1, 1, .95]]],
+  tag: [[[.23, .11, .03], [.12, .06, .02], [.06, .03, .01]], [[.95, .85, .55], [.85, .6, .25], [.06, .03, .01]], [[.78, .6, .28], [.55, .38, .15], [.42, .27, .1]], [[.97, .93, .8], [.93, .8, .6], [.85, .65, .4]], [[1, 1, 1], [1, 1, .98], [1, 1, .95]]],
+  lag: [[[.37, .23, .1], [.25, .14, .06], [.17, .1, .04]], [[.97, .92, .75], [.9, .75, .45], [.17, .1, .04]], [[.92, .8, .55], [.76, .6, .36], [.6, .45, .24]], [[.98, .95, .85], [.92, .85, .7], [.88, .75, .55]], [[1, 1, 1], [1, 1, 1], [1, 1, .98]]]
 };
 const FACE = [[.6, .9, .74, .9, 1], [.4, .8, .62, .82, 1], [.3, .7, .5, .75, 1]]; // staying in against a raise, compared with a plain bet, by street and group: somebody who raises every bet with nothing must not win by it
 const HUGE = { station: .75, rock: .5, tag: .55, lag: .7 }; // staying in against more than one and a half times the pot
 // [fold, call or check, bet or raise] for a group g (see above) in situation q
 function post(style, q, g) {
   const c = g & 7, st = q.street - 1; if (!q.call) {
-    let p = BET[style][c][st]; if (!q.lead) p *= QUIET[style] * (q.last ? 1 : c === 4 ? .7 : .5); if (q.opp > 1) p *= [.3, .7, .5, .92, 1][c] ** (style === "lag" ? .6 : 1); if (q.stack <= q.pot * .8 && c > 2) p = Math.max(p, .8);
-    if (q.prey && c < 2) p = clamp(p * (1 + EAR[style] * q.prey * 2), 0, .95); return [0, 1 - p, p]; // a person who gives up easily gets bluffed more
+    let p = BET[style][c][st]; if (!q.lead) p *= QUIET[style] * (q.last ? 1 : c === 4 ? .7 : style === "lag" ? .65 : .5); if (q.opp > 1) p *= [.3, .7, .5, .92, 1][c] ** (style === "lag" ? .6 : 1); if (q.stack <= q.pot * .8 && c > 2) p = Math.max(p, .8);
+    if (q.prey && c < 2) p = clamp(p * (1 + EAR[style] * q.prey * 2), 0, .95); // a person who gives up easily gets bluffed more
+    if (q.own) p = lean(p, [q.own.bold, q.own.bold, 1, 1, q.own.sly][c]); return [0, 1 - p, p];
   }
   let stay = CALL[style][c][st][q.big], up = RAISE[style][c][st]; if (c === 0 && g & 64) stay = Math.min(1, stay * 1.6); if (c === 0 && (g >> 3 & 3) === 1) stay = Math.min(1, stay * 1.5);
   if (q.agg > 1) { stay *= FACE[st][c]; up *= [.2, .5, .3, .4, .9][c]; } if (q.opp > 1) { stay *= [.7, 1, .85, .97, 1][c]; up *= [.4, .7, .6, .9, 1][c]; } if (q.f > 1.5) stay *= c === 4 ? 1 : HUGE[style];
   if (q.img) stay = clamp(stay * (1 + EAR[style] * q.img * [1, .35, .8, .4, 0][c]), 0, 1); // a person bet: do they believe it? Strong hands and draws care less
+  if (q.fed) { const x = HEAT[style] * q.fed; stay = clamp(stay * (1 + x * [1.3, .3, .9, .3, 0][c]) + (c === 0 && st < 2 ? .1 * x : 0), 0, 1); up = clamp(up * (1 + 1.5 * x) + x * [.07, .12, .08, .08, 0][c], 0, .95); }
+  if (q.own) { if (c === 0 || c === 2) stay = lean(stay, q.own.glue); up = lean(up, [q.own.bold, q.own.bold, q.own.bold, 1, q.own.sly][c]); }
   if (q.done && q.call < .18 * q.pot) stay = Math.max(stay, (q.call < .12 * q.pot ? .9 : .6) * (st === 2 ? .5 : 1) * PRICE[style]); // the same after the flop: a few chips for a big pot
   if (q.agg > 1 && q.call >= q.stack && q.call < .45 * q.pot) stay = Math.max(stay, Math.min(1, [.12, .8, .7, .95, 1][c] * PRICE[style])); // they bet, and now their last chips are few compared with the pot: too late to let go of a pair or a draw
   up = Math.min(up, stay); return [1 - stay, stay - up, up];
@@ -195,13 +218,16 @@ function wary(p, x, t, style) {
   const cut = t < .03 ? 0 : -x * .5, f = p[1] * cut, g = p[2] * cut * .6; return [p[0] + f + g, p[1] - f, p[2] - g];
 }
 const preOdds = (style, q, code) => {
-  let p = PRE[style](q, code, TOP[code]); if (q.pimg && q.raises && !q.jam) p = wary(p, EAR[style] * q.pimg, TOP[code], style); const last = q.n === 2 && !q.raises && q.call && q.eff <= 3, lim = (last ? (q.eff <= 2 ? 1.3 : .85) : cheap(q)) * PRICE[style], stay = lim ? soft(TOP[code], lim) : 0; if (stay <= 1 - p[0]) return p;
+  const o = q.own, t = o ? TOP[code] / Math.sqrt(o.glue) : TOP[code]; let p = PRE[style](q, code, t); if (o && t > .1 && p[2] && p[2] < 1 && !q.jam) { const up = lean(p[2], o.bold), k = (1 - up) / (1 - p[2]); p = [p[0] * k, p[1] * k, up]; }
+  if (q.pimg && q.raises && !q.jam) p = wary(p, EAR[style] * q.pimg, TOP[code], style); const last = q.n === 2 && !q.raises && q.call && q.eff <= 3, lim = (last ? (q.eff <= 2 ? 1.3 : .85) : cheap(q)) * PRICE[style], stay = lim ? soft(TOP[code], lim) : 0; if (stay <= 1 - p[0]) return p;
   return last ? [1 - stay, 0, stay] : [1 - stay, stay - p[2], p[2]]; // last: only two players, and one of them has next to nothing left. So the button puts it in
 };
 
 /* ---------- what the others have seen of a person ---------- */
 // how much each kind pays attention to what a person shows: somebody who calls with anything hardly looks up
 const EAR = { station: .15, rock: .5, tag: .8, lag: .6 };
+// how soon each kind has had enough of somebody who takes one pot after the other and shows nothing
+const HEAT = { station: .7, rock: .4, tag: .7, lag: 1 };
 const person = s => !!s && !KINDS.includes(s.style);
 /* What the table remembers of seat i from the last hands, newer ones count more (s.mem, written by remember).
    doubt: from -.8 (they believe your bets) to 1 (they think you bluff). soft: how much more often than usual you give up against a bet, -.4 to .5.
@@ -211,7 +237,8 @@ function image(T, i) {
   const s = T.seats[i]; if (!person(s)) return null; const c = { B: 0, D: 0, V: 0, W: 0, F: 0, K: 0 }; let n = 0, did = 0, usual = 0;
   (s.mem || []).forEach(([h, k, of]) => { const age = Math.max(0, T.hand - h); if (k in c) c[k] += .9 ** age; else { const w = .95 ** age; n++; did += k === "R" ? w : 0; usual += w * (RAISES[of] || .2); } });
   const fk = c.F + c.K;
-  return { doubt: clamp(.5 * c.B + .25 * c.D - .3 * c.V + .1 * Math.max(0, c.W - 2), -.8, 1), soft: fk >= 2.5 ? clamp((c.F + .8) / (fk + 2) - .42, -.4, .5) : 0, pre: n >= 8 ? clamp((did - usual) / (usual + 1), -.8, 1) : 0, c, n };
+  const eyes = T.eyes == null ? 1 : T.eyes, less = x => x < 0 ? x * eyes : x, pre = n >= 8 ? less(clamp((did - usual) / (usual + 1), -.8, 1)) : 0;
+  return { doubt: less(clamp(.5 * c.B + .25 * c.D - .3 * c.V, -.8, 1)), fed: clamp(.24 * (c.W - .8) - .12 * c.V + .5 * Math.max(0, pre), 0, .8), soft: fk >= 2.5 ? clamp((c.F + .8) / (fk + 2) - .42, -.4, .5) : 0, pre, c, n };
 }
 /* When a hand is over (table.js): what everybody saw each person do. B: shown a bet with nothing, D: shown a bet with a draw or a weak hand raised before the flop,
    R: raised before the flop, N: did not, both with the number of players. V: shown a bet with a good hand, W: took the pot with a bet and nobody saw the cards, F: gave up against a bet, K: did not. Kept for 30 hands. Gives back what was new: [{ i, k }] */
@@ -231,15 +258,17 @@ function remember(T) {
 }
 
 /* ---------- a player's move ---------- */
+// the first raise before the flop in big blinds, drawn anew each time. Hardly anybody raises the same every time, and the size says nothing about the cards
+const OPEN = { station: [2, 3, 3, 4, 5], rock: [3, 3, 3, 4], tag: [2.5, 2.5, 2.5, 3], lag: [2.5, 3, 3, 3.5, 4] };
 function decide(T, i, rng) {
-  const s = T.seats[i], L = Tb.legal(T), style = KINDS.includes(s.style) ? s.style : "tag", r = rng || (() => Tb.rand(T)), bb = T.bb, pot = Tb.pot(T); let p, to = 0;
+  const s = T.seats[i], L = Tb.legal(T), style = KINDS.includes(s.style) ? s.style : "tag", r = rng || (() => Tb.rand(T)), bb = T.bb, pot = Tb.pot(T), big = s.own ? s.own.big : 1, some = () => .9 + .3 * r(); let p, to = 0;
   if (!T.street) {
     const q = askPre(T, i), code = P.codeOf(s.cards); p = preOdds(style, q, code);
-    if (!q.raises) to = q.eff <= 10 && (style === "tag" || style === "lag" || style === "rock") ? L.max : ((style === "tag" ? 2.5 : 3) + q.limp + (q.limp && (q.pos === "SB" || q.pos === "BB") ? 1 : 0)) * bb;
-    else if (q.raises === 1) to = q.eff <= 14 ? L.max : T.bet * (q.last ? 3 : style === "tag" ? 4 : 3.5) + q.callers * T.bet; else to = T.bet * 2.3; if (to > (s.in + s.stack) * .45) to = L.max;
+    if (!q.raises) to = q.eff <= 10 && (style === "tag" || style === "lag" || style === "rock") ? L.max : (OPEN[style][Math.floor(r() * OPEN[style].length)] + (big < 1 ? -.5 : big > 1 ? 1 : 0) + q.limp + (q.limp && (q.pos === "SB" || q.pos === "BB") ? 1 : 0)) * bb;
+    else if (q.raises === 1) to = q.eff <= 14 ? L.max : T.bet * (q.last ? 3 : style === "tag" ? 4 : 3.5) * (big > 1 ? 1.15 : 1) * some() + q.callers * T.bet; else to = T.bet * 2.3 * some(); if (to > (s.in + s.stack) * .45) to = L.max;
   } else {
     const q = askPost(T, i), g = group(ID[s.cards[0]], ID[s.cards[1]], boardInfo(T.board.map(c => ID[c]))), c = g & 7; p = post(style, q, g); const z = SIZE[style][c];
-    if (!q.call) { const x = r(), f = x < z[0] ? .3 + r() * .1 : x < z[0] + z[1] ? .5 + r() * .25 : .85 + r() * .3; to = pot * f; } else to = T.bet + (pot + q.call) * (style === "lag" ? .85 : .7); if (to > (s.in + s.stack) * .6) to = L.max;
+    if (!q.call) { const x = r(), f = x < z[0] ? .3 + r() * .1 : x < z[0] + z[1] ? .5 + r() * .25 : .85 + r() * .3; to = pot * f * big; } else to = T.bet + (pot + q.call) * (style === "lag" ? .85 : .7) * (big > 1 ? 1.15 : 1) * some(); if (to > (s.in + s.stack) * .6) to = L.max;
   }
   const x = r(); if (x < p[0] && !L.check) return { a: "fold" }; if (x >= p[0] + p[1] && L.raise) return { a: "raise", to: Tb.fit(T, Math.max(L.min, nice(to, T))) };
   return { a: L.check ? "check" : "call" };
@@ -254,9 +283,10 @@ const TABLES = { home: ["station", "station", "rock", "lag", "station"], back: [
 function lineup(kind, n, rng) { const names = P.shuffle(NAMES.slice(), rng), st = P.shuffle(TABLES[kind].slice(), rng); return Array.from({ length: n }, (_, k) => ({ name: names[k], style: st[k % st.length] })); }
 
 /* Line-ups that are drawn anew for every game. w: how likely each kind is, so one evening can bring three careful players and the next none.
-   temper: how easily players get upset after a big loss, 0 to 1. gears: the share of players who switch to another style now and then. */
+   temper: how easily players get upset after a big loss, 0 to 1. gears: the share of players who switch to another style now and then.
+   fire: at least so many players who bet a lot. Without one of them a table only calls and waits, and nobody ever pushes back. */
 const FIELDS = {
-  home: { w: { station: 5, rock: 1.5, lag: 1.5, tag: .5 }, temper: .5, gears: .15 },
+  home: { w: { station: 4.6, rock: .8, lag: 1.8, tag: .4 }, fire: 1, temper: .5, gears: .15 },
   mixed: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: .5, gears: .3 },
   tough: { w: { station: .3, rock: .4, lag: 2, tag: 2.5 }, temper: .35, gears: .45 },
   wild: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: 1, gears: .8, same: .3 }
@@ -275,9 +305,10 @@ function counter(you, hand) {
 function field(f, n, rng) {
   f = typeof f === "string" ? FIELDS[f] : f; const names = P.shuffle(NAMES.slice(), rng), w = Object.entries(f.w).filter(([, x]) => x > 0), sum = w.reduce((a, [, x]) => a + x, 0);
   const draw = () => { let x = rng() * sum; for (const [k, v] of w) if ((x -= v) < 0) return k; return w[w.length - 1][0]; }, one = f.same && rng() < f.same ? draw() : "";
-  return Array.from({ length: n }, (_, k) => { const style = one && k ? one : draw(), temper = (f.temper == null ? .5 : f.temper) * [0, .4, .7, 1][Math.floor(rng() * 4)];
+  const kinds = Array.from({ length: n }, (_, k) => one && k ? one : draw()); for (let k = 0; !one && f.fire && k < n && kinds.filter(x => x === "lag").length < f.fire; k++) { const j = Math.floor(rng() * n); if (kinds[j] !== "lag") kinds[j] = "lag"; }
+  return Array.from({ length: n }, (_, k) => { const style = kinds[k], temper = (f.temper == null ? .5 : f.temper) * [0, .4, .7, 1][Math.floor(rng() * 4)];
     if (f.boss && !k) return { name: BOSS, style: "tag", base: "tag", temper: 0, gear: "", adapt: true };
-    return { name: names[k], style, base: style, temper: Math.round(temper * 100) / 100, gear: rng() < (f.gears || 0) ? GEAR[style] : "", shift: f.shift || .05 }; });
+    return { name: names[k], style, base: style, temper: Math.round(temper * 100) / 100, gear: rng() < (f.gears || 0) ? GEAR[style] : "", shift: f.shift || .05, own: { ...Object.fromEntries(Object.entries(OWN).map(([k, a]) => [k, a[Math.floor(rng() * a.length)]])), at: 7 + Math.floor(rng() * 12) } }; });
 }
 /* Between two hands, players who sat down with a temper or a second style may change. A player who lost a big pot can get upset for a few hands;
    one with a second style switches to it now and then and back again. The current style is always seat.style, so the coach reads the player
@@ -295,6 +326,6 @@ function moods(T, rng) {
   return out;
 }
 
-const Bots = { EAR, image, remember, person, STYLES, KINDS, TYPICAL, BLUFFS, TOP, CODES, CHART, TABLES, FIELDS, UPSET, GEAR, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, bluffed, decide, nice, lineup, field, moods, counter, BOSS };
+const Bots = { OWN, HABITS, habit, read, EAR, image, remember, person, STYLES, KINDS, TYPICAL, BLUFFS, TOP, CODES, CHART, TABLES, FIELDS, UPSET, GEAR, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, bluffed, decide, nice, lineup, field, moods, counter, BOSS };
 if (node) module.exports = Bots; else root.Bots = Bots;
 })(typeof self !== "undefined" ? self : this);

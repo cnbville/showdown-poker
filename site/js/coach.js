@@ -19,13 +19,15 @@ function kinds(s, known) {
   const w = KINDS.map(k => { const [a, b] = B.TYPICAL[k]; return prior[k] * Math.exp(v * Math.log(a) + (n - v) * Math.log(1 - a) + r * Math.log(b) + (n - r) * Math.log(1 - b)); }), sum = w.reduce((a, b) => a + b, 0); return KINDS.map((k, i) => [k, w[i] / sum]).filter(x => x[1] > .04);
 }
 const SLOT = { fold: 0, check: 1, call: 1, bet: 2, raise: 2 };
+// the small habits of a person (bots.js, OWN) count only when the student can know them
+const asked = (q, s, known) => { if (q.own && !(known && B.read(s))) q.own = null; return q; };
 // every pair of cards seat j can have, with a weight: the product of how likely that hand makes each of the moves we saw
 function range(T, j, dead, known) {
   const ks = kinds(T.seats[j], known), odd = ks.length > 1 ? .008 : .002, loose = p => p * (1 - 2 * odd) + odd, codes = {}, moves = []; // people do odd things now and then
   T.log.forEach((e, k) => { if (e.i === j && e.pot && e.a in SLOT) moves.push([e, k]); });
-  const pre = moves.filter(([e]) => !e.s).map(([e, k]) => [B.askPre(T, j, k), SLOT[e.a]]);
+  const pre = moves.filter(([e]) => !e.s).map(([e, k]) => [asked(B.askPre(T, j, k), T.seats[j], known), SLOT[e.a]]);
   B.CODES.forEach(c => { codes[c] = ks.map(([k, w]) => pre.reduce((x, [q, a]) => x * loose(B.preOdds(k, q, c)[a]), w)); });
-  const boards = [null, 3, 4, 5].map(n => n && T.board.length >= n ? B.boardInfo(T.board.slice(0, n).map(c => ID[c])) : null), late = moves.filter(([e]) => e.s).map(([e, k]) => { const q = B.askPost(T, j, k), f = e.a === "bet" ? e.n / e.pot : 0; return [q, SLOT[e.a], e.s, e.a === "bet" ? (f <= .42 ? 0 : f <= .8 ? 1 : 2) : -1]; });
+  const boards = [null, 3, 4, 5].map(n => n && T.board.length >= n ? B.boardInfo(T.board.slice(0, n).map(c => ID[c])) : null), late = moves.filter(([e]) => e.s).map(([e, k]) => { const q = asked(B.askPost(T, j, k), T.seats[j], known), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : 0; return [q, SLOT[e.a], e.s, e.a === "bet" ? (f <= .42 ? 0 : f <= .8 ? 1 : 2) : -1]; });
   const A = [], Z = [], W = []; let sum = 0;
   for (let a = 0; a < 52; a++) if (!dead[a]) for (let b = a + 1; b < 52; b++) if (!dead[b]) {
     const x = Math.max(a % 13, b % 13), y = Math.min(a % 13, b % 13), suited = Math.floor(a / 13) === Math.floor(b / 13), code = x === y ? P.RANKS[x] + P.RANKS[x] : P.RANKS[x] + P.RANKS[y] + (suited ? "s" : "o"), w0 = codes[code]; let g = -1, gs = 0, w = 0;
@@ -49,13 +51,13 @@ function scene(T, me, known, only) {
     buf[5] = mine[0]; buf[6] = mine[1]; const v = rank(buf, 7), o = hold.map(([a, b]) => { buf[5] = a; buf[6] = b; return { g: info ? B.group(a, b, info) : 0, v: rank2(buf), u: rng() }; });
     const top = Math.max(...o.map(x => x.v)), same = o.filter(x => x.v === v).length, sh = v > top ? 1 : v === top ? 1 / (same + 1) : 0; share += sh; runs.push({ v, o, sh });
   }
-  const v = { foes, R, runs, E: share / Math.max(1, runs.length), info, mine, g: info ? B.group(mine[0], mine[1], info) : 0 }; cache = { key, v }; return v;
+  const v = { foes, own: Object.fromEntries(foes.map(j => [j, known && B.read(T.seats[j]) ? T.seats[j].own : null])), R, runs, E: share / Math.max(1, runs.length), info, mine, g: info ? B.group(mine[0], mine[1], info) : 0 }; cache = { key, v }; return v;
 }
 const rank2 = b => rank(b, 7);
 // average result of putting in b more chips now (to = how much the others must add at most), when each player answers by habit
 function pushed(T, me, S, b, size, up) {
   const pot = Tb.pot(T), river = T.street === 3, c = S.g & 7, bet = up ? T.bet - T.seats[me].in : 0; b = Math.max(1, Math.min(b, Math.max(0, ...S.foes.map(j => T.seats[j].in + T.seats[j].stack)) - T.seats[me].in)); let sum = 0, called = 0, wins = 0, folds = 0;
-  const img = (B.image(T, me) || {}).doubt || 0, qs = S.foes.map(j => { const x = T.seats[j], owe = Math.max(0, T.seats[me].in + b - x.in); return { q: { img, street: T.street, opp: 1, agg: up ? 2 : 1, lead: false, call: Math.min(owe, x.stack), pot: pot + b, f: size, big: size <= .42 ? 0 : size <= .8 ? 1 : 2, last: true, bets: 0, stack: x.stack }, pay: Math.min(owe, x.stack), ks: S.R[S.foes.indexOf(j)].ks, broke: !x.stack }; });
+  const im = B.image(T, me) || {}, img = im.doubt || 0, fed = im.fed || 0, qs = S.foes.map(j => { const x = T.seats[j], owe = Math.max(0, T.seats[me].in + b - x.in); return { q: { img, fed, own: S.own[j], street: T.street, opp: 1, agg: up ? 2 : 1, lead: false, call: Math.min(owe, x.stack), pot: pot + b, f: size, big: size <= .42 ? 0 : size <= .8 ? 1 : 2, last: true, bets: 0, stack: x.stack }, pay: Math.min(owe, x.stack), ks: S.R[S.foes.indexOf(j)].ks, broke: !x.stack }; });
   for (const r of S.runs) {
     let win = pot, best = 0, tie = 1, raised = false, stay = 0; r.o.forEach((x, k) => { const Q = qs[k]; let p = 0, u = 0; if (Q.broke) p = 1; else for (const [kind, w] of Q.ks) { const h = B.post(kind, Q.q, x.g); p += w * (1 - h[0]); u += w * h[2]; } if (x.u >= p) return; stay++; if (x.u < u) raised = true; win += Q.pay; if (x.v > best) { best = x.v; tie = 1; } else if (x.v === best) tie++; });
     if (!stay) { folds++; sum += pot; continue; } called++; const sh = r.v > best ? 1 : r.v === best ? 1 / (tie + 1) : 0; wins += sh;
@@ -64,23 +66,25 @@ function pushed(T, me, S, b, size, up) {
   const n = Math.max(1, S.runs.length); return { ev: sum / n, won: called ? wins / called : 1, called: called / n, folds: folds / n, bet };
 }
 
+// what they are fed up with: pots you took without showing your cards, or one raise after the other before the flop
+const FED = m => m.c.W >= 1.6 ? "You took several pots lately without showing your cards" : "You raised a lot lately";
 /* What the others have seen of you lately, in words, when it changes how they answer your bets. Nothing when everybody in the hand is somebody who calls with anything
    and hardly looks up. It is about bets and raises after the flop: before it, the numbers of worth() say it */
 function heard(T, me, S, known) {
   const m = B.image(T, me); if (!m || known && S && S.foes.every(j => T.seats[j].style === "station")) return "";
-  return m.doubt <= -.3 ? "They have seen you show strong hands after your bets lately, so they fold to your bets more often now." : m.doubt >= .3 ? m.c.B + m.c.D >= .45 ? "They caught you bluffing not long ago, so they call your bets more often now." : "You took many pots without showing your cards, so they call your bets more often now." : "";
+  return m.doubt >= .3 ? "They caught you bluffing not long ago, so they call your bets more often now." : m.fed >= .3 ? FED(m) + ", so they call and raise back more often now." : m.doubt <= -.3 ? "They have seen you show strong hands after your bets lately, so they fold to your bets more often now." : "";
 }
 // what the table thinks of you, for the list of players: one or two short sentences
 function reputation(T, me) {
   const m = B.image(T, me); if (!m) return ""; if (m.n < 5 && !(T.seats[me].mem || []).length) return "They have not seen enough of you yet.";
-  const L = [m.doubt <= -.3 ? "Your bets look real: lately you showed strong hands when you bet, so they fold more often." : m.doubt >= .3 ? m.c.B + m.c.D >= .45 ? "They caught you bluffing. For a while they call your bets more often, so bet your good hands." : "You took many pots without showing your cards. They call your bets more often now." : "",
+  const L = [m.doubt >= .3 ? "They caught you bluffing. For a while they call your bets more often, so bet your good hands." : m.fed >= .3 ? FED(m) + ". Some have had enough and fight back: they call and raise more often, so your good hands earn more." : m.doubt <= -.3 ? "Your bets look real: lately you showed strong hands when you bet, so they fold more often." : "",
     m.soft >= .15 ? "You often fold when somebody bets. They try to bluff you more." : m.soft <= -.2 ? "You rarely fold to a bet, so they bluff you less." : "",
-    m.pre >= .6 ? "You raised a lot before the flop lately, so they call and raise back more often." : m.pre <= -.4 ? "You hardly raised before the flop lately. When you do, they believe you." : ""].filter(Boolean).slice(0, 2);
+    m.pre >= .6 && m.fed < .3 ? "You raised a lot before the flop lately, so they call and raise back more often." : m.pre <= -.4 ? "You hardly raised before the flop lately. When you do, they believe you." : ""].filter(Boolean).slice(0, 2);
   return L.length ? L.join(" ") : "Nothing special yet. Show a few strong hands when you bet, and your bluffs start to work better.";
 }
 // how often a call wins when those who have not answered the bet yet act by habit
 function calledDown(T, me, S, q) {
-  const wait = S.foes.map((j, k) => { const x = T.seats[j]; if (!x.stack || x.in >= T.bet) return null; const owe = Math.min(T.bet - x.in, x.stack), pot = Tb.reach(T, j, owe) + Math.min(Tb.legal(T).call, x.all + owe), f = owe / Math.max(1, pot - owe); return { q: { street: T.street, opp: S.foes.length, agg: Math.max(1, q.agg), lead: false, call: owe, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: false, bets: 0, stack: x.stack }, ks: S.R[k].ks }; });
+  const wait = S.foes.map((j, k) => { const x = T.seats[j]; if (!x.stack || x.in >= T.bet) return null; const owe = Math.min(T.bet - x.in, x.stack), pot = Tb.reach(T, j, owe) + Math.min(Tb.legal(T).call, x.all + owe), f = owe / Math.max(1, pot - owe); return { q: { own: S.own[j], street: T.street, opp: S.foes.length, agg: Math.max(1, q.agg), lead: false, call: owe, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: false, bets: 0, stack: x.stack }, ks: S.R[k].ks }; });
   if (!wait.some(Boolean)) return S.E; let sum = 0;
   for (const r of S.runs) { let best = 0, tie = 1; r.o.forEach((x, k) => { const w = wait[k]; if (w) { let p = 0; for (const [kind, z] of w.ks) p += z * (1 - B.post(kind, w.q, x.g)[0]); if (x.u >= p) return; } if (x.v > best) { best = x.v; tie = 1; } else if (x.v === best) tie++; }); sum += r.v > best ? 1 : r.v === best ? 1 / (tie + 1) : 0; }
   return sum / Math.max(1, S.runs.length);
@@ -91,7 +95,7 @@ function calledDown(T, me, S, q) {
 function giveUp(T, me, to, known) {
   if (T.seats.some((s, i) => i !== me && s.pos && !s.fold && !s.stack)) return 0; const c = JSON.parse(JSON.stringify(T)), dead = T.seats[me].cards.map(x => ID[x]), free = B.CODES.map(k => combos(k, dead)); let all = 1, n = 0; Tb.act(c, "raise", to);
   while (!c.over && !c.todo && !c.street && c.turn >= 0 && c.turn !== me && n++ < 9) {
-    const j = c.turn, q = B.askPre(c, j), ks = kinds(T.seats[j], known), odd = ks.length > 1 ? .008 : .002, past = []; T.log.forEach((e, k) => { if (e.i === j && !e.s && e.pot && e.a in SLOT) past.push([B.askPre(T, j, k), SLOT[e.a]]); }); let sum = 0, out = 0;
+    const j = c.turn, q = asked(B.askPre(c, j), T.seats[j], known), ks = kinds(T.seats[j], known), odd = ks.length > 1 ? .008 : .002, past = []; T.log.forEach((e, k) => { if (e.i === j && !e.s && e.pot && e.a in SLOT) past.push([asked(B.askPre(T, j, k), T.seats[j], known), SLOT[e.a]]); }); let sum = 0, out = 0;
     B.CODES.forEach((k, x) => { if (free[x]) for (const [kind, w] of ks) { const v = past.reduce((y, [p, a]) => y * (B.preOdds(kind, p, k)[a] * (1 - 2 * odd) + odd), w * free[x]); sum += v; out += v * B.preOdds(kind, q, k)[0]; } });
     all *= sum ? out / sum : 1; Tb.act(c, "fold");
   }
@@ -147,8 +151,8 @@ function weak(pos, seats, behind, close) {
 const SORTS = ["99 TT JJ AJs AQs KQs AQo", "77 88", "22 33 44 55 66", "ATs KJs KTs QJs", "JTs T9s QTs", "98s 87s 76s 65s", "A5s A4s A3s A2s", "A9s A8s A7s A6s K9s Q9s J9s", "AJo KQo", "ATo KJo QJo", "K8s K7s Q8s J8s T8s 97s 86s 75s 54s A9o A8o KTo QTo JTo"];
 const sortOf = code => { const i = SORTS.findIndex(x => x.includes(code)); return i >= 0 ? i : CHART.bb.SB.has(code) ? 11 : CHART.hu.has(code) ? 12 : 13; };
 const COST = {
-  BTN: [0, 1.9, 2.3, .5, 2.1, 2.9, 2, 2, .9, 2.1, 3.1, 3.5, 4.3, 5.5], SB: [.3, 2.9, 5, 1.1, 3.6, 5, 3.1, 3, 1.6, 2.7, 4.3, 5.3, 6.3, 8], BB: [-.7, 2.2, 3.9, .6, 2.1, 3.7, 2.8, 2, .8, 1.6, 3.6, 4.5, 5.8, 7.5],
-  rest: [1.6, 2.6, 3.6, 2, 2.6, 4.9, 3.9, 3.3, 2.2, 3.8, 5, 5.1, 6.5, 7.1], two: [-2, .1, 1.6, -1.4, 0, 2.5, .8, 0, -.8, 0, 1.4, 2.5, 2.5, 4.4],
+  BTN: [0, 1.9, 2.3, .5, 2.1, 2.9, 2, 2, .9, 2.1, 3.1, 3.5, 4.6, 6], SB: [.3, 2.9, 5, 1.1, 3.6, 5, 3.1, 3, 1.6, 2.7, 4.3, 5.5, 6.9, 8.8], BB: [-.7, 2.2, 3.9, .6, 2.1, 3.7, 2.8, 2, .8, 1.6, 3.6, 4.8, 6.5, 8.7],
+  rest: [1.6, 2.6, 3.6, 2, 2.6, 4.9, 3.9, 3.3, 2.2, 3.8, 5, 5.1, 6.8, 7.9], two: [-2, .1, 1.6, -1.4, 0, 2.5, .8, 0, -.8, 0, 1.4, 2.5, 2.5, 4.4],
   // nobody has raised yet and you want the blinds
   first: { CO: [-1.5, -1, -.8, -1.2, -.9, -.6, -.7, -.7, -1, -.7, -.5, .1, .8, .8], BTN: [-1.5, -1, -.8, -1.2, -.9, -.6, -.7, -.7, -1, -.7, -.5, -.2, .3, .8], SB: [-1.5, -1, -.8, -1.2, -.9, -.6, -.7, -.7, -1, -.7, -.4, -.3, 0, .3] }
 };
@@ -177,7 +181,7 @@ function marks(w, kind) {
   // a bluff needs the right cards: a hand that has little when somebody calls has to win clearly more than a fold
   const r = g(w.r, w.n > 9 ? 1 : kind === "firm" && w.n > 3 && w.n !== 8 ? .75 : .4), c = g(w.c, .25); return { r, c, f: top <= .35 || r !== "best" && c !== "best" ? "best" : top < 1.6 ? "ok" : "mistake" };
 }
-function trait(T, j, known) { const s = T.seats[j]; if (!known || !B.STYLES[s.style]) return ""; return { station: `${s.name} raises only with a very strong hand.`, rock: `${s.name} seldom raises, so believe it.`, lag: "", tag: "" }[s.style]; }
+function trait(T, j, known) { const s = T.seats[j]; if (!known || !B.STYLES[s.style]) return ""; return { station: `${s.name} calls a lot and raises only with a very strong hand.`, rock: `${s.name} seldom raises, so believe it.`, lag: "", tag: "" }[s.style]; }
 function before(T, me, known) {
   const s = T.seats[me], code = P.codeOf(s.cards), t = TOP[code], q = B.askPre(T, me), L = Tb.legal(T), bb = T.bb, st = Tb.story(T), say = n => chips(Math.round(n), bb), words = low(P.codeWords(code)), hold = `You hold ${words}. `, prem = CHART.best.has(code), hu = q.n === 2;
   const size = x => Tb.fit(T, Math.max(L.min, B.nice(x * bb, T))), out = { fold: null, call: null, raise: null, topic: "open", target: 0, cls: "", q }, F = (g, w) => { out.fold = good(g, hold + w); }, C = (g, w) => { out.call = good(g, hold + w); }, U = (g, w, how) => { out.raise = good(g, hold + w, how); };
@@ -371,7 +375,7 @@ function later(T, me, known) {
       out.topic = "draw"; const val = gain > .02 && !(many && S.foes.length > 2) && !(boss && !q.lead);
       be = [val ? "best" : gain > -.16 ? "ok" : "mistake", `${often}${val ? "A bet wins in two ways: they fold now, or you hit later." : `They will not fold often enough, so a bet ${E > .48 ? "gains no more than the free card you get by checking" : "mostly builds a pot you are behind in"}.`}`, val ? enough : ""]; ch = [val ? "ok" : "best", `${often}${val ? "A free card is fine, but you give up the chance that they fold right away." : "A free card is a gift when you are drawing."}`];
     } else {
-      const f1 = sizes[0], g1 = (f1.ev - checkEv) / pot, cb = flop && q.lead && !many && !wet, val = cb && g1 > .03, scare = T.street === 2 && q.bets && q.last && over && P.rv(T.board[3]) > 12 && !many && !payer && sizes[1] && sizes[1].ev > checkEv; out.topic = many ? "crowd" : flop && q.lead ? "cbet" : "quiet";
+      const f1 = sizes[0], g1 = (f1.ev - checkEv) / pot, cb = flop && q.lead && !many && !wet, val = cb && g1 > .01, scare = T.street === 2 && q.bets && q.last && over && P.rv(T.board[3]) > 12 && !many && !payer && sizes[1] && sizes[1].ev > checkEv; out.topic = many ? "crowd" : flop && q.lead ? "cbet" : "quiet";
       const least = f1.to >= L.max, first = least ? "even your last chips, a small bet into this pot, win" : "a small bet wins"; if (val) { out.target = f1.to; be = ["best", `${often}You raised before the flop, and ${who} missed most of the time. So ${first} right away in about ${per(f1.folds)} of cases.`, least ? "Go all-in." : `About ${say(f1.to)} is enough.`]; ch = ["ok", `${often}Checking is safe, but you pass up a flop where ${first} right away in about ${per(f1.folds)} of cases.`]; }
       else if (scare) { out.target = sizes[1].to; out.lim = [.85, 1.1]; be = ["best", `${often}You bet the flop, and the new ${low(P.RNAME[P.rv(T.board[3])])} is a card you can easily hold. A second bet wins right away in about ${per(sizes[1].folds)} of cases.`, out.target >= L.max ? "Go all-in." : `About ${say(out.target)} is enough.`]; ch = ["ok", `${often}Checking is safe, but you pass up a card that scares ${who}.`]; }
       else if (gain > (many || payer ? river ? .1 : .15 : river ? .06 : .1)) { // a bluff that pays, and the cheapest size that does it
@@ -383,7 +387,7 @@ function later(T, me, known) {
         if (may && big) { out.target = x.to; out.bluff = true; }
         be = [may ? "ok" : "mistake", often + (try2 ? "With two high cards a small bet is worth a try, but both of them have to fold." : pair || E > .5 ? thin
           : may ? `A ${big ? "" : "small "}bluff can work${big ? x.to >= L.max ? " if you go all-in" : ` with a bet of ${share(x.f)}` : ""}: ${many ? low1(all) : "they"} would fold about ${per(x.folds)} of the time. But when they call, you ${odds(x.won, "only")}, and a check is safer.`
-          : many ? `${all} have to fold, and that happens too rarely.` : payer ? `${who} calls with almost any pair, so a bluff is a bad plan.` : `They would fold only about ${per(f1.folds)} of the time.`)];
+          : many ? `${all} have to fold, and that happens too rarely.` : payer ? `${who} calls with almost any pair, so a bluff is a bad plan.` : f1.folds < .01 ? "They almost never fold here." : `They would fold only about ${per(f1.folds)} of the time.`)];
       }
     }
     const tl = heard(T, me, S, known, "bet"); if (tl && (c < 2 || B.image(T, me).doubt > 0)) be[1] += " " + tl; // what they have seen of you changes how often they fold
@@ -393,7 +397,7 @@ function later(T, me, known) {
   const N = needed(T, me, L.call), all = L.call >= s.stack || !S.foes.some(j => T.seats[j].stack > 0), behind = Math.max(0, Math.min(s.stack - L.call, Math.max(0, ...S.foes.map(j => T.seats[j].stack)))), deep = Math.min(3, behind / (pot + L.call)), foe = T.log.reduce((a, e) => e.s === T.street && (e.a === "bet" || e.a === "raise") ? e : a, null), bettor = T.seats[foe.i].name, raised = q.agg > 1;
   const again = [1, 2, 3].filter(x => x < T.street && T.log.some((e, k) => e.s === x && e.i === foe.i && (e.a === "bet" || e.a === "raise") && T.log.slice(k).some(y => y.s === x && y.i === me && y.a === "call"))).length, shy = S.R.find((r, k) => S.foes[k] === foe.i).ks.length > 1, cold = raised && many && !T.seats[me].in; if (again && shy && c === 2) E *= .58;
   const bonus = river || all ? 0 : c === 1 ? .035 * deep + .01 : dr === 1 ? .02 * deep : c === 4 ? .05 : 0, keep = river || all ? 1 : c === 4 ? 1 : q.last ? [.8, .96, .93, .98][c] : [.68, .9, .84, .94][c], real = E * keep + bonus, m = real - N.need - (cold && c < 4 ? .05 : 0); out.need = N.need; out.E = E; out.topic = c === 1 || dr === 2 ? "draw" : river ? "river" : many ? "crowd" : "face";
-  const count = `${bettor} ${raised ? "raised" : "bet"}, so you need ${price(N.chip)} to call${N.prize ? `, or rather ${per(N.need)} this close to the prizes` : ""}. ${again && shy && c === 2 ? "A second bet from somebody you do not know mostly means a real hand. " : ""}You ${odds(E)} against ${who === bettor ? "what " + bettor + " can have" : who}. `, style = known && B.STYLES[T.seats[foe.i].style] ? { station: raised || q.big === 2 ? `${bettor} rarely does this without a very strong hand. ` : "", rock: `${bettor} bets like this mostly with a very strong hand. `, lag: `${bettor} bets with all kinds of hands. `, tag: "" }[T.seats[foe.i].style] : "";
+  const count = `${bettor} ${raised ? "raised" : "bet"}, so you need ${price(N.chip)} to call${N.prize ? `, or rather ${per(N.need)} this close to the prizes` : ""}. ${again && shy && c === 2 ? "A second bet from somebody you do not know mostly means a real hand. " : ""}You ${odds(E)} against ${who === bettor ? "what " + bettor + " can have" : who}. `, style = known && B.STYLES[T.seats[foe.i].style] ? { station: raised || q.big === 2 ? `${bettor} calls a lot, so a ${raised ? "raise" : "big bet"} mostly means a very strong hand. ` : "", rock: `${bettor} bets like this mostly with a very strong hand. `, lag: `${bettor} bets with all kinds of hands. `, tag: "" }[T.seats[foe.i].style] : "";
   let up = null; if (L.raise) { const to = Tb.fit(T, Math.max(L.min, B.nice(T.bet + (pot + L.call) * .75, T))), b0 = to > s.in + s.stack * .6 ? L.max : to; up = { to: b0, ...pushed(T, me, S, b0 - s.in, (b0 - T.bet) / (pot + T.bet - s.in), true) }; out.target = b0; }
   const callEv = real * (pot + L.call) - L.call, rg = up ? (up.ev - Math.max(0, callEv)) / pot : -9; out.rg = rg; let fo, ca, ra;
   // the words name the reason when the numbers alone say something else: more bets can follow, or a draw wins more when it hits
