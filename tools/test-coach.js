@@ -1,7 +1,9 @@
-// Does the table coach say what the lessons say, do its words fit its numbers, and does its advice win? node tools/test-coach.js [lessons|words|play|moves|few|anything|all] [hands]
+// Does the table coach say what the lessons say, do its words fit its numbers, and does its advice win? node tools/test-coach.js [lessons|words|play|moves|few|bluffs|anything|all] [hands]
 const fs = require("fs"), path = require("path"), P = require("../site/js/poker.js"), T = require("../site/js/table.js"), B = require("../site/js/bots.js"), C = require("../site/js/coach.js");
 const what = process.argv[2] || "all", N = +process.argv[3] || 6000, show = process.argv.includes("-v"); let bad = 0; const ok = (n, x, m) => { if (!x) { bad++; console.log("FAIL " + n, m == null ? "" : typeof m === "string" ? m : JSON.stringify(m)); } };
 const LV = { best: 2, ok: 1, mistake: 0 };
+// what the others can have seen of you in the 20 hands before this one (bots.js, remember)
+const calm = k => Array.from({ length: 20 }, (_, j) => [21 + j, k(j), 6]), PAST = { "a new player": () => [], "showed good hands": () => [[38, "V"], [39, "V"], [40, "V"]], "was caught bluffing": () => [[38, "B"], [40, "B"]], "hardly raised": () => calm(() => "N"), "raised a lot": () => calm(j => j % 2 ? "R" : "N") };
 
 /* ---------- a lesson's decision, set up at the table ---------- */
 function setup(s, x) {
@@ -115,6 +117,7 @@ function words() {
     ["close, but it is not", t => /[Cc]lose[,. ]/.test(t) && need(t) != null && (win(t) > need(t) + 10 || win(t) < need(t) - 9) && !/the prizes/.test(t)], ["ahead, but it is not", t => /while you are ahead|Worse hands will pay/i.test(t) && (called(t) || win(t)) < 45],
     ["later bets or cards, but there are none", (t, last) => last && /next bet|another bet|ore bets|later street|free card|when you hit|hit later|nobody bet again/.test(t)], ["nothing in it", t => /undefined|NaN|null|\s\s|\.\./.test(t)]];
   const r = P.seeded(77), n = Math.max(200, Math.min(N, 3000)); let asked = 0; for (let k = 0; k < n; k++) { const t = T.create({ stack: [200, 80, 40][k % 3], seed: Math.floor(r() * 1e9), seats: [{ name: "You", you: true }].concat(B.lineup(["home", "mixed", "tough"][k % 3], 1 + k % 5, r)) }), st = t.seats[0].stack;
+    t.hand = 40; t.seats[0].mem = PAST[Object.keys(PAST)[k % 5]](); // what the others have seen of you belongs into the words as well
     for (let h = 0; h < 4; h++) { T.deal(t); while (!t.over) { if (t.todo) { T.step(t); continue; } if (t.turn) { const m = B.decide(t, t.turn); T.act(t, m.a, m.to); continue; }
       const a = C.advise(t, 0, k % 2 === 0), L = T.legal(t), last = t.street === 3 || L.call >= t.seats[0].stack && L.call > 0; asked++; if (t.street) for (const m of ["fold", "call", "raise"]) if (a[m]) for (const [name, f] of RULES) if (f(`${a[m].why} ${a[m].how}`, last) && (seen[name] = (seen[name] || 0) + 1) < 4) ok("words: " + name, false, `${t.seats[0].cards.join("")} ${t.board.join(" ")}: ${a[m].why}`);
       told(t, L, a, k % 2 === 0); const m = r() < .8 ? a.best : { a: "call" }; T.act(t, m.a, m.to); } t.seats.forEach(s => { s.stack = st; }); } }
@@ -122,5 +125,28 @@ function words() {
   console.log(`the words of ${asked} pieces of advice fit their numbers${Object.keys(seen).length ? ", except: " + JSON.stringify(seen) : ""}`);
 }
 
-if (what === "lessons" || what === "all") lessons(); if (what === "words" || what === "all") words(); if (what === "anything" || what === "all") anything(); if (what === "play" || what === "all") play(); if (what === "moves" || what === "all") moves(); if (what === "few" || what === "all") few();
+/* ---------- does a bluff that the coach calls the best move pay? The same cards for the bluff and for giving up, with every kind of past at the table ---------- */
+function bluffs() {
+  const rng = P.seeded(5), sum = {}, t0 = Date.now(), secs = Math.min(N, 60), K = 60, pick = R => { const u = rng() * R.sum; let lo = 0, hi = R.w.length - 1; while (lo < hi) { const m = lo + hi >> 1; if (R.w[m] < u) lo = m + 1; else hi = m; } return lo; }; let h = 0;
+  while (Date.now() - t0 < secs * 1000) {
+    const past = Object.keys(PAST)[h % 5], n = [6, 6, 3, 6, 2][Math.floor(h / 5) % 5], me = n - 1, t = T.create({ stack: [200, 200, 80][h % 3], seed: Math.floor(rng() * 1e9), seats: B.lineup(h % 2 ? "tough" : "mixed", me, rng).concat({ name: "Coach", style: "", you: true }) }); h++; t.hand = 40; t.seats[me].mem = PAST[past](); T.deal(t);
+    while (!t.over) {
+      if (t.todo) { T.step(t); continue; } if (t.turn !== me) { const m = B.decide(t, t.turn); T.act(t, m.a, m.to); continue; } const o = C.advise(t, me, true), free = T.legal(t).check;
+      if (o.raise && o.raise.grade === "best" && /bluff works here|as a bluff/.test(o.raise.why) || o.raise && /play that pays here/.test(o.raise.why)) {
+        const key = `${t.street ? "after" : "before"} the flop, ${past}`, S = C.scene(t, me, true, t.street ? "" : "in"), was = JSON.stringify(t), s = sum[key] = sum[key] || { n: 0, d: 0, q: 0, f: 0, said: 0 }; let d = 0, f = 0;
+        for (let k = 0; k < K; k++) {
+          const used = new Set([...t.seats[me].cards, ...t.board].map(c => T.ID[c])), hold = {}; S.foes.forEach((j, q) => { const R = S.R[q]; let x, tries = 0; do x = pick(R); while ((used.has(R.a[x]) || used.has(R.b[x])) && ++tries < 40); used.add(R.a[x]); used.add(R.b[x]); hold[j] = [T.CARD[R.a[x]], T.CARD[R.b[x]]]; });
+          const rest = P.shuffle(T.CARD.filter((_, i) => !used.has(i)), rng), r = Math.floor(rng() * 4294967296), run = rest.splice(0, 5 - t.board.length); t.seats.forEach((x, j) => { if (j !== me && !x.fold && !hold[j]) hold[j] = rest.splice(0, 2); });
+          const go = (a, to) => { const u = JSON.parse(was); Object.entries(hold).forEach(([j, c]) => { u.seats[j].cards = c; }); u.run = [...u.board, ...run]; u.r = r; T.act(u, a, to); while (!u.over) { if (u.todo) { T.step(u); continue; } const m = B.decide(u, u.turn); T.act(u, m.a, m.to); } return u; };
+          const x = go("raise", o.target), y = go(free ? "check" : "fold", 0); d += (x.result.net[me] - y.result.net[me]) / 2; if (x.board.length === t.board.length && !x.result.show && !x.seats[me].fold) f++;
+        }
+        d /= K; s.n++; s.d += d; s.q += d * d; s.f += f / K; s.said += +(/fold about (\d+)%/.exec(o.raise.why) || [0, 0])[1] / 100;
+      }
+      T.act(t, o.best.a, o.best.to);
+    }
+  }
+  for (const [k, s] of Object.entries(sum).sort()) { const m = s.d / s.n, se = Math.sqrt((s.q / s.n - m * m) / s.n), f = s.f / s.n, said = s.said / s.n; console.log(`${k}: a praised bluff wins ${m.toFixed(2)}bb more than giving up (give or take ${(2 * se).toFixed(2)}), ${s.n} spots, everybody folds ${(100 * f).toFixed(0)}% of the time${said ? `, the coach says ${(100 * said).toFixed(0)}%` : ""}`); if (s.n > 15) { ok(k + ": the bluff pays", m > -se, m); if (said) ok(k + ": as many folds as the coach says", Math.abs(f - said) < .08, [f, said]); } } console.log(`${h} hands, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+}
+
+if (what === "lessons" || what === "all") lessons(); if (what === "bluffs" || what === "all") bluffs(); if (what === "words" || what === "all") words(); if (what === "anything" || what === "all") anything(); if (what === "play" || what === "all") play(); if (what === "moves" || what === "all") moves(); if (what === "few" || what === "all") few();
 console.log(bad ? bad + " problems" : "all good"); process.exit(bad ? 1 : 0);

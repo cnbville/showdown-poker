@@ -1521,6 +1521,16 @@
      "why": "A raiser holds many kings, so the king is believable. A nine or a six can turn a pair that called you into three of a kind."
     },
     {
+     "t": "p",
+     "text": "A bluff starts long before the bet. When people have seen you bet and turn over strong hands, they believe the next bet as well. That is the moment for a bluff. When they have just caught you bluffing, they call more. Then wait, and bet your good hands: they pay more than usual now."
+    },
+    {
+     "t": "callout",
+     "tone": "example",
+     "title": "They watch you too",
+     "text": "The computer players at the six-seat tables remember what you showed. Look for \"What they think of you\" beside the table. Careful players react the most. Somebody who calls with everything hardly notices."
+    },
+    {
      "t": "callout",
      "tone": "warn",
      "title": "\"It was the only way to win\"",

@@ -911,7 +911,7 @@
        "Usually fold"
       ]
      ],
-     "caption": "A simple guide for every seat except the big blind, which gets a better price. Hands that are not listed, such as 76s or A5s, fold here. Strong players mix their choices more and call with some of those on the button."
+     "caption": "A simple guide for every seat except the big blind, which gets a better price. Hands that are not listed fold, except on the button after a late raise: 76s can call there, and A2s to A5s make good bluff 3-bets. A later course shows why."
     },
     {
      "t": "callout",

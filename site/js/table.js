@@ -132,6 +132,8 @@ function finish(T) {
   T.log.forEach(e => { if (e.i < 0 || !e.pot) return; if (!e.s && (e.a === "call" || e.a === "raise")) voluntary.add(e.i); if (!e.s && e.a === "raise") raised.add(e.i); if (e.s && (e.a === "bet" || e.a === "raise")) T.seats[e.i].seen.b++; if (e.s && e.a === "call") T.seats[e.i].seen.c++; });
   T.seats.forEach((s, i) => { if (!s.pos) return; s.seen.n++; if (voluntary.has(i)) s.seen.v++; if (raised.has(i)) s.seen.r++; if (show && !s.fold) s.seen.sd++; });
   T.result = { show, res, pots: list, net, out: [] };
+  // what the computer players saw of each person in this hand (bots.js)
+  const B = typeof module !== "undefined" && module.exports ? require("./bots.js") : root.Bots; if (B && B.remember) T.result.told = B.remember(T);
   if (T.ko || T.kind === "sng") { // those who lost everything are out; with two at once, the bigger stack at the deal finishes higher
     const gone = T.seats.map((s, i) => i).filter(i => T.seats[i].pos && !T.seats[i].stack).sort((a, b) => T.seats[a].from - T.seats[b].from || (a - T.btn - 1 + n) % n - (b - T.btn - 1 + n) % n); let k = left(T).length;
     gone.forEach(i => { T.seats[i].place = k--; T.result.out.push(i); }); if (left(T).length === 1) { left(T)[0].place = 1; T.end = true; }

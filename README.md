@@ -67,7 +67,9 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 
 ### Who sits down
 
-The weekly challenge, The climb and the table with friends have fixed players (`Bots.lineup`). Everywhere else they are drawn anew for every game from the odds of that table (`Bots.field`), so one game can have three careful players and the next none. Some players get upset for a few hands after a big loss, some switch to a second style now and then and back (`Bots.moods`, between two hands). `seat.style` is always the style they play right now, so the coach and the cards switch read the real player; `seat.base` is the one they sat down with. Vera (`adapt`) looks at what you do every 5 hands from the 10th and picks the style that works against it (`Bots.counter`).
+The weekly challenge, The climb and the table with friends have fixed players (`Bots.lineup`). Everywhere else they are drawn anew for every game from the odds of that table (`Bots.field`), so one game can have three careful players and the next none. Some players get upset for a few hands after a big loss, some switch to a second style now and then and back (`Bots.moods`, between two hands). `seat.style` is always the style they play right now, so the coach and the cards switch read the real player; `seat.base` is the one they sat down with. Everybody also remembers what they saw of a person in the last 30 hands (`Bots.remember`, called when a hand ends): bluffs and good hands that were shown, pots taken without a showdown, folds against a bet, raises before the flop. `Bots.image` turns that into three numbers, and the habits of the players and the coach's count both use them, so the coach knows when a bluff has a better chance. How much a kind of player cares is in `EAR`. The weekly challenge has no memory (`T.plain`), so that it stays the same for all friends. At the table with friends the memory stays on the dealer's device. The practice table against one player has none either.
+
+Vera (`adapt`) looks at what you do every 5 hands from the 10th and picks the style that works against it (`Bots.counter`).
 
 When a hand is over, the cards of the computer players open, also of those who folded (setting "Their cards": "After the hand" or "Hidden", and the button under the table). During a hand they stay closed at every table, so every decision and every win counts.
 
@@ -90,7 +92,7 @@ The longer ones, for bigger changes:
 ```
 node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave
-node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
+node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, bluffs 20: does every bluff it praises win more than a check or a fold, and as many folds as it says, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises

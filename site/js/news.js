@@ -1,8 +1,9 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.11.0";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.12.0";
 const NEW = [
+  ["table-mixed", "They remember you", "Show strong hands and your bluffs work better. Get caught, and they pay your good hands. The coach counts it in", "#7c2d12", ["Ad", "4d"]],
   ["table-mixed", "Who had what", "When a hand is over, everybody's cards open: who bluffed, and how good your chances were", "#1f4fbf", ["Qh", "Js"]],
   ["circuit", "Season 2", "Six more tournament levels with twists, a rival who adapts to you, and a new special every day", "#8a6a12", ["As", "Ac"]],
   ["table-night", "Tonight's table", "A new theme every day: a table full of maniacs, hotheads or shape-shifters", "#5b21b6", ["Js", "Jh"]],
