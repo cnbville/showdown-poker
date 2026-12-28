@@ -132,15 +132,15 @@ function bluffs() {
     const past = Object.keys(PAST)[h % 5], n = [6, 6, 3, 6, 2][Math.floor(h / 5) % 5], me = n - 1, t = T.create({ stack: [200, 200, 80][h % 3], seed: Math.floor(rng() * 1e9), seats: B.lineup(h % 2 ? "tough" : "mixed", me, rng).concat({ name: "Coach", style: "", you: true }) }); h++; t.hand = 40; t.seats[me].mem = PAST[past](); T.deal(t);
     while (!t.over) {
       if (t.todo) { T.step(t); continue; } if (t.turn !== me) { const m = B.decide(t, t.turn); T.act(t, m.a, m.to); continue; } const o = C.advise(t, me, true), free = T.legal(t).check;
-      if (o.raise && o.raise.grade === "best" && /bluff works here|as a bluff/.test(o.raise.why) || o.raise && /play that pays here/.test(o.raise.why)) {
-        const key = `${t.street ? "after" : "before"} the flop, ${past}`, S = C.scene(t, me, true, t.street ? "" : "in"), was = JSON.stringify(t), s = sum[key] = sum[key] || { n: 0, d: 0, q: 0, f: 0, said: 0 }; let d = 0, f = 0;
+      if (o.raise && o.raise.grade === "best" && /bluff works|as a bluff|pays here/.test(o.raise.why)) {
+        const keys = [`${t.street ? "after the flop, " + (free ? "nobody has bet" : "against a bet") : "before the flop, " + (T.story(t).raises ? "against a raise" : "first to raise")}`, `${t.street ? "after" : "before"} the flop, ${past}`], S = C.scene(t, me, true, t.street ? "" : "in"), was = JSON.stringify(t); let d = 0, f = 0;
         for (let k = 0; k < K; k++) {
           const used = new Set([...t.seats[me].cards, ...t.board].map(c => T.ID[c])), hold = {}; S.foes.forEach((j, q) => { const R = S.R[q]; let x, tries = 0; do x = pick(R); while ((used.has(R.a[x]) || used.has(R.b[x])) && ++tries < 40); used.add(R.a[x]); used.add(R.b[x]); hold[j] = [T.CARD[R.a[x]], T.CARD[R.b[x]]]; });
           const rest = P.shuffle(T.CARD.filter((_, i) => !used.has(i)), rng), r = Math.floor(rng() * 4294967296), run = rest.splice(0, 5 - t.board.length); t.seats.forEach((x, j) => { if (j !== me && !x.fold && !hold[j]) hold[j] = rest.splice(0, 2); });
           const go = (a, to) => { const u = JSON.parse(was); Object.entries(hold).forEach(([j, c]) => { u.seats[j].cards = c; }); u.run = [...u.board, ...run]; u.r = r; T.act(u, a, to); while (!u.over) { if (u.todo) { T.step(u); continue; } const m = B.decide(u, u.turn); T.act(u, m.a, m.to); } return u; };
           const x = go("raise", o.target), y = go(free ? "check" : "fold", 0); d += (x.result.net[me] - y.result.net[me]) / 2; if (x.board.length === t.board.length && !x.result.show && !x.seats[me].fold) f++;
         }
-        d /= K; s.n++; s.d += d; s.q += d * d; s.f += f / K; s.said += +(/fold about (\d+)%/.exec(o.raise.why) || [0, 0])[1] / 100;
+        d /= K; for (const key of keys) { const s = sum[key] = sum[key] || { n: 0, d: 0, q: 0, f: 0, said: 0 }; s.n++; s.d += d; s.q += d * d; s.f += f / K; s.said += +(/folds?(?: only)? about (\d+)%/.exec(o.raise.why) || [0, 0])[1] / 100; }
       }
       T.act(t, o.best.a, o.best.to);
     }

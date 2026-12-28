@@ -170,6 +170,7 @@ const CALL = { // chance to stay in, by group, street and size of the bet
   tag: [[[.22, .1, .03], [.06, .03, 0], [.03, .02, 0]], [[.95, .85, .55], [.85, .6, .25], [.03, .02, 0]], [[.7, .5, .2], [.45, .28, .1], [.35, .2, .07]], [[.97, .93, .8], [.93, .8, .6], [.85, .65, .4]], [[1, 1, 1], [1, 1, .98], [1, 1, .95]]],
   lag: [[[.35, .2, .08], [.15, .08, .03], [.1, .05, .02]], [[.97, .92, .75], [.9, .75, .45], [.1, .05, .02]], [[.88, .72, .45], [.68, .5, .28], [.55, .4, .2]], [[.98, .95, .85], [.92, .85, .7], [.88, .75, .55]], [[1, 1, 1], [1, 1, 1], [1, 1, .98]]]
 };
+const FACE = [[.6, .9, .74, .9, 1], [.4, .8, .62, .82, 1], [.3, .7, .5, .75, 1]]; // staying in against a raise, compared with a plain bet, by street and group: somebody who raises every bet with nothing must not win by it
 const HUGE = { station: .75, rock: .5, tag: .55, lag: .7 }; // staying in against more than one and a half times the pot
 // [fold, call or check, bet or raise] for a group g (see above) in situation q
 function post(style, q, g) {
@@ -178,9 +179,10 @@ function post(style, q, g) {
     if (q.prey && c < 2) p = clamp(p * (1 + EAR[style] * q.prey * 2), 0, .95); return [0, 1 - p, p]; // a person who gives up easily gets bluffed more
   }
   let stay = CALL[style][c][st][q.big], up = RAISE[style][c][st]; if (c === 0 && g & 64) stay = Math.min(1, stay * 1.6); if (c === 0 && (g >> 3 & 3) === 1) stay = Math.min(1, stay * 1.5);
-  if (q.agg > 1) { stay *= [.3, .7, .5, .75, 1][c]; up *= [.2, .5, .3, .4, .9][c]; } if (q.opp > 1) { stay *= [.7, 1, .85, .97, 1][c]; up *= [.4, .7, .6, .9, 1][c]; } if (q.f > 1.5) stay *= c === 4 ? 1 : HUGE[style];
+  if (q.agg > 1) { stay *= FACE[st][c]; up *= [.2, .5, .3, .4, .9][c]; } if (q.opp > 1) { stay *= [.7, 1, .85, .97, 1][c]; up *= [.4, .7, .6, .9, 1][c]; } if (q.f > 1.5) stay *= c === 4 ? 1 : HUGE[style];
   if (q.img) stay = clamp(stay * (1 + EAR[style] * q.img * [1, .35, .8, .4, 0][c]), 0, 1); // a person bet: do they believe it? Strong hands and draws care less
   if (q.done && q.call < .18 * q.pot) stay = Math.max(stay, (q.call < .12 * q.pot ? .9 : .6) * (st === 2 ? .5 : 1) * PRICE[style]); // the same after the flop: a few chips for a big pot
+  if (q.agg > 1 && q.call >= q.stack && q.call < .45 * q.pot) stay = Math.max(stay, Math.min(1, [.12, .8, .7, .95, 1][c] * PRICE[style])); // they bet, and now their last chips are few compared with the pot: too late to let go of a pair or a draw
   up = Math.min(up, stay); return [1 - stay, stay - up, up];
 }
 /* Somebody is all-in and the call costs little for what is in the middle: then almost any two cards are good enough, whatever the style.
@@ -204,10 +206,10 @@ const person = s => !!s && !KINDS.includes(s.style);
 /* What the table remembers of seat i from the last hands, newer ones count more (s.mem, written by remember).
    doubt: from -.8 (they believe your bets) to 1 (they think you bluff). soft: how much more often than usual you give up against a bet, -.4 to .5.
    pre: how often you raised before the flop lately, compared with somebody who follows the coach, -.8 to 1. c: the remembered things, weighed by age. n: hands seen */
-const RAISES = [0, 0, .38, .24, .2, .16, .14]; // how often that is, by the number of players (measured over 2,500 hands each)
+const RAISES = [0, 0, .46, .31, .28, .23, .2]; // how often that is, by the number of players (measured over 13,000 hands or more each)
 function image(T, i) {
   const s = T.seats[i]; if (!person(s)) return null; const c = { B: 0, D: 0, V: 0, W: 0, F: 0, K: 0 }; let n = 0, did = 0, usual = 0;
-  (s.mem || []).forEach(([h, k, of]) => { const age = Math.max(0, T.hand - h); if (k in c) c[k] += .9 ** age; else { const w = .95 ** age; n++; did += k === "R" ? w : 0; usual += w * (RAISES[of] || .14); } });
+  (s.mem || []).forEach(([h, k, of]) => { const age = Math.max(0, T.hand - h); if (k in c) c[k] += .9 ** age; else { const w = .95 ** age; n++; did += k === "R" ? w : 0; usual += w * (RAISES[of] || .2); } });
   const fk = c.F + c.K;
   return { doubt: clamp(.5 * c.B + .25 * c.D - .3 * c.V + .1 * Math.max(0, c.W - 2), -.8, 1), soft: fk >= 2.5 ? clamp((c.F + .8) / (fk + 2) - .42, -.4, .5) : 0, pre: n >= 8 ? clamp((did - usual) / (usual + 1), -.8, 1) : 0, c, n };
 }

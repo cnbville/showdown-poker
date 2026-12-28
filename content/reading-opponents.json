@@ -707,7 +707,7 @@
       {
        "label": "Fold",
        "grade": "best",
-       "why": "Your bet was fine, because worse queens and tens can call it. This player raises the river only with stronger hands, and the small size asks for a call. The practice table's coach calls with any top pair, so this fold is the next step up."
+       "why": "Your bet was fine, because worse queens and tens can call it. This player raises the river only with stronger hands, and the small size asks for a call."
       }
      ],
      "lesson": "read-bet-sizes"
@@ -1045,7 +1045,7 @@
     },
     {
      "t": "p",
-     "text": "Now look at the river from this list. On the turn, most of it was kings with a worse kicker, and you were well ahead. The raise takes exactly those hands away. The practice table's coach would call with any top pair; using the list is the next step up."
+     "text": "Now look at the river from this list. On the turn, most of it was kings with a worse kicker, and you were well ahead. The raise takes exactly those hands away."
     },
     {
      "t": "spot",
@@ -1440,7 +1440,7 @@
       {
        "label": "Bet 20bb",
        "grade": "best",
-       "why": "All three parts fit: a player who folds one pair, steady betting since the first raise, and an ace that helps you. The bet must work 42% of the time. The practice table's coach checks here, so this bluff is the next step up."
+       "why": "All three parts fit: a player who folds one pair, steady betting since the first raise, and an ace that helps you. The bet must work 42% of the time."
       }
      ],
      "lesson": "read-bluffs"
@@ -1730,7 +1730,7 @@
     {
      "label": "Raise to 9bb",
      "grade": "best",
-     "why": "The tiny bet often means a weak pair or a draw, and your top pair has the best kicker. A raise makes them pay a real price, and many will. The practice table's coach only calls with one pair, so this raise is the next step up."
+     "why": "The tiny bet often means a weak pair or a draw, and your top pair has the best kicker. A raise makes them pay a real price, and many will."
     },
     {
      "label": "Fold",
