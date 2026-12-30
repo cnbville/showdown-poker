@@ -21,7 +21,7 @@ const theirs = (hole, board) => inWords(hole, board).replace(/\byour\b/g, "their
 // a move in words: short on the seat, longer in the log
 function word(e, bb, long) {
   const n = chips(e.to, bb), all = e.all ? long ? ", all-in" : " all-in" : "";
-  return ({ sb: long ? `posts the small blind, ${n}` : "Small blind", bb: long ? `posts the big blind, ${n}` : "Big blind", ante: long ? `pays an ante of ${chips(e.n, bb)}` : "Ante", fold: long ? "folds" : "Folds", check: long ? "checks" : "Checks", call: long ? `calls ${chips(e.n, bb)}${all}` : e.all ? "Calls all-in" : `Calls ${chips(e.n, bb)}`, bet: long ? `bets ${n}${all}` : e.all ? "All-in" : `Bets ${n}`, raise: long ? `raises to ${n}${all}` : e.all ? "All-in" : `Raises to ${n}` })[e.a] || "";
+  return ({ sb: long ? `posts the small blind, ${n}` : "Small blind", bb: long ? `posts the big blind, ${n}` : "Big blind", ante: long ? `pays an ante of ${chips(e.n, bb)}` : "Ante", bomb: long ? `puts in ${n} before the deal${all}` : `Puts in ${n}`, fold: long ? "folds" : "Folds", check: long ? "checks" : "Checks", call: long ? `calls ${chips(e.n, bb)}${all}` : e.all ? "Calls all-in" : `Calls ${chips(e.n, bb)}`, bet: long ? `bets ${n}${all}` : e.all ? "All-in" : `Bets ${n}`, raise: long ? `raises to ${n}${all}` : e.all ? "All-in" : `Raises to ${n}` })[e.a] || "";
 }
 // the last thing each seat did: moves of this street, folds of any street
 function said(T) { const o = {}; T.log.forEach(e => { if (e.i < 0 || e.a === "ante") return; if (e.s === T.street || e.a === "fold") o[e.i] = e; }); return o; }

@@ -53,19 +53,20 @@ const blinds = T => { const x = T.up * 2 ** (T.seats.length - left(T).length); r
 
 function put(T, s, n) { n = Math.min(n, s.stack); s.stack -= n; s.in += n; s.all += n; return n; }
 const sch = () => typeof module !== "undefined" && module.exports ? require("./schemes.js") : root.Schemes;
-// starts the next hand. fixed: { cards: [[a, b], ...] by seat, run: five shared cards }
+// starts the next hand. fixed: { cards: [[a, b], ...] by seat, run: five shared cards }, or with shuffle: a normal deal, btn: who has the button, bomb: so much from everybody before the deal instead of the blinds, and the betting begins on the flop
 function deal(T, fixed) {
   if (T.end) return T;
   T.hand++; if (T.kind === "sng" && T.per) { T.level = Math.min(LEVELS.length - 1, Math.floor((T.hand - 1) / T.per)); [T.sb, T.bb] = LEVELS[T.level]; T.ante = T.level >= (T.anteAt == null ? 5 : T.anteAt) ? T.bb : 0; }
   if (T.up) [T.sb, T.bb] = blinds(T);
   const has = s => s.stack > 0 && !s.place; if (!(fixed && fixed.btn != null)) T.btn = after(T, T.btn, has); else T.btn = fixed.btn;
   const n = T.seats.filter(has).length, deck = fixed && !fixed.shuffle ? null : P.newDeck(() => rand(T));
-  Object.assign(T, { board: [], street: 0, bet: T.bb, step: T.bb, raises: 0, dead: 0, todo: "", over: false, log: [], result: null, face: false });
+  Object.assign(T, { board: [], street: 0, bet: T.bb, step: T.bb, raises: 0, dead: 0, todo: "", over: false, log: [], result: null, face: false, bomb: fixed && fixed.bomb || 0 });
   T.seats.forEach(s => Object.assign(s, { pos: "", cards: [], in: 0, all: 0, fold: !has(s), done: false, acted: -1, from: s.stack }));
   for (let k = 0, i = T.btn; k < n; k++, i = after(T, i, has)) T.seats[i].pos = POS[n][k];
   // the shared cards are set aside at the deal: the same seed gives the same cards, whatever people do
   if (deck) { let i = T.btn; for (let k = 0; k < n; k++) { i = after(T, i, has); T.seats[i].cards = [deck.pop(), deck.pop()]; } T.run = deck.slice(-5); } else { T.seats.forEach((s, i) => { if (!s.fold) s.cards = (fixed.cards[i] || []).slice(); }); T.run = fixed.run.slice(); }
   const sb = n === 2 ? T.btn : after(T, T.btn, has), bb = after(T, sb, has), blind = (i, a, x) => T.log.push({ s: 0, i, a, n: put(T, T.seats[i], x), to: T.seats[i].in, all: !T.seats[i].stack });
+  if (T.bomb) { for (let k = 0, i = sb; k < n; k++, i = after(T, i, s => s.pos)) { blind(i, "bomb", T.bomb); T.seats[i].done = true; } T.bet = Math.max(...T.seats.map(s => s.in)); seek(T, T.btn); if (T.seats.some(s => s.ploys)) sch().dealt(T); return T; }
   blind(sb, "sb", T.sb); blind(bb, "bb", T.bb);
   if (T.ante) { const s = T.seats[bb], x = Math.min(T.ante, s.stack); if (x) { s.stack -= x; T.dead += x; T.log.push({ s: 0, i: bb, a: "ante", n: x, to: x, all: !s.stack }); } }
   seek(T, bb); if (T.seats.some(s => s.ploys)) sch().dealt(T); return T;
@@ -160,7 +161,7 @@ const CODE = { fold: "f", check: "k", call: "c", bet: "b", raise: "r" }, WORD = 
 function record(T, who, open) {
   const show = T.result && T.result.show;
   return { v: 1, k: T.kind, bl: [T.sb, T.bb, T.ante], u: T.unit, b: T.btn, y: who, n: T.seats.map(s => s.name), t: T.seats.map(s => s.style), s: T.seats.map(s => s.pos ? s.from : 0), c: T.seats.map((s, i) => s.pos && (open || i === who || (show && !s.fold) || (T.face && !s.fold)) ? s.cards.join("") : ""), m: T.board.join(""),
-    a: T.log.filter(e => CODE[e.a]).map(e => [e.i, CODE[e.a], e.to]), w: T.result ? T.result.net : [], ...(T.seats.some(s => s.mind) ? { th: T.seats.map(s => s.mind ? 1 : 0) } : {}) };
+    a: T.log.filter(e => CODE[e.a]).map(e => [e.i, CODE[e.a], e.to]), w: T.result ? T.result.net : [], ...(T.seats.some(s => s.mind) ? { th: T.seats.map(s => s.mind ? 1 : 0) } : {}), ...(T.bomb ? { bo: T.bomb } : {}) };
 }
 const pairs = s => (String(s || "").match(/../g) || []).filter(P.isCard);
 // anything can stand in a record that came from somebody else: this lets only a playable one through
@@ -170,14 +171,14 @@ function checkRecord(r) {
   if (!r.s.every(x => int(x, 0, 1e7)) || !r.w.every(x => int(x, -1e7, 1e7)) || !r.bl.every(x => int(x, 0, 1e6)) || r.bl[1] < 1 || r.s.filter(x => x > 0).length < 2 || !r.s[r.b]) return null;
   const c = r.c.map(pairs), m = pairs(r.m), all = [...c.flat(), ...m]; if (c.some(x => x.length !== 0 && x.length !== 2) || c[r.y].length !== 2 || m.length > 5 || new Set(all).size !== all.length) return null;
   if (!r.a.every(x => arr(x, 3) && int(x[0], 0, n - 1) && WORD[x[1]] && int(x[2], 0, 1e7))) return null;
-  const out = { v: 1, k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice(), ...(Array.isArray(r.th) && r.th.length === n ? { th: r.th.map(x => x ? 1 : 0) } : {}) };
+  const out = { v: 1, k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice(), ...(Array.isArray(r.th) && r.th.length === n ? { th: r.th.map(x => x ? 1 : 0) } : {}), ...(int(r.bo, 1, 1e6) ? { bo: r.bo } : {}) };
   try { const T = replay(out, out.a.length); return T.board.length === m.length ? out : null; } catch (e) { return null; }
 }
 // the table as it was after the first k moves of a recorded hand
 function replay(r, k) {
   const T = create({ kind: "cash", unit: r.u, sb: r.bl[0], bb: r.bl[1], stack: 0, btn: r.b, seed: 1, seats: r.n.map((name, i) => ({ name, style: r.t[i], you: i === r.y, stack: r.s[i] })) }), m = pairs(r.m); T.ante = r.bl[2]; T.kind = r.k; if (r.th) r.th.forEach((x, i) => { if (x && T.seats[i]) T.seats[i].mind = 1; });
   const run = m.slice(); if (run.length < 5) { const used = new Set([...m, ...r.c.flatMap(pairs)]); for (const c of P.fullDeck()) { if (run.length === 5) break; if (!used.has(c)) run.push(c); } }
-  const kind = T.kind; T.kind = "cash"; deal(T, { btn: r.b, cards: r.c.map(pairs), run }); T.kind = kind; T.more = true;
+  const kind = T.kind; T.kind = "cash"; deal(T, { btn: r.b, cards: r.c.map(pairs), run, ...(r.bo ? { bomb: r.bo } : {}) }); T.kind = kind; T.more = true;
   const go = () => { while (T.todo === "street" && T.board.length < m.length) step(T); };
   for (let j = 0; j < Math.min(k, r.a.length); j++) { go(); const [i, a, to] = r.a[j]; if (T.turn !== i) throw new Error("the moves do not fit"); act(T, WORD[a], to); }
   if (k > r.a.length) { go(); if (T.todo === "end" || T.todo === "street") { T.over = true; T.turn = -1; T.net = r.w; } } else go(); T.moves = r.a.length; return T;

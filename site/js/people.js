@@ -76,10 +76,17 @@ const CAST = {
   zoe: { name: "Zoe", room: 4, he: "she", style: "lag", mind: 1, own: one({ bold: 1.8 }), temper: .4, who: "26. She learned the game online, at 12 tables at once. One table bores her, so she bets.",
     habit: "Zoe bluffs more than her cards allow. She counts on you to believe the story.", beat: "Pick one hand an hour and do not fold it.", first: "One table at a time. How do you people stay awake?", up: "Again? I'll put it in the spreadsheet.", down: "You fold pretty. I mean it.", seen: "Finally. I was starting to think you're a robot.", ok: "I've turned off the other 11 tables. For you." },
   lasse: { name: "Lasse", room: 4, he: "he", style: "tag", mind: 1, own: one({ glue: .87 }), temper: 0, who: "A ski racer until his knee broke. He plays the way he raced: one mistake and it is over.",
-    habit: "Lasse gives up a little sooner than he should when the bet is big.", beat: "Put him under pressure on the turn and the river, when it costs him real money.", first: "Quiet up here. I like that. Nobody can hear you think.", up: "You took the inside line. Respect.", down: "You braked too late. It happens.", seen: "A jump without snow. And you landed it.", ok: "Come skiing. I only watch these days." }
+    habit: "Lasse gives up a little sooner than he should when the bet is big.", beat: "Put him under pressure on the turn and the river, when it costs him real money.", first: "Quiet up here. I like that. Nobody can hear you think.", up: "You took the inside line. Respect.", down: "You braked too late. It happens.", seen: "A jump without snow. And you landed it.", ok: "Come skiing. I only watch these days." },
+
+  // people who come by. They belong to no room and ask nothing of you, but they come back when the story wants them (tales/)
+  hart: { name: "Hart", room: 1, guest: true, he: "he", style: "station", own: one({ glue: 1.65 }), temper: 0, who: "Grey suit, a very good watch, always polite. Nobody knows what he does for a living.",
+    habit: "Hart never lets go of a pair. You know one other person who plays like that.", beat: "Bet every good hand 3 times and never bluff.", first: "Hart. Just Hart. Is this chair free?", up: "You again. I hoped so.", down: "I had some luck last time. I do not count on it.", seen: "I saw your bluff. I see most things. That is my job.", ok: "Good evening. You look as if you had found something." },
+  nell: { name: "Nell", room: 2, guest: true, he: "she", style: "station", own: one({ glue: .87, bold: .8 }), temper: .2, who: "24, the watchmaker's apprentice. She can put a watch together with her eyes closed, and she has never held 2 cards in her hand.",
+    habit: "Nell wants to see every card, but she does not trust small pairs.", beat: "Bet your good hands. She pays as long as she is curious.", first: "Hello! I've read the rules. All 4 pages.", up: "I went through that hand at home. I wasn't unlucky. I was wrong.", down: "I won something! Is that normal?", seen: "You had nothing? Nothing at all? Is that allowed?", ok: "I've brought you something. Your watch was 2 minutes slow." }
 };
 Object.entries(CAST).forEach(([id, p]) => { p.id = id; });
-const BOSSES = ROOMS.slice(0, 5).map(r => r.boss), IDS = Object.keys(CAST);
+// IDS: everybody, also the ones who only come by. HOME: the 21 who belong to a room
+const BOSSES = ROOMS.slice(0, 5).map(r => r.boss), IDS = Object.keys(CAST), HOME = IDS.filter(id => !CAST[id].guest);
 
 /* What somebody says when you come in. m: what they remember of you (career.js): h hands together, w money you have won from them in cents, b bluffs they have seen, s how far you are with their missions.
    room: the room, so that a big win is measured by its stakes. n: a number that changes from night to night */
@@ -91,9 +98,10 @@ function hello(id, m, n) {
 /* ---------- a seat for the table ---------- */
 /* known: do you know the habit of this person? Only then the coach counts with it (Bots.read): from the first hand on (0 or less) or never. The rest of at divided by 5 says how fast somebody thinks (talk.js),
    so it is the same for somebody you know and somebody you do not know */
-const NEVER = 10000;
+// the plans of everybody (schemes.js), when that file is there
+const NEVER = 10000, plans = id => { let S = root.Schemes; if (node) try { S = require("./schemes.js"); } catch (e) { S = null; } return S && S.WHO[id] || null; };
 function seat(id, o) {
-  const p = CAST[id], calm = IDS.indexOf(id) * 3 % 5; o = o || {}; return { name: p.name, who: id, style: p.style, base: p.style, temper: p.temper, gear: "", shift: .05, ...(p.adapt ? { adapt: true } : {}), ...(p.mind || o.mind ? { mind: 1 } : {}), ...(p.own ? { own: { ...p.own, at: o.known ? -calm : NEVER + calm } } : {}) };
+  const p = CAST[id], calm = IDS.indexOf(id) * 3 % 5, ploys = p.ploys || plans(id); o = o || {}; return { name: p.name, who: id, style: p.style, base: p.style, temper: p.temper, gear: "", shift: .05, ...(p.adapt ? { adapt: true } : {}), ...(p.mind || o.mind ? { mind: 1 } : {}), ...(ploys ? { ploys: { ...ploys } } : {}), ...(p.own ? { own: { ...p.own, at: o.known ? -calm : NEVER + calm } } : {}) };
 }
 
 /* ---------- faces ---------- */
@@ -121,7 +129,10 @@ const FACES = {
   vera: { skin: "#ecc9b0", hair: ["#1c1820", "knot"], top: ["#121218", "roll"], streak: "#e8e6ea", mouth: "flat", brow: "up", lips: "#a71930", jaw: "long", back: "#371a66" },
   theo: { skin: "#d8a27c", hair: ["#f0eee9", "back"], top: ["#f2ece0", "open"], glasses: "dark", age: 1, mouth: "grin", jaw: "wide", back: "#371a66" },
   zoe: { skin: "#5f3b2a", hair: ["#e9dfb8", "buzz"], top: ["#e0568a", "tee"], earring: "#cfd4dc", mouth: "smile", brow: "up", back: "#371a66" },
-  lasse: { skin: "#f0c9ad", hair: ["#d2a862", "tied"], top: ["#2f5f9b", "knit"], beard: "full", mouth: "flat", back: "#371a66" }
+  lasse: { skin: "#f0c9ad", hair: ["#d2a862", "tied"], top: ["#2f5f9b", "knit"], beard: "full", mouth: "flat", back: "#371a66" },
+  hart: { skin: "#ecc3a4", hair: ["#4a4038", "part"], top: ["#5d6470", "blazer"], jaw: "round", mouth: "flat", age: 1, back: "#2b2f3a" },
+  nell: { skin: "#f1cdb3", hair: ["#a5562a", "tail"], top: ["#3d5a45", "shirt"], glasses: "round", mouth: "smile", back: "#1b3350" },
+  conductor: { skin: "#e7bd9d", hair: ["#d9dce2", "cap"], top: ["#1d2a44", "shirt"], hat: "#1d2a44", age: 2, mouth: "smile", brow: "up", back: "#1a2140" }
 };
 // somebody from outside gets a face of their own, always the same one for the same name
 const HERS = ["Ada", "Carla", "Elif", "Greta", "Ines", "Kira", "Mona", "Olga", "Rosa", "Tara"], SKIN = ["#f0ccb1", "#e2b08c", "#c78f6a", "#a56a45", "#7a4a33", "#5f3b2a"], HAIRS = ["#1a1614", "#3b2618", "#5a3a24", "#8a5a30", "#c79a55", "#8d8a86", "#d9d6d0", "#7c2f1b"], CUTS = ["short", "messy", "part", "slick", "crop", "bald", "crown", "back", "beanie"], LONG = ["bob", "long", "tail", "straight", "curls", "fringe", "big", "knot"], TOPS = ["#33475f", "#6b3b2e", "#3d5a45", "#7a6a3a", "#4a3f63", "#8a3a4a", "#d8cdb8", "#2a2b33"], CUT2 = ["tee", "shirt", "hood", "jacket", "roll", "open", "knit"];
@@ -129,7 +140,17 @@ function made(name) {
   let h = 2166136261; for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const r = P.seeded(h), pick = a => a[Math.floor(r() * a.length)], her = HERS.includes(name), cut = pick(her ? LONG : CUTS);
   return { skin: pick(SKIN), hair: [pick(HAIRS), cut], top: [pick(TOPS), pick(CUT2)], ...(!her && r() < .5 ? { beard: pick(["full", "thin", "tash", "goatee"]) } : {}), ...(her && r() < .5 ? { lips: "#9c3040" } : {}), ...(cut === "beanie" ? { hat: pick(["#24476b", "#6b3b2e", "#3d5a45"]) } : {}), ...(r() < .3 ? { glasses: pick(["round", "square"]) } : {}), mouth: pick(["flat", "smile", "grin"]), jaw: pick(["", "", "round", "long", "wide"]), back: "#33363f" };
 }
+// for a night on which nobody shows a face (nights.js, MASKS)
+const eyes = (y, d, c) => `<ellipse cx="${48 - d}" cy="${y}" rx="5.500" ry="4" fill="#0d0b10"/><ellipse cx="${48 + d}" cy="${y}" rx="5.500" ry="4" fill="#0d0b10"/><circle cx="${47 - d}" cy="${y - .5}" r="1.500" fill="${c}"/><circle cx="${47 + d}" cy="${y - .5}" r="1.500" fill="${c}"/>`;
+const MASK = {
+  "The fox": `<path d="M17 18L35 33L48 30L61 33L79 18L77 50L48 84L19 50Z" fill="#dd7a35"/><path d="M48 30L61 33L79 18L77 50L48 84Z" fill="#a9511f"/><path d="M19 50L48 84L77 50L60 57L48 70L36 57Z" fill="#f4efe6"/><path d="M48 70L60 57L77 50L48 84Z" fill="#cfc6b8"/><path d="M23 26L33 35L24 42Z" fill="#7a3416"/><path d="M73 26L63 35L72 42Z" fill="#5e260f"/>${eyes(49, 13, "#ffe2a0")}<circle cx="48" cy="80" r="4" fill="#0d0b10"/>`,
+  "The owl": `<path d="M20 20C30 26 40 26 48 24C56 26 66 26 76 20C80 40 78 66 48 84C18 66 16 40 20 20Z" fill="#8b6a48"/><path d="M48 24C56 26 66 26 76 20C80 40 78 66 48 84Z" fill="#604630"/><circle cx="35" cy="47" r="14" fill="#efe3cd"/><circle cx="61" cy="47" r="14" fill="#cdbfa6"/><circle cx="35" cy="47" r="8" fill="#e6a93a"/><circle cx="61" cy="47" r="8" fill="#c48a24"/><circle cx="35" cy="47" r="4.500" fill="#0d0b10"/><circle cx="61" cy="47" r="4.500" fill="#0d0b10"/><path d="M48 52L42 60L48 70L54 60Z" fill="#e0a54a"/>`,
+  "The bear": `<circle cx="24" cy="27" r="11" fill="#6e4a30"/><circle cx="72" cy="27" r="11" fill="#4c311e"/><circle cx="24" cy="27" r="5.500" fill="#c79a70"/><circle cx="72" cy="27" r="5.500" fill="#8a6442"/><path d="M48 20C68 20 80 34 79 52C78 72 64 84 48 84C32 84 18 72 17 52C16 34 28 20 48 20Z" fill="#7d5637"/><path d="M48 20C68 20 80 34 79 52C78 72 64 84 48 84Z" fill="#583a24"/><ellipse cx="48" cy="66" rx="15" ry="12" fill="#d3ab82"/>${eyes(47, 14, "#fff1d6")}<ellipse cx="48" cy="61" rx="6" ry="4.500" fill="#0d0b10"/><path d="M48 65L48 71M42 73C45 76 51 76 54 73" stroke="#0d0b10" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+  "The cat": `<path d="M19 14L36 29C44 27 52 27 60 29L77 14L79 52C78 72 64 84 48 84C32 84 18 72 17 52Z" fill="#3a3b46"/><path d="M48 27.500C52 27.500 56 28 60 29L77 14L79 52C78 72 64 84 48 84Z" fill="#23242d"/><path d="M23 22L33 31L23 38Z" fill="#c97f8c"/><path d="M73 22L63 31L73 38Z" fill="#8f5662"/><path d="M26 48C31 42 39 42 43 50C37 54 30 54 26 48Z" fill="#9adf6a"/><path d="M70 48C65 42 57 42 53 50C59 54 66 54 70 48Z" fill="#74b84a"/><ellipse cx="35" cy="48.500" rx="1.800" ry="4.500" fill="#0d0b10"/><ellipse cx="61" cy="48.500" rx="1.800" ry="4.500" fill="#0d0b10"/><path d="M48 66L43.500 61L52.500 61Z" fill="#d98c99"/><path d="M48 66L48 70M41 73C44 75.500 47 74 48 70C49 74 52 75.500 55 73" stroke="#e9e6e1" stroke-width="1.600" fill="none" stroke-linecap="round"/><path d="M20 63L36 66M20 71L36 70M76 63L60 66M76 71L60 70" stroke="#e9e6e1" stroke-width="1.200" opacity=".7"/>`,
+  "The hare": `<path d="M33 34C22 22 24 2 32 4C40 6 42 20 43 32Z" fill="#cfc8bd"/><path d="M63 34C74 22 72 2 64 4C56 6 54 20 53 32Z" fill="#8f887d"/><path d="M34 28C29 20 30 10 33 11C37 13 38 21 39 28Z" fill="#d99aa2"/><path d="M62 28C67 20 66 10 63 11C59 13 58 21 57 28Z" fill="#a56d75"/><path d="M48 30C64 30 74 42 73 57C72 74 60 86 48 86C36 86 24 74 23 57C22 42 32 30 48 30Z" fill="#d9d2c7"/><path d="M48 30C64 30 74 42 73 57C72 74 60 86 48 86Z" fill="#a19a8f"/>${eyes(53, 13, "#ffe2a0")}<path d="M48 70L44 65.500L52 65.500Z" fill="#c9727e"/><rect x="44.500" y="74" width="3.200" height="6" rx="1" fill="#f7f3ec"/><rect x="48.300" y="74" width="3.200" height="6" rx="1" fill="#ddd6cb"/>`
+};
 function face(id, size) {
+  if (MASK[id]) return `<svg viewBox="0 0 96 96" aria-hidden="true"${size ? ` width="${size}" height="${size}"` : ""}><rect width="96" height="96" fill="#2a1830"/><circle cx="14" cy="14" r="46" fill="#3a2342"/>${MASK[id]}</svg>`;
   const f = FACES[id] || made(String(id)), S = f.skin, D = dark(S, .34), L = lit(S, .3), [hc, cut] = f.hair, hd = dark(hc, .38), hl = lit(hc, .22), [tc, top] = f.top, td = dark(tc, .42), w = f.jaw === "wide" ? 19.5 : f.jaw === "round" ? 18.5 : f.jaw === "long" ? 16.4 : 17.4, hi = f.jaw === "long" ? 23 : f.jaw === "round" ? 20.5 : 21.6, cx = 48, cy = 43, chin = cy + hi, ink = "#17131a", out = [], p = (d, fill, x) => out.push(`<path d="${d}" fill="${fill}"${x || ""}/>`), line = (d, c, n, x) => out.push(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${n}" stroke-linecap="round" stroke-linejoin="round"${x || ""}/>`), dot = (x, y, r, c, ry) => out.push(`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${ry || r}" fill="${c}"/>`);
   const l = cx - w, r = cx + w;
   // the room behind: dark, with the lamp from the left
@@ -194,6 +215,6 @@ function face(id, size) {
 }
 
 const at = name => IDS.find(id => CAST[id].name === name) || "";
-const People = { ROOMS, CAST, BOSSES, IDS, FACES, NEVER, hello, seat, face, at };
+const People = { ROOMS, CAST, BOSSES, IDS, HOME, FACES, NEVER, hello, seat, face, at };
 if (node) module.exports = People; else root.People = People;
 })(typeof self !== "undefined" ? self : this);

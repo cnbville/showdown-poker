@@ -16,7 +16,7 @@ const SUITS = [
 const RANKS = "A23456789TJQK", ALL = SUITS.flatMap(([s, , L]) => L.map(([text, test], i) => ({ id: RANKS[i] + s, suit: s, text, test }))), byId = Object.fromEntries(ALL.map(x => [x.id, x])), mine = id => S().cards[id];
 // how far a card is: [have, of]
 const far = x => mine(x.id) ? [1, 1] : x.test ? x.test() : [0, 1];
-function give(...ids) { const won = ids.filter(id => byId[id] && !mine(id)); if (!won.length) return; St.earn(won); toastLater(won.length > 1 ? `${won.length} new cards in your deck` : `New card in your deck: ${P.cardName(won[0]).replace(/^./, c => c.toLowerCase())}`); }
+function give(...ids) { const won = ids.filter(id => byId[id] && !mine(id)); if (!won.length) return; St.earn(won); toastLater(won.length > 1 ? `${won.length} goals reached` : `Goal reached: ${byId[won[0]].text.replace(/^./, c => c.toLowerCase())}`); }
 // looks for cards that were earned since the last time, a moment after every change. Much later would put off saving to the account (store.js waits 1.5 seconds after the last change)
 let timer = 0; const check = () => give(...ALL.filter(x => x.test && !mine(x.id) && (([a, b]) => a >= b)(x.test())).map(x => x.id)), soon = () => { clearTimeout(timer); timer = setTimeout(check, 250); };
 
