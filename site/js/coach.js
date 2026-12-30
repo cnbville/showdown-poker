@@ -66,29 +66,37 @@ function scene(T, me, known, only) {
   const v = { foes, own: Object.fromEntries(foes.map(j => [j, known && B.read(T.seats[j]) ? T.seats[j].own : null])), R, runs, E: share / Math.max(1, runs.length), info, mine, g: info ? B.group(mine[0], mine[1], info) : 0 }; cache = { key, v }; return v;
 }
 const rank2 = b => rank(b, 7);
-/* You check to somebody who thinks, and they may bet with hands that a bet of yours would have made fold. ev: what the check is worth when you call that bet, share: how often it comes.
+/* You check, and the one player behind you may bet, also with hands that a bet of yours would have made fold. ev: what the check is worth when you call that bet, share: how often it comes.
    Only for hands that can call */
-function trap(T, me, S, c) {
-  const p = plan(T, me, "check", 0, S.foes[0]); if (!p || !p.sizes || !S.runs.length) return null; const pot = Tb.pot(T), river = T.street === 3, w = p.sizes.reduce((a, z) => a + z.w, 0) || 1, b = Math.min(p.sizes.reduce((a, z) => a + z.w * z.to, 0) / w, T.seats[me].stack), keep = river ? 1 : [.55, .82, .84, .95, 1.02][c]; let ev = 0, share = 0;
-  for (const r of S.runs) { const x = r.o[0], u = p.raise[Mi().pairAt(x.a, x.b)]; share += u; ev += (1 - u) * r.sh * pot * (river ? 1 : [.72, .95, .97, .96, .95][c]) + u * (r.sh * keep * (pot + 2 * b) - b); } return { ev: ev / S.runs.length, share: share / S.runs.length };
+function trap(T, me, S, c, known) {
+  const i = S.foes[0], s = T.seats[i], pot = Tb.pot(T), river = T.street === 3, most = Math.min(s.stack, T.seats[me].stack); let odds, size; if (!S.runs.length) return null;
+  if (thinks(s)) { const p = plan(T, me, "check", 0, i); if (!p || !p.sizes) return null; const w = p.sizes.reduce((a, z) => a + z.w, 0) || 1, b = Math.min(p.sizes.reduce((a, z) => a + z.w * z.to, 0) / w, most); odds = x => p.raise[Mi().pairAt(x.a, x.b)]; size = () => b; }
+  else { const d = JSON.parse(JSON.stringify(T)); Tb.act(d, "check"); if (d.turn !== i) return null; const q = asked(B.askPost(d, i), s, known), ks = S.R[0].ks, big = q.own ? q.own.big : 1; odds = x => ks.reduce((a, [k, w]) => a + w * B.post(k, q, x.g)[2], 0); size = x => { const b = pot * big * ks.reduce((a, [k, w]) => a + w * B.SIZE[k][x.g & 7].reduce((n, z, l) => n + z * [.35, .63, 1][l], 0), 0); return b > .6 * most ? most : b; }; }
+  const keep = river ? 1 : [.55, .82, .84, 1, 1.15][c]; let ev = 0, paid = 0, share = 0; // a very strong hand raises that bet
+  for (const r of S.runs) { const x = r.o[0], u = odds(x), b = size(x); share += u; ev += (1 - u) * r.sh * pot * (river ? 1 : [.72, .95, .97, .96, .95][c]); paid += u * (r.sh * keep * (pot + 2 * b) - b); } return { ev: (ev + Math.max(0, paid)) / S.runs.length, share: share / S.runs.length };
 }
 // average result of putting in b more chips now (to = how much the others must add at most), when each player answers by habit
 function pushed(T, me, S, b, size, up) {
-  const pot = Tb.pot(T), river = T.street === 3, c = S.g & 7, bet = up ? T.bet - T.seats[me].in : 0; b = Math.max(1, Math.min(b, Math.max(0, ...S.foes.map(j => T.seats[j].in + T.seats[j].stack)) - T.seats[me].in)); let sum = 0, called = 0, wins = 0, folds = 0;
+  const pot = Tb.pot(T), river = T.street === 3, c = S.g & 7, bet = up ? T.bet - T.seats[me].in : 0; b = Math.max(1, Math.min(b, Math.max(0, ...S.foes.map(j => T.seats[j].in + T.seats[j].stack)) - T.seats[me].in)); let sum = 0, called = 0, wins = 0, folds = 0, again = 0, back = 0;
   const im = B.image(T, me) || {}, img = im.doubt || 0, fed = im.fed || 0, qs = S.foes.map(j => { const x = T.seats[j], owe = Math.max(0, T.seats[me].in + b - x.in); return { q: { img, fed, own: S.own[j], street: T.street, opp: 1, agg: up ? 2 : 1, lead: false, call: Math.min(owe, x.stack), pot: pot + b, f: size, big: size <= .42 ? 0 : size <= .8 ? 1 : 2, last: true, bets: 0, stack: x.stack }, pay: Math.min(owe, x.stack), ks: S.R[S.foes.indexOf(j)].ks, broke: !x.stack, plan: thinks(x) && x.stack ? plan(T, me, "raise", T.seats[me].in + b, j) : null }; });
+  // a good hand that acts last can bet again on the later streets, and somebody who hates to fold pays every time
+  const late = !up && !river && c > 2 && B.lastAt(T, me, T.log.length) ? T.street === 1 ? .04 + .13 * qs.reduce((a, q) => a + q.ks.reduce((n, [k, w]) => n + (k === "station" ? w : 0), 0), 0) / qs.length : .07 : 0;
   for (const r of S.runs) {
     let win = pot, best = 0, tie = 1, raised = false, stay = 0; r.o.forEach((x, k) => { const Q = qs[k]; let p = 0, u = 0; if (Q.broke || Q.ks[0][0] === "mind" && !Q.plan) p = 1; else if (Q.plan) { const h = Mi().pairAt(x.a, x.b); p = 1 - Q.plan.fold[h]; u = Q.plan.raise[h]; } else for (const [kind, w] of Q.ks) { const h = B.post(kind, Q.q, x.g); p += w * (1 - h[0]); u += w * h[2]; } if (x.u >= p) return; stay++; if (x.u < u) raised = true; win += Q.pay; if (x.v > best) { best = x.v; tie = 1; } else if (x.v === best) tie++; });
     if (!stay) { folds++; sum += pot; continue; } called++; const sh = r.v > best ? 1 : r.v === best ? 1 / (tie + 1) : 0; wins += sh;
-    if (raised && c < 4 && !river) { sum -= b; continue; } if (raised && c < 3) { sum -= b; continue; } const keep = river ? 1 : [.6, .92, .85, 1, 1.08][c]; sum += sh * keep * (win + b) - b;
+    if (raised && c === 3 && !river && !up) { again++; back += sh; continue; } if (raised && c < 4 && !river) { sum -= b; continue; } if (raised && c < 3) { sum -= b; continue; } const keep = river ? 1 : [.6, .92, .85, 1, 1.08][c] + late; sum += sh * keep * (win + b) - b;
   }
+  // one good pair and a raise: fold, or call about three times the bet, whatever is better against the hands that raise
+  if (again) { const r = Math.min(3 * b, T.seats[me].stack, Math.max(...S.foes.map(j => T.seats[j].in + T.seats[j].stack))); sum += again * Math.max(-b, back / again * .84 * (pot + 2 * r) - r); }
   const n = Math.max(1, S.runs.length); return { ev: sum / n, won: called ? wins / called : 1, called: called / n, folds: folds / n, bet };
 }
 
 /* The same for a first bet up to `to`, with what can come after it. The count of one street does not see that after a call you can still hit or bet again, and that a bet with a medium hand
-   often gets the next card for less. How much that is worth compared with a check, in pots: 13,000 flops and turns, each played out both ways at four kinds of tables. Good and strong hands need nothing extra */
+   often gets the next card for less. Good hands earn less from somebody who thinks, the more the bigger the bet, because the worse hands fold.
+   How much all that is worth compared with a check, in pots: 13,000 flops and turns, each played out both ways at four kinds of tables. Good hands against everybody else need nothing extra */
 function first(T, me, S, to) {
-  const pot = Tb.pot(T), f = to / pot, c = S.g & 7, x = pushed(T, me, S, to - T.seats[me].in, f, false); if (T.street === 3 || c > 2 || to >= Tb.legal(T).max) return x;
-  x.ev += pot * (S.foes.length > 1 ? .07 + .18 * Math.min(1, f) : c === 2 ? .04 + .09 * Math.min(1, f) : (!c || c === 1 && T.street === 2) && thinks(T.seats[S.foes[0]]) ? .08 : 0); return x;
+  const pot = Tb.pot(T), f = to / pot, c = S.g & 7, x = pushed(T, me, S, to - T.seats[me].in, f, false), mind = thinks(T.seats[S.foes[0]]); if (T.street === 3 || to >= Tb.legal(T).max || c > 2 && (S.foes.length > 1 || !mind)) return x;
+  x.ev += pot * (c > 2 ? .04 - .3 * Math.min(1, f) : S.foes.length > 1 ? .07 + .18 * Math.min(1, f) : c === 2 ? .04 + .09 * Math.min(1, f) : (!c || c === 1 && T.street === 2) && mind ? .08 : 0); return x;
 }
 
 // what they are fed up with: pots you took without showing your cards, or one raise after the other before the flop
@@ -374,7 +382,7 @@ function later(T, me, known) {
   if (!L.call) { // nobody has bet: check, or bet how much?
     const sizes = [.33, .5, .75, 1].map(f => { const to = fitBet(f); return { to, f: to / pot }; }).filter((x, k, a) => !k || x.to > a[k - 1].to); if (L.raise && spr < 1.6 && !sizes.some(x => x.to >= L.max)) sizes.push({ to: L.max, f: L.max / pot });
     sizes.forEach(x => Object.assign(x, first(T, me, S, x.to))); const top = sizes.reduce((a, x) => x.ev > a.ev ? x : a, sizes[0]); // the best size by count
-    let checkEv = E * pot * (river ? 1 : q.last ? [.72, .95, .97, .96, .93][c] : [.55, .82, .85, .93, .95][c]); const lure = !many && !q.last && c > 1 && thinks(T.seats[S.foes[0]]) ? trap(T, me, S, c) : null; if (lure) checkEv = Math.max(checkEv, lure.ev);
+    let checkEv = E * pot * (river ? 1 : q.last ? [.72, .95, .97, .96, .93][c] : [.55, .82, .85, .93, .95][c]); const lure = !many && !q.last && c > 1 ? trap(T, me, S, c, known) : null; if (lure) checkEv = Math.max(checkEv, lure.ev);
     const gain = (top.ev - checkEv) / pot, want = c >= 3 ? (wet || c === 4 && !river ? .7 : .5) : c === 1 ? .5 : .33; // the size the lessons suggest
     const near = sizes.filter(x => x.ev > top.ev - (c === 2 && !river ? .1 : .06) * pot).reduce((a, x) => Math.abs(x.f - want) < Math.abs(a.f - want) ? x : a, top); out.target = near.to; out.sizes = sizes; out.checkEv = checkEv;
     // who raised before the flop and has yet to speak on this street; does anybody here pay with everything?
@@ -521,6 +529,6 @@ function judge(T, me, a, to, known) {
 const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ? " " + chips(m.n, bb) : ""}` })[m.a] || `${m.a === "bet" ? "bet" : "raised to"} ${chips(m.to, bb)}`;
 // what the coach would have done, when that is another move. Another size of the same move is in the reason already
 const better = (m, bb) => m.g === "best" || !m.b || m.b === m.a ? "" : ` The coach would ${!m.bt ? m.b : m.bx ? "go all-in" : `${m.b === "bet" ? "bet" : "raise to"} ${chips(m.bt, bb)}`}.`;
-const Coach = { value, cost, pushed, giveUp, worth, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
+const Coach = { value, cost, pushed, trap, giveUp, worth, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
 if (node) module.exports = Coach; else root.Coach = Coach;
 })(typeof self !== "undefined" ? self : this);
