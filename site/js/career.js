@@ -5,7 +5,7 @@
 (function (root) {
 "use strict";
 const node = typeof module !== "undefined" && module.exports, get = (f, n) => node ? require(f) : root[n];
-const P = get("./poker.js", "Poker"), Tb = get("./table.js", "Table"), B = get("./bots.js", "Bots"), Co = get("./coach.js", "Coach"), Pe = get("./people.js", "People"), Ms = get("./missions.js", "Missions"), Pk = get("./perks.js", "Perks"), Nt = get("./nights.js", "Nights");
+const P = get("./poker.js", "Poker"), Tb = get("./table.js", "Table"), B = get("./bots.js", "Bots"), Co = get("./coach.js", "Coach"), Pe = get("./people.js", "People"), Ms = get("./missions.js", "Missions"), Pk = get("./perks.js", "Perks"), Nt = get("./nights.js", "Nights"), Sch = get("./schemes.js", "Schemes");
 if (node) require("../tales/home.js");
 const { ROOMS, CAST, BOSSES } = Pe, { mix } = Tb;
 /* Money in cents. HANDS: how long a night is. TAIL: the last hands of it, for people who get tired. CLEAN: how good your decisions have to be for the point for clean play, by room, out of 100. The computer players are graded by the same coach */
@@ -246,7 +246,7 @@ function count(X, R) {
 }
 /* The evening is over. Gives back what the report shows, and draws what waits for you next */
 function leave(X, R, rng) {
-  if (X.rep) return X.rep; rng = rng || Math.random; const T = X.T, r = ROOMS[X.room], S = { mode: X.mode, room: X.room, d: R.d, hands: X.count, news: [] }, E = news(), know = knows(R, E); if (X.bet) { R.m += X.bet.a; X.bet = null; } X.offer = null; if (!T.plain) R.im[r.id] = recall(T); T.seats.forEach(s => { if (s.who && (s.out || s.book || s.plot)) R.nb[s.who] = JSON.parse(JSON.stringify({ out: s.out, book: s.book, plot: s.plot })); });
+  if (X.rep) return X.rep; rng = rng || Math.random; const T = X.T, r = ROOMS[X.room], S = { mode: X.mode, room: X.room, d: R.d, hands: X.count, news: [] }, E = news(), know = knows(R, E); if (X.bet) { R.m += X.bet.a; X.bet = null; } X.offer = null; if (!T.plain) R.im[r.id] = recall(T); T.seats.forEach(s => { if (s.who && (s.out || s.book || s.plot)) R.nb[s.who] = JSON.parse(JSON.stringifySch.keep(s)); });
   if (seated(X)) {
     while (!onward(X, rng)); if (X.held == null) X.held = value(X); let v = X.held; if (X.back) { S.back = X.back; v = Math.max(0, Math.round((v - X.backed) / 2)); } S.net = v - X.paid; R.m += v;
     if (X.mode === "night") {

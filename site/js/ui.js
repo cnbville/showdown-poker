@@ -110,6 +110,7 @@ const toCoach = (root, near) => { const c = $(".side-coach", root); onto(c && c.
 /* ---------- the meaning of a word, next to the word ---------- */
 let tip = null;
 function closeTip(focus) { if (!tip) return; const t = tip; tip = null; t.el.remove(); t.at.removeAttribute("aria-expanded"); document.removeEventListener("pointerdown", t.out, true); document.removeEventListener("keydown", t.key, true); if (focus) t.at.focus({ preventScroll: true }); }
+// g.go: [text, what it does], a button instead of the link to a lesson
 function meaning(at, g) {
   const again = tip && tip.at === at; closeTip(); if (again) return;
   const el = document.createElement("div"), r = at.getBoundingClientRect(), w = Math.min(320, innerWidth - 32); el.className = "meaning";
@@ -117,7 +118,7 @@ function meaning(at, g) {
   const at_ = (x, y) => { el.style.left = `clamp(16px + env(safe-area-inset-left, 0px), ${x + scrollX}px, 100vw - ${w + 16}px - env(safe-area-inset-right, 0px))`; el.style.top = y + scrollY + "px"; }; el.style.width = w + "px"; at_(r.left - 12, r.bottom + 10); document.body.append(el);
   const b = document.createElement("b"), p = document.createElement("p"); b.textContent = g.term; p.innerHTML = md(g.def); el.append(b, p); if (g.cards) { const c = document.createElement("div"); c.className = "hand"; c.innerHTML = cards(g.cards); b.after(c); }
   // where the school teaches the word, unless that is the page we are on
-  const l = g.lesson && window.Page.byId[g.lesson], a = l && location.hash !== "#lesson-" + l.id && document.createElement("a"); if (a) { a.href = "#lesson-" + l.id; a.textContent = "Lesson: " + l.title; el.append(a); }
+  const l = !g.go && g.lesson && window.Page.byId[g.lesson], a = g.go ? document.createElement("button") : l && location.hash !== "#lesson-" + l.id && document.createElement("a"); if (g.go) { a.type = "button"; a.textContent = g.go[0]; a.onclick = () => { closeTip(true); g.go[1](); }; el.append(a); } else if (a) { a.href = "#lesson-" + l.id; a.textContent = "Lesson: " + l.title; el.append(a); }
   at.setAttribute("aria-expanded", "true"); if (!g.quiet) say(`${g.term}: ${g.def}`);
   // above the word when there is no room below it, and beside it when the window is too low for both
   const h = el.offsetHeight, low = innerHeight - $(".phonebar").offsetHeight, over = r.top - h - 10, side = r.right + 10 + w < innerWidth - 8 ? r.right + 10 : r.left - 10 - w;
