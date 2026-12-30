@@ -155,11 +155,11 @@ function topUp(T, i, to) { const s = T.seats[i], x = Math.max(0, (to || T.start)
 
 /* ---------- a played hand as a small record, and back ---------- */
 const CODE = { fold: "f", check: "k", call: "c", bet: "b", raise: "r" }, WORD = { f: "fold", k: "check", c: "call", b: "raise", r: "raise" };
-// who: the seat that keeps the record. Cards that seat never saw are left out unless open is true
+// who: the seat that keeps the record. Cards that seat never saw are left out unless open is true. th: the seats that think (mind.js)
 function record(T, who, open) {
   const show = T.result && T.result.show;
   return { v: 1, k: T.kind, bl: [T.sb, T.bb, T.ante], u: T.unit, b: T.btn, y: who, n: T.seats.map(s => s.name), t: T.seats.map(s => s.style), s: T.seats.map(s => s.pos ? s.from : 0), c: T.seats.map((s, i) => s.pos && (open || i === who || (show && !s.fold) || (T.face && !s.fold)) ? s.cards.join("") : ""), m: T.board.join(""),
-    a: T.log.filter(e => CODE[e.a]).map(e => [e.i, CODE[e.a], e.to]), w: T.result ? T.result.net : [] };
+    a: T.log.filter(e => CODE[e.a]).map(e => [e.i, CODE[e.a], e.to]), w: T.result ? T.result.net : [], ...(T.seats.some(s => s.mind) ? { th: T.seats.map(s => s.mind ? 1 : 0) } : {}) };
 }
 const pairs = s => (String(s || "").match(/../g) || []).filter(P.isCard);
 // anything can stand in a record that came from somebody else: this lets only a playable one through
@@ -169,12 +169,12 @@ function checkRecord(r) {
   if (!r.s.every(x => int(x, 0, 1e7)) || !r.w.every(x => int(x, -1e7, 1e7)) || !r.bl.every(x => int(x, 0, 1e6)) || r.bl[1] < 1 || r.s.filter(x => x > 0).length < 2 || !r.s[r.b]) return null;
   const c = r.c.map(pairs), m = pairs(r.m), all = [...c.flat(), ...m]; if (c.some(x => x.length !== 0 && x.length !== 2) || c[r.y].length !== 2 || m.length > 5 || new Set(all).size !== all.length) return null;
   if (!r.a.every(x => arr(x, 3) && int(x[0], 0, n - 1) && WORD[x[1]] && int(x[2], 0, 1e7))) return null;
-  const out = { v: 1, k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice() };
+  const out = { v: 1, k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice(), ...(Array.isArray(r.th) && r.th.length === n ? { th: r.th.map(x => x ? 1 : 0) } : {}) };
   try { const T = replay(out, out.a.length); return T.board.length === m.length ? out : null; } catch (e) { return null; }
 }
 // the table as it was after the first k moves of a recorded hand
 function replay(r, k) {
-  const T = create({ kind: "cash", unit: r.u, sb: r.bl[0], bb: r.bl[1], stack: 0, btn: r.b, seed: 1, seats: r.n.map((name, i) => ({ name, style: r.t[i], you: i === r.y, stack: r.s[i] })) }), m = pairs(r.m); T.ante = r.bl[2]; T.kind = r.k;
+  const T = create({ kind: "cash", unit: r.u, sb: r.bl[0], bb: r.bl[1], stack: 0, btn: r.b, seed: 1, seats: r.n.map((name, i) => ({ name, style: r.t[i], you: i === r.y, stack: r.s[i] })) }), m = pairs(r.m); T.ante = r.bl[2]; T.kind = r.k; if (r.th) r.th.forEach((x, i) => { if (x && T.seats[i]) T.seats[i].mind = 1; });
   const run = m.slice(); if (run.length < 5) { const used = new Set([...m, ...r.c.flatMap(pairs)]); for (const c of P.fullDeck()) { if (run.length === 5) break; if (!used.has(c)) run.push(c); } }
   const kind = T.kind; T.kind = "cash"; deal(T, { btn: r.b, cards: r.c.map(pairs), run }); T.kind = kind; T.more = true;
   const go = () => { while (T.todo === "street" && T.board.length < m.length) step(T); };
