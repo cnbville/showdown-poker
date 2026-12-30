@@ -83,11 +83,11 @@ He puts an empty pickle jar on the table. “One chip from every pot. Whoever wi
 “For whom?” you ask. Walt is already dealing.` }],
     w: "“You pay to see my cards,” says Walt. “In my own bar.” He tries to look angry, and then he laughs so loudly that the jar shakes. “Nobody has done that since.” He does not say since when.",
     l: "“I bet, and you go,” says Walt. “That is not a game, that is a farewell.” He holds the door open for you. “Come back when you are curious.”" },
-  { t: "A broken glass", a: `Something has happened before you came. A glass lies on the floor in a hundred pieces, and Lou deals the cards as if he wanted to hurt them. “With 3 aces,” he says. “THREE ACES.”
+  { t: "A broken glass", a: `Something has happened before you came. A glass lies on the floor in many small pieces, and Lou deals the cards as if he wanted to hurt them. “With 3 aces,” he says. “ACES.”
 He pulls his chair up to the table. He wants it all back, now, and from anybody.`,
-    rule: { hot: ["lou"] }, aim: { k: "take", who: "lou", n: 10, t: "Win 10 chips from Lou, all hands of the night together." },
+    rule: { hot: ["lou"] }, aim: { k: "win", n: 1, lost: ["lou", 4], t: "Win a pot in which Lou loses 4 chips or more." },
     c: { t: "Nobody else has noticed how his hands shake.", o: [
-      { l: "Put a glass of water in front of him", know: "lou", mk: "water", rule: { hot: [] }, r: "He drinks it in one go and breathes out. “Thanks,” he says. “You know what's wrong with me? When I've lost big, I play everything. And I bet it. Don't tell anybody.” He is calmer now." },
+      { l: "Put a glass of water in front of him", know: "lou", mk: "water", rule: { hot: [], play: { lou: { style: "station" } } }, r: "He drinks it in one go and breathes out. “Thanks,” he says. “You know what's wrong with me? When I've lost big, I play everything. And I bet it. Don't tell anybody.” He is calmer now. He bets less, but he wants to see what everybody has." },
       { l: "Say nothing, and sit down", r: "You say nothing. His first bet comes before he has looked at his cards." }] },
     ev: [{ h: 8, who: "lou", t: "{water?“I'm a good player, you know,” says Lou. “As long as nothing happens.” He pours you a glass of water back.|Lou gets up, opens the back door and stands in the rain for a whole minute. Then he comes back and deals, with wet hair.}" }],
     w: "{water?“Gives me water and takes my money,” says Lou. “I've had worse guests.” From now on your glass is full before you ask.|Lou sits there and stares at his hands. You have his chips, and you do not quite know where to look.}",
@@ -118,7 +118,7 @@ He pulls his chair up to the table. He wants it all back, now, and from anybody.
   { t: "Walt's 2 cards", a: `Walt has sent the other guests home. No music, no noise, only the 6 of you. “In the last hand I deal you something tonight,” he says. “Something that I once had.”
 He does not say anything more about it. But he counts the deck twice.`,
     rule: { fix: { h: 15, me: "KsQh", run: "As7sKh2h", with: { walt: "KdKc", hart: "Ad7d", otis: "Ah9h", rita: "6c3d", lou: "QsJs" } } }, aim: { k: "hand", at: 15, n: -20, t: "In hand 15 you get the 2 cards that Walt once had. Do not lose more than 20 chips with them." }, pay: 1,
-    ev: [{ h: 14, who: "walt", t: "Walt goes to the door and locks it. He takes the photo off the wall and puts it on the table, face down. “The next hand I deal myself,” he says. “I have dealt it a hundred times. You get my cards.”" }],
+    ev: [{ h: 14, who: "walt", t: "Walt goes to the door and locks it. He takes the photo off the wall and puts it on the table, face down. “The next hand I deal myself,” he says. “I have dealt it 100 times. You get my cards.”" }],
     w: "“So that is how it goes,” says Walt. He gathers up the cards slowly. “I had the bar on the table that night, you know. The keys lay next to the chips. And I called everything.” He turns the photo around. “Then the light went out.”",
     l: "“You don't let go of a king, either,” says Walt. “I had the bar on the table that night, you know. The keys lay next to the chips. And I called everything.” He turns the photo around. “Then the light went out.”" }
 ] });
@@ -217,7 +217,7 @@ The person on the guest chair nods at you and buys 200 chips.`,
     l: "The guest gets up, puts on a coat and is gone. You still do not know who that was. Tomorrow somebody else sits there." },
   { t: "Headphones", a: `Yuki has her headphones on. You have never heard her voice. Tonight she pushes a note over to you. “Everybody tells you about their big calls,” it says. “I collect folds. Show me one.”
 Then she holds a second pair of headphones out to you. They play the sound of rain.`,
-    aim: { k: "lay", n: 1, t: "Fold a pair or better when the other one really has the better hand." },
+    aim: { k: "lay", n: 1, least: 1, t: "After the flop, fold a pair or a draw when the one who bets really has the better hand." },
     ev: [{ h: 8, who: "yuki", t: `Yuki pushes her telephone over to you. On it is a photo of an old playing card, seen from behind, with a number in pencil: 29. Somebody at the other end of the country has put it online. “Does anybody know what this is?”
 Yuki takes the telephone back and types. “I've found 11 of these,” it says on the screen.` }],
     w: "For the first time Yuki takes off her headphones. “That was a good fold,” she says. Her voice is deep and friendly. Then she puts them back on.",
@@ -278,7 +278,7 @@ Nt.add({ id: "big", who: ["theo", "zoe", "hart", "lasse", "vera"], card: { id: "
 “If she gave everything back,” says Vera, “why did she take it?”` }, nights: [
   { t: "The top floor", a: `The elevator has a button without a number. Theo holds the door open for you. He owns the hotel, and 2 others. “I don't care about the money,” he says. “But I have to see your cards. It's an illness.”
 The window is as wide as the room, and down there lies the town, so small that you could cover Walt's bar with a chip.`,
-    aim: { k: "win", n: 1, show: 1, pot: 40, t: "Win a pot of 40 chips or more with your cards on the table." },
+    aim: { k: "win", n: 1, show: 1, pot: 30, t: "Win a pot of 30 chips or more with your cards on the table." },
     ev: [{ h: 7, who: "theo", t: "“An old lady lived in one of my hotels for a whole winter,” Theo tells you. “She taught the night porter to play cards, and when she moved out, she left him one. One single card! He has it in his wallet. I offered him a month's pay for it.” He laughs. “He said: you have 3 hotels. I have this.”" }],
     w: "“Beautiful!” says Theo, and looks at your cards as if they were paintings. “You see, that's what I come here for. You can't buy that.”",
     l: "“I have seen nothing from you all night,” says Theo. “Everybody folds, everybody is clever. Down in that kitchen they have more fun.” He is probably right." },

@@ -337,12 +337,14 @@ function before(R, S) {
 }
 
 /* ---------- on other pages ---------- */
+// the first sentences of a story, as much as fits next to a headline
+const opening = t => { const L = t.replace(/\n/g, " ").match(/[^.!?]+[.!?]+[\u201d]?\s*/g) || [t]; let s = ""; for (const x of L) { if (s && s.length + x.length > 170) break; s += x; } return s.trim(); };
 // where you are in the career, in one line: for the home page and the Play page
 function now() {
   const R = run(); if (!R) return { fresh: true, label: "Your career", title: "It starts in a kitchen", line: "$100, a free chair, and 5 doors that lead up.", go: "Start your career", href: "#career", room: ROOMS[0], who: "joy" };
   const X = running(R), i = R.sn && R.ph !== "break" ? R.sn.r : Math.min(R.open, 5), r = ROOMS[i], base = { room: r, href: "#career", R, money: usd(C.total(R)), label: phase(R) }; if (X) return { ...base, title: X.mode === "night" ? `You against ${foeName(X)}` : X.name, line: X.mode === "night" ? `Hand ${X.hand} of ${C.HANDS}, you ${chips(X.T.seats[me].stack + (X.T.over ? 0 : X.T.seats[me].all) - X.T.seats[me].bought)}.` : "Everything is as you left it.", go: "Play on", href: "#night", who: X.mode === "night" ? faceOf(R, X.foe) : X.boss || "" };
   if (R.now) { const s = C.scene(R.now); if (s) return { ...base, title: s.ask(R).title, line: `${CAST[s.who].name} has a question for you.`, go: "Go on", who: s.who }; }
-  if (R.ph === "season") { if (C.broke(R)) return { ...base, title: "Out of money", line: "Somebody wants to help you.", go: "Go on", who: R.sn.r ? "sam" : "joy" }; const f = C.foe(R.sn), pl = C.place(R.sn); return { ...base, title: `Tonight: ${name(R, f)}`, line: `${r.name}. ${R.sn.k ? `You are ${nth(pl)} in the standings.` : "The first night of the season."}`, go: "To the table", who: faceOf(R, f) }; }
+  if (R.ph === "season") { if (C.broke(R)) return { ...base, title: "Out of money", line: "Somebody wants to help you.", go: "Go on", who: R.sn.r ? "sam" : "joy" }; const f = C.foe(R.sn), pl = C.place(R.sn), b = C.tonight(R).book; if (b) return { ...base, title: b.t, line: `${r.name}, against ${name(R, f)}. ${R.sn.k ? `You are ${nth(pl)} in the standings.` : "The first night of the season."}`, tale: opening(window.Nights.tell(b.a, R)), go: "To the table", who: faceOf(R, f) }; return { ...base, title: `Tonight: ${name(R, f)}`, line: `${r.name}. ${R.sn.k ? `You are ${nth(pl)} in the standings.` : "The first night of the season."}`, go: "To the table", who: faceOf(R, f) }; }
   if (R.ph === "final") return { ...base, title: R.fin.place === 1 ? "You win the season" : `You come ${nth(R.fin.place)}`, line: R.fin.host ? `${CAST[r.boss].name} wants to play you.` : R.fin.last ? "There is a chair for you at the last table." : "Time for the next one.", go: "Go on", who: r.boss || "joy" };
   return { ...base, title: R.tr ? "You are on the night train" : Tr.waits(R) ? `The night train leaves at ${clock}` : `Season ${R.sc + 1}`, line: R.tr ? `Stop ${Math.min(Tr.LONG, R.tr.k + 1)} of ${Tr.LONG}.` : `${r.name} is open for you.`, go: R.tr ? "Travel on" : "Go on", href: R.tr ? "#night-train" : "#career", who: r.boss || "vera" };
 }
@@ -353,5 +355,10 @@ pages.push({ re: /^night$/, tab: "play", run() { const R = run(), o = next; next
 pages.push({ re: new RegExp(`^room-(${ROOMS.map(r => r.id).join("|")})$`), tab: "play", run(m) { room(m[1]); } });
 pages.push({ re: /^people$/, tab: "play", run: people });
 pages.push({ re: new RegExp(`^person-(${Pe.IDS.join("|")})$`), tab: "play", run(m) { person(m[1]); } });
-window.Street = { table, run, keep, running, now, banner, face, faceIn, seating, oval, quote, top, bindTop, readNews, plusNews, lookBack, askReport, card, talk, progress, curve, bindCurve };
+/* The head of the home page: where your story goes on. more: a second button */
+function hero(more) {
+  const n = now(), i = n.room; return `<section class="st-hero home-hero cx-hero" style="--accent:${i.color};--accent-2:${i.color2}"><div class="st-hero-art"></div>${n.who ? `<span class="cx-hero-face" aria-hidden="true">${face(n.who)}</span>` : ""}
+    <div class="st-hero-copy st-wrap"><div class="inner stack tight"><div class="st-hero-meta"><span class="st-pill">${n.fresh ? "Your story" : esc(n.label)}</span><span>${esc(n.fresh ? "A career in 6 rooms" : i.name)}</span></div><h1>${esc(n.title)}</h1><p class="st-hero-line">${esc(n.tale || n.line)}</p><div class="st-actions"><a class="st-btn primary" href="${n.href}">${icon("play")}${esc(n.go)}</a>${more || ""}</div></div></div></section>`;
+}
+window.Street = { hero, table, run, keep, running, now, banner, face, faceIn, seating, oval, quote, top, bindTop, readNews, plusNews, lookBack, askReport, card, talk, progress, curve, bindCurve };
 })();

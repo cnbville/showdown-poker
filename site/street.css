@@ -119,6 +119,10 @@
 .cx-curve .zero{stroke:rgba(255,255,255,.22);stroke-width:1}.cx-curve .at{stroke:rgba(255,255,255,.5);stroke-width:1}.cx-curve text{font:700 13px var(--font-sans);fill:var(--fg)}.cx-curve text.foe{fill:var(--fg2)}.cx-curve-at{min-height:20px;font-size:13px;color:var(--fg2)}
 
 /* ---------- the banner on other pages ---------- */
+/* the head of the home page: whoever waits for you tonight, as large as the cards of a course */
+.cx-hero-face{position:absolute;z-index:0;right:max(5vw, calc(50vw - 540px));top:50%;translate:0 -50%}.cx-hero-face .cx-face{--s:clamp(200px, 27vw, 380px);box-shadow:0 40px 90px rgba(0,0,0,.55)}.cx-hero .st-hero-line{max-width:46ch}.cx-hero h1{max-width:10.5ch}
+.strip.four{grid-template-columns:repeat(4, minmax(0,1fr));gap:16px}.strip a.s-deck,.strip a.s-next{transition:background .2s}.strip a.s-deck:hover,.strip a.s-next:hover{background:var(--fill-2)}.strip.four b{font-size:20px;text-wrap:balance}.strip .pbar{margin-block:2px}
+.tablegrid.four{grid-template-columns:repeat(4, minmax(0,1fr));gap:16px}
 .st a.cx-banner{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:22px;align-items:center;padding:20px 24px;border-radius:var(--radius-2xl);text-decoration:none;color:#fff;overflow:hidden;isolation:isolate;background:radial-gradient(60% 130% at 88% 0%, color-mix(in oklab, var(--accent-2) 62%, transparent), transparent 72%), linear-gradient(120deg, var(--accent), color-mix(in oklab, var(--accent) 38%, #010101) 92%);box-shadow:var(--shadow-card)}
 .cx-banner .cx-face.xl{--s:96px}.cx-banner-text{display:grid;gap:4px;min-width:0}.cx-banner-text small{font-size:12.500px;font-weight:700;color:rgba(255,255,255,.82)}.cx-banner-text b{font-size:clamp(24px, 2.8vw, 36px);line-height:1;font-weight:800;letter-spacing:-.02em}.cx-banner-text span{font-size:15px;color:rgba(255,255,255,.88)}
 .cx-banner-money{display:grid;justify-items:end}.cx-banner-money small{font-size:12px;color:rgba(255,255,255,.8)}.cx-banner-money b{font-stretch:68%;font-weight:800;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
@@ -166,7 +170,9 @@
 .tl-told{padding:0;border-radius:var(--radius-xl)}.tl-told summary{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:17px 20px;cursor:pointer}.tl-told summary b{font-size:19px}.tl-told summary small{color:var(--fg2);font-size:13.500px}.tl-told ol{list-style:none;margin:0;padding:0 20px 22px;display:grid;gap:22px}.tl-told li{display:grid;gap:7px;max-width:74ch}.tl-told h3{font-size:21px;font-weight:800}.tl-told .note svg{width:14px;height:14px;vertical-align:-2px}
 
 @media (max-width:980px){.cx-grid,.cx-two,.tl-said{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1100px){.strip.four,.tablegrid.four{grid-template-columns:repeat(2, minmax(0,1fr))}}
 @media (max-width:760px){
+  .cx-hero-face{right:20px;top:28px;translate:none}.cx-hero-face .cx-face{--s:168px}.strip.four{grid-template-columns:repeat(2, minmax(0,1fr));gap:10px}.strip.four > *{padding:15px 15px}.strip.four b{font-size:17px}.strip.four .week i{width:17px;height:17px}.tablegrid.four{gap:12px}
   .cx-room .st-wrap{padding-block:14px 34px}.cx-title h1{font-size:42px}.cx-money b{font-size:40px}.cx-top{gap:12px 14px}.cx-money span{max-width:15ch}
   .cx-main{padding:18px}.cx-vs{gap:15px;align-items:start}.cx-face.xl{--s:82px}.cx-face.lg{--s:56px}.cx-face.xxl{--s:120px}.cx-who h2{font-size:28px}.cx-who .cx-quote{font-size:16px}
   .cx-sit{grid-template-columns:minmax(0,1fr);gap:14px;justify-items:center}.cx-oval{width:min(330px, 100%)}.cx-sit-text{text-align:center;justify-items:center}

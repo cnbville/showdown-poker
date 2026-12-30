@@ -15,7 +15,7 @@ function toward(T, X, r) {
   if (a.k === "guard") return inn && T.street && !L.check && c < 3 && seen && seen.i === at ? no : inn && T.street && L.check && c < 3 ? no : null;
   if (a.k === "keep") return inn && foes === 1 ? no : null;
   if (a.k === "image") return a.q && T.street && L.check && foes < 3 && c < 2 ? bet(.6) : null;
-  if (a.k === "lay") return T.street && !L.check && c > 1 && c < 4 && L.call >= pot * (c > 2 ? .45 : .2) ? no : !T.street && !L.check && t < .35 && L.call <= 3 * T.bb ? go : null;
+  if (a.k === "lay") return T.street && !L.check && c && c < 4 && L.call >= pot * (c > 2 ? .45 : .2) ? no : !T.street && !L.check && t < .35 && L.call <= 3 * T.bb ? go : null;
   if (a.k === "take") return T.street && inn && L.check && c > 2 ? bet(.7) : null;
   if (a.k !== "win") return null;
   if (a.bets) return T.street && c > 2 ? L.check ? bet(.5) : bet(1) : null;

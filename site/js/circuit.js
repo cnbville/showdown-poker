@@ -1,4 +1,5 @@
-/* The tournament levels: two seasons of six, from the pub to the grand final. A win opens the next one, and the players get better on the way up.
+/* The tournaments: twelve of them, from the pub to the grand final, and the players get better on the way up. All of them are open from the start, the way up with doors that have to be opened is the career (career.js),
+   and its rooms send you to some of these as well. The list must never be sorted anew: progress and saved tables know a tournament by its place.
    The players of every level are drawn anew for each tournament (Bots.field), so no two are the same. Progress is in store.js (circuit).
    Also two things that change every day: Today's special, a tournament put together from the parts below, and Tonight's table, a table with a theme. */
 (function () {
@@ -35,7 +36,7 @@ const STOPS = [
   { id: "final", name: "Grand final", line: "Vera and four more thinkers. Deep stacks, the winner takes it all.", seats: 6, stack: 10000, per: 10, prizes: [100], art: ["As", "Ac"],
     field: { w: { tag: 3, lag: 3 }, minds: 4, temper: .3, gears: .8, boss: true } }
 ];
-const SEASONS = [["Season 1", "From the pub to the high roller"], ["Season 2", "Twists, a rival and the grand final"]];
+const PARTS = [["The classics", "From the pub to the high roller"], ["With a twist", "Up to the grand final"]];
 /* The themes of Tonight's table and of Today's special. One is picked by the date, so everybody has the same one on the same day */
 const THEMES = [
   { name: "Calling party", line: "Nobody at this table likes to fold. Bet your good hands, and never bluff.", field: { w: { station: 1 }, temper: .3, gears: .2 } },
@@ -60,28 +61,29 @@ function today(d) {
   return s;
 }
 STOPS.forEach((s, i) => { s.i = i; });
-const open = () => Math.min(STOPS.length - 1, St.s.circuit.top), at = i => STOPS[Number.isFinite(i) ? Math.max(0, Math.min(STOPS.length - 1, i)) : open()];
-// a level in words: "6 players, 5,000 chips, the blinds go up every 10 hands, 2 get paid"
+// the first one that you have not won yet, and how many you have
+const next = () => { const i = STOPS.findIndex(s => !St.s.circuit.won[s.id]); return i < 0 ? STOPS.length - 1 : i; }, won = () => STOPS.filter(s => St.s.circuit.won[s.id]).length, at = i => STOPS[Number.isFinite(i) ? Math.max(0, Math.min(STOPS.length - 1, i)) : next()];
+// a tournament in words: "6 players, 5,000 chips, the blinds go up every 10 hands, 2 get paid"
 const paid = s => s.prizes.length === 1 ? "the winner takes all" : `${s.prizes.length} get paid`;
 const format = s => `${s.seats} players, ${s.stack.toLocaleString("en-US")} chips, the blinds go up every ${s.per} hands, ${paid(s)}${s.ante === 0 ? ", an ante from the first hand" : ""}${s.bounty ? ", 10 points for every player you knock out" : ""}${s.mask ? ", the styles stay secret" : ""}`;
-// the tournament that is being played, if any, and its level
+// the tournament that is being played, if any, and which one it is
 const running = () => { const x = window.Tables.X; return x && x.kind === "sng" && !x.done ? x : null; }, of = x => x.special ? today() : at(x.stop || 0);
 
 function page() {
-  const { view, plain, light } = pg(), c = St.s.circuit, top = open(), on = running(), now = on ? of(on) : null, sp = today(), mine = c.today.day === sp.day && c.today.best; light("#8a6a12", "#a71930");
+  const { view, plain, light } = pg(), c = St.s.circuit, top = next(), on = running(), now = on ? of(on) : null, sp = today(), mine = c.today.day === sp.day && c.today.best; light("#8a6a12", "#a71930");
   const button = (s, go) => { const here = now && (s.special ? on.special && on.day === s.day : !on.special && now.i === s.i); return `<button type="button" class="st-btn ${here || !on && (s.special || s.i === top) ? "primary" : "glass"}" data-stop="${go}">${here ? "Play on" : on ? "Start" : "Play"}</button>`; };
   const row = s => {
-    const shut = s.i > top, best = c.best[s.id], won = c.won[s.id] || 0, here = now && !on.special && now.i === s.i;
-    const status = shut ? `<span class="st-pill">Win level ${s.i} to open it</span>` : won ? `<span class="st-pill good">${plural(won, "win")}</span>` : best ? `<span class="st-pill">Best: ${window.Oval.nth(best)}</span>` : s.i === top ? '<span class="st-pill gold">Your level</span>' : "";
-    return `<li class="${shut ? "shut" : ""}${here ? " here" : ""}"><span class="cc-n" aria-hidden="true">${s.i + 1}</span><span class="cc-text"><b>${esc(s.name)}</b><small>${esc(s.line)}</small><small class="cc-format">${esc(format(s))}.</small>${status}</span>${shut ? "" : button(s, s.i)}</li>`;
+    const best = c.best[s.id], n = c.won[s.id] || 0, here = now && !on.special && now.i === s.i;
+    const status = n ? `<span class="st-pill good">${plural(n, "win")}</span>` : best ? `<span class="st-pill">Best: ${window.Oval.nth(best)}</span>` : s.i === top ? '<span class="st-pill gold">Try this one next</span>' : "";
+    return `<li class="${here ? "here" : ""}"><span class="cc-n" aria-hidden="true">${s.i + 1}</span><span class="cc-text"><b>${esc(s.name)}</b><small>${esc(s.line)}</small><small class="cc-format">${esc(format(s))}.</small>${status}</span>${button(s, s.i)}</li>`;
   };
-  const season = k => `<section class="st-glass st-panel"><h2>${SEASONS[k][0]} <small>${SEASONS[k][1]}</small></h2><ol class="cc-stops" start="${k * 6 + 1}">${STOPS.slice(k * 6, k * 6 + 6).map(row).join("")}</ol></section>`;
-  view.innerHTML = plain(`<header class="crumbs"><a class="st-btn glass small back" href="#play">${icon("left")}Play</a></header><header class="page-head"><h1>Tournaments</h1><p>Two seasons of six levels. Win a tournament and the next level opens, with better players and new twists. Who sits down is drawn anew every time, and some players change how they play during the game. Today's special is new every day.</p></header>
+  const season = k => `<section class="st-glass st-panel"><h2>${PARTS[k][0]} <small>${PARTS[k][1]}</small></h2><ol class="cc-stops" start="${k * 6 + 1}">${STOPS.slice(k * 6, k * 6 + 6).map(row).join("")}</ol></section>`;
+  view.innerHTML = plain(`<header class="crumbs"><a class="st-btn glass small back" href="#play">${icon("left")}Play</a></header><header class="page-head"><h1>Tournaments</h1><p>${STOPS.length} tournaments, and all of them are open. The players get better on the way down this list. Who sits down is drawn anew every time, and some players change how they play during the game. Today's special is new every day.</p></header>
     ${on ? `<a class="daily play-top" href="#table-sng"><span class="cr-text"><b>Your tournament at ${esc(now.name)} is still running</b><small>Hand ${on.T.hand}, ${window.Table.left(on.T).length} players left. Starting another one ends it without a place.</small></span>${fan(now.art)}<span class="st-btn primary">Play on</span></a>` : ""}
     <section class="st-glass st-panel cc-special"><h2>Today's special <small>new every day</small></h2><ol class="cc-stops"><li><span class="cc-n" aria-hidden="true">${icon("flame")}</span><span class="cc-text"><b>${esc(sp.name)}</b><small>${esc(sp.line)}</small><small class="cc-format">${esc(format(sp))}${sp.field.boss ? ", and Vera is at the table" : ""}.</small>${mine ? `<span class="st-pill">Today: ${window.Oval.nth(c.today.best)}</span>` : ""}</span>${button(sp, "special")}</li></ol></section>
     ${season(0)}${season(1)}`);
   $$("[data-stop]", view).forEach(b => b.onclick = () => { const v = b.dataset.stop, sp = v === "special", i = +v, here = now && (sp ? on.special : !on.special && now.i === i); if (!here) window.Tables.start("sng", sp ? { special: true } : { stop: i }); location.hash = "table-sng"; });
 }
 pages.push({ re: /^circuit$/, tab: "play", run: page });
-window.Circuit = { STOPS, THEMES, at, of, open, format, paid, today, tonight, day };
+window.Circuit = { STOPS, THEMES, at, of, next, won, format, paid, today, tonight, day };
 })();

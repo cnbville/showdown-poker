@@ -68,5 +68,7 @@ function talked(R) {
 }
 const view = () => pg().view;
 window.PAGES.push({ re: /^torn-deck$/, tab: "play", run: deck });
-window.Story = { text, night, side, bind, clock, news, after, found, panel, mine, gone };
+// a small card with the state of the deck, for the home page
+function strip() { const R = S.run(), L = mine(R); return `<a class="s-deck" href="${L.length ? "#torn-deck" : "#career"}"><span class="st-label">The torn deck</span><b>${L.length} of 52 cards</b><span class="pbar"><i style="width:${L.length / 52 * 100}%"></i></span><small>${L.length ? `The last one: ${esc(P.cardName(L[L.length - 1].id).replace(/^./, c => c.toLowerCase()))}` : "Somebody tore it apart 23 years ago"}</small></a>`; }
+window.Story = { text, strip, night, side, bind, clock, news, after, found, panel, mine, gone };
 })();

@@ -12,7 +12,7 @@ const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: 
   cells: {}, sprint: { best: 0, n: 0, at: 0 }, cards: {},
   // the climb: years finished, the most money at the end of one, the best room (1 to 5); the year that is being played, and when it was changed
   climb: { n: 0, best: 0, top: 0, run: null, at: 0 },
-  // the tournament levels (circuit.js): how many are open beyond the first, the best place and the wins at each, by its id
+  // the tournaments (circuit.js): how many were open beyond the first when they still had to be opened one by one, the best place and the wins at each, by its id
   circuit: { top: 0, best: {}, won: {}, today: { day: "", best: 0 } },
   // difficult hands (trainer.js), by situation: hands, decisions, the best ones among them, big blinds given away, and what the last 20 decisions gave away
   hard: {},
@@ -206,7 +206,7 @@ const api = {
     addXp(moves.length && moves.every(m => m.g === "best") ? 4 : 2); changed();
   },
   tourney(place, paid) { const t = S.table; t.sng++; if (place === 1) t.won++; if (paid) t.paid++; addXp(place === 1 ? 40 : paid ? 20 : 10); changed(); },
-  // a tournament level played to its end: i its place in the list, id its name, last the number of the last one. A win opens the next level. Gives back the extra points
+  // a tournament of circuit.js played to its end: i its place in the list, id its name, last the number of the last one. Gives back the extra points
   circuit(i, id, place, last) { const c = S.circuit, extra = place === 1 ? 10 * i : 0; c.best[id] = c.best[id] ? Math.min(c.best[id], place) : place; if (place === 1) { c.won[id] = (c.won[id] || 0) + 1; c.top = Math.max(c.top, Math.min(last, i + 1)); } if (extra) addXp(extra); changed(); return extra; },
   // Today's special played to its end: the best place of that day
   special(day, place) { const t = S.circuit.today; if (t.day !== day) { t.day = day; t.best = 0; } if (!t.best || place < t.best) t.best = place; changed(); },
