@@ -9,11 +9,11 @@ const at = (T, st) => B.group(ID[T.seats[me].cards[0]], ID[T.seats[me].cards[1]]
 const top = (T, x) => B.TOP[P.codeOf(T.seats[me].cards)] <= x;
 /* The eight situations. The id is what progress hangs on, so it never changes.
    deal: which cards are worth playing out at all, so that a hand is found quickly. The others know nothing about it, so what they hold stays as random as ever.
-   last: the street after which it cannot come up any more. is: does your turn right now belong to it? See view().
+   last: the street after which it cannot come up any more. skip: how many of the hands with a call as the best move are left out, so that calling is not right nearly every time. is: does your turn right now belong to it? See view().
    think: the questions to ask yourself. basics: what somebody gives away per decision here who plays by the beginner courses only, in big blinds (tools/test-hard.js basics) */
 const LIST = [
-  { id: "flopbet", name: "They bet the flop", line: "You called a raise before the flop. Now the raiser bets, and your hand is neither bad nor good.", lesson: "post-facing-a-bet", basics: 1, last: 1, color: "#1f4fbf", art: ["Ts", "9s"],
-    deal: T => { const g = at(T, 1); return top(T, .45) && (g & 7) < 4 && ((g & 7) > 0 || !!(g & 64)); }, is: x => x.st === 1 && x.call && x.foes === 1 && x.pre.last !== me && x.pre.raises > 0 && x.q.agg === 1,
+  { id: "flopbet", name: "They bet the flop", line: "You called a raise before the flop. Now the raiser bets. Is your hand good enough to go on?", lesson: "post-facing-a-bet", basics: 1, last: 1, color: "#1f4fbf", art: ["Ts", "9s"],
+    skip: .5, deal: T => top(T, .45) && (at(T, 1) & 7) < 3, is: x => x.st === 1 && x.call && x.foes === 1 && x.pre.last !== me && x.pre.raises > 0 && x.q.agg === 1,
     think: ["How often does somebody who raised bet such a flop with nothing?", "How often do you win, and how often do you have to win for this price?", "Do you act last from now on? Acting first makes every call worth less."] },
   { id: "second", name: "Bet again or stop", line: "You bet the flop and one player called. The turn card is out, and it is up to you.", lesson: "adv-keep-betting", basics: 1, last: 2, color: "#0e6b45", art: ["Ah", "Kd"],
     deal: T => top(T, .45), is: x => x.st === 2 && !x.call && x.foes === 1 && x.led(1),
@@ -54,16 +54,18 @@ function seat(rng) {
 /* ---------- what every move is worth ---------- */
 /* All moves at your turn with their price: what each one gives away against the best one, in big blinds. to: a size of yours that has to be among them. o: the advice of the coach, if it is there already. known: can you see how the others play? */
 function worth(T, o, to, known = true) {
-  const L = Tb.legal(T), pot = Tb.pot(T), v = (a, n) => Co.value(T, me, a, n, known, o) / T.bb, list = L.check ? [["check", 0]] : [["fold", 0], ["call", 0]]; o = o || Co.advise(T, me, known);
+  const L = Tb.legal(T), pot = Tb.pot(T), list = L.check ? [["check", 0]] : [["fold", 0], ["call", 0]]; o = o || Co.advise(T, me, known);
   if (L.raise) {
     const near = (x, y) => Math.abs(Math.log(x / y)) < .2, sizes = [], add = n => { n = Tb.fit(T, Math.max(L.min, B.nice(n, T))); if (n > L.max * .7) n = L.max; if (!sizes.some(x => x === n || near(x, n) && n !== to)) sizes.push(n); };
     if (to) sizes.push(to); if (o.raise && o.best.a === "raise" && !sizes.includes(o.best.to)) sizes.push(o.best.to); (L.call ? [T.bet * 3, L.max] : [pot / 3, pot * .75, pot * 1.5, L.max]).forEach(add); sizes.sort((a, b) => a - b).forEach(n => list.push(["raise", n]));
   }
-  const best = o.even ? 0 : v(o.best.a === "call" && L.check ? "check" : o.best.a, o.best.to);
-  return list.map(([a, n]) => { const own = a === o.best.a && (a !== "raise" || n === o.best.to); return { a: a === "raise" && L.bet ? "bet" : a, to: n, all: a === "raise" && n >= L.max, best: own, c: own ? 0 : o.even ? Co.cost(T, me, a, n, known, o) : Math.max(0, best - v(a, n)) }; });
+  return list.map(([a, n]) => { const own = a === o.best.a && (a !== "raise" || n === o.best.to); return { a: a === "raise" && L.bet ? "bet" : a, to: n, all: a === "raise" && n >= L.max, best: own, c: own ? 0 : Co.cost(T, me, a, n, known, o) }; });
 }
-// is it hard? The second best move has to be close enough to be tempting, and not as good as the best one
-function close(T, o) { if (o.even) return false; const l = worth(T, o).filter(x => !x.best).map(x => x.c).sort((a, b) => a - b), pot = Tb.pot(T) / T.bb; return l.length > 0 && l[0] < .3 * pot && l[l.length > 1 ? 1 : 0] > .04 * pot; }
+/* Is it hard? The second best move has to be close enough to be tempting, and not as good as the best one. Against a bet the question is whether to go on at all: so the fold and the best other move have to be close */
+function close(T, o) {
+  if (o.even) return false; const w = worth(T, o), pot = Tb.pot(T) / T.bb, out = w[0].a === "fold" ? w[0] : null, l = w.filter(x => !x.best).map(x => x.c).sort((a, b) => a - b); if (!l.length) return false;
+  if (out) { const c = out.best ? l[0] : out.c; return c > .04 * pot && c < .3 * pot; } return l[0] < .3 * pot && l[l.length > 1 ? 1 : 0] > .04 * pot;
+}
 // what the others can hold after their moves, from what the coach counts with: [{ i: seat, p: shares of nothing, a draw, a small pair, one good pair, more }]
 function holds(T, known = true) { const S = Co.scene(T, me, known), n = Math.max(1, S.runs.length); return S.foes.map((j, k) => { const p = [0, 0, 0, 0, 0]; S.runs.forEach(r => { p[r.o[k].g & 7] += 1 / n; }); return { i: j, p }; }); }
 
@@ -76,7 +78,7 @@ function* find(id, rng) {
     while (!T.over && !T.seats[me].fold && T.street <= s.last) {
       if (T.todo) { if (T.todo === "end" || T.face) break; Tb.step(T); continue; }
       if (T.turn !== me) { const m = B.decide(T, T.turn, rng); Tb.act(T, m.a, m.to); yield; continue; }
-      const o = Co.advise(T, me, true); if (T.street && s.is(view(T, o)) && close(T, o)) return T;
+      const o = Co.advise(T, me, true); if (T.street && s.is(view(T, o)) && close(T, o)) { if (s.skip && o.best.a === "call" && rng() < s.skip) break; return T; }
       Tb.act(T, o.best.a === "call" && Tb.legal(T).check ? "check" : o.best.a, o.best.to); yield;
     }
     yield;

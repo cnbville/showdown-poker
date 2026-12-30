@@ -10,7 +10,7 @@ const cards = t => [...t.run, ...t.seats.flatMap(s => s.cards)];
 function play(t, how) {
   const out = []; while (!t.over && !t.seats[0].fold) {
     if (t.todo) { T.step(t); continue; } if (t.turn) { const m = B.decide(t, t.turn, rng); T.act(t, m.a, m.to); continue; }
-    const m = how(t), l = T.legal(t); let { a, to } = m; if (a === "raise" && !l.raise) a = "call"; if (l.check && a !== "raise") a = "check"; if (a === "check" && !l.check) a = "fold"; if (a === "raise") to = T.fit(t, Math.max(l.min, B.nice(to, t)));
+    const m = how(t), l = T.legal(t); let { a, to } = m; if (a === "raise" && !l.raise) a = "call"; if (l.check && a !== "raise") a = "check"; if (a === "check" && !l.check) a = "fold"; if (a === "raise") to = T.fit(t, how === basics ? Math.max(l.min, B.nice(to, t)) : to);
     out.push(C.judge(t, 0, a, a === "raise" ? to : 0, true)); T.act(t, a, a === "raise" ? to : 0);
   } return out;
 }
