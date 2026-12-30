@@ -9,6 +9,8 @@ python3 backroom/build.py                      puts the page together in out/bac
 python3 -m http.server -d out/backroom 8080    then open http://localhost:8080
 ```
 
+The files `page/data/*.bin` hold plain numbers: points, light, colors. The finished page has them as text (`*.bin.json`), because claude.ai does not pass on a `.bin` to everybody.
+
 ## In `page/`
 
 | File | What it does |
@@ -25,11 +27,31 @@ python3 -m http.server -d out/backroom 8080    then open http://localhost:8080
 | `brain.js`, `rules/brain.js`, `rules/answers.js` | The thinking happens in a worker, so that the picture never waits for it |
 | `rules/duel.js` | Vera's habits before the flop with two at the table |
 
+## What makes it quick
+
+- `Stage.prepare` builds all programs for the graphics chip side by side before the first picture, while a bar moves. Built one after the other, each when it is first needed, they took Safari on a real Mac 16 seconds.
+- `Stage.measure` draws a few pictures before the first one is shown and starts with as many dots as this computer can draw in time. `Stage.pace` keeps an eye on it later.
+- The shadows are drawn from a quarter of the triangles (`fewer` in `pack.js`), and the shadow of the second lamp only every other time. One picture has about 300,000 triangles instead of 1,500,000.
+- The setting "Save the battery" shows half the pictures with fewer dots.
+
 ## Two at the table
 
 The players of the school are made for up to six. With two at the table they throw away every second hand. Measured over 3,500 hands against somebody who follows the coach, 50 big blinds each: a player who thinks (`mind.js`) folds 37 of 100 hands on the button and 49 of 100 to a raise, and only 20 of 100 hands reach the flop. With the habits in `duel.js` before the flop and the thinking after it, it is 12, 32 and 39. An evening then takes about 35 hands, and somebody who follows the coach wins about 60 to 70 of 100. `node backroom/make/duel.js` measures it again.
 
 What Vera says and how long she thinks never depends on cards that are still closed.
+
+## In `make/`
+
+| File | What it does |
+| --- | --- |
+| `evening.cjs` | Plays whole evenings without a picture and looks for errors and for chips that do not add up: `node backroom/make/evening.cjs 200 7` |
+| `keys.cjs` | The keys, the settings, going on where you stopped |
+| `scene.cjs` | A picture of any moment of an evening |
+| `mac.cjs` | The page on a real Mac: pictures, speed, how long it takes to load, and what each part of a picture costs. The workflow Back room runs it |
+| `duel.js` | How Vera plays when only two sit at the table, in numbers |
+| `art/` | How the room, Vera, the music and the sounds were made. The scripts belong to a workshop in `/tmp/s2`, with Blender as a Python package (`bpy`) and the packages `anny`, `scipy` and `soundfile`; `all_vera.sh` has the order for Vera |
+
+The tests need Playwright with Chromium, and `python3 backroom/build.py` first.
 
 ## Where things come from
 

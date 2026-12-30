@@ -22,12 +22,14 @@ export class Chips {
         float top = step(.001, vP.y); vec2 uv = vP.xz / ${(RAD * 1.02).toFixed(6)}; uv = vec2(uv.x * .5 + .5, .5 + uv.y * .5); vec3 mid = mix(vec3(.74, .70, .62), vec3(.70, .66, .58), smoothstep(.0, .5, r)); float nn = texture2D(num, vec2((float(k) + clamp(uv.x, .02, .98)) / 5., 1. - clamp(uv.y, .02, .98))).r; mid = mix(a * .55, mid, nn);
         float in1 = 1. - smoothstep(.52 - w, .52 + w, r), ring = smoothstep(.60 - w, .60 + w, r) * (1. - smoothstep(.625 - w, .625 + w, r)); c = mix(c, b * .9, ring * .8); c = mix(c, mid, in1 * top); diffuseColor.rgb = c * vLook.y * .82;`);
       s.fragmentShader = swap(s.fragmentShader, '#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .34, in1);'); }, 'chips');
+    const few = [], N = 10; for (let i = 0; i < 40; i += 2) for (const [a, b] of [[0, 3], [3, 4], [4, 9]]) { const p = i * N + a, q = (i + 2) * N + a, r = q - a + b, s = p - a + b; if (a) few.push(p, q, s); if (b !== 9) few.push(r, s, q); } stage.thinner(g, few);
     const q = this.mesh = new T.InstancedMesh(g, m, n); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; q.instanceMatrix.setUsage(T.DynamicDrawUsage); stage.scene.add(q);
     this.list = Array.from({ length: n }, (_, i) => ({ i, p: V(0, -5, 0), q: new T.Quaternion(), w: 1, used: false, shade: 1 })); this.m = new T.Matrix4(); this.one = V(1, 1, 1); this.update();
   }
   take(w) { const c = this.list.find(c => !c.used); if (!c) throw new Error('no chips left'); c.used = true; c.w = w; c.shade = 1; c.q.setFromAxisAngle(Y, rnd(6.28)); return c; }
   drop(c) { c.used = false; c.p.set(0, -5, 0); }
-  update() { for (const c of this.list) { this.mesh.setMatrixAt(c.i, this.m.compose(c.p, c.q, this.one)); this.look.setXY(c.i, WORTH.indexOf(c.w), c.shade); } this.mesh.instanceMatrix.needsUpdate = this.look.needsUpdate = true; }
+  // only the chips on the table are drawn: each one counts three times, once for the eye and once for each shadow
+  update() { let k = 0; for (const c of this.list) if (c.used) { this.mesh.setMatrixAt(k, this.m.compose(c.p, c.q, this.one)); this.look.setXY(k++, WORTH.indexOf(c.w), c.shade); } this.mesh.count = k; this.mesh.instanceMatrix.needsUpdate = this.look.needsUpdate = true; }
 }
 // an amount in chips, the fewest first; keep: small change that somebody at a table would have in front of them
 export function change(n, small = false) {

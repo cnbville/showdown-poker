@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>The back room</title>
-<meta name="claude:search" content="A poker game in one 3D room: you sit across from one computer player with a face and a voice, at a green table under a single lamp, and play Texas hold'em for chips until one of you has them all. Cards are dealt, chips slide, the other player thinks, talks and bluffs, and a coach says after a hand which move was better. Dark, cinematic look with brick, a neon sign and jazz from the next room.">
+<meta name="claude:search" content="A poker game in one 3D room: you sit across from one computer player with a face, at a green table under a single lamp, and play Texas hold'em for chips until one of you has them all. Cards are dealt, chips slide, the other player thinks, makes remarks and bluffs, and a coach says after a hand which move was better. Dark, cinematic look with brick, a neon sign and jazz from the next room.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080b">
 <link rel="stylesheet" href="showtime.css">
@@ -59,12 +59,13 @@
     <label>Music<input type="range" id="v-music" min="0" max="1" step=".05"></label>
     <label class="check"><input type="checkbox" id="o-coach"><span>The coach comments on my moves</span></label>
     <label class="check"><input type="checkbox" id="o-calm"><span>Keep the camera still</span></label>
+    <label class="check"><input type="checkbox" id="o-save"><span>Save the battery: half the pictures, fewer dots</span></label>
     <p id="speed"></p>
     <p class="st-muted small">Keys: F gives up, C checks or calls, R raises, the arrows change the amount, H asks the coach, M is for the sound. Hold the space bar to hurry things along.</p>
   </div>
   <div id="p-words"><h2>The words at this table</h2><dl id="words"></dl><h3>Which hand wins</h3><ol id="ranks"></ol></div>
 </div></aside>
-<p id="trouble" hidden></p>
+<div id="trouble" hidden role="alert"><p></p><button class="st-btn primary">Load again</button></div>
 <script src="rules/poker.js"></script>
 <script src="rules/table.js"></script>
 <script src="rules/bots.js"></script>

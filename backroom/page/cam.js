@@ -11,7 +11,7 @@ export const SHOTS = {
   board: { p: [0, 1.44, 1.20], a: [0, .875, -.20], f: 37.5, s: .50 },
   vera: { p: [.07, 1.37, .62], a: [.0, 1.145, -.70], f: 33, s: .36 },
   close: { p: [.05, 1.34, .38], a: [.0, 1.195, -.72], f: 29.5, s: .26 },
-  show: { p: [0, 1.53, 1.28], a: [0, .908, -.235], f: 38.5, s: .42 },
+  show: { p: [0, 1.53, 1.30], a: [0, .925, -.245], f: 40, s: .42 },
 };
 export class Cam {
   constructor(stage) { this.c = stage.camera; this.stage = stage; const S = x => new Spring(x, .5, 1); this.p = SHOTS.title.p.map(S); this.a = SHOTS.title.a.map(S); this.f = S(SHOTS.title.f); this.mx = S(0); this.my = S(0); this.mx.f = this.my.f = .7; this.t = 0; this.shake = 0; this.name = 'title'; this.calm = false; this.side = 0; }

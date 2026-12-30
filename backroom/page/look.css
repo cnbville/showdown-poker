@@ -28,7 +28,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;tra
 .at-title #top>div{visibility:hidden}
 
 /* ---- title */
-#title{position:fixed;left:0;top:0;bottom:0;width:min(620px,100%);padding:0 var(--pad) 0 clamp(26px,6vw,96px);display:flex;flex-direction:column;justify-content:center;gap:20px;transition:opacity .7s,transform .9s cubic-bezier(.3,0,.2,1)}
+#title{position:fixed;left:0;top:0;bottom:0;width:min(620px,100%);padding:5vh var(--pad) 0 clamp(26px,6vw,96px);display:flex;flex-direction:column;justify-content:center;gap:20px;transition:opacity .7s,transform .9s cubic-bezier(.3,0,.2,1)}
 #title.gone{opacity:0;transform:translateX(-40px);pointer-events:none}
 #title h1{font-size:clamp(44px,6.4vw,86px);line-height:.94;letter-spacing:-.035em}
 #lead{font-size:19px;color:#d5d8df;max-width:34ch}
@@ -107,7 +107,7 @@ input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#f4f5f7}
 #words{display:grid;gap:11px}#words div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;font-size:16px}
 #words dt{font-weight:750}#words dd{color:#ced1d9}
 #ranks{padding-left:22px;display:grid;gap:5px;color:#ced1d9}#ranks b{color:var(--fg)}
-#trouble{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));padding:22px 24px;border-radius:22px;background:#1a1d24;font-size:17px}
+#trouble{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));display:grid;gap:16px;justify-items:start;padding:22px 24px;border-radius:22px;background:#1a1d24;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.7);font-size:17px}
 
 /* ---- narrow windows and phones: everything of yours below the table */
 @media (max-width:1080px){#mine,#res{width:min(300px,30vw)}#act,#after{width:min(420px,42vw)}#act .st-btn b{font-size:16px}}

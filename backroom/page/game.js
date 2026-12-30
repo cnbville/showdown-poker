@@ -18,7 +18,13 @@ function sizes(T) {
   out.push(['All in', L.max]); return out;
 }
 // the coach talks like the lessons of the school. Here its words are the ones that this table has explained
-const plain = t => t.replace(/ offsuit/g, ' of two suits').replace(/([a-z])( |-)suited/g, '$1 of one suit').replace(/flush draw/g, 'chance of a flush').replace(/straight draw/g, 'chance of a straight').replace(/gutshot/g, 'slim chance of a straight').replace(/kicker/g, 'side card');
+const WORDS = [
+  [/ offsuit/g, ' of two suits'], [/([a-z])( |-)suited/g, '$1 of one suit'], [/flush draw/g, 'chance of a flush'], [/straight draw/g, 'chance of a straight'], [/gutshot/g, 'slim chance of a straight'], [/kicker/g, 'side card'],
+  // the coach of the school speaks of a whole table, here it is only Vera
+  [/They caught you (.*?), so they call /g, 'Vera caught you $1, so she calls '], [/so they call and raise back/g, 'so Vera calls and raises back'], [/so they believe you/g, 'so Vera believes you'], [/They have seen you (.*?), so they fold/g, 'Vera has seen you $1, so she folds'], [/(often|because) they fold/g, '$1 she folds'], [/when they call\b/g, 'when she calls'], [/they fold now/g, 'she folds now'], [/they may pay you more on the later streets/g, 'she may pay you more later'], [/somebody after you often holds/g, 'Vera often holds'], [/makes nobody fold/g, 'does not make her fold'], [/when everybody folds/g, 'when she folds'], [/They (will|would) (rarely )?fold/g, 'Vera $1 $2fold'],
+  [/hen somebody calls/g, 'hen Vera calls'], [/gives everybody/g, 'gives her'], [/makes the others fold, and against Vera this hand does well/g, 'makes her fold, and when she stays, this hand does well'], [/often everybody folds/g, 'often she folds'], [/ now and then: it often leaves you with one opponent/g, ' now and then'], [/someone who has/g, 'somebody who has'],
+];
+const plain = t => WORDS.reduce((s, [a, b]) => s.replace(a, b), t);
 export class Game {
   constructor(o) { Object.assign(this, o); this.done = 0; this.T = null; this.hands = Promise.resolve(); this.tense = false; this.stats = { n: 0, best: 0, moves: 0 }; }
   wait(d) { return this.clock.wait(d); }
@@ -45,7 +51,7 @@ export class Game {
   // ---- your move
   async my() {
     const { T, play: P, hud, act: A, voice } = this, L = Tb.legal(T), id = this.turn = {}; this.clock.speed = 1; this.tags(); this.shot(T.street ? 'seat' : 'cards'); this.wait(rnd(20, 32)).then(() => { if (this.turn === id) voice.say('slow', .75); }); let asked = false;
-    const r = await hud.choose(T, L, sizes(T), { fit: x => Tb.fit(T, x), click: () => this.sound.play('ui', .8), hint: async () => { asked = true; const b = await this.brain.ask('advise', T); if (this.turn !== id) return; const say = b.a === 'raise' ? b.to >= L.max ? 'Go all in' : `${L.bet ? 'Bet' : 'Raise to'} ${b.to}` : cap(b.a); hud.note('The coach', plain(`${say}. ${b.why}`)); } }); this.turn = null;
+    const r = await hud.choose(T, L, sizes(T), { fit: x => Tb.fit(T, x), click: () => this.sound.play('ui', .8), hint: async () => { asked = true; const b = await this.brain.ask('advise', T); if (this.turn !== id) return; const say = b.a === 'raise' ? b.to >= L.max ? 'Go all in' : `${L.bet ? 'Bet' : 'Raise to'} ${b.to}` : cap(b.a); hud.note('The coach', plain(`${say}. ${b.why.replace(/ (Raise to about [\d.,]+|Go all-in)\./g, '')}`)); } }); this.turn = null;
     hud.note(); this.did(); const pot = Tb.pot(T), had = L.call, hand = T.hand; this.judged.push(this.brain.ask('judge', T, r.a, r.to).then(j => { j.asked = asked; this.moves.push(j); this.stats.moves++; if (j.g !== 'mistake') this.stats.best++; else if (this.coach && !this.turn && T.hand === hand && !this.over) hud.note('The coach', plain(j.why + j.better)); }).catch(e => console.log('coach', e.message))); const e = Tb.act(T, r.a, r.to);
     if (e.a === 'fold') { hud.have(); this.last = e; voice.say('youFold', .30); await P.foldMe(); return; }
     if (e.a === 'check') { this.sound.play('knock', .55, { x: 0, z: .3 }); A.look('you'); voice.say('youCheck', T.street || e.s ? .08 : 0); await this.wait(.35); return; }

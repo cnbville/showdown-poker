@@ -1,6 +1,6 @@
 // Vera: puts her together from the packed parts and moves her bones. What she does and when is in act.js.
 import * as T from './lib/three.module.js';
-import { load, unpack } from './pack.js';
+import { unpack, fewer, fewerStrands } from './pack.js';
 import * as M from './skins.js';
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), Q = () => new T.Quaternion(), X = V(1), Y = V(0, 1), Z = V(0, 0, 1);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t;
@@ -11,7 +11,7 @@ export const PLACE = V(0, .6006, -.95), FELT = .76;
 export class Spring { constructor(x = 0, f = 3, z = 1) { this.x = this.to = x; this.v = 0; this.f = f; this.z = z; } step(dt) { const w = this.f * 6.2832, n = Math.max(1, Math.ceil(dt / .008)), h = dt / n; for (let i = 0; i < n; i++) { this.v += (w * w * (this.to - this.x) - 2 * this.z * w * this.v) * h; this.x += this.v * h; } return this.x; } set(x) { this.x = this.to = x; this.v = 0; return this; } }
 
 export async function makeVera(stage, env, tex, files) {
-  const pk = files ? unpack(...files) : await load('data/vera'), P = pk.parts, info = pk.info, group = new T.Group(); group.position.copy(PLACE);
+  const pk = unpack(...files), P = pk.parts, info = pk.info, group = new T.Group(); group.position.copy(PLACE);
   const u = { key: { value: 1 }, blush: { value: 0 }, sway: { value: V() }, open: { value: 0 }, pupil: { value: .34 }, lids: { l: { value: new T.Vector4(.3, -.3, 0, 0) }, r: { value: new T.Vector4(.3, -.3, 0, 0) } }, back: { l: { value: new T.Matrix3() }, r: { value: new T.Matrix3() } } };
   // bones: in the pose she was dressed in, no bone is turned
   const bones = {}, at = {}, list = info.bones.map(b => { const o = new T.Bone(); o.name = b.name; bones[b.name] = o; at[b.name] = V(...b.at); return o; });
@@ -19,7 +19,7 @@ export async function makeVera(stage, env, tex, files) {
   const skeleton = new T.Skeleton(list, info.bones.map(b => new T.Matrix4().makeTranslation(-b.at[0], -b.at[1], -b.at[2])));
   const mat = { head: M.skin(tex.map, tex.rough, env, u), hands: M.hands(env), hair: M.hair(env, u), jacket: M.cloth('velvet', env), lapel: M.cloth('satin', env), top: M.cloth('black', env), gold: M.gold(env), lashes: M.lash(), mouth: M.mouth(env, u) };
   const mesh = {};
-  for (const n of ['head', 'lashes', 'mouth', 'hair', 'jacket', 'lapel', 'top', 'gold', 'hands']) { const m = mesh[n] = new T.SkinnedMesh(P[n], mat[n]); m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = !['lashes', 'mouth', 'gold', 'top'].includes(n); m.receiveShadow = true; group.add(m); }
+  for (const n of ['head', 'lashes', 'mouth', 'hair', 'jacket', 'lapel', 'top', 'gold', 'hands']) { const m = mesh[n] = new T.SkinnedMesh(P[n], mat[n]); m.bind(skeleton, new T.Matrix4()); m.frustumCulled = false; m.castShadow = !['lashes', 'mouth', 'gold', 'top'].includes(n); m.receiveShadow = true; group.add(m); if (m.castShadow) stage.thinner(P[n], (n === 'hair' ? fewerStrands : fewer)(P[n].index.array)); }
   const eyes = {}, hoops = {};
   for (const s of SIDES) {
     const m = eyes[s] = new T.Mesh(P['eye' + s], M.eye(env, s, u)); m.position.copy(V(...info.parts.find(p => p.name === 'eye' + s).at)).sub(at.head); bones.head.add(m); m.receiveShadow = false;

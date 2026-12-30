@@ -18,12 +18,13 @@ class Pass {
   constructor(frag, uniforms, opt = {}) { this.u = uniforms; this.m = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false, ...opt }); this.q = new T.Mesh(tri, this.m); this.q.frustumCulled = false; this.s = new T.Scene(); this.s.add(this.q); this.c = new T.Camera(); }
   draw(r, to) { r.setRenderTarget(to || null); r.render(this.s, this.c); }
 }
-export async function bin(path) { const r = await fetch(path); if (!r.ok) throw new Error(path + ' ' + r.status); return r.arrayBuffer(); }
 
 export class Stage {
   constructor(canvas, lut) {
     this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.KEEP });
     const r = this.r; r.autoClear = false; r.toneMapping = T.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.info.autoReset = false;
+    // the shadows are drawn from fewer triangles than what the eye sees, and nobody can tell
+    this.thin = []; const R = r.shadowMap, draw = R.render; R.render = (l, s, c) => { for (const t of this.thin) t.g.index = t.few; draw.call(R, l, s, c); if (!this.save) for (const t of this.thin) t.g.index = t.all; };
     this.scene = new T.Scene(); this.back = new T.Scene(); this.over = new T.Scene(); this.camera = new T.PerspectiveCamera(45, 1.6, .05, 12);
     const l = this.lut = new T.Data3DTexture(new Uint16Array(lut), 33, 33, 33); l.type = T.HalfFloatType; l.format = T.RGBAFormat; l.minFilter = l.magFilter = T.LinearFilter; l.unpackAlignment = 1; l.needsUpdate = true;
     const hf = { type: T.HalfFloatType, depthBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter };
@@ -46,11 +47,11 @@ export class Stage {
     this.scale = 1; this.want = Math.min(window.devicePixelRatio || 1, 2); this.slow = 0; this.fast = 0; this.ms = 16.7; this.resize();
   }
   resize(w = innerWidth, h = innerHeight) {
-    this.w = w; this.h = h; const d = this.want * this.scale; this.r.setPixelRatio(d); this.r.setSize(w, h, false); const W = Math.round(w * d), H = Math.round(h * d); this.W = W; this.H = H;
+    this.w = w; this.h = h; const d = this.want * Math.min(this.scale, this.save ? .6 : 1); this.r.setPixelRatio(d); this.r.setSize(w, h, false); const W = Math.round(w * d), H = Math.round(h * d); this.W = W; this.H = H;
     this.live.setSize(W, H); this.b.forEach((p, i) => p.forEach(t => t.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1))))); this.final.u.size.value.set(W, H); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   }
   draw(dt) {
-    const r = this.r; r.info.reset(); this.time.value = (this.time.value + dt) % 1000;
+    const r = this.r; r.info.reset(); if (this.turns) { const s = this.turns.key.shadow; s.autoUpdate = false; this.odd = !this.odd; s.needsUpdate = this.odd || !s.map; } // the shadow of the second lamp only every other time this.time.value = (this.time.value + dt) % 1000;
     r.setRenderTarget(this.live); r.setClearColor(0, 0); r.clear(true, true, false); r.render(this.scene, this.camera);
     const B = this.b; let p = this.bright; p.u.t.value = this.live.texture; p.u.px.value.set(1 / this.W, 1 / this.H); p.draw(r, B[0][0]);
     p = this.down; for (let i = 1; i < B.length; i++) { p.u.t.value = B[i - 1][0].texture; p.u.px.value.set(1 / B[i - 1][0].width, 1 / B[i - 1][0].height); p.draw(r, B[i][0]); }
@@ -58,9 +59,18 @@ export class Stage {
     r.setRenderTarget(null); r.clear(true, false, false); r.render(this.back, this.camera);
     p = this.final; p.u.t.value = this.live.texture; p.u.glow.value = last.texture; p.draw(r, null); r.render(this.over, this.camera);
   }
+  // Builds the programs of all things side by side, before the first picture. Built one after the other, each when it is first needed, they took Safari more than ten seconds in which nothing moved
+  async prepare(tell) {
+    const r = this.r, end = performance.now() + 60000; r.setRenderTarget(this.live); r.compile(this.scene, this.camera); for (const p of [this.bright, this.down, this.up]) r.compile(p.s, p.c);
+    r.setRenderTarget(null); r.compile(this.back, this.camera); r.compile(this.over, this.camera); r.compile(this.final.s, this.final.c);
+    for (;;) { const l = r.info.programs, n = l.filter(p => p.isReady()).length; tell(n / l.length); if (n === l.length || performance.now() > end) return; await new Promise(f => setTimeout(f, 30)); }
+  }
+  thinner(g, list) { if (list) this.thin.push({ g, all: g.index, few: new T.BufferAttribute(new (g.attributes.position.count > 65535 ? Uint32Array : Uint16Array)(list), 1) }); }
+  // for a long flight: fewer dots and triangles, and main.js shows only every second picture
+  saving(on) { this.save = on; this.resize(this.w, this.h); }
   // keeps the picture smooth: fewer dots when a frame takes too long, more when there is room
   pace(ms) {
-    if (ms > 200) return; this.ms += (ms - this.ms) * .06; const go = s => { this.scale = s; this.slow = this.fast = 0; this.ms = 16.7; this.resize(this.w, this.h); };
+    if (ms > 200 || this.save) return; this.ms += (ms - this.ms) * .06; const go = s => { this.scale = s; this.slow = this.fast = 0; this.ms = 16.7; this.resize(this.w, this.h); };
     if (this.ms > 19.5) { this.slow++; this.fast = 0; } else { this.slow = Math.max(0, this.slow - 1); this.fast++; }
     if (this.slow > 60 && !this.held) {
       // fewer dots did not help the last time: then something else holds it back (a Mac that saves its battery shows only every second picture), and the picture stays sharp
