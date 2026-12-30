@@ -927,7 +927,7 @@
     },
     {
      "t": "p",
-     "text": "Now try the plan at the **Practice table**. Its blinds are 1 and 2, so a raise to 5 chips is 2.5bb. The coach uses the same groups after the flop, though it may also call a second bet with a smaller pair or a draw. Before the flop it raises more hands than your short list, most of all from later seats, and may mark some of your folds down. Those folds are safe while you learn."
+     "text": "Now try the plan at the **Practice table**. Its blinds are 1 and 2, so a raise to 5 chips is 2.5bb. The coach uses the same groups after the flop. It also counts how often the others fold, so it likes more bluffs than this plan does. Before the flop it raises more hands than your short list, most of all from later seats, and may mark some of your folds down. Those folds are safe while you learn."
     }
    ],
    "check": [

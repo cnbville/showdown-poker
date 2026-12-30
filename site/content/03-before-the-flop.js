@@ -700,7 +700,7 @@
        "Fold"
       ]
      ],
-     "caption": "A guide for a typical home table. Hands in between, such as AJo or 99, raise most often from late seats."
+     "caption": "A guide for a typical home table. Hands in between, such as AJo, KTo or 99, raise most often from late seats."
     },
     {
      "t": "hand",
@@ -795,11 +795,11 @@
   {
    "id": "pre-facing-a-raise",
    "title": "When someone raises first",
-   "summary": "Fold more, re-raise the best, call in position",
+   "summary": "Fold more, re-raise the best and a few bluffs, call in position",
    "minutes": 7,
    "goals": [
     "Spot hands that are often dominated and fold them",
-    "Re-raise QQ or better and AK to the right size",
+    "Re-raise the best hands, and a few as a bluff, to the right size",
     "Choose good calling hands when you act last"
    ],
    "blocks": [
@@ -887,12 +887,12 @@
       ],
       [
        "AQs, AJs, KQs, 99 to JJ",
-       "Call in position",
+       "Call or 3-bet",
        "Call or 3-bet"
       ],
       [
        "AQo",
-       "Call in position, close against UTG",
+       "Call or 3-bet, close against UTG",
        "Call or 3-bet"
       ],
       [
@@ -902,16 +902,21 @@
       ],
       [
        "AJo, KQo",
-       "Fold",
-       "Close: a call on the button is fine"
+       "Fold. On the button a 3-bet as a bluff is fine",
+       "3-bet as a bluff, or fold"
       ],
       [
        "ATo, KJo, QJo",
        "Fold",
-       "Usually fold"
+       "Fold, or 3-bet as a bluff now and then"
+      ],
+      [
+       "A2s to A5s",
+       "Fold",
+       "3-bet as a bluff, or call on the button"
       ]
      ],
-     "caption": "A simple guide for every seat except the big blind, which gets a better price. Hands that are not listed, such as 76s or A5s, fold here. Strong players mix their choices more and call with some of those on the button."
+     "caption": "A simple guide for every seat except the big blind, which gets a better price. Hands that are not listed mostly fold, except on the button after a late raise: suited hands such as 76s can call there."
     },
     {
      "t": "callout",
@@ -930,7 +935,7 @@
     },
     {
      "t": "p",
-     "text": "The larger size out of position makes up for acting first on later streets. In the small blind, mostly **3-bet or fold**. If you only call there, the big blind can join in or raise, and you will act first for the rest of the hand. So after an early raise, 3-bet QQ, KK, AA and AK. After a late raise, add 99 to JJ, AJs, KQs and both kinds of AQ. JJ, TT and AQs are too good to fold to an early raise, so calling with those is fine."
+     "text": "The larger size out of position makes up for acting first on later streets. In the small blind, mostly **3-bet or fold**. If you only call there, the big blind can join in or raise, and you will act first for the rest of the hand. So after an early raise, 3-bet QQ, KK, AA and AK, and play JJ, TT and AQs too: call or 3-bet. After a late raise, 3-bet all of 99 to JJ, AQ, AJ and KQ."
     },
     {
      "t": "spot",
@@ -954,7 +959,7 @@
       {
        "label": "Raise to 7.5bb",
        "grade": "ok",
-       "why": "It wins the pot when everyone folds, but the hands that continue are mostly AQ, AK and big pairs. Bluffing with a re-raise is a tool for later."
+       "why": "It wins the pot when everyone folds, but the hands that continue are mostly AQ, AK and big pairs. As a bluff this works better on the button, with only the blinds behind you, or after a late raise."
       },
       {
        "label": "Call 2.5bb",
@@ -965,6 +970,43 @@
        "label": "Fold",
        "grade": "best",
        "why": "AJ offsuit is a fine open, but UTG's list is full of hands that dominate it. Folding costs you nothing here."
+      }
+     ],
+     "lesson": "pre-facing-a-raise"
+    },
+    {
+     "t": "spot",
+     "id": "pre-ace-four-bluff",
+     "title": "A small suited ace on the button",
+     "format": "cash",
+     "difficulty": 2,
+     "street": "preflop",
+     "pos": "BTN",
+     "vs": "CO",
+     "stack": 100,
+     "pot": 4,
+     "toCall": 2.5,
+     "hero": [
+      "Ah",
+      "4h"
+     ],
+     "board": [],
+     "story": "The cutoff raises to 2.5bb. You are on the button, so only the two blinds act after you. You have not raised for a while, and the cutoff is able to fold.",
+     "options": [
+      {
+       "label": "Fold",
+       "grade": "ok",
+       "why": "Safe, and it costs nothing. But this is a good moment for a bluff. If you re-raise only with QQ, KK, AA and AK, the others soon know what you have, and nobody pays you."
+      },
+      {
+       "label": "Raise to 7.5bb",
+       "grade": "best",
+       "why": "A good bluff. The cutoff raises many hands that cannot stand a re-raise, and your ace makes AA and AK less likely. When somebody calls, you can still make a flush or a straight, and you act last."
+      },
+      {
+       "label": "Call 2.5bb",
+       "grade": "ok",
+       "why": "Fine too, because you act last. But a call cannot win the pot right away, and the blinds can still join in or raise."
       }
      ],
      "lesson": "pre-facing-a-raise"
@@ -1026,6 +1068,16 @@
      ],
      "answer": 1,
      "why": "The button opens about 42% of hands and UTG about 12%, so the average button hand is much weaker."
+    },
+    {
+     "q": "The cutoff raises to 2.5bb and you are on the button. Which of these hands is the best one for a re-raise as a bluff?",
+     "options": [
+      "Jack-seven offsuit",
+      "Ace-five of hearts",
+      "A pair of 3s"
+     ],
+     "answer": 1,
+     "why": "The ace makes AA and AK less likely, and these two cards can still make a flush or a straight when somebody calls. A small pair does better with a cheap call, and jack-seven has too little when it gets called."
     },
     {
      "q": "UTG raises to 2.5bb and everyone folds to you on the button. What is a sensible play with this hand?",
@@ -1140,7 +1192,7 @@
        "Fold"
       ]
      ],
-     "caption": "A guide, with room for judgment in between. Strong players also 3-bet some of the hands marked call."
+     "caption": "A guide, with room for judgment in between. Some hands marked call are good bluffs for a 3-bet too, above all suited aces after a late raise."
     },
     {
      "t": "spot",
@@ -1174,7 +1226,7 @@
       {
        "label": "Raise to 10bb",
        "grade": "ok",
-       "why": "Strong players do this now and then as a bluff. It risks a lot while you are learning, and the cheap call already does well."
+       "why": "A good bluff now and then, because the button raises many weak hands and has to fold most of them. It risks more than the cheap call, which does well too."
       }
      ],
      "lesson": "pre-big-blind"

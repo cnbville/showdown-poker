@@ -59,14 +59,14 @@ async function openTable(o) {
 }
 const awake = on => window.UI.stayOn("live", on);
 // everybody's view of the table: no deck, no random numbers, and cards only where they were shown
-function open_(T) { const o = { ...T }; delete o.r; delete o.run; const show = i => !T.seats[i].fold && T.seats[i].cards.length === 2 && (T.face || T.over && T.result && T.result.show); o.seats = T.seats.map((s, i) => ({ ...s, cards: show(i) ? s.cards : [] })); if (o.result) o.result = { show: T.result.show, net: T.result.net, pots: T.result.pots.map(p => ({ size: p.size, win: p.win, back: !!p.back })) }; return o; }
+function open_(T) { const o = { ...T }; delete o.r; delete o.run; const show = i => !T.seats[i].fold && T.seats[i].cards.length === 2 && (T.face || T.over && T.result && T.result.show); o.seats = T.seats.map((s, i) => ({ ...s, mem: undefined, cards: show(i) ? s.cards : [] })); /* what the computer players remember stays with the dealer */ if (o.result) o.result = { show: T.result.show, net: T.result.net, pots: T.result.pots.map(p => ({ size: p.size, win: p.win, back: !!p.back })) }; return o; }
 function publish() { saveHost(); sendTable({ v: 1, id: H.id, prev: H.prev, dev, at: Date.now(), open: H.phase !== "end", kind: H.kind, bots: H.bots, wait: H.wait, last: !!H.last, phase: H.phase, seats: H.seats.map(s => s && { u: s.u, n: s.n, s: s.s }), slots: H.slots, T: H.T && open_(H.T), hk: pair && pair.pub, sealed: H.sealed }); }
 // who sits down, who left, and computer players for the empty chairs: those only come before the first hand. In a tournament seats are fixed once it has started.
 // Somebody who leaves and comes back finds the chips of before (had)
 function seatPeople() {
   let change = false; const fixed = H.kind === "sng" && H.phase === "play", had = H.had = H.had || {}, free = () => [s => !s, s => s && s.s && s.stack === 0, s => s && s.s].map(f => H.seats.findIndex(f)).find(i => i >= 0);
   if (!fixed) {
-    H.seats.forEach((s, i) => { if (s && s.u && s.u !== uid() && (!folk.has(s.u) || folk.get(s.u).sit !== H.id || !alive(s.u))) { if (s.stack != null) had[s.u] = { stack: s.stack, bought: s.bought, seen: s.seen, out: s.out }; H.seats[i] = null; change = true; } });
+    H.seats.forEach((s, i) => { if (s && s.u && s.u !== uid() && (!folk.has(s.u) || folk.get(s.u).sit !== H.id || !alive(s.u))) { if (s.stack != null) had[s.u] = { stack: s.stack, bought: s.bought, seen: s.seen, mem: s.mem, out: s.out }; H.seats[i] = null; change = true; } });
     folk.forEach((p, u) => { if (p.sit !== H.id || u === uid() || seatOf(u, H) >= 0 || !alive(u)) return; const i = free(); if (i == null) return; H.seats[i] = { u, n: nm(u), s: "", ...had[u] }; change = true; });
     const names = new Set(H.seats.filter(Boolean).map(s => s.n)), extra = B.lineup("mixed", 6, Math.random).filter(b => !names.has(b.name)); while (!H.hand && count() < H.bots && extra.length) { const b = extra.pop(); H.seats[H.seats.indexOf(null)] = { u: "", n: b.name, s: b.style }; change = true; }
   }
@@ -74,7 +74,7 @@ function seatPeople() {
 }
 function build() { // a cash table is set up again before every hand, because people come and go
   const slots = H.seats.map((s, i) => s ? i : -1).filter(i => i >= 0), old = H.T, was = old && H.slots[old.btn] != null ? H.slots[old.btn] : 6, sng = H.kind === "sng", stack = sng ? 5000 : STACK, T = Tb.create({ kind: H.kind, stack, sb: 1, bb: 2, per: sng ? 6 : 0, seats: slots.map(i => { const s = H.seats[i]; if (s.stack == null) { s.stack = stack; s.bought = stack; } return { name: s.n, style: s.s, stack: s.stack }; }) });
-  slots.forEach((i, k) => { const s = H.seats[i]; T.seats[k].bought = s.bought; T.seats[k].place = s.place || 0; if (s.seen) T.seats[k].seen = s.seen; }); T.hand = H.hand || 0; T.btn = slots.reduce((a, i, k) => i <= was ? k : a, slots.length - 1); H.slots = slots; H.T = T;
+  slots.forEach((i, k) => { const s = H.seats[i]; T.seats[k].bought = s.bought; T.seats[k].place = s.place || 0; if (s.seen) T.seats[k].seen = s.seen; if (s.mem) T.seats[k].mem = s.mem; }); T.hand = H.hand || 0; T.btn = slots.reduce((a, i, k) => i <= was ? k : a, slots.length - 1); H.slots = slots; H.T = T;
 }
 /* A cash game: nobody gets chips by itself. Computer players who have none left leave for good, friends may ask for new ones (live/<self>, buy: the table and the hand on
    their screen). It goes on while two have chips and one of them is no computer player. Else it waits, for somebody who may ask or who has just left with chips, or it is over.
@@ -96,7 +96,7 @@ function pump() {
 }
 // a move from another device counts once, and only for the moment it was made for
 function take(u) { const T = H && H.T, p = folk.get(u), m = p && p.move; if (!m || H.phase !== "play" || T.over || T.todo || T.turn < 0 || H.seats[H.slots[T.turn]].u !== u || m.t !== H.id || m.h !== T.hand || m.n !== T.log.length || !["fold", "check", "call", "raise"].includes(m.a)) return false; clearTimeout(H.timer); const L = Tb.legal(T); Tb.act(T, m.a === "check" && !L.check ? "fold" : m.a, m.to); if (T.over) closeHand(); publish(); draw(); pump(); return true; }
-function closeHand() { H.slots.forEach((slot, k) => { const s = H.seats[slot], t = H.T.seats[k]; if (s) { Object.assign(s, { stack: t.stack, bought: t.bought, place: t.place, seen: t.seen }); if (t.pos && !t.stack) s.out = H.T.hand; } }); }
+function closeHand() { H.slots.forEach((slot, k) => { const s = H.seats[slot], t = H.T.seats[k]; if (s) { Object.assign(s, { stack: t.stack, bought: t.bought, place: t.place, seen: t.seen, mem: t.mem }); if (t.pos && !t.stack) s.out = H.T.hand; } }); }
 function finish() { if (!H) return; clearTimeout(H.timer); H.phase = "end"; publish(); awake(false); keep(HOST, null); ended = view_(); H = null; me.sit = null; sendMe({ sit: null }); draw(); }
 function hostHears(what) {
   if (what === "tables") { const rival = H.prev && [...tables.values()].find(d => d.host !== uid() && d.prev === H.prev && running(d) && d.host < uid()); if (rival) { clearTimeout(H.timer); const id = H.id; H.phase = "end"; publish(); H = null; keep(HOST, null); mine_ = rival.id; if (me.sit && me.sit.t === id) sendMe({ sit: { t: rival.id } }); } return; }

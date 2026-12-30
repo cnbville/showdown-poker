@@ -993,7 +993,7 @@
       {
        "label": "Check",
        "grade": "ok",
-       "why": "A free turn card is fine with ace high, and it is what the practice coach prefers. You do pass up a flop where a small bet wins often."
+       "why": "A free turn card is fine with ace high. But you pass up a flop where a small bet wins often."
       }
      ],
      "lesson": "post-continuation-bet"
@@ -1077,8 +1077,8 @@
     {
      "t": "callout",
      "tone": "tip",
-     "title": "This is the next step up",
-     "text": "The practice table's coach checks when you missed, which is a safe way to learn. Add the small bet once you can sort flops quickly, and start with the clearest case: dry flop, one opponent, someone who can fold."
+     "title": "Where to start",
+     "text": "Start with the clearest case: a dry flop, one opponent, and somebody who can fold. The practice table's coach counts how often they would fold, and tells you when such a bet pays."
     },
     {
      "t": "quiz",
@@ -1457,7 +1457,7 @@
        "Fold"
       ]
      ],
-     "caption": "This is the coach's plan at the practice table, plus the next step up: folding more when the bets keep coming."
+     "caption": "The plan for most hands. The practice table's coach follows it too. Now and then it likes a raise as a bluff, when the others would fold often enough."
     },
     {
      "t": "spot",
@@ -1625,7 +1625,7 @@
       "Call the turn and the river"
      ],
      "answer": 2,
-     "why": "A medium hand is worth one modest call. A second, bigger bet usually means a better hand, and the river may bring an even bigger one. The practice coach still calls here, so this fold is the next step up."
+     "why": "A medium hand is worth one modest call. A second, bigger bet usually means a better hand, and the river may bring an even bigger one. The practice table's coach folds here too."
     },
     {
      "q": "You have top pair with a good kicker, and one opponent bets half the pot on the flop. What fits best most of the time?",
@@ -1754,12 +1754,12 @@
       {
        "label": "Bet 6bb",
        "grade": "ok",
-       "why": "The practice coach likes this bet, and many players make it. Against a friend who calls with any pair it is strong. Then plan to check most rivers, so you still have 2 bets in total."
+       "why": "Many players make this bet. Against a friend who calls with any pair it is strong. Then plan to check most rivers, so you still have 2 bets in total."
       },
       {
        "label": "Check",
        "grade": "best",
-       "why": "KT is worth about 2 bets and you have made one. Few draws are out there, so the free card costs little, and an 8 will often call you on the river. Leaving out a street like this is the next step up from the coach's plan."
+       "why": "KT is worth about 2 bets and you have made one. Few draws are out there, so the free card costs little, and an 8 will often call you on the river."
       },
       {
        "label": "Bet 14bb",
@@ -2151,7 +2151,7 @@
     {
      "label": "Fold",
      "grade": "best",
-     "why": "You have one card to come, about 1 chance in 5, and the price is a full pot. The same draw could call a small bet on this turn. The practice coach calls with draws at any price, so weighing the size is the next step up."
+     "why": "You have one card to come, about 1 chance in 5, and the price is a full pot. The same draw could call a small bet on this turn, so always look at the size first."
     },
     {
      "label": "Go all-in",
@@ -2229,7 +2229,7 @@
     {
      "label": "Bet 5bb",
      "grade": "ok",
-     "why": "This is close, and the practice coach would bet. A jack or a single high heart may still pay, so a modest bet has a point. Be ready to fold to a raise, since you hold no heart yourself."
+     "why": "This is close. A jack or a single high heart may still pay, so a modest bet has a point. Be ready to fold to a raise, since you hold no heart yourself."
     },
     {
      "label": "Bet 12bb",
@@ -2239,7 +2239,7 @@
     {
      "label": "Check",
      "grade": "best",
-     "why": "The obvious draw just came in and you hold no heart. Checking keeps the pot at 11.5bb, avoids a painful raise, and leaves room to call or bet on the river. Slowing down on a card like this is the next step up from the coach's plan."
+     "why": "The obvious draw just came in and you hold no heart. Checking keeps the pot at 11.5bb, avoids a painful raise, and leaves room to call or bet on the river."
     }
    ],
    "lesson": "post-planning-streets"

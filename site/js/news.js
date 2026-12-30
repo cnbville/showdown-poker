@@ -1,9 +1,13 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.11.0";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.13.0";
 const NEW = [
-  ["table-mixed", "Who had what", "When a hand is over, everybody's cards open: who bluffed, and how good your chances were", "#1f4fbf", ["Qh", "Js"]],
+  ["circuit", "They fight back", "More raises back, more bets of their own, and your good hands get paid", "#a71930", ["Jh", "Td"]],
+  ["table-home", "No two are alike", "Each player has small habits, and says something now and then", "#155e75", ["Kc", "Qd"]],
+  ["table-mixed", "Good bluffs count", "The coach says how often they fold, and when a bluff wins chips", "#7c2d12", ["Ad", "4d"]],
+  ["table-tough", "They remember you", "Show good hands, then bluff. Get caught, and they pay you more", "#5b21b6", ["Ks", "7h"]],
+  ["table-mixed", "Who had what", "When a hand is over, all cards open, and you see who bluffed", "#1f4fbf", ["Qh", "Js"]],
   ["circuit", "Season 2", "Six more tournament levels with twists, a rival who adapts to you, and a new special every day", "#8a6a12", ["As", "Ac"]],
   ["table-night", "Tonight's table", "A new theme every day: a table full of maniacs, hotheads or shape-shifters", "#5b21b6", ["Js", "Jh"]],
   ["table-wild", "Mystery table", "A new mix every game, and players who change while you watch", "#155e75", ["7d", "2c"]],

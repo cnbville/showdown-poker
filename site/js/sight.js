@@ -42,7 +42,7 @@ function note(bl, T) { const e = T.log[T.log.length - 1]; if (!e || !e.s || e.a 
 function sofar(bl, T, i, closed) { const x = (bl && bl[i] || [0, 0]).slice(); if (closed) T.log.forEach(e => { if (e.i === i && e.s && (e.a === "bet" || e.a === "raise")) { x[0]--; if (B.bluffed(T, e)) x[1]--; } }); return x; }
 const share = x => x[0] > 0 ? `${x[1]} of ${x[0]}` : "\u2013";
 // what is usual for this kind of player, over thousands of hands
-const usual = k => { const p = B.BLUFFS[k]; return p == null ? "" : p < .05 ? "almost none" : `about ${Math.round(p * 10)} in 10`; };
+const usual = k => { const p = B.BLUFFS[k]; return p == null ? "" : p < .07 ? "almost none" : `about ${Math.round(p * 10)} in 10`; };
 
 // a list of players. L: { b: name, s: a few words, v: what stands on the right, p: 0 to 1 for a bar, me: is it you }. slim: the words stand beside the name, not under it
 const rows = (L, slim) => `<ul class="sg-rows${slim ? " slim" : ""}">${L.map(x => `<li class="${x.me ? "me" : ""}"><b>${esc(x.b)}</b><small>${esc(x.s)}</small><span>${esc(x.v)}</span>${x.p == null ? "" : `<i style="--p:${Math.round(x.p * 100)}"></i>`}</li>`).join("")}</ul>`;

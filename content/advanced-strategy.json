@@ -186,7 +186,7 @@
      "t": "callout",
      "tone": "tip",
      "title": "A quick table rule",
-     "text": "You raised and one player called. If the flop has an ace or king and few draws, lean toward a small bet. If it has three close cards between 4 and 9, lean toward a check. It is a shortcut, so adjust when your opponent does something unusual. The practice table's coach checks hands with nothing, so betting them because the board suits you is the next step up."
+     "text": "You raised and one player called. If the flop has an ace or king and few draws, lean toward a small bet. If it has three close cards between 4 and 9, lean toward a check. It is a shortcut, so adjust when your opponent does something unusual. The practice table's coach counts how often they fold, so there you can see when such a bet is worth it."
     }
    ],
    "check": [
@@ -1342,7 +1342,7 @@
       {
        "label": "Bet 22bb",
        "grade": "best",
-       "why": "Nobody else can have the ace-high flush, so a big bet is easy to believe. It needs folds about 49% of the time, and one-pair hands hate this size. The practice table's coach checks here, so this bluff is the next step up."
+       "why": "Nobody else can have the ace-high flush, so a big bet is easy to believe. It needs folds about 49% of the time, and one-pair hands hate this size."
       },
       {
        "label": "Check",
@@ -1516,7 +1516,7 @@
     {
      "label": "Bet 6bb",
      "grade": "best",
-     "why": "The ace fits your range, because you would bet the flop with many aces the BB would have folded. Pairs of kings and eights feel the pressure, and a jack gives you the best straight. The practice table's coach checks here, so this bet is the next step up."
+     "why": "The ace fits your range, because you would bet the flop with many aces the BB would have folded. Pairs of kings and eights feel the pressure, and a jack gives you the best straight."
     },
     {
      "label": "Bet 1bb",
@@ -1715,7 +1715,7 @@
     {
      "label": "Fold",
      "grade": "ok",
-     "why": "The practice table's coach folds a gutshot alone, and that is safe. If you fold every hand like this, a 2bb bet wins too often: against it your range should continue about 73% of the time."
+     "why": "A fold is safe. But if you fold every hand like this, a 2bb bet wins too often: against it your range should continue about 73% of the time."
     },
     {
      "label": "Raise to 25bb",

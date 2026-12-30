@@ -839,7 +839,7 @@
       {
        "label": "Fold",
        "grade": "best",
-       "why": "The same cards could hold missed hearts, yet this person checks them. Without enough bluffs, the call loses money even at a fair price. The practice table's coach calls with any top pair, so this fold is the next step up."
+       "why": "The same cards could hold missed hearts, yet this person checks them. Without enough bluffs, the call loses money even at a fair price."
       }
      ]
     },
@@ -1611,7 +1611,7 @@
     {
      "label": "Fold",
      "grade": "best",
-     "why": "Your 22bb value bet was fine. The raise changes the picture: at this depth a steady player raises to 110bb with two pair or a set, and one pair beats none of that. The practice table's coach calls with any top pair, so this fold is the next step up."
+     "why": "Your 22bb value bet was fine. The raise changes the picture: at this depth a steady player raises to 110bb with two pair or a set, and one pair beats none of that."
     },
     {
      "label": "All-in for 233bb",
@@ -1738,7 +1738,7 @@
     {
      "label": "Fold",
      "grade": "best",
-     "why": "You need one bluff for every two value hands. 88, 33 and 22 alone are 9 combinations, and no flush draw was ever possible, so few hands had a reason to call and then bluff. The practice table's coach calls with any top pair, so this fold is the next step up."
+     "why": "You need one bluff for every two value hands. 88, 33 and 22 alone are 9 combinations, and no flush draw was ever possible, so few hands had a reason to call and then bluff."
     }
    ],
    "lesson": "pro-bluff-catching"
@@ -1770,7 +1770,7 @@
     {
      "label": "Bet 6bb",
      "grade": "best",
-     "why": "You have seen this friend call with ace-high and small pairs, so second pair is a value hand here. A king beats you sometimes, but plenty of worse hands pay. The practice table's coach checks a medium pair, so this bet is the next step up."
+     "why": "You have seen this friend call with ace-high and small pairs, so second pair is a value hand here. A king beats you sometimes, but plenty of worse hands pay."
     },
     {
      "label": "Check",

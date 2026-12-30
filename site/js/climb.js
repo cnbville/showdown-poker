@@ -6,16 +6,16 @@
 const P = window.Poker, St = window.Store, T = window.Tables, UI = window.UI, { $, $$, esc, md, plural, gradePill, meter, twice } = UI, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
 const START = 300, HANDS = 5, MONTH = 800, RULE = 15, NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 /* The five rooms. foes: the players (bots.js). wins: big blinds won in 100 hands there when 100, 90, 80, 70 or 60% of the decisions match the coach.
-   Measured with tools/climb-rates.js, 12,000 hands each, and smoothed. The losing end is taken at half, because a person's mistakes are smaller than random ones. */
+   Measured with tools/climb-rates.js, 20,000 hands each, and smoothed. The losing end is taken at half, because a person's mistakes are smaller than random ones. */
 const ROOMS = [
-  { name: "The kitchen table", at: "at the kitchen table", to: "the kitchen table", foes: "home", sb: .1, bb: .2, tag: "10\u00a2/20\u00a2", line: "Friends, crisps and plastic chips. Nobody here likes to fold.", wins: [80, 75, 40, -15, -60] },
-  { name: "The back room", at: "in the back room", to: "the back room of the bar", foes: "back", sb: .25, bb: .5, tag: "25\u00a2/50\u00a2", line: "Wednesdays behind the bar. Loud, loose and quick to raise.", wins: [75, 50, 15, -20, -65] },
-  { name: "The card club", at: "in the card club", to: "the card club", foes: "club", sb: .5, bb: 1, tag: "50\u00a2/$1", line: "Regulars who know each other. Some of them study.", wins: [65, 45, 5, -30, -75] },
-  { name: "The casino", at: "in the casino", to: "the casino", foes: "mixed", sb: 1, bb: 2, tag: "$1/$2", line: "Green felt, cameras, and people who can wait for good cards.", wins: [45, 30, 0, -35, -80] },
-  { name: "The big game", at: "in the big game", to: "the big game", foes: "tough", sb: 2, bb: 5, tag: "$2/$5", line: "Everybody here has climbed up, too.", wins: [40, 18, -10, -40, -85] }
+  { name: "The kitchen table", at: "at the kitchen table", to: "the kitchen table", foes: "home", sb: .1, bb: .2, tag: "10\u00a2/20\u00a2", line: "Friends, crisps and plastic chips. Nobody here likes to fold.", wins: [155, 110, 25, -30, -75] },
+  { name: "The back room", at: "in the back room", to: "the back room of the bar", foes: "back", sb: .25, bb: .5, tag: "25\u00a2/50\u00a2", line: "Wednesdays behind the bar. Loud, loose and quick to raise.", wins: [130, 88, 20, -30, -75] },
+  { name: "The card club", at: "in the card club", to: "the card club", foes: "club", sb: .5, bb: 1, tag: "50\u00a2/$1", line: "Regulars who know each other. Some of them study.", wins: [100, 65, 20, -32, -75] },
+  { name: "The casino", at: "in the casino", to: "the casino", foes: "mixed", sb: 1, bb: 2, tag: "$1/$2", line: "Green felt, cameras, and people who can wait for good cards.", wins: [90, 62, 16, -35, -78] },
+  { name: "The big game", at: "in the big game", to: "the big game", foes: "tough", sb: 2, bb: 5, tag: "$2/$5", line: "Everybody here has climbed up, too.", wins: [65, 45, 12, -35, -75] }
 ];
 ROOMS.forEach(r => { r.buy = r.bb * 100; });
-const SWING = 13; // how far one hand lands from the average, in big blinds (the same tool)
+const SWING = 17; // how far one hand lands from the average, in big blinds (the same tool)
 const rate = (room, score) => { const L = ROOMS[room].wins, x = Math.max(0, Math.min(4, (100 - score) / 10)), i = Math.min(3, Math.floor(x)); return L[i] + (L[i + 1] - L[i]) * (x - i); };
 const gauss = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); };
 const cash = x => `${x < 0 ? "\u2212" : ""}$${Math.abs(Math.round(x)).toLocaleString("en-US")}`, sign = x => Math.round(x) > 0 ? `+${cash(x)}` : cash(x), tone = x => x < 0 ? "minus" : x > 0 ? "plus" : "";

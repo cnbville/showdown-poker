@@ -6,17 +6,18 @@
 const { $, $$, esc, plural, icon, fan } = window.UI, St = window.Store, P = window.Poker, Tb = window.Table, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
 /* seats: players with you. stack: chips each. per: hands until the blinds go up. prizes: shares of the prize money, first place first.
    field: how likely each kind of player is (bots.js), how easily they get upset after a big loss, how many have a second style and how often they switch to it,
-   and boss: a player who watches you and changes style against you. ante: the level from which the big blind adds an ante (0: from the first hand).
+   and boss: a player who watches you and changes style against you. fire: at least so many players who bet a lot, so that somebody always fights for the pot.
+   eyes: how closely they look at what you show, 1 as in bots.js (image), less at the first levels. ante: the level from which the big blind adds an ante (0: from the first hand).
    bounty: 10 points for every player you knock out. mask: the styles stay secret, whatever the setting */
 const STOPS = [
-  { id: "pub", name: "Pub Sunday", line: "Locals who came for the fun. Most of them call far too much.", seats: 6, stack: 5000, per: 10, prizes: [65, 35], art: ["8h", "8c"],
-    field: { w: { station: 5, rock: 2, lag: 1.2, tag: .3 }, temper: .6, gears: .1 } },
-  { id: "league", name: "Bar league", line: "The same faces every week. Some wait for good cards, some never fold.", seats: 6, stack: 5000, per: 8, prizes: [65, 35], art: ["Jh", "Td"],
-    field: { w: { station: 3, rock: 3, lag: 1.5, tag: 1 }, temper: .5, gears: .2 } },
+  { id: "pub", name: "Pub Sunday", line: "Locals who came for the fun. Most of them call far too much, and at least one loves to bet.", seats: 6, stack: 5000, per: 10, prizes: [65, 35], art: ["8h", "8c"],
+    field: { w: { station: 4.6, rock: .6, lag: 2, tag: .3 }, fire: 1, temper: .6, gears: .1 }, eyes: .4 },
+  { id: "league", name: "Bar league", line: "The same faces every week. Some wait for good cards, some never fold, and one or two bet at everything.", seats: 6, stack: 5000, per: 8, prizes: [65, 35], art: ["Jh", "Td"],
+    field: { w: { station: 2.8, rock: 1.4, lag: 2.2, tag: 1 }, fire: 1, temper: .5, gears: .2 }, eyes: .5 },
   { id: "turbo", name: "Turbo night", line: "Fast blinds. Nobody has time to wait for aces.", seats: 6, stack: 3000, per: 5, prizes: [65, 35], art: ["9s", "9d"],
-    field: { w: { station: 1.5, rock: 1, lag: 3, tag: 2 }, temper: .5, gears: .3 } },
+    field: { w: { station: 1.5, rock: 1, lag: 3, tag: 2 }, fire: 1, temper: .5, gears: .3 }, eyes: .7 },
   { id: "four", name: "Four at the table", line: "Only four players, so you are in many more hands.", seats: 4, stack: 5000, per: 8, prizes: [65, 35], art: ["Ac", "Td"],
-    field: { w: { station: 1, rock: 1, lag: 2, tag: 2 }, temper: .4, gears: .4 } },
+    field: { w: { station: 1, rock: 1, lag: 2, tag: 2 }, fire: 1, temper: .4, gears: .4 }, eyes: .8 },
   { id: "deep", name: "Deep stack classic", line: "Deep stacks and slow blinds, so there is time to play. The players know how.", seats: 6, stack: 10000, per: 12, prizes: [50, 30, 20], art: ["Kc", "Qc"],
     field: { w: { station: .5, rock: 1.5, lag: 2, tag: 3 }, temper: .35, gears: .5 } },
   { id: "high", name: "High roller", line: "Five strong players, and most of them switch styles now and then.", seats: 6, stack: 5000, per: 8, prizes: [100], art: ["As", "Ks"],
