@@ -6,7 +6,7 @@
 const { chromium } = require("playwright"), args = process.argv.slice(2), sizes = (args[1] || "390x664,360x640,430x800,844x390,820x1100,984x614,1320x868").split(","), N = +args[2] || 24;
 const SLIP = () => (/\b1\s+(chips|big blinds|points|hands|moves|decisions|hours|days|cards)\b|\b1 of 1\b(?!\s*bluffs)|\bYou is\b/.exec(document.querySelector("#view").innerText) || [""])[0];
 const again = () => {
-  const X = window.Tables.X, last = document.querySelector(".duel") ? window.Play.G.coach : X && X.g[X.g.length - 1], call = seen('[data-act="call"]'), n = call && /[\d,.]+/.exec(call.textContent); if (!last || !seen(".action-bar [data-act]") || seen('[data-go="hint"][aria-pressed="true"]')) return "";
+  const X = window.Tables.X, last = document.querySelector(".duel") ? window.Play.G.coach : X && X.g[X.g.length - 1], call = seen('[data-act="call"]'), n = call && /\d(?:[\d,.]*\d)?/.exec(call.textContent); if (!last || !seen(".action-bar [data-act]") || seen('[data-go="hint"][aria-pressed="true"]')) return "";
   const L = [...document.querySelectorAll(".ago")].filter(e => e.offsetParent), side = document.querySelector(".side-coach"), t = side.offsetParent ? side.innerText.replace(/\s+/g, " ") : "";
   return L.length !== 1 || !/Your last move$/.test(L[0].innerText.trim()) ? "the words about the last move look like advice for the next one" : t && !(n ? new RegExp(`Your turn again\\. .*A call costs you ${n[0]}\\b`) : /Your turn again\. .*checking is free\./).test(t) ? "it does not say what it costs to go on" : "";
 };
