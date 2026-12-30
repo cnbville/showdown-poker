@@ -16,7 +16,7 @@
 .cx-money{display:grid;justify-items:end;gap:2px;text-align:right}.cx-money small,.cx-money span{color:var(--fg2);font-size:13px}.cx-money b{font-stretch:68%;font-weight:800;font-size:58px;line-height:.9;font-variant-numeric:tabular-nums}
 .cx-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(300px,1fr);gap:var(--space-5);align-items:start}
 .cx-two{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:var(--space-5);align-items:start}
-.cx-two:empty{display:none}
+.cx-two:empty{display:none}.cx-two > :only-child{grid-column:1 / -1}
 
 /* ---------- the big card: who, what and one button ---------- */
 .cx-main{padding:24px;gap:20px}
@@ -158,7 +158,7 @@
 .tl-clock{position:relative;height:28px;border-radius:99px;overflow:hidden;background:var(--fill-2);display:grid;place-items:center}.tl-clock i{position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--left));background:color-mix(in oklab, var(--gold) 62%, transparent);transition:transform .25s linear}.tl-clock b{position:relative;font-size:14px;font-variant-numeric:tabular-nums}.tl-clock.low i{background:#c2354f}
 .cx-news li.tl-ev{padding:14px 16px;font-size:16px;line-height:1.45;background:color-mix(in oklab, var(--accent) 34%, transparent)}
 .cx-report{display:grid;gap:var(--space-5);margin-top:14px}.tl-after{gap:18px}
-.tl-masks,.tl-later{display:grid;gap:10px;border-top:1px solid var(--hair);padding-top:15px}.tl-masks ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit, minmax(230px,1fr));gap:8px}.tl-masks li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;font-size:14px}
+.tl-masks,.tl-later{display:grid;gap:10px;border-top:1px solid var(--hair);padding-top:15px}.tl-masks ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill, minmax(250px,1fr));gap:8px}.tl-masks li{display:flex;align-items:center;gap:9px;font-size:14px;padding:6px 14px 6px 6px;border-radius:999px;background:rgba(255,255,255,.06)}.tl-masks li > svg{width:14px;height:14px;flex:none;opacity:.6}.tl-masks li > span:not(.cx-face){white-space:nowrap}
 .tl-back{position:relative;flex:none;display:inline-grid;place-items:center;--w:72px;width:var(--w);height:calc(var(--w) * 1.4);border-radius:calc(var(--w) * .13);background:radial-gradient(60% 46% at 50% 50%, #f3e6cf 0 52%, transparent 53%), repeating-linear-gradient(45deg, #8c1c2e 0 4px, #6e1423 4px 8px);box-shadow:0 8px 20px rgba(0,0,0,.35), inset 0 0 0 4px #f3e6cf}.tl-back b{font:italic 600 calc(var(--w) * .34)/1 "Bradley Hand","Segoe Print","Comic Sans MS",cursive;color:#5b5a5e;rotate:-7deg}
 .tl-pair{display:flex;padding:6px 10px 6px 4px}.tl-pair > :first-child{rotate:-5deg}.tl-pair > :last-child{rotate:6deg;margin-left:-16px;margin-top:12px}.tl-pair .pc{--w:112px}.tl-pair .tl-back{--w:112px}.tl-pair.small .pc,.tl-pair.small .tl-back{--w:66px}
 .tl-found{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px;align-items:center;padding:30px 28px;border-radius:var(--radius-2xl);background:radial-gradient(60% 120% at 16% 10%, rgba(230,184,74,.34), transparent 72%), rgba(5,6,8,.62);box-shadow:inset 0 0 0 1px var(--edge)}

@@ -37,7 +37,7 @@ He is your opponent tonight. What he takes home after hand 8 is what counts.`,
     l: "“Somebody who knows when it is over,” says Edda, “also knows when to begin.” She looks at the loaf on the empty chair. “He always begins in hand 1.”" },
   { t: "The light flickers", a: `Joy wears her good blouse, and tonight everybody gets twice the chips. “Last night of the round,” she says. “Nobody goes home with anything left.”
 Then she looks at you. “Do you know how often I have folded a pair, dear? Once. I was ill.”`,
-    rule: { deep: 2 }, aim: { k: "win", n: 1, bets: 3, t: "Bet on the flop, on the turn and on the river in the same hand, and win it." }, pay: 1,
+    rule: { deep: 2 }, aim: { k: "win", n: 1, bets: 3, t: "Bet on the flop, on the turn and on the river in the same hand, and win it." }, pay: .5,
     ev: [{ h: 9, who: "joy", t: "The lamp above the table flickers. The kitchen clock says 23:40. Joy's hand stops in the air above the crisps, and she listens, as if somebody had to come up the stairs now. “Only the lamp, dear,” she says then. “Whose turn is it?”" }],
     w: "“3 times,” says Joy. “You bet 3 times, and 3 times I thought: now it stops.” She takes off her apron and folds it, edge on edge. “Good. Somebody has taught you something. I think it was us.”",
     l: "“You let me off too early tonight,” says Joy. “That's a pity, dear. I would have paid for all 3.”" }
@@ -117,7 +117,7 @@ He pulls his chair up to the table. He wants it all back, now, and from anybody.
     l: "“It was quiet, so you went in,” says Otis. He rows you home through the main street, because now you have wet feet, too." },
   { t: "Walt's 2 cards", a: `Walt has sent the other guests home. No music, no noise, only the 6 of you. “In the last hand I deal you something tonight,” he says. “Something that I once had.”
 He does not say anything more about it. But he counts the deck twice.`,
-    rule: { fix: { h: 15, me: "KsQh", run: "As7sKh2h", with: { walt: "KdKc", hart: "Ad7d", otis: "Ah9h", rita: "6c3d", lou: "QsJs" } } }, aim: { k: "hand", at: 15, n: -20, t: "In hand 15 you get the 2 cards that Walt once had. Do not lose more than 20 chips with them." }, pay: 1,
+    rule: { fix: { h: 15, me: "KsQh", run: "As7sKh2h", with: { walt: "KdKc", hart: "Ad7d", otis: "Ah9h", rita: "6c3d", lou: "QsJs" } } }, aim: { k: "hand", at: 15, n: -20, t: "In hand 15 you get the 2 cards that Walt once had. Do not lose more than 20 chips with them." }, pay: .5,
     ev: [{ h: 14, who: "walt", t: "Walt goes to the door and locks it. He takes the photo off the wall and puts it on the table, face down. “The next hand I deal myself,” he says. “I have dealt it 100 times. You get my cards.”" }],
     w: "“So that is how it goes,” says Walt. He gathers up the cards slowly. “I had the bar on the table that night, you know. The keys lay next to the chips. And I called everything.” He turns the photo around. “Then the light went out.”",
     l: "“You don't let go of a king, either,” says Walt. “I had the bar on the table that night, you know. The keys lay next to the chips. And I called everything.” He turns the photo around. “Then the light went out.”" }
@@ -193,7 +193,7 @@ She puts the black king on its side. “I have thought about that night for a lo
   { t: "23:40", a: `The curtains are closed, and Magnus has wound up all the clocks himself. “You want to know about the time,” he says. “Walt has rung me up.”
 He points at the clock above the door. “The light went out at 23:38. At 23:42 it came back on. I am a watchmaker, I looked. The night train leaves at 23:40. 2 minutes to pack up everything, down the stairs and over the platform. That works only if somebody does not think about it for a single second.”
 He shuffles. “That is the part I have never understood.”`,
-    aim: { k: "top", n: 2, t: "Be one of the 2 with the most chips when the night is over." }, pay: 1,
+    aim: { k: "top", n: 2, t: "Be one of the 2 with the most chips when the night is over." }, pay: .5,
     ev: [{ h: 10, who: "magnus", t: "“If somebody plans a theft,” says Magnus, “they choose the moment when everything lies in one pile. That would have been one card later. We would have turned over the last card, and somebody would have had it all.” He lines up his chips. “She took it one card too early. Why one card too early?”" }],
     w: "The clocks strike 12, all in the same second, except for one. “Well,” says Magnus, and looks at your chips. “Then we can talk as equals.”",
     l: "The clocks strike 12, all in the same second, except for one. Magnus gets up and turns off the lamps, one by one. “You have patience,” he says. “The rest you can learn.”" }
@@ -265,7 +265,7 @@ You think about telling her that this is a bad idea. She looks at you, and you c
     l: "Marta crosses out “2 weeks” and writes “1 week”. Then she thinks about it and crosses that out, too. “The sea is not running away,” she says." },
   { t: "Her chair", a: `Cleo has closed the room. Only one lamp is on, and there is only one chair left for you. “We had the same chairs every year,” she says. “That one was hers.”
 She puts a cigarette case next to her chips and does not open it. “A man was here. Gray suit. He offered me $2,000 for a playing card. I said that I would think about it. I haven't slept since.”`,
-    aim: { k: "marks", at: [8, 15], t: "Have more chips than at the start after hand 8, and again after hand 15." }, pay: 1,
+    aim: { k: "marks", at: [8, 15], t: "Have more chips than at the start after hand 8, and again after hand 15." }, pay: .5,
     ev: [{ h: 10, who: "cleo", t: "“I have been angry with her for 23 years,” says Cleo. “Do you know how hard that is, when somebody has taught you everything? Whenever I win a hand I think: that was hers.” She looks at her cards. “She always said: watch the one who is afraid, not the one who is winning. That night I was only watching the pot.”" }],
     w: "“From the first hand to the last,” says Cleo. “She played like that, too. As if nobody had to help her.” She puts her hand on the cigarette case.",
     l: "“Up and down, up and down,” says Cleo. “I know that. I did it for 10 years and called it a job.” She puts her hand on the cigarette case." }
@@ -331,7 +331,7 @@ On a fridge not far from here hangs a photo of a boy with a watch that is far to
     l: "“You caught an edge,” says Lasse. “It happens to everybody on that slope. The only question is whether you go up again.”" },
   { t: "The key", a: `Vera has put a key on the table. It is as long as a hand and has a wooden tag on it: waiting room, platform 1. “On the last Saturday of the year we meet there,” she says. “5 people, 6 chairs. We play until it gets light, and nobody says a word about that night. For 23 years.”
 She pushes the key a little way in your direction. “I'm tired of it. Come and ask us something.”`,
-    aim: { k: "ahead", of: ["vera", "zoe", "lasse"], n: 2, t: "Finish ahead of at least 2 of the 3 thinkers: Vera, Zoe and Lasse." }, pay: 1,
+    aim: { k: "ahead", of: ["vera", "zoe", "lasse"], n: 2, t: "Finish ahead of at least 2 of the 3 thinkers: Vera, Zoe and Lasse." }, pay: .5,
     ev: [{ h: 10, who: "vera", t: "“I didn't have 2 aces,” says Vera suddenly. She says it to the window. “I had nothing. A 6 and a 3. I bet my name on a 6 and a 3, because I thought that Alma would fold. She always folded when I looked at her like that.” She turns around. “She was the only one who knew that I was bluffing. And she has never told anybody.”" }],
     w: "“Ahead of us,” says Vera. “That is new. Then you may have the key, too.” It is heavier than it looks.",
     l: "Vera picks up the key and weighs it in her hand. “Not tonight,” she says. And then: “Take it anyway. You will need it before I do.”" }

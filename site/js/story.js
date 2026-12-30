@@ -10,7 +10,7 @@ const facts = r => { const L = Nt.facts(r); return L.length ? `<ul class="tl-fac
 
 /* ---------- before you sit down ---------- */
 function night(R, N) {
-  const n = N.book, r = ROOMS[N.room], b = Nt.BOOK[r.id], pay = Math.round((n.pay || .5) * r.buy), again = (R.wn[r.id] || [0])[0] > n.k, foe = C.nameOf(R, N.foe), q = C.asks(R), o = n.chosen, price = C.price(R);
+  const n = N.book, r = ROOMS[N.room], b = Nt.BOOK[r.id], pay = Math.round((n.pay || .25) * r.buy), again = (R.wn[r.id] || [0])[0] > n.k, foe = C.nameOf(R, N.foe), q = C.asks(R), o = n.chosen, price = C.price(R);
   const head = `<div class="cx-vs tl-head">${S.faceIn(R, N.foe, "xl")}<div class="cx-who"><span class="cx-pills"><span class="st-label">${again ? "The same night once more" : `Night ${n.k + 1} of ${b.nights.length} ${esc(r.at)}`}</span>${N.double > 1 ? '<span class="st-pill gold">Counts double</span>' : ""}</span><h2>${esc(n.t)}</h2>${text(n.a, R)}</div></div>`;
   if (q) return S.card(`${head}<div class="tl-ask">${text(n.c.t, R)}<div class="cx-answers">${n.c.o.map((x, k) => `<button type="button" class="st-btn glass" data-tale="${k}">${esc(Nt.tell(x.l, R))}</button>`).join("")}</div></div>`, "cx-main");
   return S.card(`${head}${o && o.r ? `<div class="cx-special">${text(o.r, R)}</div>` : ""}
@@ -37,7 +37,7 @@ function news(X, E) {
 function after(R, X, St) {
   const t = St.tale, n = t && Nt.night(t.at, t.k); if (!n) return ""; const r = room(t.at), mask = X.rule && X.rule.masks;
   return S.card(`<div class="cx-vs tl-head">${St.foe && CAST[St.foe] ? S.face(St.foe, "xl") : ""}<div class="cx-who"><span class="cx-pills"><span class="st-label">${esc(n.t)}</span><span class="st-pill ${t.ok ? "good" : ""}">${t.ok ? "Task done" : "Task missed"}</span></span>${text(t.ok ? n.w : n.l, R)}<p class="note">${t.ok ? t.pay ? `${esc(n.aim.t)} ${usd(t.pay)} for you.` : esc(n.aim.t) : `${esc(n.aim.t)} You get another chance at it when you play a season ${esc(r.at)} again.`}</p></div></div>
-    ${mask ? `<div class="tl-masks"><b>Behind the masks</b><ul>${X.T.seats.map((s, i) => i === me ? "" : `<li>${S.face(s.name, "sm")}<span>${esc(s.name)}</span>${S.faceIn(R, X.ids[i], "sm")}<b>${esc(C.nameOf(R, X.ids[i], R.sn))}</b></li>`).join("")}</ul></div>` : ""}
+    ${mask ? `<div class="tl-masks"><b>Behind the masks</b><ul>${X.T.seats.map((s, i) => i === me ? "" : `<li>${S.face(s.name, "sm")}<span>${esc(s.name)}</span>${icon("right")}${S.faceIn(R, X.ids[i], "sm")}<b>${esc(C.nameOf(R, X.ids[i], R.sn))}</b></li>`).join("")}</ul></div>` : ""}
     ${t.later && t.later.length ? `<div class="tl-later"><b>After you had left the table</b><ul class="cx-news">${t.later.map(e => `<li class="tl-ev">${CAST[e.who] ? S.face(e.who, "lg") : ""}<span>${md(e.t)}</span></li>`).join("")}</ul></div>` : ""}`, "tl-after");
 }
 
