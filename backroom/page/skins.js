@@ -10,19 +10,21 @@ const ambient = (s, code) => { s.fragmentShader = swap(s.fragmentShader, '#inclu
 const GET = 'getShadow( spotShadowMap[ i ], spotLightShadow.shadowMapSize, spotLightShadow.shadowIntensity, spotLightShadow.shadowBias, spotLightShadow.shadowRadius, vSpotLightCoord[ i ] )';
 const softShadow = s => { s.fragmentShader = swap(s.fragmentShader, '#include <lights_fragment_begin>', swap(chunk('lights_fragment_begin'), GET, 'mix( 1.0, ' + GET + ', smoothstep( -0.18, 0.16, dot( geometryNormal, directLight.direction ) ) )')); };
 const SKIN = `
+vec3 tame( vec3 c ) { return c / ( 1. + max( 0., max( c.r, c.g ) - 3.4 ) * .30 ); }      // right under the lamp the light would burn her face out
 void RE_Direct_Skin( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
   float d = dot( geometryNormal, directLight.direction ); vec3 w = vec3( .38, .17, .10 ); vec3 nl = pow( saturate( ( vec3( d ) + w ) / ( 1. + w ) ), 1. + w );
-  float open = mix( .45, 1., clamp( vAux.r, 0., 1. ) );
-  reflectedLight.directDiffuse += directLight.color * nl * open * BRDF_Lambert( material.diffuseContribution );
+  float open = mix( .45, 1., clamp( vAux.r, 0., 1. ) ); vec3 lamp = tame( directLight.color );
+  reflectedLight.directDiffuse += lamp * nl * open * BRDF_Lambert( material.diffuseContribution );
   PhysicalMaterial soft = material; soft.roughness = min( 1., material.roughness * 1.45 );
-  vec3 s = saturate( d ) * directLight.color * open; reflectedLight.directSpecular += s * ( .62 * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ) + .5 * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, soft ) );
+  vec3 s = saturate( d ) * lamp * open; reflectedLight.directSpecular += s * ( .62 * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material ) + .5 * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, soft ) );
 }`;
 const SKINAO = `{ float ao = clamp(vAux.r, .001, 1.); vec3 c = pow( vec3( ao ), vec3( .70, .98, 1.10 ) ); reflectedLight.indirectDiffuse *= c; reflectedLight.indirectSpecular *= ao * ao;
   float f = pow( 1. - saturate( dot( normal, geometryViewDir ) ), 3.2 ); reflectedLight.indirectDiffuse += reflectedLight.indirectDiffuse * f * 1.6; }`;
 export function skin(map, rough, env, u) {
   const m = new T.MeshPhysicalMaterial({ map, color: new T.Color(1.10, 1.06, 1.18), roughnessMap: rough, roughness: 1, specularIntensity: .72, envMap: env, envMapIntensity: 1.15 });
   return patch(m, s => { AUXV(s); direct(s, SKIN, 'RE_Direct_Skin'); softShadow(s); ambient(s, SKINAO); s.uniforms.blush = u.blush;
-    s.fragmentShader = swap(swap(s.fragmentShader, '#include <common>', '#include <common>\nuniform float blush;'), '#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, .80, .78), blush * .6);'); }, 'skin');
+    s.fragmentShader = swap(swap(s.fragmentShader, '#include <common>', '#include <common>\nuniform float blush;'), '#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, .80, .78), blush * .6);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.022, .003, .006), vAux.b);');
+    s.fragmentShader = swap(s.fragmentShader, '#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 1., vAux.b);'); }, 'skin');
 }
 export function hands(env) {
   const m = new T.MeshPhysicalMaterial({ color: '#bd846c', roughness: .56, specularIntensity: .7, envMap: env, envMapIntensity: 1.1 });
@@ -32,11 +34,12 @@ export function hands(env) {
 export function hair(env, u) {
   const m = new T.MeshPhysicalMaterial({ color: '#ffffff', roughness: .5, specularIntensity: .5, envMap: env, envMapIntensity: 1, side: T.DoubleSide });
   const LIGHT = `
+vec3 tame( vec3 c ) { return c / ( 1. + max( 0., max( c.r, c.g ) - 2.4 ) * .55 ); }
 void RE_Direct_Hair( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
   vec3 L = directLight.direction, V = geometryViewDir, A = normalize( vAlong ); float d = dot( geometryNormal, L ); float w = saturate( ( d + .35 ) / 1.35 ); vec3 H = normalize( L + V ); float sh = ( hairN - .5 );
   vec3 a1 = normalize( A + geometryNormal * ( .05 + .22 * sh ) ), a2 = normalize( A + geometryNormal * ( -.16 + .26 * sh ) ); float t1 = dot( a1, H ), t2 = dot( a2, H );
-  float s1 = pow( max( 0., 1. - t1 * t1 ), 70. ), s2 = pow( max( 0., 1. - t2 * t2 ), 13. ); float open = clamp(vAux.r, 0., 1.); open *= open * open; vec3 c = directLight.color * w * open;
-  reflectedLight.directSpecular += c * ( mix( vec3( .30, .29, .31 ), vec3( .42 ), silver ) * s1 * ( .45 + 1.1 * hairN ) + mix( vec3( .070, .050, .052 ), vec3( .20 ), silver ) * s2 );
+  float s1 = pow( max( 0., 1. - t1 * t1 ), 70. ), s2 = pow( max( 0., 1. - t2 * t2 ), 13. ); float open = clamp(vAux.r, 0., 1.); open *= open * open; vec3 c = tame( directLight.color ) * w * open;
+  reflectedLight.directSpecular += c * ( mix( vec3( .19, .185, .20 ), vec3( .32 ), silver ) * s1 * ( .45 + 1.1 * hairN ) + mix( vec3( .070, .050, .052 ), vec3( .20 ), silver ) * s2 );
   reflectedLight.directDiffuse += c * RECIPROCAL_PI * material.diffuseContribution * ( .55 + .9 * hairN );
 }`;
   return patch(m, s => { AUXV(s); s.uniforms.sway = u.sway;

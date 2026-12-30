@@ -16,8 +16,8 @@ export function guess(text) {
 }
 export class Voice {
   constructor({ clock, act, sound, show }) { Object.assign(this, { clock, act, sound, show }); this.used = {}; this.cur = null; this.files = {}; this.end = -9; this.level = 0; this.said = []; }
-  // the list of the lines that have a sound: { id: { d: seconds, v: [[time, shape], ...] } }
-  async load(get) { let l = null; try { l = JSON.parse(new TextDecoder().decode(await get('data/voice.json', true))); } catch { return; } if (!l || !this.sound.c) return; await Promise.all(Object.keys(l).map(async id => { try { const b = await get('data/voice/' + id + '.mp3', true); this.files[id] = { ...l[id], buf: await new Promise((ok, no) => { const p = this.sound.c.decodeAudioData(b, ok, no); p && p.then && p.then(ok, no); }) }; } catch { /* then this line stays silent */ } })); }
+  // the list of the lines that have a sound: { id: { a: where it begins in the file, d: seconds, v: [[time, shape], ...] } }
+  async load(get) { try { const l = JSON.parse(new TextDecoder().decode(await get('data/voice.json', true))), b = await get('data/voice.mp3', true); if (!this.sound.c) return; const buf = await new Promise((ok, no) => { const p = this.sound.c.decodeAudioData(b, ok, no); p && p.then && p.then(ok, no); }); for (const id in l) this.files[id] = { ...l[id], buf }; } catch (e) { console.log('she stays silent', e.message); } }
   get busy() { return !!this.cur; }
   since() { return this.clock.now - this.end; }
   // one line of a kind, never the same again before all of them were used. p: how often she says anything at all
@@ -25,7 +25,7 @@ export class Voice {
     if (this.cur && !o.now || p < 1 && (Math.random() > p || this.since() < (o.gap == null ? 7 : o.gap))) return null; const all = LINES[kind], u = this.used[kind] || (this.used[kind] = []); let l = all.filter(x => !u.includes(x[0])); if (!l.length) { u.length = 0; l = all; } const [id, text, mood] = l[Math.floor(Math.random() * l.length)]; u.push(id); return this.speak(id, text, mood, o);
   }
   speak(id, text, mood, o = {}) {
-    this.stop(); const f = this.files[id], g = f || guess(text), at = f ? this.sound.speak(f.buf) : null; const c = this.cur = { id, text, mood, d: g.d, v: g.v, at, t0: this.clock.now, i: -1, loud: 1 }; this.said.push(id); this.show(text, g.d); this.sound.duck(true); this.act.feel(mood, 1, g.d + (o.hold == null ? 1.6 : o.hold)); if (!o.away) this.act.look('you'); this.act.nod(rnd(.03, .07)); this.act.b.roll.to = rnd(-.06, .06); return new Promise(ok => { c.ok = ok; });
+    this.stop(); const f = this.files[id], g = f || guess(text), at = f ? this.sound.speak(f.buf, f.a, f.d) : null; const c = this.cur = { id, text, mood, d: g.d, v: g.v, at, t0: this.clock.now, i: -1, loud: 1 }; this.said.push(id); this.show(text, g.d); this.sound.duck(true); this.act.feel(mood, 1, g.d + (o.hold == null ? 1.6 : o.hold)); if (!o.away) this.act.look('you'); this.act.nod(rnd(.03, .07)); this.act.b.roll.to = rnd(-.06, .06); return new Promise(ok => { c.ok = ok; });
   }
   stop() { const c = this.cur; if (!c) return; this.cur = null; this.end = this.clock.now; this.sound.hush(); this.sound.duck(false); this.act.speech = {}; this.act.browTalk = 0; c.ok && c.ok(); }
   update(dt) {

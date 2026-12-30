@@ -24,12 +24,12 @@ export class Chips {
       s.fragmentShader = swap(s.fragmentShader, '#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .34, in1);'); }, 'chips');
     const few = [], N = 10; for (let i = 0; i < 40; i += 2) for (const [a, b] of [[0, 3], [3, 4], [4, 9]]) { const p = i * N + a, q = (i + 2) * N + a, r = q - a + b, s = p - a + b; if (a) few.push(p, q, s); if (b !== 9) few.push(r, s, q); } stage.thinner(g, few);
     const q = this.mesh = new T.InstancedMesh(g, m, n); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; q.instanceMatrix.setUsage(T.DynamicDrawUsage); stage.scene.add(q);
-    this.list = Array.from({ length: n }, (_, i) => ({ i, p: V(0, -5, 0), q: new T.Quaternion(), w: 1, used: false, shade: 1 })); this.m = new T.Matrix4(); this.one = V(1, 1, 1); this.update();
+    this.list = Array.from({ length: n }, (_, i) => ({ i, p: V(0, -5, 0), q: new T.Quaternion(), w: 1, used: false, shade: 1 })); this.m = new T.Matrix4(); this.one = V(1, 1, 1); this.at = V(); this.update();
   }
-  take(w) { const c = this.list.find(c => !c.used); if (!c) throw new Error('no chips left'); c.used = true; c.w = w; c.shade = 1; c.q.setFromAxisAngle(Y, rnd(6.28)); return c; }
+  take(w) { const c = this.list.find(c => !c.used); if (!c) throw new Error('no chips left'); c.used = true; c.w = w; c.shade = 1; c.dy = 0; c.q.setFromAxisAngle(Y, rnd(6.28)); return c; }
   drop(c) { c.used = false; c.p.set(0, -5, 0); }
   // only the chips on the table are drawn: each one counts three times, once for the eye and once for each shadow
-  update() { let k = 0; for (const c of this.list) if (c.used) { this.mesh.setMatrixAt(k, this.m.compose(c.p, c.q, this.one)); this.look.setXY(k++, WORTH.indexOf(c.w), c.shade); } this.mesh.count = k; this.mesh.instanceMatrix.needsUpdate = this.look.needsUpdate = true; }
+  update() { let k = 0; for (const c of this.list) if (c.used) { this.mesh.setMatrixAt(k, this.m.compose(c.dy ? this.at.copy(c.p).setY(c.p.y + c.dy) : c.p, c.q, this.one)); this.look.setXY(k++, WORTH.indexOf(c.w), c.shade); } this.mesh.count = k; this.mesh.instanceMatrix.needsUpdate = this.look.needsUpdate = true; }
 }
 // an amount in chips, the fewest first; keep: small change that somebody at a table would have in front of them
 export function change(n, small = false) {
@@ -41,7 +41,7 @@ export class Stack {
   get sum() { return this.list.reduce((a, c) => a + c.w, 0); }
   // where chip k of n of this worth stands
   places(list = this.list) {
-    const cols = [], step = RAD * 2.12; for (const w of WORTH) { const l = list.filter(c => c.w === w); for (let i = 0; i < l.length; i += 14) cols.push(l.slice(i, i + 14)); } const out = new Map(), n = cols.length, per = Math.min(3, Math.max(2, Math.ceil(n / 2)));
+    const cols = [], step = RAD * 2.3; for (const w of WORTH) { const l = list.filter(c => c.w === w); for (let i = 0; i < l.length; i += 14) cols.push(l.slice(i, i + 14)); } const out = new Map(), n = cols.length, per = Math.min(3, Math.max(2, Math.ceil(n / 2)));
     cols.forEach((l, k) => { const row = Math.floor(k / per), x = (k % per + (row % 2) * .5) * step * this.dir, z = row * step * .9; l.forEach((c, i) => { const j = (Math.sin(c.i * 12.9 + i) * 43758.5) % 1; out.set(c, V(this.at.x + x + j * .0011, FELT + .0006 + i * (TALL + .00005), this.at.z + z * Math.sign(this.at.z || 1) * -1 + ((j * 7.3) % 1) * .0011)); }); }); return out;
   }
   fill(n) { this.list.forEach(c => this.c.drop(c)); this.list = change(n, true).map(w => this.c.take(w)); this.tidy(true); }

@@ -101,6 +101,7 @@ input[type=range]::-moz-range-thumb{width:var(--knob);height:var(--knob);border:
 .card .x{position:sticky;top:0;float:right;margin:-6px -8px 0 12px;background:#2a2d36}
 #p-set{display:grid;gap:14px}#p-set h2{margin-bottom:4px}
 #p-set label{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;font-weight:600}
+#p-set .beat{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;color:var(--fg2)}#p-set .beat b{color:var(--fg1,#fff);font-weight:600}
 #p-set .check{grid-template-columns:24px minmax(0,1fr);cursor:pointer;min-height:40px}
 input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:#f4f5f7}
 #speed{padding:12px 15px;border-radius:14px;background:rgba(255,255,255,.07);font-size:15px;font-variant-numeric:tabular-nums}

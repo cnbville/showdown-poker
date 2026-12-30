@@ -72,7 +72,7 @@ def lapels(srf):
             t = a / 33; y0 = 2.30 + 2.12 * t if t <= 1 else 4.42 + .46 * (t - 1) / (10 / 33); x0 = float(fold(y0)); lift = 1.0
             if t <= .97: y1 = 2.32 + 1.78 * min(1, t / .97); x1 = float(edge(y1))
             elif t <= 1: q = (t - .97) / .03; y1 = 4.10 + .16 * q; x1 = 1.17 - .20 * q
-            else: q = (t - 1) / (10 / 33); x0 += .10 * min(1, q * 3); y1 = y0 - .10; x1 = x0 + .38; lift = .30
+            else: q = (t - 1) / (10 / 33); x0 += .10 * min(1, q * 3); y1 = y0 - .10; x1 = x0 + .38 - .10 * min(1, q * 2); lift = .30
             for b in range(k):
                 s = b / (k - 1); x, y = x0 + (x1 - x0) * s, y0 + (y1 - y0) * s; h, n = srf.front(sg * x, y); P[a, b] = h + n * lift * (.075 * (1 - s) ** 2 + .040 + .030 * np.sin(np.pi * s))
             h, n = srf.front(sg * (x1 + .012), y1 - .004); P[a, k] = h + n * .012; P[a, k + 1] = h - n * .03

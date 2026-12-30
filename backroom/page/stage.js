@@ -51,7 +51,11 @@ export class Stage {
     this.live.setSize(W, H); this.b.forEach((p, i) => p.forEach(t => t.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1))))); this.final.u.size.value.set(W, H); this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
   }
   draw(dt) {
-    const r = this.r; r.info.reset(); if (this.turns) { const s = this.turns.key.shadow; s.autoUpdate = false; this.odd = !this.odd; s.needsUpdate = this.odd || !s.map; } // the shadow of the second lamp only every other time this.time.value = (this.time.value + dt) % 1000;
+    const r = this.r; r.info.reset(); this.time.value = (this.time.value + dt) % 1000;
+    if (this.turns) {      // the shadow of the second lamp only every other time, unless she moves: a face that is quicker than its own shadow would flicker
+      const s = this.turns.key.shadow, a = this.turns.watch ? this.turns.watch() : null; s.autoUpdate = false; this.odd = !this.odd;
+      s.needsUpdate = this.odd || !s.map || !!a && a.some((p, i) => !this.seen || p.distanceToSquared(this.seen[i]) > 1e-6); if (s.needsUpdate) this.seen = a;
+    }
     r.setRenderTarget(this.live); r.setClearColor(0, 0); r.clear(true, true, false); r.render(this.scene, this.camera);
     const B = this.b; let p = this.bright; p.u.t.value = this.live.texture; p.u.px.value.set(1 / this.W, 1 / this.H); p.draw(r, B[0][0]);
     p = this.down; for (let i = 1; i < B.length; i++) { p.u.t.value = B[i - 1][0].texture; p.u.px.value.set(1 / B[i - 1][0].width, 1 / B[i - 1][0].height); p.draw(r, B[i][0]); }

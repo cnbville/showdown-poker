@@ -19,11 +19,13 @@ The files `page/data/*.bin` hold plain numbers: points, light, colors. The finis
 | `main.js` | Loads everything, the settings, the loop that draws one picture after the other |
 | `stage.js` | Light, glow, film colors, and how many dots the picture has: it starts with what this computer can draw in time |
 | `room.js`, `air.js`, `skins.js` | Walls, table, lamp, light in the air; what cloth, skin, leather and metal look like |
-| `vera.js`, `act.js`, `pack.js` | Vera: her body and face, her moods, looks and hands |
+| `vera.js`, `act.js`, `pack.js` | Vera: her body and face, her moods and looks, how she sits and moves |
+| `hand.js` | Her hands: how fingers find a card, a tower of chips or the felt, and where wrist and elbow go then |
 | `cards.js`, `chips.js`, `play.js` | Cards and chips, and everything that happens with them on the table |
 | `game.js` | One evening: turns what the rules say into things that happen in the room |
 | `hud.js`, `cam.js`, `move.js` | Numbers, buttons and keys; the camera; time and movement |
-| `sound.js`, `voice.js`, `lines.js` | Sounds and music; Vera's voice and mouth; what she says |
+| `sound.js`, `voice.js`, `lines.js` | Sounds; Vera's voice and mouth; what she says |
+| `radio.js` | The music: trap soul beats of about two minutes, one after the other. All of them play once, in a new order each time, before the first one comes back |
 | `brain.js`, `rules/brain.js`, `rules/answers.js` | The thinking happens in a worker, so that the picture never waits for it |
 | `rules/duel.js` | Vera's habits before the flop with two at the table |
 
@@ -57,6 +59,7 @@ The tests need Playwright with Chromium, and `python3 backroom/build.py` first.
 
 - Vera's body and face start from the MakeHuman base mesh and its face shapes (CC0, through the package `anny`). Shape, hair, clothes, skin and movements are made for this room.
 - Sounds of cards and chips: Kenney, Casino Audio (CC0). The others are made by code.
-- The music is written for this room and played with the instruments of FluidR3 GM (MIT).
+- The beats come from an open music model, ACE-Step 1.5 XL turbo (MIT), which its makers trained on licensed, free and synthetic music. `make/art/songs.py` has the description of every beat, `songs_wav.py` turns the model's numbers into sound, `see_song.py` draws a take as a picture, `listen.py` compares the takes with what the music should sound like (CLAP 2 by LAION with two small heads, for style and for quality, CC BY 4.0) and `finish.py` makes them equally loud. The models themselves are not in this repository.
+- Vera's voice is made with Kokoro-82M (Apache License 2.0), voice af_bella, by `make/art/voice.py`. The model itself is not in this repository.
 - The room, the table, the lamp, the light and all patterns are made for this room in Blender and by code.
 - three.js (MIT, `page/lib/`), the typeface Archivo (SIL Open Font License, see `mac/fonts/OFL.txt`).

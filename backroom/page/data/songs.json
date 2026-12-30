@@ -1,0 +1,25 @@
+{
+ "songs": [
+  {
+   "name": "Low light",
+   "file": "song-lowlight",
+   "bpm": 65,
+   "sec": 129.71,
+   "drop": 17.5
+  },
+  {
+   "name": "Passenger side",
+   "file": "song-passenger",
+   "bpm": 68,
+   "sec": 131.19,
+   "drop": 13.0
+  },
+  {
+   "name": "Rust",
+   "file": "song-rust",
+   "bpm": 140,
+   "sec": 130.78,
+   "drop": 11.5
+  }
+ ]
+}
