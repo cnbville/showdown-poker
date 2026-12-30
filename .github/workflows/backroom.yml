@@ -1,0 +1,35 @@
+name: Back room
+
+# The 3D room (backroom/) on real Macs, in the engine of Safari and in that of Chrome. Only for its own branch: the school and its app know nothing about the room yet.
+on:
+  push:
+    branches: [claude/project-thread-y6swv8]
+    paths: ['backroom/**', '.github/workflows/backroom.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backroom-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: ${{ matrix.name }}
+    runs-on: macos-15
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Safari of October 2024, engine: webkit, version: 1.48.2, short: older }
+          - { name: newest Safari, engine: webkit, version: latest, short: safari }
+          - { name: Chrome, engine: chromium, version: latest, short: chrome }
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 backroom/build.py
+      - run: mkdir ../pw && cd ../pw && npm init -y > /dev/null && npm i playwright@${{ matrix.version }} && npx playwright install ${{ matrix.engine }}
+      - run: NAME=${{ matrix.short }} PLAYWRIGHT="$PWD/../pw/node_modules/playwright" node backroom/make/mac.cjs ${{ matrix.engine }} out/pictures
+      - name: Pictures, for tools/pictures.py
+        if: always()
+        run: for f in out/pictures/*.jpg; do case "$f" in *title*|*close*|*turn-3*) ;; *) sips -Z 1440 "$f" > /dev/null;; esac; echo "PICTURE $(basename "$f")"; base64 -i "$f" | tr -d '\n' | fold -w 2000; echo; echo "END"; done
