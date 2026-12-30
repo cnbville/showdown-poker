@@ -21,11 +21,11 @@ function take(sit, was, done, late) {
 function stop() { clearTimeout(timer); job = null; }
 
 /* ---------- the page ---------- */
-const last = d => d.r.reduce((a, b) => a + b, 0) / Math.max(1, d.r.length), few = 10, big = x => T.bigs(x), short = x => big(x).split(" ")[0];
+const last = d => d.r.reduce((a, b) => a + b, 0) / Math.max(1, d.r.length), few = 10, big = x => T.bigs(x), short = x => x < .05 ? "0" : String(Math.round(x * 10) / 10);
 // beside each situation: what you give away per decision, and what somebody gives away who knows only the basics. s.basics is measured (tools/test-hard.js)
 function row(s, k, worst) {
   const d = St.s.hard[s.id], n = d ? d.n : 0, now = n ? last(d) : 0, part = now / s.basics, pill = s.id === worst ? '<span class="st-pill gold">Costs you the most</span>' : n < few || part >= .5 ? "" : `<span class="st-pill good">${part < .2 ? "Strong" : "Solid"}</span>`;
-  const more = n > 25 ? `${plural(n, "decision")}. Over all of them ${short(d.c / n)} each, in the last 20 ${short(now)}.` : n ? `${plural(n, "decision")} so far.` : "", num = (v, t) => `<span><b>${v}</b><i>${t}</i></span>`;
+  const more = n > 25 ? `${plural(n, "decision")}. Over all of them ${short(d.c / n)} each, lately ${short(now)}.` : n ? `${plural(n, "decision")} so far.` : "", num = (v, t) => `<span><b>${v}</b><i>${t}</i></span>`;
   return `<li><span class="cc-n" aria-hidden="true">${k + 1}</span><span class="cc-text"><b>${esc(s.name)}</b><small>${esc(s.line)}</small>${more ? `<small class="cc-format">${esc(more)}</small>` : ""}${pill}</span>
     <span class="hd-nums" aria-hidden="true">${num(n ? short(now) : "\u2013", "you")}${num(short(s.basics), "basics only")}</span><span class="sr">${n ? `You give away about ${big(now)} per decision. ` : ""}Somebody with only the basics gives away about ${big(s.basics)}.</span><a class="st-btn glass" href="#hard-${s.id}" aria-label="Practice: ${esc(s.name)}">Practice</a></li>`;
 }
