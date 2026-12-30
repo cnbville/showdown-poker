@@ -4,6 +4,7 @@
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.0.0";
 const NEW = [
   ["career", "Your story begins", "$100, a free chair in a kitchen, and 5 doors that lead up. 45 nights, each with its own story, rule and task", "#0e6b45", ["2c", "2d"]],
+  ["schemes", "What are they up to?", "35 schemes from real poker, from the slow trap to two who play together. Notice one, give it its name, and beat it", "#4c1d95", ["Jc", "9c"]],
   ["torn-deck", "The torn deck", "52 cards, 52 people, and one night 23 years ago. The first card is closer than you think", "#3a1420", ["Ah", "7d"]],
   ["people", "21 people who remember you", "They want something from you, they tell you things about the others, and they speak up for you. Or they don't", "#5b21b6", ["Qd", "Jc"]],
   ["night-train", "The night train", "28 stops with other rules, 14 things to find, and a conductor who knows more than she says", "#23306b", ["9s", "9h"]],
