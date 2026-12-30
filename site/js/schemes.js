@@ -468,7 +468,7 @@ function real(T, i) { const s = T.seats[i], t = s.turn; if (!t || !s.ploys || !s
 /* ---------- what the coach says about it ---------- */
 /* One sentence about somebody whose plan has come out, when that plan matters for the decision of seat me right now: { i, id, t }, or null. The numbers of the coach count with it already, this is the reason in words */
 function words(T, me) {
-  if (T.over || !T.seats.some((s, i) => i !== me && s.out && !s.fold && s.pos)) return null; const B = Bt(), L = T.log, st = T.street, seats = T.seats, nm = j => j === me ? "you" : seats[j].name, live = j => j !== me && seats[j].pos && !seats[j].fold, known = j => live(j) && seats[j].out;
+  if (T.over || !T.seats.some((s, i) => i !== me && s.out && !s.fold && s.pos)) return null; const B = Bt(), L = T.log, st = T.street, seats = T.seats, nm = j => j === me ? "you" : seats[j].name, live = j => j >= 0 && j !== me && seats[j].pos && !seats[j].fold, known = j => live(j) && seats[j].out;
   const view = (j, k) => { const f = facts(T, j, k); return f && open(f, seats[j]); }, last = (j, t) => L.reduce((a, e, k) => e.i === j && e.s === t && e.pot && up2(e) ? k : a, -1);
   // two who play together, and somebody who stands between them
   const a2 = seats.findIndex((s, j) => known(j) && s.out.pair && live(mate(T, j))); if (a2 >= 0 && L.some(e => (e.i === a2 || e.i === mate(T, a2)) && e.s === st && e.pot && up2(e))) return { i: a2, id: "pair", t: `${nm(a2)} and ${nm(mate(T, a2))} play together. Do not get caught between them without a great hand.` };

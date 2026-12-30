@@ -13,7 +13,7 @@ const SAID = ["Ah. You noticed.", "That took you long enough.", "Was it that eas
 
 /* ---------- who gets a scheme ---------- */
 /* At a table of strangers, by table and by tournament level: how many people get one, how difficult to notice from and to, and whether somebody may play a part or two may belong together. The people of the career have their own (schemes.js, WHO) */
-const CAST = { home: [1, 1, 2], mixed: [2, 1, 3], tough: [3, 2, 5], wild: [3, 1, 5, true], night: [2, 1, 4], special: [2, 1, 4], train: [2, 1, 3] },
+const CAST = { home: [1, 1, 2], mixed: [2, 1, 3], tough: [3, 2, 5], wild: [3, 1, 5, true], night: [2, 1, 4], special: [2, 1, 4] },
   LEVELS = [[1, 1, 1], [1, 1, 2], [2, 1, 2], [2, 1, 3], [2, 1, 3], [2, 2, 4], [2, 1, 4], [3, 1, 4], [3, 1, 5, true], [3, 1, 5], [0, 1, 5], [3, 2, 5, true]];
 // somebody who is new first learns what a seat and a big blind is
 const grown = () => pg().knows("start-seats") && pg().knows("home-bets-in-big-blinds") || St.s.table.hands >= 60;
