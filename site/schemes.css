@@ -27,7 +27,7 @@ dialog.ask.cs-sheet{width:min(620px, calc(100vw - 32px));max-height:min(92vh, 86
 .cs-why{display:grid;gap:4px}.cs-why h4{margin:0}.cs-why h4:not(:first-child){margin-top:12px}.cs-why ul{margin:0;padding-left:20px;display:grid;gap:4px}.cs-why li,.cs-why p{font-size:15px;line-height:1.45}.cs-why small{font-size:13px;color:var(--fg2)}
 
 /* ---------- the book ---------- */
-.cs-top .st-outline{right:8px}
+.cs-top .st-outline{right:8px}.cs-top .pbar{height:8px;background:var(--fill-2)}.cs-top .pbar i{background:var(--fg)}
 .cs-book{display:grid;grid-template-columns:repeat(auto-fill, minmax(238px, 1fr));gap:var(--space-4)}
 .cs-card{position:relative;display:grid;align-content:start;justify-items:start;gap:7px;padding:20px 20px 18px;border:0;border-radius:var(--radius-xl);background:radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--accent) 34%, transparent), transparent 70%), var(--raised);box-shadow:var(--shadow-card);color:var(--fg);text-align:left}
 button.cs-card{cursor:pointer;transition:transform .35s var(--ease)}button.cs-card:hover{transform:translateY(-4px)}
@@ -36,7 +36,8 @@ button.cs-card{cursor:pointer;transition:transform .35s var(--ease)}button.cs-ca
 @media (prefers-reduced-motion:reduce){button.cs-card,button.cs-card:hover{transition:none;transform:none}}
 @media (max-width:760px){
   .odd{width:18px;height:18px;font-size:12px;left:-6px;top:-6px}:is(.s4,.s5) .odd{right:-6px}
-  dialog.ask.cs-sheet{width:100vw;max-height:92dvh}.cs-book{grid-template-columns:repeat(2, minmax(0,1fr));gap:10px}.cs-card{padding:14px 14px 13px;border-radius:var(--radius-lg)}.cs-card .fan{--fw:44px;margin-bottom:8px}.cs-card b{font-size:16px}.cs-card small{font-size:13px}
+  .cs-top .st-outline{display:none}dialog.ask.cs-sheet{width:100vw;max-height:92dvh}.cs-book{grid-template-columns:repeat(2, minmax(0,1fr));gap:10px}.cs-card{padding:14px 14px 13px;border-radius:var(--radius-lg)}.cs-card .fan{--fw:44px;margin-bottom:8px}.cs-card b{font-size:16px}.cs-card small{font-size:13px}
   .cs-head{gap:16px}.cs-head .fan{--fw:50px}
 }
 #table > .cs-report + *{margin-top:var(--space-5)}
+.cs-row.up b::before{content:"!";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#ffdf80;color:#2b2408;font-size:12px;font-weight:900;line-height:1;vertical-align:2px}

@@ -30,34 +30,35 @@ const chips = (T, n) => `${window.Coach.chips(Math.abs(n), T.bb)} ${noun(Math.ab
 
 /* A hand is over, and everybody's notes grow. Then there is what somebody says or does now, a scheme that you knew and that did not work against you, and whoever stands out for the first time.
    X.cs: that, for this hand. X.told: what has been said before. seen: can the student see everybody's cards now? */
-// LOUD: from here on something is worth a remark. People without a scheme get there in 1 of 5 evenings. SOFT: from here on it stands in the notes
-const LOUD = [2.5, 3], SOFT = [.9, 2];
+const SOFT = [.9, 2]; // from here on something stands in the notes next to the table
 function after(X, seen) {
   const T = X.T, C = X.cs = { lines: [], eye: 0 }; if (!on(T)) return; Sc.watch(T, seen); const R = T.result, L = R.plots || [], told = X.told2 = X.told2 || { eye: {}, foil: {}, h: 0 }, won = T.seats[me].pos && T.seats[me].all > 0 && R.net[me] > 0, w = L.find(x => x.t && x.i !== me);
   if (w) C.quote = { i: w.i, t: w.t };
   for (const x of L) {
     const s = T.seats[x.i], b = BOOK[x.id]; if (!(s.out || {})[x.id]) continue; const key = x.i + x.id;
-    if (x.k === "lost" && won && !told.foil[key + ":" + X.hands.length]) { const n = told.foil[key] = (told.foil[key] || 0) + 1; St.foiled(x.id, n < 4 ? 5 : 0); C.lines.push(`${s.name} tried it again: “${b.name}”. You knew it, and it cost ${s.name} ${chips(T, R.net[x.i])}.${n < 4 ? " +5 XP" : ""}`); }
+    if (x.k === "lost" && won) { const n = told.foil[key] = (told.foil[key] || 0) + 1; St.foiled(x.id, n < 4 ? 5 : 0); C.lines.push(`${s.name} tried it again: “${b.name}”. You knew it, and it cost ${s.name} ${chips(T, R.net[x.i])}.${n < 4 ? " +5 XP" : ""}`); }
     if (x.k === "rest") C.lines.push(`It has failed twice now, so ${s.name} leaves it for a while.`); if (x.k === "change") C.lines.push(`${s.name} has a new plan against you.`);
   }
-  let best = null; T.seats.forEach((s, i) => { if (i === me || !s.pos || !s.stack) return; const x = open(T, i, ...LOUD)[0]; if (x && told.eye[i] !== x.id && Sc.ready(T, i) === true && (!best || x.w > best.w)) best = { i, w: x.w, id: x.id }; });
-  if (best && T.hand - told.h > 3 && T.seats[me].stack) { told.eye[best.i] = best.id; told.h = T.hand; C.eye = best.i; }
+  let best = null; T.seats.forEach((s, i) => { if (i === me || !s.pos || !s.stack) return; const x = Sc.stands(T, i); if (x && told.eye[i] !== x.id && Sc.ready(T, i) === true && (!best || x.w > best.w)) best = { i, w: x.w, id: x.id }; });
+  if (best && T.hand - told.h > 3 && T.seats[me].stack) { told.eye[best.i] = best.id; told.h = T.hand; C.eye = best.i; C.id = best.id; }
 }
 const quote = X => X.cs && X.cs.quote || null;
+// who stands out for the first time after this hand, until you have said what you think
+const fresh = X => { const C = X.cs, s = C && C.eye && X.T.over ? X.T.seats[C.eye] : null; return s && !(s.out || {})[C.id] && !((s.book || {}).wait > X.T.hand) ? s : null; };
 // under the result of the hand
-const line = X => { const C = X.cs, s = C && C.eye && X.T.seats[C.eye]; return !C || !X.T.over ? "" : [...C.lines, s ? `Something about ${s.name} stands out.` : ""].filter(Boolean).join(" "); };
-function news(X) { const t = line(X), s = t && X.cs.eye && X.T.seats[X.cs.eye]; return t ? `<p class="de-out cs-news">${esc(t)}${s ? ` <button type="button" class="cs-go" data-case="${X.cs.eye}">What is ${esc(s.name)} up to?</button>` : ""}</p>` : ""; }
+const line = X => { const C = X.cs, s = fresh(X); return !C || !X.T.over ? "" : [...C.lines, s ? `Something about ${s.name} stands out.` : ""].filter(Boolean).join(" "); };
+function news(X) { const t = line(X), s = t && fresh(X); return t ? `<p class="de-out cs-news">${esc(t)}${s ? ` <button type="button" class="cs-go" data-case="${X.cs.eye}">What is ${esc(s.name)} up to?</button>` : ""}</p>` : ""; }
 // a mark on the seats of people who stand out
-const marks = X => on(X.T) && !X.rep ? Object.fromEntries(X.T.seats.map((s, i) => [i, i !== me && sits(s) && open(X.T, i, ...LOUD).length ? 1 : 0]).filter(x => x[1])) : {};
+const marks = X => on(X.T) && !X.rep ? Object.fromEntries(X.T.seats.map((s, i) => [i, i !== me && sits(s) && Sc.stands(X.T, i) ? 1 : 0]).filter(x => x[1])) : {};
 
 /* ---------- next to the table ---------- */
 function panel(X) {
-  const T = X.T; if (!on(T)) return ""; const L = T.seats.map((s, i) => ({ s, i, k: known(s), w: i === me || !sits(s) ? [] : open(T, i, ...SOFT) })).filter(x => x.i !== me && sits(x.s) && (x.k.length || x.w.length)).sort((a, b) => (b.w[0] || { w: 0 }).w - (a.w[0] || { w: 0 }).w);
-  const row = ({ s, i, k, w }) => `<li>${k.map(id => `<div class="cs-known"><b>${esc(s.name)}: ${esc(BOOK[id].name)}</b><small>${esc(id === "pair" && (s.plot || {}).floor ? "You told the floor. Now they play their own cards." : BOOK[id].beat)}</small></div>`).join("")}${w.length ? `<button type="button" class="cs-row" data-case="${i}"><b>${k.length ? `${esc(s.name)}: there is more` : esc(s.name)}</b><small>${esc(w[0].t)}</small>${icon("right")}</button>` : ""}</li>`;
-  return `<section class="st-glass st-panel cs-panel"><h2>What are they up to?</h2>${L.length ? `<ul class="cs-list">${L.map(row).join("")}</ul>` : "<p>Nobody stands out yet. Every hand that you see tells you more.</p>"}<p class="note explain">Some people follow a scheme: the same move again and again, because it wins them chips. Notice it, give it its name, and you can turn it around. Tap a player at any time to say what you think.</p></section>`;
+  const T = X.T; if (!on(T)) return ""; const L = T.seats.map((s, i) => ({ s, i, k: known(s), ...(i === me || !sits(s) ? { w: [], up: null } : { w: open(T, i, ...SOFT), up: Sc.stands(T, i) }) })).filter(x => x.i !== me && sits(x.s) && (x.k.length || x.w.length || x.up)).sort((a, b) => !!b.up - !!a.up || !!b.k.length - !!a.k.length || (b.w[0] || { w: 0 }).w - (a.w[0] || { w: 0 }).w), n = L.filter(x => x.up || x.k.length).length, some = L.slice(0, Math.max(n, 3));
+  const row = ({ s, i, k, w, up }) => `<li>${k.map(id => `<div class="cs-known"><b>${esc(s.name)}: ${esc(BOOK[id].name)}</b><small>${esc(id === "pair" && (s.plot || {}).floor ? "You told the floor. Now they play their own cards." : BOOK[id].beat)}</small></div>`).join("")}${up || w.length && !k.length ? `<button type="button" class="cs-row${up ? " up" : ""}" data-case="${i}"><b>${k.length ? `${esc(s.name)}: there is more` : esc(s.name)}</b><small>${esc((up || w[0]).t)}</small>${icon("right")}</button>` : ""}</li>`;
+  return `<section class="st-glass st-panel cs-panel"><h2>What are they up to?</h2>${some.length ? `<ul class="cs-list">${some.map(row).join("")}</ul>` : "<p>Nobody stands out yet. Every hand that you see tells you more.</p>"}<p class="note explain">Some people follow a scheme: the same move again and again, because it wins them chips. Notice it, give it its name, and you can turn it around. Tap a player at any time to say what you think.</p></section>`;
 }
 // for the small window next to a seat
-function about(X, i) { const T = X.T, s = T.seats[i], k = known(s), w = on(T) ? open(T, i, ...SOFT)[0] : null; return [...k.map(id => `You found out what ${s.name} is up to: **${BOOK[id].name}**. ${BOOK[id].beat}`), w ? `What stands out: ${w.t}` : ""].filter(Boolean).join(" "); }
+function about(X, i) { const T = X.T, s = T.seats[i], k = known(s), w = on(T) && i !== me ? Sc.stands(T, i) || open(T, i, ...SOFT)[0] : null; return [...k.map(id => `You found out what ${s.name} is up to: **${BOOK[id].name}**. ${BOOK[id].beat}`), w ? `What stands out: ${w.t}` : ""].filter(Boolean).join(" "); }
 const go = (X, i, redraw) => on(X.T) && i !== me && X.T.seats[i].pos ? [`What is ${X.T.seats[i].name} up to?`, () => ask(X, i, redraw)] : null;
 function bind(X, el, redraw) { $$("[data-case]", el).forEach(b => b.onclick = () => ask(X, +b.dataset.case, redraw)); }
 
@@ -79,7 +80,7 @@ const back = '<div class="st-actions"><button type="button" class="st-btn primar
 const choices = (legend, L) => `<fieldset class="pick cs-pick"><legend>${legend}</legend>${L.map(([v, b, t]) => `<label><input type="radio" name="s" value="${esc(String(v))}"><span><b>${esc(b)}</b>${t ? `<small>${esc(t)}</small>` : ""}</span></label>`).join("")}</fieldset>`;
 function ask(X, i, redraw) {
   closeTip(); const T = X.T, s = T.seats[i], n = s.name, W = sheet(redraw), hide = window.Tables.hidden(s), keep = () => { if (!X.rep) window.Tables.save(); }, pick = () => { const v = $("[name=s]:checked", W.d); return v ? v.value : null; }, arm = () => { const b = $('[type="submit"]', W.d); $$("[name=s]", W.d).forEach(x => x.onchange = () => { b.disabled = false; }); };
-  const wait = Sc.ready(T, i), L = open(T, i).slice(0, 3).flatMap(x => x.all).slice(0, 5), usual = x => x.k ? ` <small>Usual for ${hide ? "anybody" : `somebody like ${esc(n)}`}: ${percent(Sc.usually(x.k, hide ? {} : s))}</small>` : "", k = known(s), q = wait === true ? Sc.ask(T, i) : null;
+  const wait = Sc.ready(T, i), L = open(T, i).slice(0, 3).flatMap(x => x.all).slice(0, 5), usual = x => x.k ? ` <small>Usual for ${hide ? "anybody" : `somebody like ${esc(n)}`}: ${percent(hide ? Sc.usually(x.k, {}) : x.u)}</small>` : "", k = known(s), q = wait === true ? Sc.ask(T, i) : null;
   const seen = `<div class="cs-who">${face(s)}<p>${hide ? "" : `${esc(n)} ${esc(window.Tables.how(s.style, s))}. `}${esc(n)} was dealt in ${plural((s.book || {}).h || 0, "hand")} that you saw.</p></div>${k.map(id => `<div class="cx-tip"><b>You know: ${esc(BOOK[id].name)}</b><p>${esc(BOOK[id].beat)}</p></div>`).join("")}<div class="cs-seen"><h3>What you have seen</h3>${L.length ? `<ul>${L.map(x => `<li>${esc(x.t)}${usual(x)}</li>`).join("")}</ul>` : `<p>Nothing that stands out${k.length ? " apart from that" : ""} yet.</p>`}</div>`;
   if (!q) return W.put(`What is ${n} up to?`, `${seen}<p class="note">${wait ? `Your last guess was wrong. Watch ${esc(n)} for ${plural(wait, "more hand")}, then you can try again.` : `That is not enough to say what it is. Watch ${esc(n)} for a few more hands.`}</p>${back}`);
   W.put(`What is ${n} up to?`, `${seen}${choices("What do you think it is?", q.options.map(id => id ? [id, BOOK[id].name, BOOK[id].is] : ["", k.length ? "Nothing else" : "Nothing special", `${n} just plays like this.`]))}<div class="st-actions"><button type="submit" class="st-btn primary" disabled>That is it</button></div>`, () => { const v = pick(); if (v == null) return; if (v === "pair" && q.right.includes("pair")) partner(); else answer(v); }); arm();
@@ -117,15 +118,15 @@ function person(id, name, N) {
 /* ---------- the book ---------- */
 const day = t => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 function book() {
-  const { view, plain, light, tableChips } = pg(), F = St.s.schemes, n = Object.keys(found()).length, beat = IDS.filter(id => F[id] && F[id][1]).length; light("#5b21b6", "#8a6a12");
+  const { view, plain, light, chosen, tableChips } = pg(), F = St.s.schemes, n = Object.keys(found()).length, beat = IDS.filter(id => F[id] && F[id][1]).length; light("#5b21b6", "#8a6a12");
   const one = id => { const b = BOOK[id], x = F[id]; return x && x[0] ? `<button type="button" class="cs-card" data-sch="${id}">${fan(art(id))}<b>${esc(b.name)}</b><small>${esc(b.is)}</small>${x[1] ? `<span class="st-pill gold">Beaten ${plural(x[1], "time")}</span>` : ""}</button>` : `<div class="cs-card dark">${fan(["back", "back"])}<b>Not found yet</b><small>${HARD[b.hard]}. ${where(id)}.</small></div>`; };
   view.innerHTML = plain(`${tableChips("schemes")}<header class="you-head cs-top"><div><span class="st-label">The book of schemes</span><h1>${n === IDS.length ? "All of them" : `${n} of ${IDS.length} found`}</h1><p>${n ? "What people at the table are up to. Tap a card to read how to beat it." : "What people at the table are up to. The book is empty, and you fill it yourself: notice a scheme at the table, give it its name, and beat it."}${beat ? ` ${beat} of them ${beat > 1 ? "have" : "has"} already failed against you.` : ""}</p><span class="pbar"><i style="width:${n / IDS.length * 100}%"></i></span></div><span class="st-outline" aria-hidden="true">${n}</span></header>
     ${Object.entries(Sc.PARTS).map(([p, name]) => { const L = IDS.filter(id => BOOK[id].part === p), got = L.filter(id => F[id] && F[id][0]).length; return `<section class="stack tight"><div class="st-shelf-head"><h2>${esc(name)}</h2><span>${got} of ${L.length}</span></div><div class="cs-book">${L.map(one).join("")}</div></section>`; }).join("")}
     <p class="note">The schemes come from books, columns and interviews of players, told in our own words. Where something really happened, the card says who tells it.</p>`);
-  $$("[data-sch]", view).forEach(b => b.onclick = () => { const id = b.dataset.sch, x = St.s.schemes[id], W = sheet(); W.put(BOOK[id].name, `${whole(id, { label: HARD[BOOK[id].hard] })}<p class="note">First found: ${x[3] ? `${esc(x[3])}, ` : ""}${day(x[2])}. Found ${plural(x[0], "time")}, beaten ${plural(x[1], "time")}.</p>`); });
+  chosen(); $$("[data-sch]", view).forEach(b => b.onclick = () => { const id = b.dataset.sch, x = St.s.schemes[id], W = sheet(); W.put(BOOK[id].name, `${whole(id, { label: HARD[BOOK[id].hard] })}<p class="note">First found: ${x[3] ? `${esc(x[3])}, ` : ""}${day(x[2])}. Found ${plural(x[0], "time")}, beaten ${plural(x[1], "time")}.</p>`); });
 }
 // a link to the book, for the Play page
-const card = () => { const F = St.s.schemes, L = Object.keys(found()).sort((a, b) => F[b][2] - F[a][2]), n = L.length; return `<a class="courserow wide" href="#schemes"><span class="cr-text"><b>The book of schemes</b><small>${n ? `${n} of ${IDS.length} found. The last one: ${esc(BOOK[L[0]].name)}.` : `${IDS.length} plans that people at the table follow. Find out who is up to what.`}</small></span>${n ? fan(art(L[0])) : fan(["back", "back"])}</a>`; };
+const card = () => { const F = St.s.schemes, L = Object.keys(found()).sort((a, b) => F[b][2] - F[a][2]), n = L.length; return `<a class="courserow wide hd-card" href="#schemes"><span class="cr-text"><b>The book of schemes</b><small>${n ? `${n} of ${IDS.length} found. The last one: ${esc(BOOK[L[0]].name)}.` : `${IDS.length} plans that people at the table follow. Find out who is up to what.`}</small></span>${n ? fan(art(L[0])) : fan(["back", "back"])}<span class="st-btn">Open the book</span></a>`; };
 pages.push({ re: /^schemes$/, tab: "play", run: book });
 window.Case = { CAST, LEVELS, ART, cast, after, quote, line, news, marks, panel, about, go, bind, ask, report, person, card, spoken, words, on };
 })();
