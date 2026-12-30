@@ -50,25 +50,30 @@ function shelf(title, note, inner, id) { return `<section class="st-shelf"><div 
 function bindRails() { $$("[data-rail]", view).forEach(b => b.onclick = () => { const r = $("#" + b.dataset.rail); r.scrollBy({ left: +b.dataset.dir * r.clientWidth * .8, behavior: glide() }); }); }
 
 function home() {
-  const s = nextStep(), l = s && s.l, c = s ? s.c : C[C.length - 1], total = LESSONS.length, d = LESSONS.filter(x => St.passed(x.id)).length, fresh = !d && !St.s.last && !Object.keys(St.s.certs).length, lv = St.level(), key = St.dayKey(), today = St.s.daily[key], ready = knows("start-first-hands") || today != null;
+  const s = nextStep(), l = s && s.l, c = s ? s.c : C[C.length - 1], total = LESSONS.length, d = LESSONS.filter(x => St.passed(x.id)).length, fresh = !d && !St.s.last && !Object.keys(St.s.certs).length, key = St.dayKey(), today = St.s.daily[key], ready = knows("start-first-hands") || today != null;
   const H = !s ? { pill: "School finished", meta: "Every exam passed", h: "You finished the school", line: "Keep sharp with today's five, your old mistakes and the tables.", go: ["#play", "Play a table"] }
     : fresh ? { pill: "Start here", meta: `Course 1: ${c.title}`, h: "Learn poker, start to strong", line: "You do not need to know anything yet. Lesson 1 shows you the cards and the ten hands, with pictures.", go: ["#lesson-" + l.id, "Start lesson 1"] }
     : s.exam ? { pill: "Up next", meta: `Course ${c.n}: ${c.title}`, h: "Final exam", line: "Twelve questions from the whole course. Pass to earn your certificate.", go: ["#exam-" + c.id, "Take the exam"] }
     : { pill: "Up next", meta: `Course ${c.n}: ${c.title}`, h: l.title, line: l.summary, go: ["#lesson-" + l.id, `Lesson ${l.n} of ${c.lessons.length}`] };
-  light(c.color, c.color2);
-  view.innerHTML = `<section class="st-hero home-hero"><div class="st-hero-art"></div><span class="st-outline" aria-hidden="true">${fresh ? 1 : c.n}</span>${fan(c.art, "hero-fan")}
+  // whoever knows how a hand works goes on with the story, and the next lesson is the second button
+  const story = !fresh && (knows("start-one-hand") || St.s.table.hands > 0 || !!window.Street.run()), next = l ? { href: "#lesson-" + l.id, t: l.title, s: `Course ${c.n}, lesson ${l.n} of ${c.lessons.length}` } : s ? { href: "#exam-" + c.id, t: "Final exam", s: `Course ${c.n}: ${c.title}` } : { href: "#library", t: "The library", s: "Every exam is passed" };
+  if (story) { const i = window.Street.now().room; light(i.color, i.color2); } else light(c.color, c.color2);
+  view.innerHTML = `${story ? window.Street.hero(`<a class="st-btn glass" href="${next.href}">${s ? "Next lesson" : "Library"}</a>`) : `<section class="st-hero home-hero"><div class="st-hero-art"></div><span class="st-outline" aria-hidden="true">${fresh ? 1 : c.n}</span>${fan(c.art, "hero-fan")}
     <div class="st-hero-copy st-wrap"><div class="inner stack tight">
       <div class="st-hero-meta"><span class="st-pill">${H.pill}</span><span>${esc(H.meta)}</span></div>
       <h1>${esc(H.h)}</h1>
       <p class="st-hero-line">${esc(H.line)}</p>
       <div class="st-actions"><a class="st-btn primary" href="${H.go[0]}">${icon("play")}${esc(H.go[1])}</a>${fresh ? '<a class="st-btn glass" href="#placement">I already play</a>' : !ready ? (knows("start-how-you-win") ? '<a class="st-btn glass" href="#drill-name">Name your hand</a>' : knows("start-ten-hands") ? '<a class="st-btn glass" href="#drill-ranks">Practice the ten hands</a>' : '<a class="st-btn glass" href="#courses">All courses</a>') : today == null ? '<a class="st-btn glass" href="#daily">Play today\'s five</a>' : '<a class="st-btn glass" href="#drill-table">Practice table</a>'}</div>
-    </div></div></section>
+    </div></div></section>`}
   <div class="st-wrap"><div class="inner stack loose">
-    <section class="strip">
-      <div class="s-level"><span class="st-label">Level ${lv.n}</span><b>${lv.name}</b><span class="pbar"><i style="width:${lv.frac * 100}%"></i></span><small>${lv.next ? `${lv.next - lv.xp} XP to ${lv.nextName}` : `${lv.xp} XP`}</small></div>
-      <div class="s-week"><span class="st-label">${St.streak() ? `${plural(St.streak(), "day")} in a row` : "This week"}</span>${weekDots()}<small>${St.weekXp()} XP this week</small></div>
+    ${story ? "" : `<section class="stack">${window.Street.banner(true)}</section>`}
+    <section class="strip four">
+      ${window.Story.strip()}
+      <a class="s-next" href="${next.href}"><span class="st-label">${s ? "Your next lesson" : "Look something up"}</span><b>${esc(next.t)}</b><span class="pbar"><i style="width:${d / total * 100}%"></i></span><small>${esc(next.s)}</small></a>
       <a class="s-daily" href="#daily"><span class="st-label">Today's five</span><b>${today == null ? "Ready to play" : `${num(today)} out of 5`}</b><small>${today != null ? "New questions tomorrow" : knows("start-ten-hands") ? "Five quick questions on what you have learned" : "Five quick questions. Best after your first lesson"}</small></a>
+      <div class="s-week"><span class="st-label">${St.streak() ? `${plural(St.streak(), "day")} in a row` : "This week"}</span>${weekDots()}<small>${St.weekXp()} XP this week</small></div>
     </section>
+    ${story ? `<section class="stack"><h2 class="sub">A quick game</h2><div class="tablegrid four">${window.Lobby.quick()}</div></section>` : ""}
     <section id="home-plan" class="stack"></section>
     ${shelf("Courses", `${d} of ${total} lessons done`, C.map(poster).join(""), "rail-courses")}
     ${fresh ? "" : window.News.shelf()}
@@ -226,10 +231,10 @@ function library(tab) {
 
 /* ---------- you ---------- */
 function you() {
-  const lv = St.level(), S = St.s; light("#a71930", "#0e6b45"); const days = 35, today = St.dayKey(), dr = window.Drills.LIST.filter(d => S.drills[d.id] && S.drills[d.id].n), max = Math.max(20, ...Object.values(S.days)), done = C.filter(complete);
-  view.innerHTML = room(`${window.Plan.chips("you")}<header class="you-head"><div><span class="st-label">Level ${lv.n}</span><h1>${lv.name}</h1><p>${lv.xp} XP${lv.next ? `. ${lv.next - lv.xp} more to reach ${lv.nextName}.` : ""}</p><span class="pbar"><i style="width:${lv.frac * 100}%"></i></span></div><span class="st-outline" aria-hidden="true">${lv.n}</span></header>
+  const S = St.s, now = window.Street.now(), got = window.Story.mine(now.R).length; light("#a71930", "#0e6b45"); const days = 35, today = St.dayKey(), dr = window.Drills.LIST.filter(d => S.drills[d.id] && S.drills[d.id].n), max = Math.max(20, ...Object.values(S.days)), done = C.filter(complete);
+  view.innerHTML = room(`${window.Plan.chips("you")}<header class="you-head"><div><span class="st-label">${now.fresh ? "Your story has not begun yet" : `Your story: ${esc(now.label.toLowerCase())}`}</span><h1>${now.fresh ? "You" : esc(now.room.name)}</h1><p>${now.fresh ? '<a href="#career">It starts in a kitchen.</a>' : `${now.money}, and ${got} of 52 cards of the torn deck. <a href="#career">Go on</a>`}</p><span class="pbar"><i style="width:${got / 52 * 100}%"></i></span></div><span class="st-outline" aria-hidden="true">${got}</span></header>
     <div class="pair">${window.Deck.link()}${window.MyCharts.card()}</div>
-    <div class="cols"><div class="stack"><section class="st-glass st-panel"><h2>Last five weeks</h2><div class="habit"><div class="heat" role="img" aria-label="${plural(Object.keys(S.days).length, "day")} with practice">${Array.from({ length: days }, (_, i) => { const k = St.shift(today, i - days + 1), v = S.days[k] || 0; return `<i style="--v:${v ? .25 + .75 * Math.min(1, v / max) : 0}" title="${k}: ${v} XP"></i>`; }).join("")}</div><div class="st-tiles"><div><b>${St.streak()}</b><small>Days in a row</small></div><div><b>${St.weekXp()}</b><small>XP this week</small></div><div><b>${S.play.hands}</b><small>Hands played</small></div></div></div></section>
+    <div class="cols"><div class="stack"><section class="st-glass st-panel"><h2>Last five weeks</h2><div class="habit"><div class="heat" role="img" aria-label="${plural(Object.keys(S.days).length, "day")} with practice">${Array.from({ length: days }, (_, i) => { const k = St.shift(today, i - days + 1), v = S.days[k] || 0; return `<i style="--v:${v ? .25 + .75 * Math.min(1, v / max) : 0}" title="${k}: ${v} XP"></i>`; }).join("")}</div><div class="st-tiles"><div><b>${St.streak()}</b><small>Days in a row</small></div><div><b>${St.weekXp()}</b><small>XP this week</small></div><div><b>${S.table.hands || S.play.hands}</b><small>Hands played</small></div></div></div></section>
     <section class="st-glass st-panel"><h2>Courses</h2><div class="st-meters">${C.map(c => meter(c.title, share(c), complete(c) ? "Done" : `${doneIn(c)}/${c.lessons.length}`)).join("")}</div></section>
     <section class="st-glass st-panel"><h2>Skills <small>right answers</small></h2>${dr.length ? `<div class="st-meters">${dr.map(d => meter(d.title, S.drills[d.id].right / S.drills[d.id].n, Math.round(S.drills[d.id].right / S.drills[d.id].n * 100) + "%")).join("")}</div>` : '<p class="note">Play a round of drills and your accuracy shows up here.</p>'}</section></div>
     <div class="stack"><section class="st-glass st-panel"><h2>Certificates</h2>${done.length ? `<div class="certs">${done.map(c => `<button type="button" class="cert" style="--accent:${c.color}" data-cert="${c.id}"><span class="st-outline">${c.n}</span><b>${esc(c.title)}</b></button>`).join("")}</div>` : '<p class="note">Pass the final exam of a course to earn its certificate.</p>'}</section>
@@ -245,7 +250,7 @@ function you() {
 /* ---------- navigation ---------- */
 const go = h => { location.replace("#" + h); };
 // what the pages in other files share with this one. A page is { re, tab, run(match) }, kept in window.PAGES
-window.Page = { view, C, LESSONS, byId, courseById, knows, before, ahead, nextStep, complete, room, plain, light, back, shelf, bindRails, chosen, go, glide, drawBoard, drills, drillCard, drill, tableChips: on => `<nav class="st-chips" aria-label="Play">${[["play", "Tables"], ["career", "Career"], ["schemes", "Schemes"], ["hard", "Difficult hands"], ["train", "Drills"], ["watch", "Watch hands"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`, refresh: () => { const y = scrollY; route(true); scrollTo(0, y); }, get shown() { return shown; } };
+window.Page = { view, C, LESSONS, byId, courseById, knows, before, ahead, nextStep, complete, room, plain, light, back, shelf, bindRails, chosen, go, glide, drawBoard, drills, drillCard, drill, tableChips: on => `<nav class="st-chips" aria-label="Play">${[["play", "All games"], ["career", "Career"], ["night-train", "Night train"], ["schemes", "Schemes"], ["hard", "Difficult hands"], ["train", "Drills"], ["watch", "Watch hands"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`, refresh: () => { const y = scrollY; route(true); scrollTo(0, y); }, get shown() { return shown; } };
 let shown = null, quiet = false;
 function route(keep) {
   let h = (location.hash || "").slice(1) || "home"; try { h = decodeURIComponent(h); } catch (e) {}

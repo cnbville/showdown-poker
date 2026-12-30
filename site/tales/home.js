@@ -18,7 +18,7 @@ In this kitchen people pay to see it. Tonight they paid you.`,
     l: "“It comes,” says Joy, and wraps up a piece of cake for you. “The ones who wait for it always get it. The ones who run after it pay for it.”" },
   { t: "Somebody has to bet", a: `The only free chair is the one next to Nico, and he talks into your ear. “I always bet. Somebody has to pay for the light in here.”
 Edda does not look up. “He bets when he has something, and he bets when he has nothing. Think about what that means for you.”`,
-    rule: { gap: "after:nico" }, aim: { k: "take", who: "nico", n: 25, t: "Win 25 chips from Nico, all hands of the night together." },
+    rule: { gap: "after:nico" }, aim: { k: "take", who: "nico", n: 15, t: "Win 15 chips from Nico, all hands of the night together." },
     ev: [{ h: 8, who: "gus", t: "“Nico once sold a car that had no engine,” Gus tells you. Edda points at him with her pencil. “He was the one who bought it.”" }],
     w: "“I bet, and you sit there and collect,” says Nico. “That is not poker, that is a job in an office.” He shakes your hand for a little too long. He likes you now.",
     l: "“You let me do what I want,” says Nico on the stairs. “I like that in a person.” From now on he will do it more often." },
@@ -49,18 +49,18 @@ Nt.add({ id: "bar", who: ["lou", "rita", "hart", "otis", "walt"], card: { id: "4
 He presses the card into your hand. “Ask the watchmaker about the time.”` }, nights: [
   { t: "The beer mat", a: `The door to Walt's bar has no handle. You knock, and somebody looks at you through a hole for a long time.
 Inside there is a wall full of photos. In one of them 6 people stand around a table and laugh. Over one of the faces somebody has nailed a beer mat. “We don't talk about that one,” says Lou behind the counter. “Here we talk with chips.”`,
-    aim: { k: "win", n: 1, calls: 2, t: "Win a hand after you have called 2 bets on the way, for example on the flop and on the turn." },
+    aim: { k: "win", n: 1, calls: 1, t: "Win a hand in which you have called a bet after the flop." },
     ev: [{ h: 5, who: "lou", t: "Lou drops a whole tray of glasses. For a moment nobody says a word, and then all of them talk at once and reach for their chips. “Noise makes them brave,” says Lou, with the broom in his hand. “Keep that in mind.”" }],
     w: "“You just stood there and let them run,” says Lou. He puts a glass down in front of you that you have not ordered. “That's how you do it in here.”",
     l: "“They bet, you fold, they had nothing,” says Lou while he wipes the table. “Not every time. But more often than you think.”" },
   { t: "Band practice", a: `Rita puts a metronome on the table. It ticks. “20 seconds for each move,” she says. “In a band nobody waits until you have thought about it, either.”
 Her trumpet leans against the chair next to her, as if it wanted to play along.`,
-    rule: { clock: 20 }, aim: { k: "row", n: 8, t: "Make 8 decisions in a row without a mistake." },
+    rule: { clock: 20 }, aim: { k: "row", n: 12, t: "Make 12 decisions in a row without a mistake." },
     ev: [{ h: 7, who: "rita", t: `In the break Rita plays a few bars of a slow march. Walt comes out of the kitchen with a towel over his shoulder. “Not that one,” he says.
 Rita puts the trumpet down. “A lady from the railway always asked for it,” she tells you quietly. “That was before your time.”` }],
     w: "“You have rhythm,” says Rita. She lets the metronome tick on for a moment, although the game is over. “Most people get louder when they have no time. You don't.”",
     l: "“Somewhere in the middle you lost the beat,” says Rita. “It happens. You count to 2, and you come back in.”" },
-  { t: "The man with the very good watch", a: `A man in a grey suit is sitting on Walt's best chair. He has put his coat over the back of it as if he meant to stay. “Hart,” he says. “Just Hart.”
+  { t: "The man with the very good watch", a: `A man in a gray suit is sitting on Walt's best chair. He has put his coat over the back of it as if he meant to stay. “Hart,” he says. “Just Hart.”
 He points at the photo with the beer mat. “What do you want for it?”
 “It is not for sale,” says Walt.
 “Everything is,” says Hart, and asks you whether he is sitting in your light.`,
@@ -83,11 +83,11 @@ He puts an empty pickle jar on the table. “One chip from every pot. Whoever wi
 “For whom?” you ask. Walt is already dealing.` }],
     w: "“You pay to see my cards,” says Walt. “In my own bar.” He tries to look angry, and then he laughs so loudly that the jar shakes. “Nobody has done that since.” He does not say since when.",
     l: "“I bet, and you go,” says Walt. “That is not a game, that is a farewell.” He holds the door open for you. “Come back when you are curious.”" },
-  { t: "A broken glass", a: `Something has happened before you came. A glass lies on the floor in a hundred pieces, and Lou deals the cards as if he wanted to hurt them. “With 3 aces,” he says. “THREE ACES.”
+  { t: "A broken glass", a: `Something has happened before you came. A glass lies on the floor in many small pieces, and Lou deals the cards as if he wanted to hurt them. “With 3 aces,” he says. “ACES.”
 He pulls his chair up to the table. He wants it all back, now, and from anybody.`,
-    rule: { hot: ["lou"] }, aim: { k: "take", who: "lou", n: 20, t: "Win 20 chips from Lou, all hands of the night together." },
+    rule: { hot: ["lou"] }, aim: { k: "win", n: 1, lost: ["lou", 4], t: "Win a pot in which Lou loses 4 chips or more." },
     c: { t: "Nobody else has noticed how his hands shake.", o: [
-      { l: "Put a glass of water in front of him", know: "lou", mk: "water", rule: { hot: [] }, r: "He drinks it in one go and breathes out. “Thanks,” he says. “You know what's wrong with me? When I've lost big, I play everything. And I bet it. Don't tell anybody.” He is calmer now." },
+      { l: "Put a glass of water in front of him", know: "lou", mk: "water", rule: { hot: [], play: { lou: { style: "station" } } }, r: "He drinks it in one go and breathes out. “Thanks,” he says. “You know what's wrong with me? When I've lost big, I play everything. And I bet it. Don't tell anybody.” He is calmer now. He bets less, but he wants to see what everybody has." },
       { l: "Say nothing, and sit down", r: "You say nothing. His first bet comes before he has looked at his cards." }] },
     ev: [{ h: 8, who: "lou", t: "{water?“I'm a good player, you know,” says Lou. “As long as nothing happens.” He pours you a glass of water back.|Lou gets up, opens the back door and stands in the rain for a whole minute. Then he comes back and deals, with wet hair.}" }],
     w: "{water?“Gives me water and takes my money,” says Lou. “I've had worse guests.” From now on your glass is full before you ask.|Lou sits there and stares at his hands. You have his chips, and you do not quite know where to look.}",
@@ -111,14 +111,14 @@ He pulls his chair up to the table. He wants it all back, now, and from anybody.
     l: "“You wait for the perfect moment,” says Hart. “I know people like that. Most of them are still waiting.” He leaves you a piece of paper with a telephone number and no name." },
   { t: "High water", a: `It has rained for 3 days. The river stands in front of the cellar door, and Otis has come in his boat. He really has, it is tied to the lamp post.
 “They think it's empty because it's quiet,” he says, and means the river. Then he looks at his cards and checks.`,
-    aim: { k: "guard", who: "otis", n: 10, t: "Do not lose more than 10 chips to Otis, all hands of the night together." },
+    aim: { k: "guard", who: "otis", n: 0, t: "Do not lose a single chip to Otis, all hands of the night together." },
     ev: [{ h: 6, who: "otis", t: "“It rained like this that night, too,” says Otis, although nobody has asked. “I saw her at the window of the train. She had a bag on her knees, and she was crying.” He looks at his cards for a while. “I know thieves. Thieves don't cry. Thieves count.”" }],
     w: "“You felt the current,” says Otis. He rows you home through the main street. It takes him 4 minutes.",
     l: "“It was quiet, so you went in,” says Otis. He rows you home through the main street, because now you have wet feet, too." },
   { t: "Walt's 2 cards", a: `Walt has sent the other guests home. No music, no noise, only the 6 of you. “In the last hand I deal you something tonight,” he says. “Something that I once had.”
 He does not say anything more about it. But he counts the deck twice.`,
     rule: { fix: { h: 15, me: "KsQh", run: "As7sKh2h", with: { walt: "KdKc", hart: "Ad7d", otis: "Ah9h", rita: "6c3d", lou: "QsJs" } } }, aim: { k: "hand", at: 15, n: -20, t: "In hand 15 you get the 2 cards that Walt once had. Do not lose more than 20 chips with them." }, pay: 1,
-    ev: [{ h: 14, who: "walt", t: "Walt goes to the door and locks it. He takes the photo off the wall and puts it on the table, face down. “The next hand I deal myself,” he says. “I have dealt it a hundred times. You get my cards.”" }],
+    ev: [{ h: 14, who: "walt", t: "Walt goes to the door and locks it. He takes the photo off the wall and puts it on the table, face down. “The next hand I deal myself,” he says. “I have dealt it 100 times. You get my cards.”" }],
     w: "“So that is how it goes,” says Walt. He gathers up the cards slowly. “I had the bar on the table that night, you know. The keys lay next to the chips. And I called everything.” He turns the photo around. “Then the light went out.”",
     l: "“You don't let go of a king, either,” says Walt. “I had the bar on the table that night, you know. The keys lay next to the chips. And I called everything.” He turns the photo around. “Then the light went out.”" }
 ] });
@@ -135,13 +135,13 @@ On the walls hang 40 clocks, and all of them tell the same time. Only the one ab
     l: "“Wait until you are the last one to speak,” says Frank, not unkindly. “Then you know what the others think. In here you even get slippers for it.”" },
   { t: "The new page", a: `Priya opens her notebook at a new page and writes your name on top. “I only write down what I see,” she says. “What you tell me does not count. What you show me does.”
 She draws a line down the middle. On the left she writes: true. On the right she writes nothing yet.`,
-    aim: { k: "image", t: "First win or lose with a good hand that everybody sees. Then take a pot because everybody folds to you." },
+    aim: { k: "image", t: "First show a pair or better at the end of a hand, whether you win or not. After that take a pot because everybody folds to your bet." },
     ev: [{ h: 6, who: "priya", t: "“May I ask you something?” says Priya. “There are people in this town who all tell me about the same night. I have written it all down. Everybody tells me how much the others lost.” She turns the pen in her fingers. “But nobody says what they lost themselves.”" }],
     w: "Priya puts a dot on your page, on the left, and then, after a moment, a question mark on the right. “First you show me a good hand, and then I believe everything,” she says. “I know that it works like that. And it still works.”",
     l: "“Your page is still thin,” says Priya. “I do not know yet what your bets mean. You don't either, I think.”" },
   { t: "The apprentice", a: `Magnus has an apprentice. Nell is 24, she can put a watch together with her eyes closed, and tonight she plays cards for the first time in her life. With her own money.
 “Be nice to her,” says Magnus. He means all of you, but he looks at you.`,
-    aim: { k: "keep", who: "nell", n: 90, t: "Nell still has 90 chips or more when the night is over." },
+    aim: { k: "keep", who: "nell", n: 200, t: "Nell still has her 200 chips when the night is over." },
     c: { t: "Before the first hand she leans over to you. “What is the most important thing?”", o: [
       { l: "“Do not pay to see everything”", mk: "nellfold", rule: { play: { nell: { style: "rock", own: { glue: .8 } } } }, r: "She writes it on the back of her hand." },
       { l: "“Bet the good ones”", mk: "nellbet", rule: { play: { nell: { style: "tag", own: { glue: 1.15 } } } }, r: "“And how do I know which ones are good?” she asks. Then the cards come." },
@@ -155,9 +155,9 @@ It is very quiet for a moment. All the other clocks are ticking.` }],
 That means: you pay the small blind in every single hand, and after the flop you always speak first.`,
     rule: { btn: "ivy", gap: "after:ivy" }, aim: { k: "net", n: -10, t: "Sit in the worst chair all night and lose no more than 10 chips." },
     ev: [{ h: 8, who: "ivy", t: "“I once lost a game of chess to a woman on a train,” says Ivy. “I was 11. She let me take back every move, and I still lost. At the end she said: you play well, but you never ask yourself what I want.” She sorts her chips. “She wore a uniform.”" }],
-    w: "Ivy pushes the button over to you. “The worst chair, and you are still here,” she says. “In chess that is called a defence. People write books about it.”",
+    w: "Ivy pushes the button over to you. “The worst chair, and you are still here,” she says. “In chess that is called a defense. People write books about it.”",
     l: "“Now you know what that chair costs,” says Ivy. “Next time you can do the arithmetic before you sit down in it.”" },
-  { t: "2 seconds a day", a: `Magnus lays his pocket watch on the table. “A good watch may lose 2 seconds a day,” he says. “Not 3. With 3 it is a nice piece of jewellery.”
+  { t: "2 seconds a day", a: `Magnus lays his pocket watch on the table. “A good watch may lose 2 seconds a day,” he says. “Not 3. With 3 it is a nice piece of jewelry.”
 He winds it up, holds it to his ear and puts it down between the 2 of you.`,
     aim: { k: "wrong", n: 2, t: "Make no more than 2 mistakes all night." },
     ev: [{ h: 9, who: "magnus", t: "“Why do you have so many rules here?” asks Nell. “Because we used to have none,” says Magnus. “6 people and a lamp. Everybody could put on the table whatever they wanted.” He closes his watch. “It ended badly. So I founded a club.”" }],
@@ -172,12 +172,12 @@ Frank shrugs. “At my age the customers all grow together into one.”` }],
     w: "“You take back what you have paid,” says Frank. “Quite right. I have never understood why people give their blinds away. I do it, too, every night.”",
     l: "“The blinds are like the rent,” says Frank. “It hurts less when you live there now and then.” He folds up his price list and gives it to you. “Keep it. I can't read it without my glasses anyway.”" },
   { t: "The experiment", a: `“I have made a bet with one of them,” says Priya. “Tonight one person at this table plays exactly the other way round than usual, all night long. I know who it is. You don't.”
-She turns her notebook around so that you can't read it. “Count,” she says. “Don't look at the faces. They have practised.”`,
+She turns her notebook around so that you can't read it. “Count,” she says. “Don't look at the faces. They have practiced.”`,
     rule: { secret: ["frank", "nell", "ivy", "magnus"], play: { frank: { style: "lag", own: { bold: 1.25 } } } }, aim: { k: "who", of: "frank", among: ["frank", "nell", "ivy", "magnus"], ask: "Who plays the other way round?", t: "Find out who plays the other way round tonight. Say it here before the last hand is over." },
     ev: [{ h: 8, who: "priya", t: "“Nobody can pretend for a whole night,” says Priya. “I have checked that. After a while everybody does what they always do.” She taps on her notebook. “It is the same with stories. I have heard about that night from 5 people. The parts that are the same every time are the ones they have agreed on.”" }],
     w: "“Frank!” calls Priya, and Frank takes a bow in his slippers. “I have raised with a 4 and a 9,” he says, quite pink. “At my age. I should have started earlier.”",
     l: "“It was Frank,” says Priya. Frank takes a bow in his slippers. “I have raised with a 4 and a 9,” he says, quite pink. “And people only see what they expect.”" },
-  { t: "Nell has practised", a: `Nell has not slept much. She has taken 3 books out of Magnus' cupboard and has read all of them.{nellfold? “Do not pay to see everything,” she says to you. “That was good. That was on page 1.”|}{nellbet? “Bet the good ones,” she says to you. “That was good. That was on page 1.”|}{nellfun? “And I still have fun,” she says to you. “That was not in any of them.”|}
+  { t: "Nell has practiced", a: `Nell has not slept much. She has taken 3 books out of Magnus' cupboard and has read all of them.{nellfold? “Do not pay to see everything,” she says to you. “That was good. That was on page 1.”|}{nellbet? “Bet the good ones,” she says to you. “That was good. That was on page 1.”|}{nellfun? “And I still have fun,” she says to you. “That was not in any of them.”|}
 She sits up very straight. Be careful with people who have just learned something.`,
     rule: { play: { nell: { style: "tag", mind: 1, own: { bold: 1.25 } } } }, aim: { k: "win", n: 1, lost: ["nell", 10], t: "Win a hand in which Nell loses 10 chips or more." },
     ev: [{ h: 7, who: "nell", t: "“I have looked at it,” whispers Nell when Magnus gets the coffee. “The clock. There is nothing wrong with it. Somebody has stopped it on purpose. And there is something inside. I could feel it, something flat.” Then Magnus comes back, and she sorts her chips." }],
@@ -217,7 +217,7 @@ The person on the guest chair nods at you and buys 200 chips.`,
     l: "The guest gets up, puts on a coat and is gone. You still do not know who that was. Tomorrow somebody else sits there." },
   { t: "Headphones", a: `Yuki has her headphones on. You have never heard her voice. Tonight she pushes a note over to you. “Everybody tells you about their big calls,” it says. “I collect folds. Show me one.”
 Then she holds a second pair of headphones out to you. They play the sound of rain.`,
-    aim: { k: "lay", n: 1, t: "Fold a pair or better when the other one really has the better hand." },
+    aim: { k: "lay", n: 1, least: 1, t: "After the flop, fold a pair or a draw when the one who bets really has the better hand." },
     ev: [{ h: 8, who: "yuki", t: `Yuki pushes her telephone over to you. On it is a photo of an old playing card, seen from behind, with a number in pencil: 29. Somebody at the other end of the country has put it online. “Does anybody know what this is?”
 Yuki takes the telephone back and types. “I've found 11 of these,” it says on the screen.` }],
     w: "For the first time Yuki takes off her headphones. “That was a good fold,” she says. Her voice is deep and friendly. Then she puts them back on.",
@@ -244,13 +244,13 @@ He pushes his cap back. “When somebody raises, most people get in behind and s
   { t: "The masks", a: `Once a year the casino gives everybody a mask at the door. The fox, the owl, the bear, the cat, the hare. “No names tonight,” says the man at the door. “And the house plays, too.”
 One of the 5 is Cleo. She has told you that she will not make it easy for you.`,
     rule: { masks: 1 }, aim: { k: "who", of: "cleo", ask: "Which mask is Cleo?", t: "Find out which mask is Cleo. Say it here before the last hand is over." },
-    ev: [{ h: 7, t: "In the break somebody with a mask stands next to you at the window, too close to see which one it is. “Be careful with the man in the grey suit,” says a voice. “He asks everybody for her address. He says that he wants to give something back.” When you turn around, all 5 of them are sitting at the table again." }],
+    ev: [{ h: 4, t: "{@marta} laughs, then coughs, then laughs again. After 12 hours in a hospital only one person laughs like that." }, { h: 7, t: "In the break somebody with a mask stands next to you at the window, too close to see which one it is. “Be careful with the man in the gray suit,” says a voice. “He asks everybody for her address. He says that he wants to give something back.” When you turn around, all 5 of them are sitting at the table again." }, { h: 10, t: "{@omar} taps on the table with 2 fingers, the way people do at a red light." }],
     w: "Cleo takes off her mask and puts it on your head. It is warm, and much too big. “10 years at the tables, and you know me after 15 hands,” she says. “What was it? No, don't tell me. I'll work it out.”",
     l: "The masks go back into their box, one after the other. Cleo winks at you over the lid. “I waved at you once,” she says. “With a raise.”" },
   { t: "11 pictures", a: `Yuki has printed out her 11 pictures and laid them in a row on the table. 11 old cards, seen from behind, with 11 numbers. “Nobody who has one knows anything about the others,” she has written under them. “Everybody thinks that theirs is the only one.”
 Then she puts a new note in front of you: “I'm going to bluff tonight. Catch me. Or one of the others.”`,
-    aim: { k: "win", n: 1, catch: 1, t: "Call or raise a bet that has nothing behind it, and win the hand." },
-    ev: [{ h: 9, who: "yuki", t: `A new note. “I've written to all 11 of them, and 9 have answered. A doctor, a ferryman, a girl from a petrol station. Every one of them says the same thing: she taught me something. Nobody says: she stole from me.”
+    rule: { play: { yuki: { style: "lag", own: { bold: 1.8, sly: 1.2 } }, omar: { style: "lag", own: { bold: 1.4 } } } }, aim: { k: "win", n: 1, catch: 1, t: "Call or raise a bet that has nothing behind it, and win the hand." },
+    ev: [{ h: 9, who: "yuki", t: `A new note. “I've written to all 11 of them, and 9 have answered. A doctor, a ferryman, a girl from a gas station. Every one of them says the same thing: she taught me something. Nobody says: she stole from me.”
 Yuki has underlined the last sentence twice.` }],
     w: "“Caught,” says Yuki out loud. She takes off her hood, and for the first time she laughs. The people at the next table turn around.",
     l: "A last note: “You believed us.” You turn it over. On the back it says: “Thank you.”" },
@@ -260,12 +260,12 @@ You think about telling her that this is a bad idea. She looks at you, and you c
     c: { t: "The envelope lies between the 2 of you.", o: [
       { l: "Tell her to put half of it back", mk: "half", rule: { foe: ["marta", 100] }, r: "She looks at the envelope for a long time. Then she takes out half of the notes and puts them into her shoe. “Happy?” she asks." },
       { l: "It is her money", r: "You say nothing. “Right,” says Marta, as if you had, and she buys chips for all of it." }] },
-    ev: [{ h: 8, who: "marta", t: "“I've written to the granddaughter,” says Marta. “The one with the inn. She says that the card hangs above the bar now, in a frame. And that a man in a grey suit was there and wanted to buy it.” She shrugs. “She says that he was very polite. And very sad.”" }],
+    ev: [{ h: 8, who: "marta", t: "“I've written to the granddaughter,” says Marta. “The one with the inn. She says that the card hangs above the bar now, in a frame. And that a man in a gray suit was there and wanted to buy it.” She shrugs. “She says that he was very polite. And very sad.”" }],
     w: "{half?Marta takes the notes out of her shoe and puts them back into the envelope.|Marta puts everything back into the envelope.} “To the sea,” she says. A few weeks later a postcard arrives, with nothing on it but a very bad drawing of a wave.",
     l: "Marta crosses out “2 weeks” and writes “1 week”. Then she thinks about it and crosses that out, too. “The sea is not running away,” she says." },
   { t: "Her chair", a: `Cleo has closed the room. Only one lamp is on, and there is only one chair left for you. “We had the same chairs every year,” she says. “That one was hers.”
-She puts a cigarette case next to her chips and does not open it. “A man was here. Grey suit. He offered me $2,000 for a playing card. I said that I would think about it. I haven't slept since.”`,
-    aim: { k: "marks", at: [5, 10, 15], t: "Have more chips than at the start after hand 5, after hand 10 and after hand 15." }, pay: 1,
+She puts a cigarette case next to her chips and does not open it. “A man was here. Gray suit. He offered me $2,000 for a playing card. I said that I would think about it. I haven't slept since.”`,
+    aim: { k: "marks", at: [8, 15], t: "Have more chips than at the start after hand 8, and again after hand 15." }, pay: 1,
     ev: [{ h: 10, who: "cleo", t: "“I have been angry with her for 23 years,” says Cleo. “Do you know how hard that is, when somebody has taught you everything? Whenever I win a hand I think: that was hers.” She looks at her cards. “She always said: watch the one who is afraid, not the one who is winning. That night I was only watching the pot.”" }],
     w: "“From the first hand to the last,” says Cleo. “She played like that, too. As if nobody had to help her.” She puts her hand on the cigarette case.",
     l: "“Up and down, up and down,” says Cleo. “I know that. I did it for 10 years and called it a job.” She puts her hand on the cigarette case." }
@@ -276,9 +276,9 @@ Nt.add({ id: "big", who: ["theo", "zoe", "hart", "lasse", "vera"], card: { id: "
 “My money came back as well,” she says. “I know what Walt believes, and Magnus, and Cleo. Each of them thinks that they are the only one. I have known it for 20 years, I can read faces. And I have never said a word, because then somebody would have had to ask the question.”
 “Which question?”
 “If she gave everything back,” says Vera, “why did she take it?”` }, nights: [
-  { t: "The top floor", a: `The lift has a button without a number. Theo holds the door open for you. He owns the hotel, and 2 others. “I don't care about the money,” he says. “But I have to see your cards. It's an illness.”
+  { t: "The top floor", a: `The elevator has a button without a number. Theo holds the door open for you. He owns the hotel, and 2 others. “I don't care about the money,” he says. “But I have to see your cards. It's an illness.”
 The window is as wide as the room, and down there lies the town, so small that you could cover Walt's bar with a chip.`,
-    aim: { k: "win", n: 1, show: 1, pot: 60, t: "Win a pot of 60 chips or more with your cards on the table." },
+    aim: { k: "win", n: 1, show: 1, pot: 30, t: "Win a pot of 30 chips or more with your cards on the table." },
     ev: [{ h: 7, who: "theo", t: "“An old lady lived in one of my hotels for a whole winter,” Theo tells you. “She taught the night porter to play cards, and when she moved out, she left him one. One single card! He has it in his wallet. I offered him a month's pay for it.” He laughs. “He said: you have 3 hotels. I have this.”" }],
     w: "“Beautiful!” says Theo, and looks at your cards as if they were paintings. “You see, that's what I come here for. You can't buy that.”",
     l: "“I have seen nothing from you all night,” says Theo. “Everybody folds, everybody is clever. Down in that kitchen they have more fun.” He is probably right." },
@@ -290,7 +290,7 @@ She zooms out until the country is as small as a stamp. “Do you see it? All th
     w: "“Not bad for somebody with only one table,” says Zoe. She turns the egg timer over once more, although the game is over. She can't stop.",
     l: "“Thinking is not the problem,” says Zoe. “You start thinking too late. I begin when the others are still looking at their cards.”" },
   { t: "The collector", a: `Hart sits by the window. He has laid 4 glass frames in a row in front of his chips. In 3 of them lies an old playing card.{sold? In the 4th lies your 2 of clubs.| The 4th is empty.} “I said that we would see each other again,” he says. “I have brought twice the chips. I hope that doesn't disturb you.”`,
-    rule: { foe: ["hart", 400] }, aim: { k: "take", who: "hart", n: 40, t: "Win 40 chips from Hart, all hands of the night together." },
+    rule: { foe: ["hart", 400] }, aim: { k: "take", who: "hart", n: 25, t: "Win 25 chips from Hart, all hands of the night together." },
     ev: [{ h: 6, who: "hart", t: "“You want to know why I do this,” says Hart, although you have not asked. “My mother sat at that table. She lost everything that night. I was 15. I left school and went to work in another town, so that there was one mouth less to feed.” He straightens a frame. “I am going to find the woman who did that. And then I will ask her for the rest.”" }],
     w: "Hart pays without moving a muscle. “You play well,” he says. “She must have been like that, too. Everybody says that she was the best of them.” He packs up his frames, one after the other, very carefully.",
     l: "“You were nice to me tonight,” says Hart. He does not say it like a compliment. “I always think that people who are nice are hiding something.”" },
@@ -308,7 +308,7 @@ Nobody at the table says a word.
     w: "“You had nothing,” says Vera. It is not a question. “I knew it, and I still believed you.” She turns a chip between her fingers. “That is exactly how I did it, back then.”",
     l: "“You tell the truth too often,” says Vera. “That is an expensive habit up here.”" },
   { t: "Oysters", a: `Theo has decided that somebody should win something from him tonight. “Whoever takes my last chip gets 40 on top,” he says, and has oysters brought up. “I've been lucky all week. It's getting boring.”`,
-    rule: { price: ["theo", 40] }, aim: { k: "win", n: 1, lost: ["theo", 30], t: "Win a hand in which Theo loses 30 chips or more." },
+    rule: { price: ["theo", 40], play: { theo: { style: "station", own: { glue: 1.7, big: 1.3, bold: 1.3 } } } }, aim: { k: "win", n: 1, lost: ["theo", 20], t: "Win a hand in which Theo loses 20 chips or more." },
     ev: [{ h: 8, who: "theo", t: "“I have bought the old station, did you know that?” says Theo. “It comes down in spring. Apartments. Only the waiting room above platform 1 gives me trouble. Somebody has rented it, for 23 years, for the last Saturday of every year. Paid in advance, in cash. I can't find out who.”" }],
     w: "“Finally!” says Theo. He pushes the oysters over to you. “You have no idea how nice it is to lose to somebody who is happy about it.”",
     l: "“Everybody is so careful with me,” says Theo. “As if I could break.” He eats the last oyster himself." },
@@ -317,23 +317,23 @@ She puts her telephone away. “And tonight you play without your coach. I learn
     rule: { mute: 1 }, aim: { k: "clean", n: 82, t: "Play without the coach, and still at least 82% like the coach." },
     ev: [{ h: 9, who: "zoe", t: "“Do you know what I don't understand?” says Zoe. “Somebody has a deck of cards that could give them away. They could burn it. It takes 5 minutes. And what does she do? She carries it through the whole country and gives it to people who will keep it for ever.” She shakes her head. “That's not hiding something. That's a backup.”" }],
     w: "“So it's in your head now, and not only on the screen,” says Zoe. She sends you the map. 46 pins, and under the first one she has written: go.",
-    l: "“That's what it's like without a net,” says Zoe. She sends you the map anyway. 46 pins. “You'll have a lot of time to practise.”" },
+    l: "“That's what it's like without a net,” says Zoe. She sends you the map anyway. 46 pins. “You'll have a lot of time to practice.”" },
   { t: "Vanilla", a: `Hart has brought only one frame tonight. In it lies an old card, soft like cloth. “Smell it,” he says. “I have had it for 6 years, and I noticed it only today. Vanilla. I know that smell, and I don't know from where.”{sold? Then he takes your 2 of clubs out of his pocket. “This one smells of it even more. I would like to give you the chance to win it back.”|}`,
-    aim: { k: "win", n: 1, lost: ["hart", 20], t: "Win a hand in which Hart loses 20 chips or more." }, back: "2c",
+    aim: { k: "win", n: 1, lost: ["hart", 10], t: "Win a hand in which Hart loses 10 chips or more." }, back: "2c",
     ev: [{ h: 10, who: "hart", t: `Hart looks for his telephone in his coat and puts things on the table: keys, a train ticket, a toy watch made of yellow plastic. He sees that you are looking at it. “My first one,” he says. “I was 6. It has never told the right time.”
 On a fridge not far from here hangs a photo of a boy with a watch that is far too big for him.` }],
     w: "{sold?Hart gives you the 2 of clubs. “Won is won,” he says. |}He smooths the edge of the table with his thumb. “Do you know what is funny? I collect cards, and I don't even like to play. My mother does. She never lets go of a pair.”",
     l: "“Another time,” says Hart. He smooths the edge of the table with his thumb. “Do you know what is funny? I collect cards, and I don't even like to play. My mother does. She never lets go of a pair.”" },
   { t: "The big slope", a: `Lasse has put out 600 chips for everybody. “This is the big slope,” he says. “3 times as high. Down there a mistake costs you a hand. Up here it costs you the winter.”`,
     rule: { stack: 600 }, aim: { k: "cost", n: 12, t: "Give away no more than 12 chips with your mistakes after the flop, with 600 chips in front of you." },
-    ev: [{ h: 8, who: "lasse", t: "“Last week somebody came up to the hut,” says Lasse. “Grey suit, leather shoes, in the snow. He wanted to buy the card from my window sill. I said no. So he sat down, and we played until it got light.” He thinks about it. “He did not fold a single pair. I gave him soup.”" }],
+    ev: [{ h: 8, who: "lasse", t: "“Last week somebody came up to the hut,” says Lasse. “Gray suit, leather shoes, in the snow. He wanted to buy the card from my window sill. I said no. So he sat down, and we played until it got light.” He thinks about it. “He did not fold a single pair. I gave him soup.”" }],
     w: "“All the way down, and you're still standing,” says Lasse. He takes a photo of you. “For the wall in the hut. There is still some space next to the card.”",
     l: "“You caught an edge,” says Lasse. “It happens to everybody on that slope. The only question is whether you go up again.”" },
   { t: "The key", a: `Vera has put a key on the table. It is as long as a hand and has a wooden tag on it: waiting room, platform 1. “On the last Saturday of the year we meet there,” she says. “5 people, 6 chairs. We play until it gets light, and nobody says a word about that night. For 23 years.”
 She pushes the key a little way in your direction. “I'm tired of it. Come and ask us something.”`,
-    aim: { k: "ahead", of: ["vera", "zoe", "lasse"], t: "Finish ahead of the 3 thinkers: Vera, Zoe and Lasse." }, pay: 1,
+    aim: { k: "ahead", of: ["vera", "zoe", "lasse"], n: 2, t: "Finish ahead of at least 2 of the 3 thinkers: Vera, Zoe and Lasse." }, pay: 1,
     ev: [{ h: 10, who: "vera", t: "“I didn't have 2 aces,” says Vera suddenly. She says it to the window. “I had nothing. A 6 and a 3. I bet my name on a 6 and a 3, because I thought that Alma would fold. She always folded when I looked at her like that.” She turns around. “She was the only one who knew that I was bluffing. And she has never told anybody.”" }],
-    w: "“Ahead of all 3 of us,” says Vera. “Then you may have the key, too.” It is heavier than it looks.",
+    w: "“Ahead of us,” says Vera. “That is new. Then you may have the key, too.” It is heavier than it looks.",
     l: "Vera picks up the key and weighs it in her hand. “Not tonight,” she says. And then: “Take it anyway. You will need it before I do.”" }
 ] });
 

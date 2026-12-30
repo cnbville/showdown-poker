@@ -61,6 +61,7 @@ function season(R, q, r, go, see) {
     if (R.now) answer(R, r, see); if (C.broke(R)) { const h = C.help(R); if (see) see(`    broke: ${h}`); if (h === "quit") break; }
     if (R.shot && R.m > 2.5 * Pe.ROOMS[R.shot].buy) { const { S } = evening(R, { k: "guest", room: R.shot, chair: 0 }, q, r); if (see) see(`    guest ${C.sign(S.net)}`); continue; }
     const cp = C.cup(R); if (cp && R.m > 4 * C.fee(R.sn.r) && r() < .6) { const { S, X } = evening(R, { k: "cup", room: R.sn.r, stop: STOPS[cp] }, q, r); if (see) see(`    ${X.name}: place ${S.place}, ${C.sign(S.net)}`); continue; }
+    if (C.asks(R)) C.decide(R, Math.floor(r() * C.spec(R).c.o.length));
     const N = C.tonight(R), { S, X, Z } = evening(R, { k: "night", chair: C.chairs(N.foes).indexOf("best") }, q, r, go); if (see) see(`${String(R.d - 1).padStart(4)} ${Pe.ROOMS[N.room].name} ${S.k + 1}/${R.sn.len} ${(S.special || X.special || "").padEnd(7)} against ${N.foe.padEnd(6)} ${["lost", "draw", "won "][S.w + 1]} ${String(S.res.you.c).padStart(5)} ${String(S.res[N.foe].c).padStart(5)} score ${S.score} points ${S.pts} place ${S.place} ${C.sign(S.net)}${S.won ? ` missions ${C.usd(S.won)} ${S.did.join(" ")}` : ""} now ${C.usd(C.total(R))} ${S.news.join(" ")}`);
   }
 }

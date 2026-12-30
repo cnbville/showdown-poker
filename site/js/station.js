@@ -56,9 +56,14 @@ function start() {
     <div class="st-actions">${waits ? '<button type="button" class="st-btn primary" data-nx="own">Get on, for your career</button><button type="button" class="st-btn glass" data-nx="free">Just for fun</button>' : '<button type="button" class="st-btn primary" data-nx="free">Get on</button>'}</div>${c.trips ? `<p class="note">${plural(c.trips, "trip")} so far. The furthest: ${c.whole ? `all the way, ${plural(c.whole, "time")}` : plural(c.far, "stop")}${c.miles ? `, ${c.miles.toLocaleString("en-US")} miles` : ""}.</p>` : `<p class="note">Up to an hour. ${R && !waits ? "This trip is for its own sake, counted in miles. The one of your career leaves between 2 seasons." : ""}</p>`}</section>`, "page-room cx-room nx-room");
   $$('[data-nx="free"]', view()).forEach(b => b.onclick = () => { save(Tr.fresh({ unit: MILES })); page(); window.scrollTo(0, 0); }); $$('[data-nx="own"]', view()).forEach(b => b.onclick = () => { const R = S.run(); Tr.leaveFor(R); S.keep(R); page(); window.scrollTo(0, 0); });
 }
+// the conductor has time for one short conversation at every stop (tales/train.js)
+function conductor(tr) {
+  const x = Tr.talk(tr, St.s.career.said, S.run()); if (!x) return ""; const mine = tr.talk && tr.talk[0] === tr.log.length ? x.o[tr.talk[2]] : null, t = s => window.Story.text(s, S.run());
+  return `<section class="st-glass st-panel nx-talk">${S.face("conductor", "xl")}<div class="cx-who"><span class="st-label">The conductor</span>${t(x.t)}${mine ? `<p class="nx-you">\u201c${esc(mine[0])}\u201d</p>${t(mine[1])}` : `<div class="cx-answers">${x.o.map((o, i) => `<button type="button" class="st-btn glass" data-talk="${i}">${esc(o[0])}</button>`).join("")}</div>`}</div></section>`;
+}
 function stops(tr) {
   const one = id => { const s = Tr.rules(tr, Tr.byId[id]), hard = Tr.harder(tr, id); return `<article class="st-glass st-panel nx-stop"><span class="cx-pills"><span class="st-label">${esc(s.town)}</span>${hard ? `<span class="st-pill gold">Harder, worth more</span>` : ""}</span><h2>${esc(s.name)}</h2><p>${esc(s.line)}</p><p class="nx-goal"><b>The goal</b>${esc(Tr.text(s))}</p><ul>${facts(tr, s).map(t => `<li>${esc(t)}</li>`).join("")}</ul><div class="nx-foot"><span><b>${worth(tr, Tr.pays(tr, id))}</b><small>${s.p >= 10 ? "" : `about ${s.p} out of 10 make it`}</small></span><button type="button" class="st-btn primary" data-stop="${id}">Get off here</button></div></article>`; };
-  return `${tr.again ? `<p class="cx-special"><b>That was your ticket back.</b> The train has turned around once. ${tr.back ? "You have another ticket." : "The next goal you miss ends the trip."}</p>` : ""}<div class="nx-stops">${tr.pick.map(one).join("")}</div><p class="note explain">The chances are measured with a player who decides like the coach 8 times out of 10 and has nothing in the suitcase.</p>`;
+  return `${conductor(tr)}${tr.again ? `<p class="cx-special"><b>That was your ticket back.</b> The train has turned around once. ${tr.back ? "You have another ticket." : "The next goal you miss ends the trip."}</p>` : ""}<div class="nx-stops">${tr.pick.map(one).join("")}</div><p class="note explain">The chances are measured with a player who decides like the coach 8 times out of 10 and has nothing in the suitcase.</p>`;
 }
 const seated = tr => { const s = Tr.rules(tr, Tr.byId[tr.at]); return `<article class="st-glass st-panel nx-stop"><span class="st-label">${esc(s.town)}</span><h2>${esc(s.name)}</h2><p class="nx-goal"><b>The goal</b>${esc(Tr.text(s))}</p><div class="st-actions"><a class="st-btn primary" href="#stop">${icon("play")}To the table</a></div></article>`; };
 function perk(tr) {
@@ -78,6 +83,7 @@ function home(tr) {
 }
 function bind(tr) {
   const v = view(); $$("[data-stop]", v).forEach(b => b.onclick = () => { const t = trip(); if (!t || t.now !== "stop") return page(); Tr.board(t, b.dataset.stop); save(t); go = true; location.hash = "stop"; });
+  $$("[data-talk]", v).forEach(b => b.onclick = () => { const t = trip(), x = t && Tr.talk(t, St.s.career.said, S.run()); if (!x) return page(); const y = scrollY; t.talk = [t.log.length, x.id, +b.dataset.talk]; St.said(x.id, +b.dataset.talk); save(t); page(); window.scrollTo(0, y); const h = $(".nx-you", v); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } say(x.o[+b.dataset.talk][1].replace(/[\u201c\u201d]/g, "")); });
   $$("[data-take]", v).forEach(b => b.onclick = () => { const t = trip(); Tr.take(t, b.dataset.take); save(t); toast(`${Pk.byId[b.dataset.take].name} is in your suitcase`); page(); window.scrollTo(0, 0); });
   $$('[data-nx="off"]', v).forEach(b => twice(b, "train-off", "Tap again: the trip ends here", () => { const t = trip(); Tr.off(t); save(t); page(); window.scrollTo(0, 0); }));
 }

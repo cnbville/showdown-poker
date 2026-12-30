@@ -14,9 +14,9 @@ const HANDS = 15, TAIL = 5, CHIPS = 200;
    The order never changes and nothing is taken out: progress is kept by the number of the night */
 const BOOK = {}, add = b => { b.nights.forEach((n, k) => { n.k = k; n.at = b.id; }); BOOK[b.id] = b; return b; }, night = (id, k) => BOOK[id] && BOOK[id].nights[k] || null;
 const nameOf = id => Pe.CAST[id] ? Pe.CAST[id].name : id === "new" ? "the guest" : id;
-/* What a text says can depend on what happened before: {water?This|That} says This when you once chose the water, and {2c?This|That} when you have the 2 of clubs. {!water?...} is the other way round */
-const knows = (R, k) => !!R && (!!(R.mk && R.mk[k]) || !!(R.cards && R.cards[k] > 0));
-const tell = (t, R) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([^{}]*))?\}/g, (_, no, k, a, b) => knows(R, k) !== !!no ? a : b || "");
+/* What a text says can depend on what happened before: {water?This|That} says This when you once chose the water, and {2c?This|That} when you have the 2 of clubs. {!water?...} is the other way round. "bar:7" stands for 7 nights that were told in the bar. {@marta} is what Marta is called at this table, so with a mask it says which one she wears. X: the table */
+const knows = (R, k) => { const [at, n] = k.split(":"); return !!R && (n ? !!R.wn && !!R.wn[at] && R.wn[at][0] >= n : !!(R.mk && R.mk[k]) || !!(R.cards && R.cards[k] > 0)); };
+const tell = (t, R, X) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([^{}]*))?\}/g, (_, no, k, a, b) => knows(R, k) !== !!no ? a : b || "").replace(/\{@(\w+)\}/g, (_, id) => { const i = X ? X.ids.indexOf(id) : -1; return i > 0 ? X.T.seats[i].name : "Somebody"; });
 
 /* ---------- the rules a night can have ---------- */
 /* deep: how many times the usual chips. stack: chips for everybody. mine: chips for you. foe: [id, chips]. late: the blinds double for the last hands. ante: chips the big blind puts in on top. btn: who has the dealer's button in every hand.
@@ -91,8 +91,8 @@ const KINDS = {
   read: { said(x, a) { if (x.ok && (!a.who || x.who === a.who) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
   // you folded a pair or better, and it was beaten
   lay: { hand(H, a) { if (Ms.right(H, a.least || 2) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
-  // first a good hand that everybody sees, then a hand in which everybody folds to you
-  image: { hand(H, a) { if (a.q && H.win && !H.T.result.show && H.my.some(up)) a.ok = 1; if (H.told.includes("V")) a.q = 1; }, far: (X, a) => a.ok > 0 ? "done" : a.q ? "they have seen a good hand" : "they have not seen a good hand yet" },
+  // first they see a pair or better from you, then everybody folds to you
+  image: { hand(H, a) { if (a.q && H.win && !H.T.result.show && H.my.some(up)) a.ok = 1; if (H.show && H.end >> 8) a.q = 1; }, far: (X, a) => a.ok > 0 ? "done" : a.q ? "they have seen a good hand, now make them fold" : "they have not seen a good hand yet" },
   // chips from somebody, all hands of the night together
   take: { hand(H, a, X, F) { const i = seatOf(X, a.who); a.sum = (a.sum || 0) + (F[i] || 0); a.q = Math.round(a.sum); if (a.q >= a.n) a.ok = 1; }, far: (X, a) => a.ok > 0 ? "done" : `${a.q} of ${a.n} chips` },
   guard: { hand(H, a, X, F) { const i = seatOf(X, a.who); a.sum = (a.sum || 0) + (F[i] || 0); a.q = Math.round(a.sum); }, end: (X, a) => a.q >= -a.n, far: (X, a) => a.q < 0 ? `${-a.q} lost so far` : "nothing lost so far" },
@@ -101,7 +101,7 @@ const KINDS = {
   who: { end: (X, a) => X.pick > 0 && X.ids[X.pick] === a.of, far: X => X.pick > 0 ? `you say: ${X.T.seats[X.pick].name}` : "you have not said anything yet" },
   net: { end: (X, a, N) => N.net >= a.n, far: (X, a) => `${sg(mineNow(X))}, ${a.n > 0 ? `${sg(a.n)} is the goal` : a.n < 0 ? `${sg(a.n)} is the limit` : "0 is enough"}` },
   top: { end: (X, a) => place(X) <= a.n, far: X => `you are ${ord(place(X))}` },
-  ahead: { end: (X, a, N) => a.of.every(id => N.net > net(X, seatOf(X, id))), far: (X, a) => { const n = a.of.filter(id => mineNow(X) > net(X, seatOf(X, id))).length; return `ahead of ${n} of ${a.of.length}`; } },
+  ahead: { end: (X, a, N) => a.of.filter(id => N.net > net(X, seatOf(X, id))).length >= (a.n || a.of.length), far: (X, a) => { const n = a.of.filter(id => mineNow(X) > net(X, seatOf(X, id))).length; return `ahead of ${n} of ${a.of.length}`; } },
   keep: { end: (X, a) => had(X.T.seats[seatOf(X, a.who)]) >= a.n, far: (X, a) => { const s = X.T.seats[seatOf(X, a.who)]; return `${s.name} has ${had(s) + (X.T.over ? 0 : s.all)}`; } },
   team: { end: (X, a, N) => N.net + net(X, seatOf(X, a.who)) >= a.n, far: (X, a) => `${sg(mineNow(X) + net(X, seatOf(X, a.who)))} together, ${a.n ? `${sg(a.n)} is the goal` : "0 is enough"}` },
   clean: { end: (X, a, N) => N.made >= 6 && N.score >= a.n, far: (X, a) => X.moves && !X.mute ? `${Math.round(X.n / X.moves * 100)}% so far` : "counted at the end" },

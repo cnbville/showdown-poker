@@ -12,12 +12,12 @@ const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: 
   cells: {}, sprint: { best: 0, n: 0, at: 0 }, cards: {},
   // the climb: years finished, the most money at the end of one, the best room (1 to 5); the year that is being played, and when it was changed
   climb: { n: 0, best: 0, top: 0, run: null, at: 0 },
-  // the tournament levels (circuit.js): how many are open beyond the first, the best place and the wins at each, by its id
+  // the tournaments (circuit.js): how many were open beyond the first when they still had to be opened one by one, the best place and the wins at each, by its id
   circuit: { top: 0, best: {}, won: {}, today: { day: "", best: 0 } },
   // difficult hands (trainer.js), by situation: hands, decisions, the best ones among them, big blinds given away, and what the last 20 decisions gave away
   hard: {},
-  // the career (career.js): the one that is being played and when it was changed, how many were played to the end, the fewest nights that took, free trips on the night train (train.js): the one that is running, how many there were, the most stops, the whole trips and the most miles
-  career: { run: null, at: 0, n: 0, best: 0, trip: null, trips: 0, far: 0, whole: 0, miles: 0 },
+  // the career (career.js): the one that is being played and when it was changed, how many were played to the end, the fewest nights that took, free trips on the night train (train.js): the one that is running, how many there were, the most stops, the whole trips and the most miles, and what the conductor has told so far, each with your answer (tales/train.js)
+  career: { run: null, at: 0, n: 0, best: 0, trip: null, trips: 0, far: 0, whole: 0, miles: 0, said: [] },
   // schemes of people at the table (schemes.js), by their id: how often found out, how often one failed that you knew, when the first was found, and whose it was
   schemes: {},
   // the plan: sessions a week, minutes each, when that was chosen; the week it is made for, when, its tasks [kind, what, how many, counted from, session], and earlier weeks [week, done, of]
@@ -53,7 +53,7 @@ function clean(raw) {
   if (isObj(raw.circuit)) { const c = raw.circuit, id = k => /^[a-z]{2,12}$/.test(k); s.circuit.top = Math.max(0, Math.min(20, Math.round(n(c.top)))); for (const f of ["best", "won"]) if (isObj(c[f])) for (const k in c[f]) if (id(k) && n(c[f][k]) > 0) s.circuit[f][k] = Math.round(n(c[f][k])); if (isObj(c.today) && isDay(c.today.day)) s.circuit.today = { day: c.today.day, best: Math.max(0, Math.round(n(c.today.best))) }; }
   if (isObj(raw.hard)) for (const k in raw.hard) { const x = raw.hard[k], c = v => Math.max(0, n(v)); if (/^[a-z]{2,12}$/.test(k) && isObj(x)) s.hard[k] = { h: c(x.h), n: c(x.n), b: c(x.b), c: c(x.c), r: Array.isArray(x.r) ? x.r.slice(-20).map(c) : [] }; }
   if (isObj(raw.climb)) { for (const k of ["n", "best", "top", "at"]) s.climb[k] = n(raw.climb[k]); if (isObj(raw.climb.run) && JSON.stringify(raw.climb.run).length < 9000) s.climb.run = JSON.parse(JSON.stringify(raw.climb.run)); }
-  if (isObj(raw.career)) { const c = raw.career, o = s.career; for (const k of ["at", "n", "best", "trips", "far", "whole", "miles"]) o[k] = Math.max(0, n(c[k])); for (const k of ["run", "trip"]) if (isObj(c[k]) && JSON.stringify(c[k]).length < 120000) o[k] = JSON.parse(JSON.stringify(c[k])); }
+  if (isObj(raw.career)) { const c = raw.career, o = s.career; for (const k of ["at", "n", "best", "trips", "far", "whole", "miles"]) o[k] = Math.max(0, n(c[k])); for (const k of ["run", "trip"]) if (isObj(c[k]) && JSON.stringify(c[k]).length < 200000) o[k] = JSON.parse(JSON.stringify(c[k])); if (Array.isArray(c.said)) o.said = c.said.filter(t => typeof t === "string" && /^[a-z]{2,12}:\d$/.test(t)).slice(0, 300); }
   if (isObj(raw.schemes)) for (const k in raw.schemes) { const x = raw.schemes[k], c = v => Math.max(0, Math.round(n(v))); if (/^[a-z]{2,12}$/.test(k) && Array.isArray(x)) s.schemes[k] = [c(x[0]), c(x[1]), c(x[2]), typeof x[3] === "string" ? x[3].slice(0, 20) : ""]; }
   if (isObj(raw.plan)) {
     const p = raw.plan, q = s.plan; for (const k of ["days", "min", "at", "made"]) q[k] = n(p[k]); if (isWeek(p.wk)) q.wk = p.wk;
@@ -88,7 +88,7 @@ function merge(a, b) {
   for (const k in m.sprint) m.sprint[k] = Math.max(a.sprint[k], b.sprint[k]);
   for (const k in b.cards) m.cards[k] = m.cards[k] ? Math.min(m.cards[k], b.cards[k]) : b.cards[k];
   { const x = a.climb, y = b.climb, late = y.at > x.at ? y : x; m.climb = { n: Math.max(x.n, y.n), best: Math.max(x.best, y.best), top: Math.max(x.top, y.top), at: late.at, run: late.run ? JSON.parse(JSON.stringify(late.run)) : null }; }
-  { const x = a.career, y = b.career, late = y.at > x.at ? y : x, copy = o => o ? JSON.parse(JSON.stringify(o)) : null; m.career = { run: copy(late.run), at: late.at, n: Math.max(x.n, y.n), best: Math.min(x.best || Infinity, y.best || Infinity) || 0, trip: copy(late.trip), trips: Math.max(x.trips, y.trips), far: Math.max(x.far, y.far), whole: Math.max(x.whole, y.whole), miles: Math.max(x.miles, y.miles) }; if (!Number.isFinite(m.career.best)) m.career.best = 0; }
+  { const x = a.career, y = b.career, late = y.at > x.at ? y : x, copy = o => o ? JSON.parse(JSON.stringify(o)) : null; m.career = { run: copy(late.run), at: late.at, n: Math.max(x.n, y.n), best: Math.min(x.best || Infinity, y.best || Infinity) || 0, trip: copy(late.trip), trips: Math.max(x.trips, y.trips), far: Math.max(x.far, y.far), whole: Math.max(x.whole, y.whole), miles: Math.max(x.miles, y.miles), said: [...new Map([...x.said, ...y.said].map(t => [t.split(":")[0], t])).values()] }; if (!Number.isFinite(m.career.best)) m.career.best = 0; }
   for (const k in b.schemes) { const x = m.schemes[k], y = b.schemes[k], old = !x || y[2] && (!x[2] || y[2] < x[2]) ? y : x; m.schemes[k] = x ? [Math.max(x[0], y[0]), Math.max(x[1], y[1]), old[2], old[3]] : y.slice(); }
   { // the plan chosen last counts; of the same plan the later week; and within a week the list that was made first, with any session added to it
     const x = m.plan, y = b.plan, past = {}, take = y.at !== x.at ? y.at > x.at : y.wk !== x.wk ? y.wk > x.wk : y.made !== x.made ? y.made > 0 && (!x.made || y.made < x.made) : y.list.length > x.list.length;
@@ -210,7 +210,7 @@ const api = {
     addXp(moves.length && moves.every(m => m.g === "best") ? 4 : 2); changed();
   },
   tourney(place, paid) { const t = S.table; t.sng++; if (place === 1) t.won++; if (paid) t.paid++; addXp(place === 1 ? 40 : paid ? 20 : 10); changed(); },
-  // a tournament level played to its end: i its place in the list, id its name, last the number of the last one. A win opens the next level. Gives back the extra points
+  // a tournament of circuit.js played to its end: i its place in the list, id its name, last the number of the last one. Gives back the extra points
   circuit(i, id, place, last) { const c = S.circuit, extra = place === 1 ? 10 * i : 0; c.best[id] = c.best[id] ? Math.min(c.best[id], place) : place; if (place === 1) { c.won[id] = (c.won[id] || 0) + 1; c.top = Math.max(c.top, Math.min(last, i + 1)); } if (extra) addXp(extra); changed(); return extra; },
   // Today's special played to its end: the best place of that day
   special(day, place) { const t = S.circuit.today; if (t.day !== day) { t.day = day; t.best = 0; } if (!t.best || place < t.best) t.best = place; changed(); },
@@ -228,6 +228,7 @@ const api = {
   climb(run, done) { const c = S.climb; c.run = run; c.at = Date.now(); if (done) { c.n++; c.best = Math.max(c.best, done[0]); c.top = Math.max(c.top, done[1]); addXp(40); } changed(true); },
   // the career after every hand and every choice. trip: a free trip on the train instead. won: how many nights it took to win the last table
   career(run, won) { const c = S.career; c.run = run; c.at = Date.now(); if (won) { c.n++; c.best = c.best ? Math.min(c.best, won) : won; addXp(100); } changed(true); },
+  said(id, answer) { S.career.said.push(`${id}:${answer}`); addXp(2); changed(true); },
   trip(tr, over) { const c = S.career; c.trip = tr; c.at = Date.now(); if (over) { c.trips++; c.far = Math.max(c.far, over.k); if (over.whole) c.whole++; c.miles = Math.max(c.miles, over.miles || 0); addXp(5 + 5 * over.k); } changed(true); },
   // a scheme that you found out, whose it was and the points for it. The first of its kind brings 20 more. And one that failed because you knew it
   scheme(id, who, xp) { const x = S.schemes[id] || (S.schemes[id] = [0, 0, 0, ""]), first = !x[0]; x[0]++; if (first) { x[2] = Date.now(); x[3] = String(who || "").slice(0, 20); } addXp(xp + (first ? 20 : 0)); changed(); return first; },
