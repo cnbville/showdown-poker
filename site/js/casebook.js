@@ -126,7 +126,7 @@ function book() {
   chosen(); $$("[data-sch]", view).forEach(b => b.onclick = () => { const id = b.dataset.sch, x = St.s.schemes[id], W = sheet(); W.put(BOOK[id].name, `${whole(id, { label: HARD[BOOK[id].hard] })}<p class="note">First found: ${x[3] ? `${esc(x[3])}, ` : ""}${day(x[2])}. Found ${plural(x[0], "time")}, beaten ${plural(x[1], "time")}.</p>`); });
 }
 // a link to the book, for the Play page
-const card = () => { const F = St.s.schemes, L = Object.keys(found()).sort((a, b) => F[b][2] - F[a][2]), n = L.length; return `<a class="courserow wide hd-card" href="#schemes"><span class="cr-text"><b>The book of schemes</b><small>${n ? `${n} of ${IDS.length} found. The last one: ${esc(BOOK[L[0]].name)}.` : `${IDS.length} plans that people at the table follow. Find out who is up to what.`}</small></span>${n ? fan(art(L[0])) : fan(["back", "back"])}<span class="st-btn">Open the book</span></a>`; };
+const card = () => { const F = St.s.schemes, L = Object.keys(found()).sort((a, b) => F[b][2] - F[a][2]), n = L.length; return `<a class="courserow wide hd-card" href="#schemes"><span class="cr-text"><b>The book of schemes</b><small>${n ? `${n} of ${IDS.length} found. The last one: ${esc(BOOK[L[0]].name)}.` : `${IDS.length} plans that people at the table follow. Find out who is up to what.`}</small></span>${n ? fan(art(L[0])) : fan(["back", "back"])}<span class="st-btn glass">Open the book</span></a>`; };
 pages.push({ re: /^schemes$/, tab: "play", run: book });
 window.Case = { CAST, LEVELS, ART, cast, after, quote, line, news, marks, panel, about, go, bind, ask, report, person, card, spoken, words, on };
 })();

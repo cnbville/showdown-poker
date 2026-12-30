@@ -120,7 +120,7 @@ const BOOK = {
     story: null },
   click: { name: "The smallest raise", aka: "The min-raise", part: "after", leak: true, hard: 2,
     is: "Raises by the smallest amount that is allowed. It looks friendly. It is the best hand they know.",
-    signs: ["A raise that only doubles the bet.", "Behind it you see two pair or better."],
+    signs: ["A raise that only doubles the bet.", "Behind it there is a very good pair or better."],
     beat: "Believe the small raise. Pay it with a great hand, or when one more card gives you one, because the price is good. Fold the rest.",
     why: "They are afraid that you run away. So they ask for a little.",
     story: null },
@@ -333,10 +333,10 @@ const ORDER = ["sheriff", "small", "steal", "resteal", "squeeze", "isolate", "bu
 const SMALL = { UTG: .3, HJ: .36, CO: .46, BTN: .62, SB: .5, BB: 0 }, MORE = { UTG: .2, HJ: .26, CO: .36, BTN: .52, SB: .45, BB: 0 };
 /* Many plans for later need a flop first, so these people come along more often: with a raise of their own (opens), from the blinds (defends), when they speak last (joins), or for a small price from everywhere (visits) */
 const opens = (p, q, t, x) => !q.raises && !q.limp && t < MORE[q.pos] + (q.n < 4 ? .15 : 0) ? up(p, .95, x) : p, one = q => q.raises === 1 && !q.mine && !q.jam && !q.done && q.eff > 14 && q.call <= 5;
-const defends = (p, q, t, x) => one(q) && (q.pos === "BB" || q.pos === "SB") && t < (q.pos === "BB" ? .7 : .45) ? stay(p, .85, x) : p, joins = (p, q, t, x) => one(q) && (q.last || q.late) && q.callers < 2 && t < .6 ? stay(down(p, .05, x), .94, x) : p;
+const defends = (p, q, t, x) => one(q) && (q.pos === "BB" || q.pos === "SB") && t < (q.pos === "BB" ? .7 : .45) ? stay(p, .85, x) : p, joins = (p, q, t, x) => one(q) && (q.last || q.late) && q.callers < 2 && t < .7 ? stay(down(p, .05, x), .95, x) : p;
 const visits = (p, q, t, x) => one(q) && t < (q.last || q.pos === "BB" ? .45 : .28) ? stay(p, .8, x) : !q.raises && q.pos !== "BB" && q.eff > 14 && t < .5 ? stay(p, .7, x) : p;
 const PRE = {
-  float: joins, lead: (p, q, t, x) => defends(visits(p, q, t, x), q, t, x), checkraise: defends, delay: opens, barrel: opens, stab: visits, block: (p, q, t, x) => defends(visits(p, q, t, x), q, t, x), over: visits, click: visits, trap: visits, sheriff: visits, scale: visits,
+  float: joins, lead: (p, q, t, x) => defends(visits(p, q, t, x), q, t, x), checkraise: defends, delay: opens, barrel: opens, stab: visits, block: (p, q, t, x) => defends(visits(p, q, t, x), q, t, x), over: visits, click: (p, q, t, x, f) => q.raises === 1 && !q.mine && !q.jam && t < .07 ? up(p, .92, x) : visits(p, q, t, x), trap: visits, sheriff: visits, scale: visits,
   steal: (p, q, t, x) => !q.raises && !q.limp && q.eff > 10 && (q.n === 2 ? q.pos === "BTN" : q.late) ? up(p, t < .8 ? 1 : .7, x) : p,
   resteal: (p, q, t, x) => q.raises === 1 && !q.mine && !q.callers && !q.jam && !q.done && (q.pos === "BB" || q.pos === "SB") && LATE.includes(q.opener) && t > .03 ? up(p, t < .5 ? .95 : t < .85 ? .7 : .3, x) : p,
   squeeze: (p, q, t, x) => q.raises === 1 && !q.mine && q.callers && !q.jam && !q.done && t > .03 ? up(p, t < .5 ? .9 : t < .85 ? .6 : .2, x) : p,
@@ -363,7 +363,7 @@ const POST = {
   sheriff: (p, q, c, g, x) => !q.call ? p : c === 2 ? down(stay(p, [.99, .98, .96][q.street - 1], x), 0, x) : c === 0 ? stay(p, (g & 32 ? [.95, .88, .85] : [.7, .5, .35])[q.street - 1], x) : p,
   small: (p, q, c, g, x) => !q.call ? up(p, [.5, .65, .5, .85, .85][c], x) : c < 3 && (q.agg > 1 || q.big > 1) ? quit(p, .12, x) : p,
   stab: (p, q, c, g, x, f) => !q.call && !f.pfr && (f.quiet || q.last && q.street === 1 && !f.ahead) ? up(p, [.92, .94, .82, .95, .95][c], x) : f.bet && q.call && c < 2 ? quit(p, .05, x) : p,
-  float: (p, q, c, g, x, f) => q.street === 1 && q.call && q.agg === 1 && q.opp === 1 && q.last && q.big < 2 && c < 2 ? stay(down(p, 0, x), .96, x) : q.street > 1 && f.took && f.fell && !q.call && q.last ? up(p, [.92, .92, .8, .95, .95][c], x) : p,
+  float: (p, q, c, g, x, f) => q.street < 3 && q.call && q.agg === 1 && q.opp < 3 && q.last && q.big < 2 && c < 2 ? stay(down(p, 0, x), q.street === 1 ? .96 : .55, x) : q.street > 1 && f.took && f.fell && !q.call && q.last ? up(p, [.92, .92, .8, .95, .95][c], x) : p,
   delay: (p, q, c, g, x, f) => !f.pfr || q.call ? p : q.street === 1 ? down(p, [.03, .08, .05, .1, .12][c], x) : f.quiet && q.street === 2 ? up(p, [.92, .95, .92, .97, .97][c], x) : p,
   lead: (p, q, c, g, x, f) => q.street === 1 && !q.call && !q.last && f.ahead ? c === 4 ? down(p, .1, x) : up(p, [.65, .94, .96, .9][c], x) : p,
   barrel: (p, q, c, g, x, f) => q.call || !(q.lead && q.street > 1 || f.pfr && q.street === 1) ? p : c === 2 && q.street > 2 ? down(p, .25, x) : up(p, [[.94, .95, .85, .97, .97], [.95, .96, .75, .97, .98], [.92, .92, 0, .92, .98]][q.street - 1][c], x),
@@ -373,7 +373,7 @@ const POST = {
   checkraise: (p, q, c, g, x, f) => !q.call ? !q.last && q.street < 3 ? down(p, [.12, .25, .15, .2, .06][c], x) : p : f.passed && q.agg === 1 ? up(p, [.5, .85, .2, .75, .97][c], x) : p,
   // with a good hand they wait on the flop as well, only the very strong ones keep waiting
   trap: (p, q, c, g, x) => c === 3 && q.street === 1 ? down(p, q.call ? .06 : .15, x) : c !== 4 ? p : q.street === 3 ? up(p, .96, x) : !q.call ? down(p, .06, x) : q.street === 1 ? down(p, .04, x) : up(down(p, .5, x), .5, x),
-  click: (p, q, c, g, x) => !q.call ? p : c === 4 ? up(p, .92, x) : c === 3 ? up(p, .25, x) : down(p, .02, x),
+  click: (p, q, c, g, x) => !q.call ? p : c === 4 ? up(p, .95, x) : c === 3 ? up(p, q.agg === 1 ? .7 : .2, x) : down(p, .02, x),
   value: (p, q, c, g, x) => c < 2 ? down(p, .04, x) : !q.call && c > 2 ? up(p, .96, x) : p,
   bully: (p, q, c, g, x, f) => !f.rich ? p : !q.call ? up(p, [.75, .85, .6, .92, .92][c], x) : c < 2 && q.agg === 1 ? up(p, [.12, .4][c], x) : p,
   hunter: (p, q, c, g, x, f) => f.prey == null || f.out || f.prey === "in" ? p : f.kind === "calls" ? !q.call ? c < 2 ? down(p, .12, x) : up(p, [0, 0, .62, .96, .96][c], x) : p : !q.call ? up(p, [.85, .88, .5, .9, .92][c], x) : c < 2 ? up(p, [.12, .35][c], x) : p,
@@ -408,7 +408,7 @@ function sizes(z, q, c) { const f = q.s; for (const id of ORDER) if (f.p[id] && 
 function part(q, c, x, usual, r) { const f = q.s; let id = "", s = null; for (const k of ORDER) if (f.p[k] && SIZE[k]) { const y = SIZE[k](q, c, f); if (y && y[1]) { id = k; s = y; } } return s && s[0][x] === 1 && r() < .35 + .65 * f.p[id] ? s[1] + (s[2] - s[1]) * r() : usual; }
 // a raise to how much: before the flop a factor for the usual size, "min" for the smallest and "max" for everything
 function raise(q, c, r) {
-  const f = q.s, on = id => f.p[id] && r() < .25 + .75 * f.p[id]; if (!q.street) return q.eff <= 26 && !q.jam && f.p.jam && q.raises < 2 && on("jam") ? "max" : q.eff <= 13 ? 1 : f.p.small && !q.raises && !q.limp && on("small") ? "min" : q.raises === 1 && q.callers && f.p.squeeze ? 1.3 : !q.raises && q.limp && f.p.isolate ? 1.2 : 1;
+  const f = q.s, on = id => f.p[id] && r() < .25 + .75 * f.p[id]; if (!q.street) return q.eff <= 26 && !q.jam && f.p.jam && q.raises < 2 && on("jam") ? "max" : q.eff <= 13 ? 1 : f.p.small && !q.raises && !q.limp && on("small") || f.p.click && q.raises && !q.jam && on("click") ? "min" : q.raises === 1 && q.callers && f.p.squeeze ? 1.3 : !q.raises && q.limp && f.p.isolate ? 1.2 : 1;
   return q.street === 1 && !q.call && f.few && f.called && f.p.stopgo ? "max" : q.call && c > 2 && f.p.click && on("click") ? "min" : 1;
 }
 
@@ -566,7 +566,7 @@ const LOOK = {
   block: [(q, f, e) => e.s > 1 && !q.last && e.a === "bet", (q, f, e) => frac(q, e) <= .33],
   over: [(q, f, e) => e.s > 1 && e.a === "bet" && !e.all, (q, f, e) => frac(q, e) >= 1.27],
   small: [(q, f, e) => e.s > 0 && e.a === "bet" && !e.all, (q, f, e) => frac(q, e) <= .4],
-  click: [(q, f, e) => e.s > 0 && e.a === "raise" && !e.all, (q, f, e) => e.to <= 2.1 * e.bet],
+  click: [(q, f, e) => e.a === "raise" && (e.s > 0 || q.raises > 0) && !e.all, (q, f, e) => e.to <= 2.1 * e.bet],
   trap: [(q, f, e, g) => e.s > 0 && e.s < 3 && !q.call && (g === 4 || g === 3 && e.s === 1), (q, f, e) => !up2(e), "seen"],
   // a second sign of the same plan ends with a 2
   trap2: [(q, f, e, g) => e.s === 1 && q.call > 0 && g > 2, (q, f, e) => !up2(e), "seen"],
@@ -574,7 +574,7 @@ const LOOK = {
   ladder2: [(q, f, e, g, t) => !e.s && f.near && q.call > 0 && t < .15, (q, f, e) => e.a === "fold", "cards"],
   delay2: [(q, f, e) => e.s === 1 && f.pfr && !q.call, (q, f, e) => !up2(e)],
   barrel2: [(q, f, e, g) => e.s > 1 && q.lead && !q.call && g >= 0 && g < 2, (q, f, e) => up2(e), "seen"],
-  float2: [(q, f, e, g) => e.s === 1 && q.call > 0 && q.agg === 1 && q.opp === 1 && q.last && q.big < 2 && g === 0, (q, f, e) => e.a === "call", "seen"],
+  float2: [(q, f, e, g) => e.s === 1 && q.call > 0 && q.agg === 1 && q.opp < 3 && q.last && q.big < 2 && g === 0, (q, f, e) => e.a === "call", "seen"],
   sheriff2: [(q, f, e, g) => e.s === 3 && q.call > 0 && q.f > .2 && g >= 0 && g < 3, (q, f, e) => e.a === "call", "seen"],
   scale: [(q, f, e, g) => e.s > 0 && e.a === "bet" && !e.all && (frac(q, e) <= .37 || frac(q, e) > .85), (q, f, e, g) => g > 2 === frac(q, e) > .5, "seen"]
 };

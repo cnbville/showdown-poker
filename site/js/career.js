@@ -246,7 +246,7 @@ function count(X, R) {
 }
 /* The evening is over. Gives back what the report shows, and draws what waits for you next */
 function leave(X, R, rng) {
-  if (X.rep) return X.rep; rng = rng || Math.random; const T = X.T, r = ROOMS[X.room], S = { mode: X.mode, room: X.room, d: R.d, hands: X.count, news: [] }, E = news(), know = knows(R, E); if (X.bet) { R.m += X.bet.a; X.bet = null; } X.offer = null; if (!T.plain) R.im[r.id] = recall(T); T.seats.forEach(s => { if (s.who && (s.out || s.book || s.plot)) R.nb[s.who] = JSON.parse(JSON.stringifySch.keep(s)); });
+  if (X.rep) return X.rep; rng = rng || Math.random; const T = X.T, r = ROOMS[X.room], S = { mode: X.mode, room: X.room, d: R.d, hands: X.count, news: [] }, E = news(), know = knows(R, E); if (X.bet) { R.m += X.bet.a; X.bet = null; } X.offer = null; if (!T.plain) R.im[r.id] = recall(T); T.seats.forEach(s => { if (s.who && (s.out || s.book || s.plot)) R.nb[s.who] = JSON.parse(JSON.stringify(Sch.keep(s))); });
   if (seated(X)) {
     while (!onward(X, rng)); if (X.held == null) X.held = value(X); let v = X.held; if (X.back) { S.back = X.back; v = Math.max(0, Math.round((v - X.backed) / 2)); } S.net = v - X.paid; R.m += v;
     if (X.mode === "night") {
