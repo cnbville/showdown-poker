@@ -1,8 +1,11 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.13.0";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "3.14.0";
 const NEW = [
+  ["table-tough", "Players who think", "They work out what you can hold from every move you make. Tell them a story they believe", "#7a1f5c", ["Ac", "Qs"]],
+  ["hard", "Difficult hands", "Eight situations that cost the most chips, and a price for every move you make", "#1e4d7a", ["Qh", "Qd"]],
+  ["circuit", "Harder at the top", "Players who think sit at the upper levels. At the Grand final all five of them do", "#8a6a12", ["Kc", "Kh"]],
   ["circuit", "They fight back", "More raises back, more bets of their own, and your good hands get paid", "#a71930", ["Jh", "Td"]],
   ["table-home", "No two are alike", "Each player has small habits, and says something now and then", "#155e75", ["Kc", "Qd"]],
   ["table-mixed", "Good bluffs count", "The coach says how often they fold, and when a bluff wins chips", "#7c2d12", ["Ad", "4d"]],

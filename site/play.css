@@ -486,6 +486,24 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .cc-text small{font-size:14px;line-height:1.4;color:var(--fg2)}
 .cc-text .st-pill{margin-top:4px}
 @media (max-width:520px){.cc-stops li{grid-template-columns:36px minmax(0,1fr);gap:12px}.cc-n{width:36px;height:36px;font-size:16px}.cc-stops .st-btn{grid-column:1/-1}}
+/* difficult hands (trainer.js, tables.js) */
+.cc-stops.hd-list li{grid-template-columns:44px minmax(0,1fr) auto auto}
+.hd-nums{display:grid;grid-template-columns:repeat(2, 72px);gap:8px}
+.hd-nums span{display:grid;gap:4px;justify-items:end;text-align:right}
+.hd-nums b{font-stretch:72%;font-weight:800;font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.hd-nums i{font-style:normal;font-size:12px;color:var(--fg2);white-space:nowrap}
+.courserow.hd-card{grid-template-columns:minmax(0,1fr) auto auto;gap:0 24px}.courserow.hd-card .cr-text{padding-right:0}
+.verdict.hd-intro{grid-template-columns:minmax(0,1fr);gap:6px}
+.hd-ask{list-style:none;counter-reset:ask;margin:0;padding:0;display:grid;gap:12px}
+.hd-ask li{counter-increment:ask;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.45}
+.hd-ask li::before{content:counter(ask);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fill-2);font-size:13px;font-weight:800;line-height:1}
+.hd-wait{width:min(100%, 480px);margin:clamp(24px, 14vh, 140px) auto 0}
+.hd-run{display:block;position:relative;height:4px;border-radius:2px;background:var(--fill-2);overflow:hidden}
+.hd-run::after{content:"";position:absolute;inset:0 60% 0 0;border-radius:inherit;background:var(--fg);animation:hd-run 1.1s ease-in-out infinite alternate}
+@keyframes hd-run{to{transform:translateX(150%)}}
+@media (prefers-reduced-motion:reduce){.hd-run::after{animation:none;inset:0;opacity:.4}}
+@media (max-width:520px){.courserow.hd-card{grid-template-columns:minmax(0,1fr)}.hd-card .fan{display:none}.courserow.hd-card .cr-text{padding-right:16px}}
+@media (max-width:760px){.cc-stops.hd-list li{grid-template-columns:36px minmax(0,1fr);gap:12px}.hd-list .cc-n{width:36px;height:36px;font-size:16px;align-self:start}.hd-nums{grid-column:2;justify-content:start}.hd-nums span{justify-items:start;text-align:left}.hd-list .st-btn{grid-column:1/-1}}
 .tablegrid.wins{grid-template-columns:repeat(5, minmax(0,1fr));gap:16px}
 @media (max-width:1100px){.tablegrid.wins{grid-template-columns:repeat(3, minmax(0,1fr))}}
 @media (max-width:760px){.tablegrid.wins{grid-template-columns:repeat(2, minmax(0,1fr))}}

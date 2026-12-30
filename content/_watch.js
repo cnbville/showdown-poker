@@ -142,9 +142,9 @@ module.exports = [
 },
 {
   id: "check-raise", course: "advanced-strategy", lesson: "adv-check-raise", title: "Check, then raise", line: "How three fours win a big pot", art: ["4c", "4h"],
-  hands: [{ btn: 4, names: N("Mona", "Ines", "Rosa", "Leo", "Ada"), styles: ["", "rock", "tag", "rock", "lag", "station"], cards: { 0: "4c4h", 4: "QhQd" }, board: "8h6s4d2cJs", moves: "1f 2f 3f 4r5 5f 0c / 0k 4b6 0r20 4c / 0b34 4c / 0b80 4c" }],
+  hands: [{ btn: 4, names: N("Mona", "Ines", "Rosa", "Leo", "Ada"), styles: ["", "rock", "tag", "rock", "tag", "station"], cards: { 0: "4c4h", 4: "QhQd" }, board: "8h6s4d2cJs", moves: "1f 2f 3f 4r5 5f 0c / 0k 4b6 0r20 4c / 0b34 4c / 0b80 4c" }],
   steps: [
-    { at: 5, hl: ["4c", "4h"], say: "You are in the big blind with two fours. Leo, who raises a lot of hands, makes it 5 on the button." },
+    { at: 5, hl: ["4c", "4h"], say: "You are in the big blind with two fours. Leo makes it 5 on the button, the seat where most people raise a lot of hands." },
     { at: 5, ask: "What do you do with a small pair?", opts: ["Fold", "Call 3", "Raise to 20"], right: 1, why: "3 more chips for a pot of 11 is a good price. A pair hits three of a kind on the flop about one time in eight, and then a big pot can follow." },
     { at: 6, hl: ["4c", "4h", "4d"], say: "And there it is. Eight, six, four. You have three fours, a set, and nobody at the table can see it." },
     { at: 6, ask: "You act first. Bet or check?", opts: ["Bet 6", "Check"], right: 1, why: "Leo raised before the flop and will bet most of the time. Let that happen. Then there are more chips in the pot for you to win." },
@@ -159,11 +159,11 @@ module.exports = [
 },
 {
   id: "count-bluffs", course: "the-complete-player", lesson: "pro-bluff-catching", title: "Count the bluffs", line: "A big river bet, and you hold one pair", art: ["Kc", "Jc"],
-  hands: [{ btn: 1, names: N("Dario", "Mona", "Olga", "Pavel", "Rosa"), styles: ["", "lag", "tag", "rock", "tag", "rock"], cards: { 0: "KcJc", 1: "AhTh" }, board: "Jh9h4s2d5c", moves: "4f 5f 0r5 1c 2f 3f / 0b8 1c / 0b14 1c / 0k 1b42 0c", okay: [10] }],
+  hands: [{ btn: 1, names: N("Dario", "Mona", "Olga", "Pavel", "Rosa"), styles: ["", "lag", "tag", "rock", "tag", "rock"], cards: { 0: "KcJc", 1: "AhTh" }, board: "Jh9h4s2d5c", moves: "4f 5f 0r5 1c 2f 3f / 0b8 1c / 0b14 1c / 0k 1b42 0c", okay: [6, 10] }],
   steps: [
     { at: 2, hl: ["Kc", "Jc"], say: "The river is dealt, somebody bets big, and you hold one pair. Most players guess. You are going to count." },
     { at: 6, say: "You raise with king-jack of clubs. Dario calls on the button. Dario is loose and aggressive: many hands, many bets. The flop is jack, nine, four, with two hearts." },
-    { at: 8, say: "You have top pair, so you bet 8. Dario calls. The turn is a harmless two." },
+    { at: 8, say: "You have top pair, so you bet 8. A check would be good too, because Dario loves to bet. Dario calls. The turn is a harmless two." },
     { at: 10, say: "You bet 14, and Dario calls again. The river is the five of clubs. The third heart did not come. There are 57 chips in the pot." },
     { at: 12, say: "You could make one more small bet yourself. This time you check, because Dario likes to bluff. And Dario bets 42." },
     { at: 12, fig: [["30%", "Price"]], say: "First the price. You pay 42, and the whole pot will be 141. That is 30 percent. So a call is right if at least three out of ten of these bets are bluffs." },

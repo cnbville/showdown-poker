@@ -14,6 +14,8 @@ const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: 
   climb: { n: 0, best: 0, top: 0, run: null, at: 0 },
   // the tournament levels (circuit.js): how many are open beyond the first, the best place and the wins at each, by its id
   circuit: { top: 0, best: {}, won: {}, today: { day: "", best: 0 } },
+  // difficult hands (trainer.js), by situation: hands, decisions, the best ones among them, big blinds given away, and what the last 20 decisions gave away
+  hard: {},
   // the plan: sessions a week, minutes each, when that was chosen; the week it is made for, when, its tasks [kind, what, how many, counted from, session], and earlier weeks [week, done, of]
   plan: { days: 0, min: 0, at: 0, wk: "", made: 0, list: [], past: [] } });
 const isDay = k => typeof k === "string" && /^\d{4}-\d\d-\d\d$/.test(k), isWeek = k => typeof k === "string" && /^\d{4}-\d\d$/.test(k);
@@ -45,6 +47,7 @@ function clean(raw) {
   if (isObj(raw.sprint)) for (const k in s.sprint) s.sprint[k] = n(raw.sprint[k]);
   if (isObj(raw.cards)) for (const k in raw.cards) if (/^[A2-9TJQK][shdc]$/.test(k) && n(raw.cards[k])) s.cards[k] = n(raw.cards[k]);
   if (isObj(raw.circuit)) { const c = raw.circuit, id = k => /^[a-z]{2,12}$/.test(k); s.circuit.top = Math.max(0, Math.min(20, Math.round(n(c.top)))); for (const f of ["best", "won"]) if (isObj(c[f])) for (const k in c[f]) if (id(k) && n(c[f][k]) > 0) s.circuit[f][k] = Math.round(n(c[f][k])); if (isObj(c.today) && isDay(c.today.day)) s.circuit.today = { day: c.today.day, best: Math.max(0, Math.round(n(c.today.best))) }; }
+  if (isObj(raw.hard)) for (const k in raw.hard) { const x = raw.hard[k], c = v => Math.max(0, n(v)); if (/^[a-z]{2,12}$/.test(k) && isObj(x)) s.hard[k] = { h: c(x.h), n: c(x.n), b: c(x.b), c: c(x.c), r: Array.isArray(x.r) ? x.r.slice(-20).map(c) : [] }; }
   if (isObj(raw.climb)) { for (const k of ["n", "best", "top", "at"]) s.climb[k] = n(raw.climb[k]); if (isObj(raw.climb.run) && JSON.stringify(raw.climb.run).length < 9000) s.climb.run = JSON.parse(JSON.stringify(raw.climb.run)); }
   if (isObj(raw.plan)) {
     const p = raw.plan, q = s.plan; for (const k of ["days", "min", "at", "made"]) q[k] = n(p[k]); if (isWeek(p.wk)) q.wk = p.wk;
@@ -68,6 +71,7 @@ function merge(a, b) {
   for (const k in b.lessons) { const x = m.lessons[k], y = b.lessons[k]; m.lessons[k] = !x ? { ...y } : { best: Math.max(x.best, y.best), done: x.done && y.done ? Math.min(x.done, y.done) : x.done || y.done, tries: Math.max(x.tries, y.tries) }; }
   for (const k in b.drills) { const x = m.drills[k], y = b.drills[k]; if (!x || y.n > x.n) m.drills[k] = { ...y, best: Math.max(y.best, x ? x.best : 0) }; else x.best = Math.max(x.best, y.best); }
   for (const k in b.spots) { const x = m.spots[k], y = b.spots[k]; if (!x || y.at > x.at) m.spots[k] = { ...y }; }
+  for (const k in b.hard) { const x = m.hard[k], y = b.hard[k]; if (!x || y.n > x.n) m.hard[k] = { ...y, r: y.r.slice() }; }
   if (b.play.hands > m.play.hands) m.play = { ...b.play };
   for (const k in b.certs) m.certs[k] = m.certs[k] ? Math.min(m.certs[k], b.certs[k]) : b.certs[k];
   { const x = m.table, y = b.table, big = y.hands > x.hands ? y : x; m.table = { ...big, topics: { ...big.topics } }; for (const k of ["sng", "won", "paid", "guess", "right", "home", "mixed", "tough", "wild", "night"]) m.table[k] = Math.max(x[k], y[k]); }
@@ -191,6 +195,11 @@ const api = {
     const t = S.table; t.hands++; t.net = Math.round((t.net + r.net) * 10) / 10; r.moves.forEach(m => { const p = m.g === "best" ? 1 : m.g === "ok" ? .5 : 0, x = t.topics[m.t] || (t.topics[m.t] = { n: 0, p: 0 }); t.n++; t.p += p; x.n++; x.p += p; });
     if (r.cash) { t.k++; t.res = Math.round((t.res + r.net) * 10) / 10; t.luck = Math.round((t.luck + r.luck) * 100) / 100; if (r.allin) t.ai++; }
     addXp(!r.moves.length ? 1 : r.moves.length > 1 && r.moves.every(m => m.g === "best") ? 4 : 2); changed();
+  },
+  // one difficult hand: the decisions made without help, each with its grade and what it gave away in big blinds. One wild all-in must not hide twenty good decisions, so a single one counts at most 30
+  hard(id, moves) {
+    const x = S.hard[id] || (S.hard[id] = { h: 0, n: 0, b: 0, c: 0, r: [] }); x.h++; moves.forEach(m => { const c = m.g === "best" ? 0 : Math.min(30, Math.max(0, m.c || 0)); x.n++; if (m.g === "best") x.b++; x.c = Math.round((x.c + c) * 10) / 10; x.r.push(c); }); x.r = x.r.slice(-20);
+    addXp(moves.length && moves.every(m => m.g === "best") ? 4 : 2); changed();
   },
   tourney(place, paid) { const t = S.table; t.sng++; if (place === 1) t.won++; if (paid) t.paid++; addXp(place === 1 ? 40 : paid ? 20 : 10); changed(); },
   // a tournament level played to its end: i its place in the list, id its name, last the number of the last one. A win opens the next level. Gives back the extra points
