@@ -98,8 +98,8 @@ function holds(T, j, k) {
     if (s.mind) { const p = plan(T, j, m), f = a === 2 && p.sizes ? p.sizes.reduce((x, y) => Math.abs(y.to - e.to) < Math.abs(x.to - e.to) ? y : x).p : a === 2 ? p.raise : a === 1 ? p.stay : p.fold; w = [was.w[0].map((x, i) => x && x * loose(f[i]))]; }
     else if (!e.s) { const q = known(B.askPre(T, j, m), s); w = was.ks.map(([kind], n) => { const f = byCode(c => loose(B.preOdds(kind, q, c)[a])); return was.w[n].map((x, i) => x * f[i]); }); }
     else {
-      const X = prep(T.board.slice(0, e.s + 2).map(c => ID[c])), q = known(B.askPost(T, j, m), s), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : -1, z = f < 0 ? -1 : f <= .42 ? 0 : f <= .8 ? 1 : 2, im = B.person(s) && B.image(T, j) || null, d = im ? im.doubt : 0;
-      w = was.ks.map(([kind], n) => { const p = byGroup(X, g => { const c = g & 7; let x = B.post(kind, q, g)[a]; if (a === 2 && c < 2 && d) x *= d > 0 ? 1 + 1.6 * d : 1 + .7 * d; return loose(Math.min(1, x)) * (z < 0 ? 1 : .04 + .9 * B.SIZE[kind][c][z]); }); return was.w[n].map((x, i) => x * p[i]); });
+      const X = prep(T.board.slice(0, e.s + 2).map(c => ID[c])), q = known(B.askPost(T, j, m), s), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : -1, z = f < 0 ? -1 : f <= .42 ? 0 : f <= .8 ? 1 : 2, im = B.person(s) && B.image(T, j) || null, d = im ? im.doubt : 0, sly = im ? Math.min(.7, .16 + .25 * im.c.S) : 0; // sly: a strong hand checks now and then, and more often with somebody who has shown a trap
+      w = was.ks.map(([kind], n) => { const p = byGroup(X, g => { const c = g & 7; let x = B.post(kind, q, g)[a]; if (a === 2 && c < 2 && d) x *= d > 0 ? 1 + 1.6 * d : 1 + .7 * d; if (im && e.a === "check" && c > 2) x = x + (1 - x) * (c === 4 ? sly : sly / 3); return loose(Math.min(1, x)) * (z < 0 ? 1 : .04 + .9 * B.SIZE[kind][c][z]); }); return was.w[n].map((x, i) => x * p[i]); });
     }
     const sum = w[0].slice(); for (let n = 1; n < w.length; n++) for (let i = 0; i < N; i++) sum[i] += w[n][i]; return { ks: was.ks, w, sum };
   });

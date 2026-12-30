@@ -234,14 +234,14 @@ const person = s => !!s && !KINDS.includes(s.style);
    pre: how often you raised before the flop lately, compared with somebody who follows the coach, -.8 to 1. c: the remembered things, weighed by age. n: hands seen */
 const RAISES = [0, 0, .46, .31, .28, .23, .2]; // how often that is, by the number of players (measured over 13,000 hands or more each)
 function image(T, i) {
-  const s = T.seats[i]; if (!person(s)) return null; const c = { B: 0, D: 0, V: 0, W: 0, F: 0, K: 0 }; let n = 0, did = 0, usual = 0;
+  const s = T.seats[i]; if (!person(s)) return null; const c = { B: 0, D: 0, V: 0, W: 0, F: 0, K: 0, S: 0 }; let n = 0, did = 0, usual = 0;
   (s.mem || []).forEach(([h, k, of]) => { const age = Math.max(0, T.hand - h); if (k in c) c[k] += .9 ** age; else { const w = .95 ** age; n++; did += k === "R" ? w : 0; usual += w * (RAISES[of] || .2); } });
   const fk = c.F + c.K;
   const eyes = T.eyes == null ? 1 : T.eyes, less = x => x < 0 ? x * eyes : x, pre = n >= 8 ? less(clamp((did - usual) / (usual + 1), -.8, 1)) : 0;
   return { doubt: less(clamp(.5 * c.B + .25 * c.D - .3 * c.V, -.8, 1)), fed: clamp(.24 * (c.W - .8) - .12 * c.V + .5 * Math.max(0, pre), 0, .8), soft: fk >= 2.5 ? clamp((c.F + .8) / (fk + 2) - .42, -.4, .5) : 0, pre, c, n };
 }
 /* When a hand is over (table.js): what everybody saw each person do. B: shown a bet with nothing, D: shown a bet with a draw or a weak hand raised before the flop,
-   R: raised before the flop, N: did not, both with the number of players. V: shown a bet with a good hand, W: took the pot with a bet and nobody saw the cards, F: gave up against a bet, K: did not. Kept for 30 hands. Gives back what was new: [{ i, k }] */
+   R: raised before the flop, N: did not, both with the number of players. V: shown a bet with a good hand, W: took the pot with a bet and nobody saw the cards, F: gave up against a bet, K: did not. S: shown a strong hand that had checked first, a trap (only players who think care, mind.js). Kept for 30 hands. Gives back what was new: [{ i, k }] */
 function remember(T) {
   const out = [], r = T.result; if (!r || T.plain) return out; // plain: at this table nobody remembers anything (the weekly challenge, the same for all friends)
   const of = T.seats.filter(x => x.pos).length;
@@ -250,6 +250,7 @@ function remember(T) {
     const mine = T.log.filter(e => e.i === i && e.s), aggr = mine.filter(e => e.a === "bet" || e.a === "raise"), faced = mine.filter(e => e.call > 0), seen = r.show && !s.fold && s.cards.length === 2;
     m.push([T.hand, T.log.some(e => e.i === i && !e.s && e.a === "raise") ? "R" : "N", of]);
     if (faced.length) add(faced.some(e => e.a === "fold") ? "F" : "K");
+    if (seen && mine.some(e => e.a === "check" && e.st > 0 && (group(ID[s.cards[0]], ID[s.cards[1]], boardInfo(T.board.slice(0, e.s + 2).map(x => ID[x]))) & 7) === 4)) add("S");
     if (aggr.length && seen) { const e = aggr[aggr.length - 1], b = bluffed(T, e); if (b) add(b === 1 ? "B" : "D"); else if ((group(ID[s.cards[0]], ID[s.cards[1]], boardInfo(T.board.map(x => ID[x]))) & 7) >= 3) add("V"); }
     else if (seen && T.log.some(e => e.i === i && !e.s && e.a === "raise" && e.bet > T.bb) && TOP[P.codeOf(s.cards)] > .35) add("D");
     else if (aggr.length && !r.show && r.pots.some(p => p.win.includes(i))) add("W");
