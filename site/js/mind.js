@@ -15,7 +15,7 @@ const N = 1326, A = new Uint8Array(N), Z = new Uint8Array(N), AT = new Int16Arra
     A[k] = a; Z[k] = b; AT[a * 52 + b] = AT[b * 52 + a] = k; CODE[k] = at[x === y ? P.RANKS[x] + P.RANKS[x] : P.RANKS[x] + P.RANKS[y] + (s ? "s" : "o")];
   }
 }
-const pairOf = cards => AT[ID[cards[0]] * 52 + ID[cards[1]]];
+const pairAt = (a, b) => AT[a * 52 + b], pairOf = cards => pairAt(ID[cards[0]], ID[cards[1]]);
 
 /* ---------- how often a pair wins ---------- */
 /* A board and the ways it can end. Each run is a full board with all pairs in order from worst to best, so that counting a whole range against another one is a walk along the line.
@@ -227,13 +227,28 @@ function later(T, i, k) {
 }
 
 /* ---------- a move ---------- */
-function decide(T, i, rng) {
-  const s = T.seats[i], L = Tb.legal(T), r = rng || (() => Tb.rand(T)), k = T.log.length, p = plan(T, i, k), h = pairOf(s.cards); if (!T.street) return null;
-  const x = r(); if (!q0(p)) { let u = r(); const z = p.sizes.find(y => (u -= y.w) < 0) || p.sizes[p.sizes.length - 1]; if (x < z.p[h] && L.raise) return { a: "raise", to: aim(T, L, z.to, r) }; return { a: "check" }; }
+// before the flop: the chances for [fold, call or check, raise] with the own two cards. bots.js draws the move and its size
+const chance = (T, i) => { const p = plan(T, i, T.log.length), h = pairOf(T.seats[i].cards); return [p.fold[h], p.stay[h], p.raise[h]]; };
+const aim = (T, L, to, r) => to >= L.max ? L.max : Tb.fit(T, Math.max(L.min, B.nice(to * (.94 + .12 * r()), T)));
+// after the flop: the move and its size. The size comes from what fits all hands together, never from the own cards
+function decide(T, i, r) {
+  const s = T.seats[i], L = Tb.legal(T), p = plan(T, i, T.log.length), h = pairOf(s.cards), x = r();
+  if (!p.q.call) { let u = r(); const z = p.sizes.find(y => (u -= y.w) < 0) || p.sizes[p.sizes.length - 1]; return z && x < z.p[h] && L.raise ? { a: "raise", to: aim(T, L, z.to, r) } : { a: "check" }; }
   if (x < p.fold[h] && !L.check) return { a: "fold" }; if (x >= 1 - p.raise[h] && L.raise && p.sizes) return { a: "raise", to: aim(T, L, p.sizes[0].to, r) }; return { a: L.check ? "check" : "call" };
 }
-const q0 = p => p.q.call > 0, aim = (T, L, to, r) => to >= L.max ? L.max : Tb.fit(T, Math.max(L.min, B.nice(to * (.94 + .12 * r()), T)));
 
-const Mind = { N, A, Z, CODE, pairOf, prep, share, holds, plan, decide, at, stays, kinds, memo };
+/* ---------- in words ---------- */
+// what the others have to expect of seat i after entry k of the log: the shares of [nothing, draw, medium, good, strong] among all the hands that fit the moves so far. Null before the flop
+function look(T, i, k) {
+  const S = at(T, k + 1); if (!S.street) return null; const X = prep(S.ids), W = holds(T, i, k + 1).sum, v = [0, 0, 0, 0, 0]; let sum = 0; for (const h of X.live) { sum += W[h]; v[X.g[h] & 7] += W[h]; } return sum ? v.map(x => x / sum) : null;
+}
+/* Why somebody who thinks made the move at entry k, in numbers. E: how often the hand they really held wins against what the others can hold, need: how often a call had to win,
+   F: how often they expected everybody to fold after their bet. Only for a hand that is over, because it uses their cards */
+function why(T, k) {
+  const e = T.log[k], s = e && T.seats[e.i]; if (!s || !s.mind || !e.s || !moved(e) || s.cards.length !== 2) return null; const p = plan(T, e.i, k), h = pairOf(s.cards), z = SLOT[e.a] === 2 && p.sizes ? p.sizes.reduce((x, y) => Math.abs(y.to - e.to) < Math.abs(x.to - e.to) ? y : x) : null;
+  return { i: e.i, a: e.a, s: e.s, E: p.E[h], need: p.need || 0, F: z ? z.F : 0, air: (prep(at(T, k).ids).g[h] & 7) < 2 };
+}
+
+const Mind = { look, why, N, A, Z, CODE, pairAt, pairOf, prep, share, holds, plan, chance, decide, at, stays, kinds, memo };
 if (node) module.exports = Mind; else root.Mind = Mind;
 })(typeof self !== "undefined" ? self : this);

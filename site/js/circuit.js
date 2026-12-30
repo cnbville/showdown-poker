@@ -6,7 +6,7 @@
 const { $, $$, esc, plural, icon, fan } = window.UI, St = window.Store, P = window.Poker, Tb = window.Table, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
 /* seats: players with you. stack: chips each. per: hands until the blinds go up. prizes: shares of the prize money, first place first.
    field: how likely each kind of player is (bots.js), how easily they get upset after a big loss, how many have a second style and how often they switch to it,
-   and boss: a player who watches you and changes style against you. fire: at least so many players who bet a lot, so that somebody always fights for the pot.
+   minds: so many of them think (mind.js), and boss: a player who watches you and changes style against you. fire: at least so many players who bet a lot, so that somebody always fights for the pot.
    eyes: how closely they look at what you show, 1 as in bots.js (image), less at the first levels. ante: the level from which the big blind adds an ante (0: from the first hand).
    bounty: 10 points for every player you knock out. mask: the styles stay secret, whatever the setting */
 const STOPS = [
@@ -18,22 +18,22 @@ const STOPS = [
     field: { w: { station: 1.5, rock: 1, lag: 3, tag: 2 }, fire: 1, temper: .5, gears: .3 }, eyes: .7 },
   { id: "four", name: "Four at the table", line: "Only four players, so you are in many more hands.", seats: 4, stack: 5000, per: 8, prizes: [65, 35], art: ["Ac", "Td"],
     field: { w: { station: 1, rock: 1, lag: 2, tag: 2 }, fire: 1, temper: .4, gears: .4 }, eyes: .8 },
-  { id: "deep", name: "Deep stack classic", line: "Deep stacks and slow blinds, so there is time to play. The players know how.", seats: 6, stack: 10000, per: 12, prizes: [50, 30, 20], art: ["Kc", "Qc"],
-    field: { w: { station: .5, rock: 1.5, lag: 2, tag: 3 }, temper: .35, gears: .5 } },
-  { id: "high", name: "High roller", line: "Five strong players, and most of them switch styles now and then.", seats: 6, stack: 5000, per: 8, prizes: [100], art: ["As", "Ks"],
-    field: { w: { rock: .4, lag: 3, tag: 3 }, temper: .3, gears: .8 } },
+  { id: "deep", name: "Deep stack classic", line: "Deep stacks and slow blinds, so there is time to play. Two of the players are thinkers: they work out what you can hold.", seats: 6, stack: 10000, per: 12, prizes: [50, 30, 20], art: ["Kc", "Qc"],
+    field: { w: { station: .5, rock: 1.5, lag: 2, tag: 3 }, minds: 2, temper: .35, gears: .5 } },
+  { id: "high", name: "High roller", line: "Five strong players. Three of them read your moves, and most switch styles now and then.", seats: 6, stack: 5000, per: 8, prizes: [100], art: ["As", "Ks"],
+    field: { w: { rock: .4, lag: 3, tag: 3 }, minds: 3, temper: .3, gears: .8 } },
   { id: "garden", name: "Rock garden", line: "Patient players who wait for big hands. Take their blinds, and believe them when they raise.", seats: 6, stack: 8000, per: 10, prizes: [65, 35], art: ["Qs", "Qd"],
     field: { w: { rock: 5, tag: 2, station: .3 }, temper: .2, gears: .3, shift: .04 } },
   { id: "bounty", name: "Bounty hunt", line: "A price on every head: each player you knock out is worth 10 extra points.", seats: 6, stack: 5000, per: 8, prizes: [65, 35], bounty: true, art: ["Jc", "Jd"],
-    field: { w: { lag: 3, tag: 2.5, station: 1, rock: .5 }, temper: .5, gears: .5 } },
+    field: { w: { lag: 3, tag: 2.5, station: 1, rock: .5 }, minds: 2, temper: .5, gears: .5 } },
   { id: "masked", name: "Masked ball", line: "Nobody tells you who is who, and most of them change during the night. Watch and guess.", seats: 6, stack: 5000, per: 8, prizes: [65, 35], mask: true, art: ["Kh", "Jh"],
     field: { w: { station: 1, rock: 1, lag: 1.5, tag: 1.5 }, temper: .6, gears: 1, shift: .09 } },
   { id: "shootout", name: "Shootout", line: "Only 20 big blinds each and an ante from the first hand. All in or fold, and quickly.", seats: 6, stack: 1000, per: 6, prizes: [65, 35], ante: 0, art: ["Ah", "8h"],
-    field: { w: { lag: 2.5, tag: 3, rock: .8 }, temper: .4, gears: .4 } },
-  { id: "duel", name: "Heads-up duel", line: "Just you and Vera. She watches how you play and changes her style against you.", seats: 2, stack: 5000, per: 8, prizes: [100], art: ["Ad", "Kc"],
+    field: { w: { lag: 2.5, tag: 3, rock: .8 }, minds: 2, temper: .4, gears: .4 } },
+  { id: "duel", name: "Heads-up duel", line: "Just you and Vera. She works out what you can hold, remembers how you play and changes her style against you.", seats: 2, stack: 5000, per: 8, prizes: [100], art: ["Ad", "Kc"],
     field: { w: { tag: 1 }, temper: 0, gears: 0, boss: true } },
-  { id: "final", name: "Grand final", line: "Vera and four of the best. Deep stacks, the winner takes it all.", seats: 6, stack: 10000, per: 10, prizes: [100], art: ["As", "Ac"],
-    field: { w: { tag: 3, lag: 3, rock: .5 }, temper: .3, gears: .8, boss: true } }
+  { id: "final", name: "Grand final", line: "Vera and four more thinkers. Deep stacks, the winner takes it all.", seats: 6, stack: 10000, per: 10, prizes: [100], art: ["As", "Ac"],
+    field: { w: { tag: 3, lag: 3 }, minds: 4, temper: .3, gears: .8, boss: true } }
 ];
 const SEASONS = [["Season 1", "From the pub to the high roller"], ["Season 2", "Twists, a rival and the grand final"]];
 /* The themes of Tonight's table and of Today's special. One is picked by the date, so everybody has the same one on the same day */
@@ -41,11 +41,12 @@ const THEMES = [
   { name: "Calling party", line: "Nobody at this table likes to fold. Bet your good hands, and never bluff.", field: { w: { station: 1 }, temper: .3, gears: .2 } },
   { name: "Rock night", line: "Five careful players. Take their blinds, and fold when they raise.", field: { w: { rock: 1 }, temper: .2, gears: .2 } },
   { name: "Maniacs", line: "Everybody raises everything. Wait for good hands and let them bet for you.", field: { w: { lag: 1 }, temper: .6, gears: .2 } },
-  { name: "Sharks", line: "Five solid players. Few mistakes to find, so pick your spots.", field: { w: { tag: 1 }, temper: .2, gears: .3 } },
+  { name: "Sharks", line: "Five solid players, and two of them read your moves. Few mistakes to find, so pick your spots.", field: { w: { tag: 1 }, minds: 2, temper: .2, gears: .3 } },
   { name: "Shape-shifters", line: "Every player has a second style and switches to it often.", field: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: .4, gears: 1, shift: .15 } },
   { name: "Hotheads", line: "Lose a big pot and they lose their head. Watch who just lost.", field: { w: { station: 1, rock: 1, tag: 1 }, temper: 1, gears: .1 } },
   { name: "Odd couples", line: "Players who call everything next to players who raise everything.", field: { w: { station: 1, lag: 1 }, temper: .5, gears: .2 } },
-  { name: "Mirror table", line: "All but one of them play the same way. Find out which way, and which one is different.", field: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: .4, gears: .2, same: 1 } }
+  { name: "Mirror table", line: "All but one of them play the same way. Find out which way, and which one is different.", field: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: .4, gears: .2, same: 1 } },
+  { name: "Mind readers", line: "Five players who work out what you can hold from every move you make. Tell them a story they believe.", field: { w: { tag: 1, lag: 1 }, minds: 5, temper: .2, gears: .2 } }
 ];
 const day = d => { d = d || new Date(); return { key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, n: Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) }; };
 // Tonight's table: the theme of the day

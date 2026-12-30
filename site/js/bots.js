@@ -191,7 +191,7 @@ const CALL = { // chance to stay in, by group, street and size of the bet
   lag: [[[.37, .23, .1], [.25, .14, .06], [.17, .1, .04]], [[.97, .92, .75], [.9, .75, .45], [.17, .1, .04]], [[.92, .8, .55], [.76, .6, .36], [.6, .45, .24]], [[.98, .95, .85], [.92, .85, .7], [.88, .75, .55]], [[1, 1, 1], [1, 1, 1], [1, 1, .98]]]
 };
 const FACE = [[.6, .9, .74, .9, 1], [.4, .8, .62, .82, 1], [.3, .7, .5, .75, 1]]; // staying in against a raise, compared with a plain bet, by street and group: somebody who raises every bet with nothing must not win by it
-const HUGE = { station: .75, rock: .5, tag: .55, lag: .7 }; // staying in against more than one and a half times the pot
+const HUGE = { station: 1.1, rock: 1.5, tag: 1.3, lag: 1.15 }; // a bet of more than the pot: the bigger it is, the fewer stay in. Twice the pot gets about half as many calls as the pot, five times the pot about a fifth
 // [fold, call or check, bet or raise] for a group g (see above) in situation q
 function post(style, q, g) {
   const c = g & 7, st = q.street - 1; if (!q.call) {
@@ -200,7 +200,7 @@ function post(style, q, g) {
     if (q.own) p = lean(p, [q.own.bold, q.own.bold, 1, 1, q.own.sly][c]); return [0, 1 - p, p];
   }
   let stay = CALL[style][c][st][q.big], up = RAISE[style][c][st]; if (c === 0 && g & 64) stay = Math.min(1, stay * 1.6); if (c === 0 && (g >> 3 & 3) === 1) stay = Math.min(1, stay * 1.5);
-  if (q.agg > 1) { stay *= FACE[st][c]; up *= [.2, .5, .3, .4, .9][c]; } if (q.opp > 1) { stay *= [.7, 1, .85, .97, 1][c]; up *= [.4, .7, .6, .9, 1][c]; } if (q.f > 1.5) stay *= c === 4 ? 1 : HUGE[style];
+  if (q.agg > 1) { stay *= FACE[st][c]; up *= [.2, .5, .3, .4, .9][c]; } if (q.opp > 1) { stay *= [.7, 1, .85, .97, 1][c]; up *= [.4, .7, .6, .9, 1][c]; } if (q.f > 1.2 && c < 4) stay *= (q.f / 1.2) ** -HUGE[style];
   if (q.img) stay = clamp(stay * (1 + EAR[style] * q.img * [1, .35, .8, .4, 0][c]), 0, 1); // a person bet: do they believe it? Strong hands and draws care less
   if (q.fed) { const x = HEAT[style] * q.fed; stay = clamp(stay * (1 + x * [1.3, .3, .9, .3, 0][c]) + (c === 0 && st < 2 ? .1 * x : 0), 0, 1); up = clamp(up * (1 + 1.5 * x) + x * [.07, .12, .08, .08, 0][c], 0, .95); }
   if (q.own) { if (c === 0 || c === 2) stay = lean(stay, q.own.glue); up = lean(up, [q.own.bold, q.own.bold, q.own.bold, 1, q.own.sly][c]); }
@@ -259,11 +259,13 @@ function remember(T) {
 
 /* ---------- a player's move ---------- */
 // the first raise before the flop in big blinds, drawn anew each time. Hardly anybody raises the same every time, and the size says nothing about the cards
+const thinker = () => node ? require("./mind.js") : root.Mind;
 const OPEN = { station: [2, 3, 3, 4, 5], rock: [3, 3, 3, 4], tag: [2.5, 2.5, 2.5, 3], lag: [2.5, 3, 3, 3.5, 4] };
 function decide(T, i, rng) {
   const s = T.seats[i], L = Tb.legal(T), style = KINDS.includes(s.style) ? s.style : "tag", r = rng || (() => Tb.rand(T)), bb = T.bb, pot = Tb.pot(T), big = s.own ? s.own.big : 1, some = () => .9 + .3 * r(); let p, to = 0;
+  if (s.mind && T.street) return thinker().decide(T, i, r); // somebody who thinks (mind.js)
   if (!T.street) {
-    const q = askPre(T, i), code = P.codeOf(s.cards); p = preOdds(style, q, code);
+    const q = askPre(T, i), code = P.codeOf(s.cards); p = s.mind ? thinker().chance(T, i) : preOdds(style, q, code);
     if (!q.raises) to = q.eff <= 10 && (style === "tag" || style === "lag" || style === "rock") ? L.max : (OPEN[style][Math.floor(r() * OPEN[style].length)] + (big < 1 ? -.5 : big > 1 ? 1 : 0) + q.limp + (q.limp && (q.pos === "SB" || q.pos === "BB") ? 1 : 0)) * bb;
     else if (q.raises === 1) to = q.eff <= 14 ? L.max : T.bet * (q.last ? 3 : style === "tag" ? 4 : 3.5) * (big > 1 ? 1.15 : 1) * some() + q.callers * T.bet; else to = T.bet * 2.3 * some(); if (to > (s.in + s.stack) * .45) to = L.max;
   } else {
@@ -288,7 +290,7 @@ function lineup(kind, n, rng) { const names = P.shuffle(NAMES.slice(), rng), st 
 const FIELDS = {
   home: { w: { station: 4.6, rock: .8, lag: 1.8, tag: .4 }, fire: 1, temper: .5, gears: .15 },
   mixed: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: .5, gears: .3 },
-  tough: { w: { station: .3, rock: .4, lag: 2, tag: 2.5 }, temper: .35, gears: .45 },
+  tough: { w: { station: .3, rock: .4, lag: 2, tag: 2.5 }, minds: 3, temper: .35, gears: .45 },
   wild: { w: { station: 1, rock: 1, lag: 1, tag: 1 }, temper: 1, gears: .8, same: .3 }
 };
 // what a player turns into for a while: when upset after a big loss, and when changing gears
@@ -300,15 +302,17 @@ function counter(you, hand) {
   const { n, v, r } = you.seen; if (n < 10) return null; const play = v / n, raise = v ? r / v : 0;
   return play < .2 ? ["lag", "few"] : play > .42 ? ["tag", "many"] : raise < .3 ? ["tag", "calls"] : hand % 10 ? ["tag", "mix"] : ["lag", "mix"];
 }
-// f: a field above, or { w, temper, gears, shift, same, boss }. shift: how often a player with a second style switches to it, each hand. same: the chance that a whole table is one kind but one.
+// f: a field above, or { w, temper, gears, shift, same, minds, boss }. shift: how often a player with a second style switches to it, each hand. same: the chance that a whole table is one kind but one.
 // boss: the first seat is Vera, a strong player who watches you and changes her style against you (see moods)
 function field(f, n, rng) {
   f = typeof f === "string" ? FIELDS[f] : f; const names = P.shuffle(NAMES.slice(), rng), w = Object.entries(f.w).filter(([, x]) => x > 0), sum = w.reduce((a, [, x]) => a + x, 0);
   const draw = () => { let x = rng() * sum; for (const [k, v] of w) if ((x -= v) < 0) return k; return w[w.length - 1][0]; }, one = f.same && rng() < f.same ? draw() : "";
   const kinds = Array.from({ length: n }, (_, k) => one && k ? one : draw()); for (let k = 0; !one && f.fire && k < n && kinds.filter(x => x === "lag").length < f.fire; k++) { const j = Math.floor(rng() * n); if (kinds[j] !== "lag") kinds[j] = "lag"; }
+  // minds: so many of them think (mind.js). Whoever thinks is solid or bold, and Vera always thinks
+  const think = new Set(P.shuffle(Array.from({ length: n }, (_, k) => k), rng).filter(k => k || !f.boss).sort((a, b) => /ag/.test(kinds[b]) - /ag/.test(kinds[a])).slice(0, f.minds || 0)); think.forEach(k => { if (!/ag/.test(kinds[k])) kinds[k] = rng() < .6 ? "tag" : "lag"; });
   return Array.from({ length: n }, (_, k) => { const style = kinds[k], temper = (f.temper == null ? .5 : f.temper) * [0, .4, .7, 1][Math.floor(rng() * 4)];
-    if (f.boss && !k) return { name: BOSS, style: "tag", base: "tag", temper: 0, gear: "", adapt: true };
-    return { name: names[k], style, base: style, temper: Math.round(temper * 100) / 100, gear: rng() < (f.gears || 0) ? GEAR[style] : "", shift: f.shift || .05, own: { ...Object.fromEntries(Object.entries(OWN).map(([k, a]) => [k, a[Math.floor(rng() * a.length)]])), at: 7 + Math.floor(rng() * 12) } }; });
+    if (f.boss && !k) return { name: BOSS, style: "tag", base: "tag", temper: 0, gear: "", adapt: true, mind: 1 };
+    return { name: names[k], style, base: style, temper: Math.round(temper * 100) / 100, gear: rng() < (f.gears || 0) ? GEAR[style] : "", shift: f.shift || .05, ...(think.has(k) ? { mind: 1 } : {}), own: { ...Object.fromEntries(Object.entries(OWN).map(([k, a]) => [k, a[Math.floor(rng() * a.length)]])), at: 7 + Math.floor(rng() * 12) } }; });
 }
 /* Between two hands, players who sat down with a temper or a second style may change. A player who lost a big pot can get upset for a few hands;
    one with a second style switches to it now and then and back again. The current style is always seat.style, so the coach reads the player
