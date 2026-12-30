@@ -48,7 +48,7 @@ function view(T, o) {
 const FIELD = { w: { station: 1, rock: .8, lag: 1.2, tag: 1.4 }, minds: 3 }, HANDS = 60, YOU = [.23, .18];
 function seat(rng) {
   const foes = B.field(FIELD, 5, rng), T = Tb.create({ kind: "cash", stack: 200, sb: 1, bb: 2, btn: Math.floor(rng() * 6), seed: Math.floor(rng() * 4294967296), seats: [{ name: "You", you: true }, ...foes] }); T.hand = HANDS;
-  T.seats.forEach((s, i) => { const f = foes[i - 1], [v, r] = f ? B.TYPICAL[f.style] : YOU; s.seen = { n: HANDS, v: Math.round(v * HANDS), r: Math.round(r * HANDS), b: 20, c: 10, sd: 6 }; if (f) { s.own = f.own; if (f.mind) s.mind = 1; } }); return T;
+  T.seats.forEach((s, i) => { const f = foes[i - 1], [v, r] = f ? B.TYPICAL[f.style] : YOU; const luck = f ? .8 + .4 * rng() : 1, seen = Math.round(v * luck * HANDS); s.seen = { n: HANDS, v: seen, r: Math.min(seen, Math.round(r * luck * (.9 + .2 * rng()) * HANDS)), b: 20, c: 10, sd: 6 }; if (f) { s.own = f.own; if (f.mind) s.mind = 1; } }); return T;
 }
 
 /* ---------- what every move is worth ---------- */

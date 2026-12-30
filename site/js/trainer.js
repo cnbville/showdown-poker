@@ -21,14 +21,13 @@ function take(sit, was, done, late) {
 function stop() { clearTimeout(timer); job = null; }
 
 /* ---------- the page ---------- */
-const each = d => d && d.n ? d.c / d.n : 0, last = d => d.r.reduce((a, b) => a + b, 0) / Math.max(1, d.r.length), few = 10, big = x => T.bigs(x);
-// how somebody does who follows the beginner courses only: the measure that the page compares with
-const plain_ = s => `Somebody who knows only the basics gives away about ${big(s.basics)} here, every time.`;
+const last = d => d.r.reduce((a, b) => a + b, 0) / Math.max(1, d.r.length), few = 10, big = x => T.bigs(x), short = x => big(x).split(" ")[0];
+// beside each situation: what you give away per decision, and what somebody gives away who knows only the basics. s.basics is measured (tools/test-hard.js)
 function row(s, k, worst) {
-  const d = St.s.hard[s.id], now = d && d.n ? last(d) : 0, part = now / s.basics, enough = d && d.n >= few;
-  const pill = s.id === worst ? '<span class="st-pill gold">Costs you the most</span>' : !enough ? "" : part < .2 ? '<span class="st-pill good">Strong</span>' : part < .5 ? '<span class="st-pill good">Solid</span>' : "";
-  const text = !d || !d.n ? plain_(s) : `${plural(d.n, "decision")}, about ${big(each(d))} given away each.${d.n > 30 ? ` In the last 20 about ${big(now).split(" ")[0]}.` : ""} With only the basics it would be about ${big(s.basics).split(" ")[0]}.`;
-  return `<li><span class="cc-n" aria-hidden="true">${k + 1}</span><span class="cc-text"><b>${esc(s.name)}</b><small>${esc(s.line)}</small><small class="cc-format">${esc(text)}</small>${pill}</span><a class="st-btn glass" href="#hard-${s.id}" aria-label="Practice: ${esc(s.name)}">Practice</a></li>`;
+  const d = St.s.hard[s.id], n = d ? d.n : 0, now = n ? last(d) : 0, part = now / s.basics, pill = s.id === worst ? '<span class="st-pill gold">Costs you the most</span>' : n < few || part >= .5 ? "" : `<span class="st-pill good">${part < .2 ? "Strong" : "Solid"}</span>`;
+  const more = n > 25 ? `${plural(n, "decision")}. Over all of them ${short(d.c / n)} each, in the last 20 ${short(now)}.` : n ? `${plural(n, "decision")} so far.` : "", num = (v, t) => `<span><b>${v}</b><i>${t}</i></span>`;
+  return `<li><span class="cc-n" aria-hidden="true">${k + 1}</span><span class="cc-text"><b>${esc(s.name)}</b><small>${esc(s.line)}</small>${more ? `<small class="cc-format">${esc(more)}</small>` : ""}${pill}</span>
+    <span class="hd-nums" aria-hidden="true">${num(n ? short(now) : "\u2013", "you")}${num(short(s.basics), "basics only")}</span><span class="sr">${n ? `You give away about ${big(now)} per decision. ` : ""}Somebody with only the basics gives away about ${big(s.basics)}.</span><a class="st-btn glass" href="#hard-${s.id}" aria-label="Practice: ${esc(s.name)}">Practice</a></li>`;
 }
 function page() {
   const { view, plain, light, tableChips, before } = pg(), D = St.s.hard, x = T.hard, n = H.LIST.reduce((a, s) => a + (D[s.id] ? D[s.id].n : 0), 0), c = H.LIST.reduce((a, s) => a + (D[s.id] ? D[s.id].c : 0), 0); light("#1e4d7a", "#7a1f5c");
@@ -36,8 +35,8 @@ function page() {
   const dear = x && Array.isArray(x.hands) ? x.hands.filter(h => h.r && Array.isArray(h.g)).flatMap(h => h.g.filter(m => m.c >= .5).map(m => ({ h, m }))).sort((a, b) => b.m.c - a.m.c).filter((y, i, a) => a.findIndex(z => z.h === y.h) === i).slice(0, 5) : [];
   view.innerHTML = plain(`${tableChips("hard")}<header class="page-head"><h1>Difficult hands</h1><p>Eight situations that cost even good players the most chips. You sit down in the middle of a hand, some of the others work out what you can hold, and every decision gets a price.</p></header>${before("post-planning-streets")}
     <a class="daily play-top" href="#hard-mix"><span class="cr-text"><b>A mix of all eight</b><small>${n ? `${plural(n, "decision")} so far, about ${big(c / n)} given away each. ` : ""}What costs you the most comes up more often.</small></span>${fan(["Qs", "Qd"])}<span class="st-btn primary">${n ? "Go on" : "Start"}</span></a>
-    <section class="st-glass st-panel"><h2>The situations <small>new hands every time</small></h2><ol class="cc-stops">${H.LIST.map((s, k) => row(s, k, worst)).join("")}</ol></section>
-    <div class="pair"><section class="st-glass st-panel"><h2>What a price means</h2><p>The coach counts what every move is worth against all the hands the others can hold. The price of your move is how much less it is worth than the best one.</p><p class="note">One big blind per decision sounds like little. After 100 decisions it is 100 big blinds, and with that many people usually sit down.</p></section>
+    <section class="st-glass st-panel"><h2>The situations <small>big blinds given away per decision</small></h2><ol class="cc-stops hd-list">${H.LIST.map((s, k) => row(s, k, worst)).join("")}</ol></section>
+    <div class="pair"><section class="st-glass st-panel"><h2>What a price means</h2><p>The coach counts what every move is worth against all the hands the others can hold. The price of your move is how much less it is worth than the best one.</p><p>One big blind per decision sounds like little. After 100 decisions it is 100 big blinds, and with that many people usually sit down.</p><p class="note explain">Basics only: good starting hands, a bet with a good hand, a fold with the rest, and never a bluff. A program played that way through ${H.PLAYED} of these hands.</p></section>
     <section class="st-glass st-panel"><h2>Hands worth a second look</h2>${dear.length ? `<div class="st-rows">${dear.map(({ h, m }) => T.handRow({ ...h, kind: "hard" }, `#hand-h${h.no}`, m)).join("")}</div>` : '<p class="note">Your most expensive decisions show up here, and you can go through each hand again.</p>'}</section></div>`);
   if (!x || x.sit !== "mix") ahead("mix", "");
 }
