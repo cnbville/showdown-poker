@@ -4,7 +4,7 @@
 (function (root) {
 "use strict";
 const node = typeof module !== "undefined" && module.exports, get = (f, n) => node ? require(f) : root[n];
-const P = get("./poker.js", "Poker"), Tb = get("./table.js", "Table"), B = get("./bots.js", "Bots"), Pe = get("./people.js", "People"), Ms = get("./missions.js", "Missions"), Pk = get("./perks.js", "Perks"), C = get("./career.js", "Career"), me = 0;
+const P = get("./poker.js", "Poker"), Tb = get("./table.js", "Table"), B = get("./bots.js", "Bots"), Pe = get("./people.js", "People"), Ms = get("./missions.js", "Missions"), Pk = get("./perks.js", "Perks"), Nt = get("./nights.js", "Nights"), C = get("./career.js", "Career"), me = 0;
 
 /* ---------- the stops ---------- */
 /* Who sits there, as in bots.js (field) */
@@ -33,35 +33,37 @@ const GOALS = {
    ante: the big blind puts in one more blind for everybody. thin: you start with half of what the others have. known: they have seen you bluff. mask: nobody tells you how they play. mute: the coach is silent.
    p: how often somebody reaches the goal who decides like the coach 8 times out of 10 and has nothing in the suitcase, out of 10 (tools/career-rates.js stops) */
 const STOPS = [
-  { id: "salt", town: "Saltmarsh", name: "Nets and coffee", line: "Fishermen who have been up since 4. They pay to see everything.", tier: 2, who: "callers", foes: 5, goal: "shown", need: 1, hands: 14, p: 8 },
-  { id: "mill", town: "Old Mill", name: "The waiting room", line: "6 people, one heater, and the blinds go up quickly.", tier: 1, who: "mix", foes: 5, stack: 1000, per: 4, goal: "stay", need: 4, p: 8 },
-  { id: "post", town: "Post Office", name: "The mail stop", line: "The train only waits until the mail bags are on board. That takes 7 hands.", tier: 1, who: "mix", foes: 5, goal: "won", need: 1, hands: 7, p: 8 },
-  { id: "bridge", town: "Three Bridges", name: "Three chairs", line: "There are only 3 chairs, so you are in nearly every hand.", tier: 1, who: "mix", foes: 2, stack: 1000, per: 6, goal: "stay", need: 2, p: 8 },
+  { id: "salt", town: "Saltmarsh", name: "Nets and coffee", line: "Fishermen who have been up since 4. They pay to see everything.", tier: 2, who: "callers", foes: 5, goal: "shown", need: 1, hands: 14, p: 6 },
+  { id: "mill", town: "Old Mill", name: "The waiting room", line: "6 people, one heater, and the blinds go up quickly.", tier: 1, who: "mix", foes: 5, stack: 1000, per: 4, goal: "stay", need: 4, p: 7 },
+  { id: "post", town: "Post Office", name: "The mail stop", line: "The train only waits until the mail bags are on board. That takes 7 hands.", tier: 1, who: "mix", foes: 5, goal: "won", need: 1, hands: 7, p: 7 },
+  { id: "bridge", town: "Three Bridges", name: "Three chairs", line: "There are only 3 chairs, so you are in nearly every hand.", tier: 1, who: "mix", foes: 2, stack: 1000, per: 6, goal: "stay", need: 2, p: 7 },
   { id: "fox", town: "Foxglove", name: "The sewing circle", line: "5 careful people. They have come to talk, and only play when they have something.", tier: 1, who: "rocks", foes: 5, goal: "fold", need: 2, hands: 9, p: 8 },
   { id: "half", town: "Halfway", name: "The conductor's break", line: "The conductor has 10 minutes and thinks that is enough to beat you.", tier: 3, who: "mix", foes: 4, goal: "race", hands: 10, p: 6 },
   { id: "lantern", town: "Lantern Bay", name: "The fortune teller", line: "She does not look at your hand. She wants to know what the others have.", tier: 1, who: "mix", foes: 4, goal: "read", need: 1, hands: 16, p: 8 },
   { id: "clay", town: "Clay Pit", name: "Pay day at the brickworks", line: "Loud, cheerful and full of money. Nobody here folds a pair.", tier: 1, who: "odd", foes: 5, goal: "won", need: 2, hands: 16, p: 7 },
   { id: "wind", town: "Windmere", name: "The masked table", line: "Nobody says how they play, and nobody will tell you.", tier: 2, who: "mix", foes: 5, stack: 800, per: 4, ante: 1, mask: 1, goal: "stay", need: 4, p: 7 },
-  { id: "barn", town: "Red Barn", name: "Five wild horses", line: "They bet everything, with everything. Keep what is yours.", tier: 2, who: "wild", foes: 5, goal: "even", hands: 10, p: 6 },
+  { id: "barn", town: "Red Barn", name: "Five wild horses", line: "They bet everything, with everything. Keep what is yours.", tier: 2, who: "wild", foes: 5, goal: "even", hands: 10, p: 5 },
   { id: "ferry", town: "Ferry Landing", name: "The ferryman", line: "Only you and the ferryman. The boat leaves when one of you has everything.", tier: 3, who: "mix", foes: 1, stack: 1000, per: 6, goal: "stay", need: 1, p: 6 },
-  { id: "pine", town: "Pine Street", name: "The silent room", line: "No talking. Not even your coach.", tier: 2, who: "mix", foes: 5, mute: 1, goal: "clean", need: 1, hands: 9, p: 7 },
-  { id: "foundry", town: "The Foundry", name: "A thin suitcase", line: "You sit down with half of what the others have.", tier: 2, who: "mix", foes: 5, thin: 1, goal: "plus", need: 10, hands: 12, p: 6 },
+  { id: "pine", town: "Pine Street", name: "The silent room", line: "No talking. Not even your coach.", tier: 2, who: "mix", foes: 5, mute: 1, goal: "clean", need: 1, hands: 9, p: 8 },
+  { id: "foundry", town: "The Foundry", name: "A thin suitcase", line: "You sit down with half of what the others have.", tier: 2, who: "mix", foes: 5, thin: 1, goal: "plus", need: 10, hands: 12, p: 7 },
   { id: "night", town: "Nightingale", name: "The theater bar", line: "Actors. They love a good story, and they fold when they believe it.", tier: 1, who: "rocks", foes: 3, goal: "bluff", need: 1, hands: 10, p: 7 },
-  { id: "juniper", town: "Juniper", name: "The auction", line: "Everybody here wants to be part of something big.", tier: 2, who: "odd", foes: 5, goal: "big", need: 40, hands: 15, p: 7 },
-  { id: "moss", town: "Mosswood", name: "Your name is on the wall", line: "Somebody has told them about you. They think you bluff all the time.", tier: 2, who: "mix", foes: 4, known: 1, goal: "shown", need: 1, hands: 15, p: 6 },
+  { id: "juniper", town: "Juniper", name: "The auction", line: "Everybody here wants to be part of something big.", tier: 2, who: "odd", foes: 5, goal: "big", need: 40, hands: 15, p: 5 },
+  { id: "moss", town: "Mosswood", name: "Your name is on the wall", line: "Somebody has told them about you. They think you bluff all the time.", tier: 2, who: "mix", foes: 4, known: 1, goal: "shown", need: 1, hands: 15, p: 5 },
   { id: "quarry", town: "Quarry Hill", name: "Short tempers", line: "Nobody here has learned to lose. After a big pot somebody always throws good chips after bad ones.", tier: 3, who: "hot", foes: 5, stack: 600, per: 5, goal: "stay", need: 3, p: 5 },
-  { id: "silver", town: "Silver Pass", name: "The observatory", line: "Astronomers. They work out what you can hold from every move you make.", tier: 3, who: "minds", foes: 4, stack: 1000, per: 4, goal: "stay", need: 2, p: 6 },
-  { id: "marble", town: "Marble Hall", name: "Two keys", line: "3 good players, and the porter has only 2 keys.", tier: 2, who: "solid", foes: 2, stack: 1000, per: 5, goal: "stay", need: 2, p: 6 },
-  { id: "stone", town: "Stonegate", name: "The locksmiths", line: "5 people who make few mistakes and wait for yours.", tier: 3, who: "solid", foes: 5, goal: "plus", need: 10, hands: 12, p: 5 },
-  { id: "iron", town: "Ironworks", name: "The night shift", line: "10 big blinds each and an extra blind from the first hand. It is over quickly.", tier: 2, who: "mix", foes: 5, stack: 500, per: 6, ante: 1, goal: "stay", need: 3, p: 6 },
+  { id: "silver", town: "Silver Pass", name: "The observatory", line: "Astronomers. They work out what you can hold from every move you make.", tier: 3, who: "minds", foes: 4, stack: 1000, per: 4, goal: "stay", need: 2, p: 4 },
+  { id: "marble", town: "Marble Hall", name: "Two keys", line: "3 good players, and the porter has only 2 keys.", tier: 2, who: "solid", foes: 2, stack: 1000, per: 5, goal: "stay", need: 2, p: 7 },
+  { id: "stone", town: "Stonegate", name: "The locksmiths", line: "5 people who make few mistakes and wait for yours.", tier: 3, who: "solid", foes: 5, goal: "plus", need: 10, hands: 12, p: 6 },
+  { id: "iron", town: "Ironworks", name: "The night shift", line: "10 big blinds each and an extra blind from the first hand. It is over quickly.", tier: 2, who: "mix", foes: 5, stack: 500, per: 6, ante: 1, goal: "stay", need: 3, p: 5 },
   { id: "lodge", town: "Hunting Lodge", name: "Three antlers", line: "Whoever wins a hand hangs a pair of antlers on the wall. The wall is long.", tier: 3, who: "solid", foes: 4, goal: "won", need: 3, hands: 14, p: 5 },
   { id: "mirror", town: "Mirror Lake", name: "All the same", line: "They all play the same way, all but one. Nobody tells you which way. And everybody pays an extra blind.", tier: 3, who: "twins", foes: 5, mask: 1, goal: "even", ante: 1, hands: 10, p: 5 },
-  { id: "clock", town: "Clock Tower", name: "Not one mistake", line: "The watchmaker listens to every move. One wrong tick and you are out.", tier: 3, who: "mix", foes: 5, mute: 1, goal: "clean", need: 0, hands: 8, p: 5 },
-  { id: "opera", town: "Opera House", name: "Three acts", line: "They change their roles all the time. You should, too.", tier: 3, who: "shift", foes: 3, goal: "fold", need: 3, hands: 12, p: 6 },
+  { id: "clock", town: "Clock Tower", name: "Not one mistake", line: "The watchmaker listens to every move. One wrong tick and you are out.", tier: 3, who: "mix", foes: 5, mute: 1, goal: "clean", need: 0, hands: 8, p: 6 },
+  { id: "opera", town: "Opera House", name: "Three acts", line: "They change their roles all the time. You should, too.", tier: 3, who: "shift", foes: 3, goal: "fold", need: 3, hands: 12, p: 5 },
   { id: "end", town: "Land's End", name: "The engine driver", line: "Behind the last station there is only the sea. The engine driver has seen every trick there is.", tier: 4, who: "minds", foes: 1, stack: 1500, per: 6, goal: "stay", need: 1, p: 5 },
   { id: "light", town: "The Lighthouse", name: "Four at the lamp", line: "4 chairs around the lamp, and good people on 3 of them. The last 2 with chips may ring the bell.", tier: 4, who: "solid", foes: 3, stack: 1500, per: 4, goal: "stay", need: 2, p: 6 },
   { id: "pier", town: "The Long Pier", name: "The last three", line: "6 people, a storm outside, and the ferry has room for 3.", tier: 4, who: "solid", foes: 5, stack: 1200, per: 4, goal: "stay", need: 3, p: 5 }
 ];
+/* What the conductor says (tales/train.js). One conversation at a stop, each of them once, over all trips. said: what was told already, each as "id:answer". R: the career, for those that wait for something */
+const TALKS = [], talks = L => TALKS.push(...L), talk = (tr, said, R) => tr.talk && tr.talk[0] === tr.log.length ? TALKS.find(t => t.id === tr.talk[1]) || null : TALKS.find(t => !said.some(x => x.split(":")[0] === t.id) && (!t.if || Nt.knows(R, t.if))) || null;
 const byId = Object.fromEntries(STOPS.map(s => [s.id, s])), TIERS = [1, 1, 2, 2, 3, 4], LONG = TIERS.length;
 // what a stop pays, in parts of a seat in the best room that is open to you
 const PAY = [.25, .25, .5, .5, .8, 1.2];
@@ -78,15 +80,15 @@ const harder = (tr, id) => tr.pick.length > 1 && byId[id].p < byId[tr.pick.find(
 function rules(tr, s) { const slow = has(tr, "watch"), out = { ...s }; if (slow && s.hands) out.hands += 3; if (slow && s.per) out.per += 2; if (has(tr, "dinner") && s.foes > 2) out.foes--; return out; }
 // what was saved may come from somewhere else
 function fix(x) {
-  if (!x || x.v !== 1) return null; const ids = (a, ok, n) => (Array.isArray(a) ? a : []).filter(id => ok[id]).slice(0, n), num = (v, hi) => Number.isFinite(v) ? Math.max(0, Math.min(hi, Math.round(v))) : 0; const tr = { v: 1, seed: num(x.seed, 4294967295), own: x.own ? 1 : 0, unit: num(x.unit, 1e7), k: num(x.k, LONG), m: num(x.m, 1e8), perks: ids(x.perks, Pk.byId, 9), pick: ids(x.pick, byId, 2), offer: ids(x.offer, Pk.byId, 3), now: ["stop", "at", "perk", "home"].includes(x.now) ? x.now : "stop", at: byId[x.at] ? x.at : "", miss: byId[x.miss] ? x.miss : "", back: num(x.back, 5), again: x.again ? 1 : 0, more: x.more ? 1 : 0, off: x.off ? 1 : 0, log: (Array.isArray(x.log) ? x.log : []).filter(a => Array.isArray(a) && byId[a[0]]).slice(0, 12).map(a => [a[0], a[1] ? 1 : 0, num(a[2], 999)]), hands: num(x.hands, 9999) };
+  if (!x || x.v !== 1) return null; const ids = (a, ok, n) => (Array.isArray(a) ? a : []).filter(id => ok[id]).slice(0, n), num = (v, hi) => Number.isFinite(v) ? Math.max(0, Math.min(hi, Math.round(v))) : 0; const tr = { v: 1, seed: num(x.seed, 4294967295), own: x.own ? 1 : 0, unit: num(x.unit, 1e7), k: num(x.k, LONG), m: num(x.m, 1e8), perks: ids(x.perks, Pk.byId, 9), pick: ids(x.pick, byId, 2), offer: ids(x.offer, Pk.byId, 3), now: ["stop", "at", "perk", "home"].includes(x.now) ? x.now : "stop", at: byId[x.at] ? x.at : "", miss: byId[x.miss] ? x.miss : "", back: num(x.back, 5), again: x.again ? 1 : 0, more: x.more ? 1 : 0, off: x.off ? 1 : 0, log: (Array.isArray(x.log) ? x.log : []).filter(a => Array.isArray(a) && byId[a[0]]).slice(0, 12).map(a => [a[0], a[1] ? 1 : 0, num(a[2], 999)]), hands: num(x.hands, 9999), ...(Array.isArray(x.talk) && TALKS.some(t => t.id === x.talk[1]) ? { talk: [num(x.talk[0], 99), x.talk[1], num(x.talk[2], 1)] } : {}) };
   if (tr.now === "at" && !tr.at) tr.now = "stop"; if (tr.now === "stop" && !tr.pick.length && tr.k < LONG) draw(tr); if (tr.now === "perk" && !tr.offer.length) draw(tr); return tr;
 }
 
 /* ---------- the table at a stop ---------- */
-const NAMES = { half: "The conductor", ferry: "The ferryman", end: "The driver" };
+const NAMES = { half: "The conductor", ferry: "The ferryman", end: "The driver" }, HER = { style: "tag", base: "tag", temper: 0, gear: "", mind: 1, own: { bold: 1.3, glue: 1, sly: 1.4, big: 1, at: 10000 } };
 function sit(tr, stop, g) {
   g = g || Math.random; const s = rules(tr, stop), X = { mode: "train", stop: s.id, town: s.town, name: s.town, hand: 0, count: 0, late: 0, cost: 0, wrong: 0, have: 0, hints: s.mute ? 0 : 1, perks: tr.perks.slice(), used: {}, need: s.need || 0, len: s.hands || 0, goal: s.goal, tier: s.tier, line: [] };
-  const list = B.field({ ...WHO[s.who], minds: Math.min(s.foes, WHO[s.who].minds || 0) }, s.foes, g).map(f => f.name === "Sami" ? { ...f, name: "Milo" } : f); if (NAMES[s.id]) list[0].name = NAMES[s.id];
+  const list = B.field({ ...WHO[s.who], minds: Math.min(s.foes, WHO[s.who].minds || 0) }, s.foes, g).map(f => f.name === "Sami" ? { ...f, name: "Milo" } : f); if (NAMES[s.id]) list[0].name = NAMES[s.id]; if (s.id === "half") Object.assign(list[0], HER);
   const T = X.T = s.per ? C.knock(list, s.stack, s.per, g) : C.cash(list, s.chips || 200, g); X.stack = T.start; if (s.per) { T.prizes = [[100], [50, 50], [34, 33, 33]][s.need - 1]; if (s.ante) T.anteAt = 0; } else { if (s.ante) T.ante = T.bb; if (s.thin) T.seats[me].stack = T.seats[me].bought = T.start / 2; }
   if (s.known) T.seats[me].mem = [[0, "B"], [0, "B"], [0, "B"]]; if (s.mask) X.mask = true; if (s.mute) X.mute = true; if (s.goal === "race") X.foe = 1; Pk.start(X, g); return X;
 }
@@ -112,7 +114,7 @@ function sofar(X) {
 }
 const text = (s, X) => GOALS[s.goal].text(s, X);
 
-/* ---------- travelling ---------- */
+/* ---------- traveling ---------- */
 function board(tr, id) { tr.again = 0; tr.more = harder(tr, id) ? 1 : 0; tr.at = id; tr.now = "at"; return tr; }
 /* The stop is over. Reached: the money goes into the suitcase, and you choose one of three things. Missed: with a ticket for the way back you choose another stop of the same kind, otherwise the trip is over and you bring home half of the money */
 function arrive(tr, X) {
@@ -138,6 +140,6 @@ function trip(R, r, play, see) {
   }
   const L = keepers(tr), k = tr.k, h = tr.hands, b = back(R, L[Math.floor(r() * L.length)] || ""); return { k, hands: h, home: b.got, gold: b.gold };
 }
-const Train = { STOPS, byId, WHO, GOALS, TIERS, LONG, PAY, fresh, fix, draw, rules, has, harder, pays, worth, sit, before, ended, sofar, text, board, arrive, take, off, whole, keepers, waits, leaveFor, back, trip };
-if (node) module.exports = Train; else root.Train = Train;
+const Train = { STOPS, TALKS, talks, talk, byId, WHO, GOALS, TIERS, LONG, PAY, fresh, fix, draw, rules, has, harder, pays, worth, sit, before, ended, sofar, text, board, arrive, take, off, whole, keepers, waits, leaveFor, back, trip };
+if (node) { module.exports = Train; require("../tales/train.js"); } else root.Train = Train;
 })(typeof self !== "undefined" ? self : this);

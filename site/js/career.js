@@ -209,7 +209,7 @@ function ended(X, R) {
   else if (X.boss === "walt") { const [a, b] = T.seats; if (!a.stack || !b.stack || X.hand >= X.len && a.stack !== b.stack) { X.done = true; X.win = a.stack > b.stack; } }
   else if (X.boss === "vera") { X.over = 0; if (T.end) { const w = T.seats[me].place === 1; X.tab[w ? 0 : 1]++; X.over = w ? 1 : -1; if (X.tab[w ? 0 : 1] >= 2) { X.done = true; X.win = w; } } }
   else if (T.seats[me].place) { X.done = true; X.win = T.seats[me].place === 1; X.place = T.seats[me].place; }
-  if (X.aim) { const a = X.aim, was = [a.ok, a.q], n = Nt.night(...X.tale); if (E.read) Nt.said(X, E.read); Nt.hand(X, H, f); if (a.ok > 0 && !was[0]) E.aim = 1; else if (a.ok < 0 && !was[0]) E.aim = -1; else if (a.q > was[1] && a.n > 1 && ["win", "read", "lay", "guess"].includes(a.k)) E.aim = 2; E.tell = (n && n.ev || []).filter(e => e.h === X.hand).map(e => ({ who: e.who, t: Nt.tell(e.t, R) })).filter(e => e.t); }
+  if (X.aim) { const a = X.aim, was = [a.ok, a.q], n = Nt.night(...X.tale); if (E.read) Nt.said(X, E.read); Nt.hand(X, H, f); if (a.ok > 0 && !was[0]) E.aim = 1; else if (a.ok < 0 && !was[0]) E.aim = -1; else if (a.q > was[1] && a.n > 1 && ["win", "read", "lay", "guess"].includes(a.k)) E.aim = 2; E.tell = (n && n.ev || []).filter(e => e.h === X.hand).map(e => ({ who: e.who, t: Nt.tell(e.t, R, X) })).filter(e => e.t); }
   X.ev = E; return E;
 }
 // goes through the missions of everybody of this room who sits here. f(mission, count so far, person) gives the new count
