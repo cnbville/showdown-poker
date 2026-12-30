@@ -9,7 +9,7 @@ const P = get("./poker.js", "Poker"), Tb = get("./table.js", "Table"), B = get("
 if (node) require("../tales/home.js");
 const { ROOMS, CAST, BOSSES } = Pe, { mix } = Tb;
 /* Money in cents. HANDS: how long a night is. TAIL: the last hands of it, for people who get tired. CLEAN: how good your decisions have to be for the point for clean play, by room, out of 100. The computer players are graded by the same coach */
-const START = 10000, LOAN = 2000, HANDS = Nt.HANDS, TAIL = Nt.TAIL, CHIPS = Nt.CHIPS, VOUCH = 2, CLEAN = [78, 80, 83, 85, 87, 0], NIGHTS = 10, FIRST = 5, me = 0, YOU = "you", NEW = "new";
+const START = 10000, LOAN = 2000, HANDS = Nt.HANDS, TAIL = Nt.TAIL, CHIPS = Nt.CHIPS, VOUCH = 3, CLEAN = [82, 84, 85, 86, 87, 0], NIGHTS = 10, FIRST = 5, me = 0, YOU = "you", NEW = "new";
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), int = (v, lo, hi, d) => Number.isFinite(v) ? clamp(Math.round(v), lo, hi) : d;
 // cents in words: 40¢, $12, $12.50, $1,200
 const usd = c => { const n = Math.abs(Math.round(c)), s = c < 0 ? "\u2212" : ""; return n < 100 && n ? `${s}${n}\u00a2` : `${s}$${n % 100 && n < 100000 ? (n / 100).toFixed(2) : Math.round(n / 100).toLocaleString("en-US")}`; };
@@ -121,13 +121,15 @@ function chairs(foes) { const n = foes.length, v = foes.map((_, g) => { const a 
 
 /* ---------- sitting down ---------- */
 const RACE = { magnus: 20, cleo: 12 }, WALT = 20;
+// the host has an advantage at home: chips more than you at the start, or a lead in the race
+const HOME = { joy: 200, magnus: 10, vera: 100 }, edge = (T, id) => { T.seats[me].stack -= HOME[id]; T.seats[1].stack += HOME[id]; T.seats.forEach(s => { s.bought = s.stack; }); return T; };
 /* The five matches. Each is another game: chips until somebody has none, a fixed number of hands, a race at a full table, the same cards for both, and best of three */
 const DUELS = {
-  joy: { name: "Until the coffee is cold", rule: "One against one. 1,500 chips each, and the blinds go up every 6 hands. Whoever has none left loses.", ask: "So now it is you and me, dear. One pot of coffee, and we play until it is cold.", win: "Well. In my own kitchen. There is a bar on the corner, and the man who owns it owes me a favor. Tell Walt I sent you.", lose: "You were in a hurry. Come back when you have time, dear." },
+  joy: { name: "Until the coffee is cold", rule: "One against one. You start with 1,300 chips and Joy with 1,700, because it is her kitchen. The blinds go up every 6 hands. Whoever has no chips left loses.", ask: "So now it is you and me, dear. One pot of coffee, and we play until it is cold.", win: "Well. In my own kitchen. There is a bar on the corner, and the man who owns it owes me a favor. Tell Walt I sent you.", lose: "You were in a hurry. Come back when you have time, dear." },
   walt: { name: "20 hands", rule: "One against one, 200 chips each. After 20 hands the one with more chips wins.", ask: "They say you don't fold in my bar. Let's see. 20 hands, you and me, and whoever has more chips at the end is right.", win: "I hate it when Joy is right. There is a club above the watchmaker's. You ring twice.", lose: "You blinked. Everybody blinks. Next round is on you." },
-  magnus: { name: "The race", rule: "A normal table with 6 players. Everybody starts every hand with 200 chips. After 20 hands we count who has won more: you or Magnus.", ask: "Beating somebody is noisy. I propose a race. We sit at the same table, 20 hands, and then we count who has taken more from the others.", win: "Counted 3 times. It is you. There is somebody at the casino who should meet you.", lose: "The others liked me better tonight. It is not a question of cards, believe me." },
+  magnus: { name: "The race", rule: "A normal table with 6 players. Everybody starts every hand with 200 chips. After 20 hands we count who has won more: you or Magnus. It is his club, so he starts with a lead of 10 chips.", ask: "Beating somebody is noisy. I propose a race. We sit at the same table, 20 hands, and then we count who has taken more from the others.", win: "Counted 3 times. It is you. There is somebody at the casino who should meet you.", lose: "The others liked me better tonight. It is not a question of cards, believe me." },
   cleo: { name: "The same cards", rule: "12 hands. When you have played one, Cleo plays it too: your seat, your cards, the same people. Whoever makes more of them wins. So nobody can blame the cards.", ask: "Everybody who loses here blames the cards. So we take them out. You play a hand, then I play the very same one. 12 times.", win: "The same cards, and you made more of them. There is a game upstairs in the hotel that nobody talks about. They know your name now.", lose: "The same cards. Think about that on your way home." },
-  vera: { name: "Best of three", rule: "One against one, 1,000 chips each, fast blinds. Whoever wins 2 games first wins the match. Vera remembers how you play.", ask: "Everybody up here has a theory about you. I would like to have the facts. Best of three.", win: "That does not happen often. On the last Saturday of the year there is one more table, with a light above it. You are invited.", lose: "Now I know you a little better than you know yourself." }
+  vera: { name: "Best of three", rule: "One against one with fast blinds. In every game you start with 900 chips and Vera with 1,100. Whoever wins 2 games first wins the match. Vera remembers how you play.", ask: "Everybody up here has a theory about you. I would like to have the facts. Best of three.", win: "That does not happen often. On the last Saturday of the year there is one more table, with a light above it. You are invited.", lose: "Now I know you a little better than you know yourself." }
 };
 // what a match costs: one seat of the room, half of it when your friends have put money together
 const stake = (R, i) => ROOMS[i].buy / (R.half ? 2 : 1);
@@ -147,10 +149,10 @@ function sit(R, o, rng) {
   rng = rng || Math.random; const N = o.k === "night" ? tonight(R) : null, i = N ? N.room : o.room, r = ROOMS[i], X = { mode: o.k, room: i, d: R.d, hand: 0, won: 0, count: 0, late: 0, cost: 0, tail: 0, slips: 0, wrong: 0, line: [], offers: 0, hints: r.hints, name: r.name, q: {}, ids: [], used: {}, perks: [] }; let T, pay, mem = memory(R, i);
   if (o.k === "duel") {
     const id = r.boss, b = Pe.seat(id, { known: true }); pay = stake(R, i); X.boss = id; X.hints = 0; X.name = DUELS[id].name; X.half = R.half; R.half = 0; if (R.ph === "final") R.fin.host = 0; else if (R.due[i] !== 1) R.gold = 0; R.due[i] = 2;
-    if (id === "joy") T = knock([b], 1500, 6, rng); else if (id === "walt") { T = cash([b], CHIPS, rng); X.len = WALT; } else if (id === "vera") { T = knock([b], 1000, 5, rng); X.tab = [0, 0]; } else {
+    if (id === "joy") T = edge(knock([b], 1500, 6, rng), id); else if (id === "walt") { T = cash([b], CHIPS, rng); X.len = WALT; } else if (id === "vera") { T = edge(knock([b], 1000, 5, rng), id); X.tab = [0, 0]; } else {
       // the race with Magnus, and the match with the same cards, in which Cleo takes your seat when you are done with it
       const L = P.shuffle(r.regs.map(x => Pe.seat(x, { known: !!of(R, x).k })), rng), names = new Set(); while (L.length < (id === "cleo" ? 5 : 4)) { const f = outside(r, rng, names); names.add(f.name); L.push(f); } T = cash(P.shuffle(id === "cleo" ? L : [b, ...L], rng), CHIPS, rng);
-      X.tab = [0, 0]; X.rows = []; X.len = RACE[id]; X.seed = Math.floor(rng() * 4294967296); T.plain = true; mem = []; // nobody remembers anything here, so that it is fair
+      X.tab = [0, HOME[id] || 0]; X.rows = []; X.len = RACE[id]; X.seed = Math.floor(rng() * 4294967296); T.plain = true; mem = []; // nobody remembers anything here, so that it is fair
     }
     R.boss[i][0]++;
   } else if (o.k === "last") { pay = r.buy; T = knock(P.shuffle(BOSSES.slice(), rng).map(id => Pe.seat(id, { known: true })), 5000, 8, rng); T.prizes = [100]; X.hints = 0; R.fin.last = 0; }
@@ -173,7 +175,7 @@ const tagOf = R => `${R.seed}-${R.d}`;
 // before the cards are dealt: the blinds may change, and in a race everybody starts anew
 function before(X, R, rng) {
   let T = X.T; rng = rng || Math.random; X.hand++; X.read = null; X.chance = null;
-  if (X.boss === "vera" && T.end) { const old = T.seats, was = T.hand; T = X.T = knock([Pe.seat("vera", { known: true })], 1000, 5, rng); T.seats.forEach((s, i) => { s.seen = old[i].seen; s.style = old[i].style; if (old[i].mem) s.mem = old[i].mem.map(([h, ...x]) => [h - was, ...x]); }); }
+  if (X.boss === "vera" && T.end) { const old = T.seats, was = T.hand; T = X.T = edge(knock([Pe.seat("vera", { known: true })], 1000, 5, rng), "vera"); T.seats.forEach((s, i) => { s.seen = old[i].seen; s.style = old[i].style; if (old[i].mem) s.mem = old[i].mem.map(([h, ...x]) => [h - was, ...x]); }); }
   if (X.tab && X.len) { T.r = mix(X.seed, X.hand, 11); T.seats.forEach(s => { s.stack = s.bought = CHIPS; }); }
   if (X.special === "late" && X.hand > HANDS - TAIL) { T.sb = 2; T.bb = 4; }
   X.deal = Nt.stage(X, rng); T.seats.forEach(s => { s.hot = s.mood && s.mood.k === "upset" ? 1 : 0; });
@@ -251,7 +253,7 @@ function leave(X, R, rng) {
     while (!onward(X, rng)); if (X.held == null) X.held = value(X); let v = X.held; if (X.back) { S.back = X.back; v = Math.max(0, Math.round((v - X.backed) / 2)); } S.net = v - X.paid; R.m += v;
     if (X.mode === "night") {
       const was = place(R.sn), net = X.mine == null ? T.seats[me].stack - T.seats[me].bought : X.mine; missions(X, R, E, know, (m, q) => m.night ? m.night({ before: X.before, hands: X.count, net, late: X.late, cost: X.cost, full: !!X.full, tail: X.tail, slips: X.slips, made: X.moves || 0, wrong: X.wrong }, q) : q);
-      if (X.aim) { const [at, k] = X.tale, n = Nt.night(at, k), w = R.wn[at] || [0, 0], before = w[1] >> k & 1, ok = Nt.end(X, { net, made: X.moves || 0, score: X.moves ? X.n / X.moves * 100 : 0, late: X.late, cost: X.cost, full: !!X.full && !X.early }); S.tale = { at, k, ok, pay: ok && !before ? Math.round((n.pay || .5) * r.buy) : 0, new: k >= w[0] ? 1 : 0, later: (n.ev || []).filter(e => e.h > (X.away == null ? X.hand : X.away)).map(e => ({ who: e.who, t: Nt.tell(e.t, R) })).filter(e => e.t) }; R.m += S.tale.pay; Nt.mark(R, at, k, ok); if (ok && n.back && R.cards[n.back] < 0) { R.cards[n.back] = R.d; S.tale.back = n.back; } }
+      if (X.aim) { const [at, k] = X.tale, n = Nt.night(at, k), w = R.wn[at] || [0, 0], before = w[1] >> k & 1, ok = Nt.end(X, { net, made: X.moves || 0, score: X.moves ? X.n / X.moves * 100 : 0, late: X.late, cost: X.cost, full: !!X.full && !X.early }); S.tale = { at, k, ok, pay: ok && !before ? Math.round((n.pay || .25) * r.buy) : 0, new: k >= w[0] ? 1 : 0, later: (n.ev || []).filter(e => e.h > (X.away == null ? X.hand : X.away)).map(e => ({ who: e.who, t: Nt.tell(e.t, R) })).filter(e => e.t) }; R.m += S.tale.pay; Nt.mark(R, at, k, ok); if (ok && n.back && R.cards[n.back] < 0) { R.cards[n.back] = R.d; S.tale.back = n.back; } }
       const C = count(X, R); Object.assign(S, { foe: C.foe, w: C.w, res: C.res, list: C.list, double: C.double, sn: R.sn.n, k: R.sn.k, was, early: !!X.early }); R.sn.k++; S.place = place(R.sn); S.pts = R.sn.res[R.sn.res.length - 1][3];
     }
   } else if (X.mode === "duel") {
