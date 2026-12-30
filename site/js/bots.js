@@ -17,6 +17,9 @@ const KINDS = Object.keys(STYLES);
 const TYPICAL = { station: [.53, .03], rock: [.14, .03], lag: [.5, .3], tag: [.17, .11] };
 // the share of its bets and raises after the flop that are bluffs (measured there too)
 const BLUFFS = { station: .14, rock: .05, lag: .44, tag: .28 };
+// somebody who thinks (mind.js) picks hands by the seat and bets by what the others can hold. So both kinds of them are closer together, and other words and numbers fit (measured in tools/test-mind.js)
+const MINDS = { tag: { short: "Picks hands by seat, bets the good ones and bluffs now and then", seen: [.28, .22], bluffs: .3 }, lag: { short: "Plays more hands than most and bluffs more often", seen: [.31, .25], bluffs: .35 } };
+const minds = s => s.mind ? MINDS[s.style] : null, typical = s => (minds(s) || { seen: TYPICAL[s.style] }).seen, bluffy = s => (minds(s) || { bluffs: BLUFFS[s.style] }).bluffs, short = (s, k) => (s.mind && MINDS[k] || STYLES[k]).short;
 
 /* ---------- starting hands from best to worst ---------- */
 const TOP = {}; { // a hand counts by its high card, with extra for pairs, suits and cards that are close together
@@ -331,6 +334,6 @@ function moods(T, rng) {
   return out;
 }
 
-const Bots = { OWN, HABITS, habit, read, EAR, image, remember, person, STYLES, KINDS, TYPICAL, BLUFFS, TOP, CODES, CHART, TABLES, FIELDS, UPSET, GEAR, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, bluffed, decide, nice, lineup, field, moods, counter, BOSS };
+const Bots = { OWN, HABITS, habit, read, EAR, image, remember, person, STYLES, KINDS, TYPICAL, BLUFFS, MINDS, typical, bluffy, short, TOP, CODES, CHART, TABLES, FIELDS, UPSET, GEAR, NAMES, openChart, askPre, askPost, lastAt, preOdds, post, SIZE, CLS, boardInfo, group, bluffed, decide, nice, lineup, field, moods, counter, BOSS };
 if (node) module.exports = Bots; else root.Bots = Bots;
 })(typeof self !== "undefined" ? self : this);

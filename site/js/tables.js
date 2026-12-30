@@ -153,7 +153,7 @@ function presets(T) {
 function head() {
   const T = X.T, bb = T.bb, n = X.hands.length, left = Tb.left(T).length, S = t => `<span class="hide-s">${t}</span>`;
   if (T.kind === "sng") return `${S("Blinds ")}${Co.chips(T.sb, bb)}/${Co.chips(T.bb, bb)}${T.ante ? S(`, ante ${Co.chips(T.ante, bb)}`) : ""} · ${left} left${T.per ? ` · ${S("level ")}up in ${plural(T.per - (T.hand - 1) % T.per, "hand")}` : ""}${X.bounty ? ` · ${plural(X.bounty, "knockout")}` : ""}`;
-  if (hard()) return `${S("Hand ")}${X.no}${X.moves ? ` · ${plural(X.moves, "decision")}, ${bigs(X.cost / X.moves)} given away each` : ""}`;
+  if (hard()) { const c = X.moves ? X.cost / X.moves : 0; return X.same ? `Hand ${X.no}, once more${S(". It does not count")}` : `Hand ${X.no}${!X.moves ? "" : c < .05 ? " · nothing given away" : ` · ${+c.toFixed(1)}bb${S(" given away")} per decision`}`; }
   if (X.kind === "climb") return `Hand ${Math.min(T.hand, X.goal)} of ${X.goal} · ${X.blinds}${n ? ` · <b class="${X.net < 0 ? "minus" : "plus"}">${total()}</b>` : ""}`;
   if (X.kind === "week") return `Hand ${Math.min(T.hand, WEEK_HANDS)} of ${WEEK_HANDS} · blinds 1/2`;
   return `${S(`Hand ${T.hand} · `)}${left} left · blinds ${T.sb}/${bb}${n ? ` · <b class="${gain() < 0 ? "minus" : "plus"}">${signed(gain())}${S(" " + noun(gain(), "chip"))}</b>` : ""}`;
@@ -165,7 +165,7 @@ function drawTable() {
   $$("[data-seat]", el).forEach(b => b.onclick = () => about(b, +b.dataset.seat));
 }
 // a style in words after a name: "calls with almost anything"
-const how = k => { const t = B.STYLES[k].short; return t[0].toLowerCase() + t.slice(1); };
+const how = (k, s) => { const t = B.short(s, k); return t[0].toLowerCase() + t.slice(1); };
 // the style in the list of players, with a change of mood, and the small habit of this person once you have seen enough of them
 const label = s => { const t = O.style(s.style), h = trait(s); return (s.mood && s.mood.k === "upset" ? `Upset: ${t.toLowerCase()}` : s.mind ? `Thinker: ${t.toLowerCase()}` : !s.mood ? t : `${t} for now`) + (h ? `, ${h[0]}` : ""); };
 const trait = s => B.read(s) && B.HABITS[B.habit(s)];
@@ -184,9 +184,9 @@ function after() { const t = [leaving(), changes(), noticed(), learned()].filter
 function changes() {
   const T = X.T, open = s => !secret() || s.known, hunt = X.hunted && X.hunted.length ? `You knocked out ${X.hunted.map(i => T.seats[i].name).join(" and ")}: +${10 * X.hunted.length} points.` : ""; if (!X.moods || !X.moods.length) return hunt;
   return [hunt, ...X.moods.map(m => { const s = T.seats[m.i], n = s.name; if (!B.STYLES[m.to]) return "";
-    if (m.k === "adapt") return open(s) ? `${n} has watched you. ${WHY[m.why] ? WHY[m.why] + " " : ""}${n} now ${how(m.to)}.` : `${n} has been watching you closely. Something may change.`;
-    if (m.k === "upset") return open(s) ? `${n} lost a big pot and is upset: for a few hands ${n} ${how(m.to)}.` : `${n} lost a big pot. Some players play differently after that, so watch ${n}.`;
-    return !open(s) ? "" : m.k === "calm" ? `${n} has calmed down and ${how(m.to)} again.` : m.k === "gear" ? `${n} switches style: for a while ${n} ${how(m.to)}.` : `${n} is back to the usual style and ${how(m.to)} again.`; })].filter(Boolean).join(" ");
+    if (m.k === "adapt") return open(s) ? `${n} has watched you. ${WHY[m.why] ? WHY[m.why] + " " : ""}${n} now ${how(m.to, s)}.` : `${n} has been watching you closely. Something may change.`;
+    if (m.k === "upset") return open(s) ? `${n} lost a big pot and is upset: for a few hands ${n} ${how(m.to, s)}.` : `${n} lost a big pot. Some players play differently after that, so watch ${n}.`;
+    return !open(s) ? "" : m.k === "calm" ? `${n} has calmed down and ${how(m.to, s)} again.` : m.k === "gear" ? `${n} switches style: for a while ${n} ${how(m.to, s)}.` : `${n} is back to the usual style and ${how(m.to, s)} again.`; })].filter(Boolean).join(" ");
 }
 // shows the cards of the others after the hand, or not. to: one of the two ways, from the settings. The button is there only when a hand is over
 function look(to) {
@@ -200,9 +200,9 @@ const bets = i => Si.sofar(X.bl, X.T, i, !sees());
 const THINKS = n => `${n} is a thinker: from your moves, your seat and the size of your bets ${n} works out what you can hold, and remembers what you showed. Your cards stay unseen. `;
 // the seat and what is known about the player on it, next to the plate
 function about(at, i) {
-  const T = X.T, s = T.seats[i], open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n, here = s.pos ? O.seat(s.pos, O.players(T)) + " " : "", b = bets(i), air = Si.at() === "no" || !b[0] ? "" : ` After the flop: ${plural(b[0], "bet or raise", "bets and raises")}, ${b[1] ? `${b[1]} of them ${b[1] > 1 ? "bluffs" : "a bluff"}` : "none of them a bluff"}.${open && y ? ` Usual for such a player: ${Si.usual(s.style)}.` : ""}`, lesson = window.Page.knows("start-seats") ? open && y && !window.Page.knows("read-player-types") ? "read-player-types" : "" : "start-seats";
+  const T = X.T, s = T.seats[i], open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n, here = s.pos ? O.seat(s.pos, O.players(T)) + " " : "", b = bets(i), air = Si.at() === "no" || !b[0] ? "" : ` After the flop: ${plural(b[0], "bet or raise", "bets and raises")}, ${b[1] ? `${b[1]} of them ${b[1] > 1 ? "bluffs" : "a bluff"}` : "none of them a bluff"}.${open && y ? ` Usual for such a player: ${Si.usual(s)}.` : ""}`, lesson = window.Page.knows("start-seats") ? open && y && !window.Page.knows("read-player-types") ? "read-player-types" : "" : "start-seats";
   if (i === me) return window.UI.meaning(at, { term: "Your seat", def: `${here}${s.stack ? `You have ${Co.chips(s.stack, T.bb)} ${noun(s.stack, "chip")}. That is ${plural(half(s.stack / T.bb), "big blind")}.` : ""}`, lesson });
-  window.UI.meaning(at, { term: open && y ? `${s.name}: ${O.style(s.style).toLowerCase()}` : s.name, lesson, def: `${here}${open && y ? `${s.name} ${how(s.style)}. ${s.mood && s.base ? `${s.mood.k === "upset" ? `${s.name} lost a big pot and is upset.` : `${s.name} has switched style for a while.`} Most of the time ${s.name} ${how(s.base)}. ` : ""}${s.mind ? THINKS(s.name) : ""}` : ""}${open && trait(s) ? `${s.name} ${trait(s)[1]}. ` : ""}${n ? `Dealt in ${plural(n, "hand")}, entered ${s.seen.v} and raised before the flop in ${s.seen.r}.` : "No hands seen yet."}${air} ${open && y ? s.mind ? "Before you bet, ask yourself what your moves so far look like. A bluff works when a good hand would have played the same way." : y.tip : n >= 12 ? "Can you tell what kind of player this is? Guess it in the list of players." : "Watch how often this player enters and raises."}` });
+  window.UI.meaning(at, { term: open && y ? `${s.name}: ${s.mind ? "thinker, " : ""}${O.style(s.style).toLowerCase()}` : s.name, lesson, def: `${here}${open && y ? `${s.name} ${how(s.style, s)}. ${s.mood && s.base ? `${s.mood.k === "upset" ? `${s.name} lost a big pot and is upset.` : `${s.name} has switched style for a while.`} Most of the time ${s.name} ${how(s.base, s)}. ` : ""}${s.mind ? THINKS(s.name) : ""}` : ""}${open && trait(s) ? `${s.name} ${trait(s)[1]}. ` : ""}${n ? `Dealt in ${plural(n, "hand")}, entered ${s.seen.v} and raised before the flop in ${s.seen.r}.` : "No hands seen yet."}${air} ${open && y ? s.mind ? "Before you bet, ask yourself what your moves so far look like. A bluff works when a good hand would have played the same way." : y.tip : n >= 12 ? "Can you tell what kind of player this is? Guess it in the list of players." : "Watch how often this player enters and raises."}` });
 }
 
 /* the buttons and the slider of the player to act. o.act(a, to) makes the move, o.best is a move to point out, o.size the size to start with, o.top, o.more and o.under are extra html */
@@ -221,7 +221,7 @@ function drawDock() {
   const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
   const verdict = (m, ago) => m && set.coach === "each" && X.kind !== "week" ? `<div class="verdict${ago ? " past" : ""}">${ago ? past(m) : pill(m.g)}${judge(m)}</div>` : "";
   if (T.turn === me && !T.over && !T.todo) {
-    const h = hint, week = X.kind === "week"; buttons(el, T, { act: play, hint: week ? null : toggleHint, best: h && h.best.a, size: h && h.best.to, top: h ? `<div class="verdict hinted"><span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(h.best.why)}</p></div>` : hard() ? last ? "" : `<div class="verdict">${intro(T)}</div>` : window.Tour.offer(), more: week ? "" : `<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button>`, under: h ? "" : verdict(last, true) });
+    const h = hint, week = X.kind === "week"; buttons(el, T, { act: play, hint: week ? null : toggleHint, best: h && h.best.a, size: h && h.best.to, top: h ? `<div class="verdict hinted"><span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(h.best.why)}</p></div>` : hard() ? "" : window.Tour.offer(), more: week ? "" : `<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint</button>`, under: h ? "" : hard() && !last ? `<div class="verdict hd-intro">${intro(T)}</div>` : verdict(last, true) });
     const hb = $('[data-go="hint"]', el), t = $("[data-tour]", el); if (t) t.onclick = around; if (hb) hb.onclick = toggleHint; if (held && byKey) $('[data-act="call"]', el).focus({ preventScroll: true }); return;
   }
   if (T.over || T.seats[me].fold) {
@@ -293,7 +293,7 @@ function sofar(T) {
     const L = T.log.filter(e => e.s === s && e.i >= 0 && e.pot && (s || e.a !== "fold" || e.i === me)); if (!L.length) return s && s < T.street ? `${O.STREET[s]}: nobody bet.` : ""; if (s && L.every(e => e.a === "check")) return s < T.street || L.length > 1 ? `${O.STREET[s]}: everybody checked.` : `${O.STREET[s]}: ${T.seats[L[0].i].name} checked.`;
     return `${O.STREET[s]}: ${list(L.map(e => `${e.i === me ? "you" : T.seats[e.i].name} ${Co.did({ a: e.a, to: e.to, n: e.n }, T.bb)}`))}.`; }).filter(Boolean).join(" ");
 }
-const intro = T => `<p><b>${esc(spot().name)}.</b> ${esc(spot().line)}</p><p>${esc(sofar(T))}</p>`;
+const intro = T => `<p><b>${esc(spot().name)}.</b> ${X.same ? "The same again: your cards and the moves so far stay, the others can hold something else now. This time it does not count." : esc(spot().line)}</p><p>${esc(sofar(T))}</p>`;
 // before your first decision the questions to ask yourself, and after each one what every move was worth and what the others could hold
 function lessonOf() { const l = window.Page.byId[spot().lesson]; return l ? `<p class="note">The lesson about it: <a href="#lesson-${l.id}"><b>${esc(l.title)}</b></a></p>` : ""; }
 const ask = () => `<section class="st-glass st-panel"><h2>Ask yourself</h2><ol class="hd-ask">${spot().think.map(t => `<li>${esc(t)}</li>`).join("")}</ol>${lessonOf()}</section>`;
@@ -329,7 +329,8 @@ function drawSide() {
   $$("[data-set]", el).forEach(b => b.onclick = () => { const [k, v] = b.dataset.set.split(":"); if (k === "open") look(v); else { set[k] = v === "true" ? true : v === "false" ? false : v; keep(KEY + "-set", set); drawSide(); drawTable(); drawDock(); } const n = $(`[data-set="${b.dataset.set}"]`, root); if (n) n.focus({ preventScroll: true }); });
   drawLog();
 }
-function guess(i, k) { const s = X.T.seats[i], ok = s.style === k || s.base === k; s.known = true; X.guessed[i] = k; St.guess(ok); save(); toast(ok ? `Right. ${O.styled(s.name, k)}. +5 XP` : O.styled(s.name, s.style)); drawSide(); drawTable(); }
+// somebody who thinks plays much the same way with either of the two styles that bet, so both guesses are right
+function guess(i, k) { const s = X.T.seats[i], ok = s.style === k || s.base === k || !!s.mind && /ag/.test(k); s.known = true; X.guessed[i] = k; St.guess(ok); save(); toast(s.mind ? `${ok ? "Right. " : ""}${O.styled(s.name, s.style)}, and works out what you can hold.${ok ? " +5 XP" : ""}` : ok ? `Right. ${O.styled(s.name, k)}. +5 XP` : O.styled(s.name, s.style)); drawSide(); drawTable(); }
 
 /* ---------- opening a table ---------- */
 // the first difficult hand has to be found: until then the page says so
@@ -362,7 +363,7 @@ const worst = hands => hands.flatMap(h => h.g.filter(m => m.g !== "best" && !m.o
 // after the game, or during it for somebody who sees their cards after each hand: who bluffed how often, and what is usual for that kind of player
 function bluffs() {
   const T = X.T, n = i => X.done ? X.bl && X.bl[i] || [0, 0] : bets(i), L = X.kind === "week" || !X.done && Si.at() === "no" ? [] : T.seats.map((s, i) => i).filter(i => i !== me && n(i)[0]).sort((a, b) => n(b)[1] / n(b)[0] - n(a)[1] / n(a)[0]);
-  return { text: L.length ? `\nBets and raises of the others after the flop, and the bluffs among them: ${L.map(i => `${T.seats[i].name} ${Si.share(n(i))}`).join(", ")}.` : "", html: L.length ? `<section class="st-glass st-panel sg-panel"><h2>How often they bluffed <small>of their bets and raises after the flop</small></h2>${Si.rows(L.map(i => ({ b: T.seats[i].name, s: `${O.style(T.seats[i].style)}. Usual: ${Si.usual(T.seats[i].style)}`, v: Si.share(n(i)), p: n(i)[1] / n(i)[0] })))}<p class="note explain">A bluff here is a bet or a raise with nothing made yet. Usual is what such a player does over thousands of hands. A few bets say little, so watch somebody for a while.</p></section>` : "" };
+  return { text: L.length ? `\nBets and raises of the others after the flop, and the bluffs among them: ${L.map(i => `${T.seats[i].name} ${Si.share(n(i))}`).join(", ")}.` : "", html: L.length ? `<section class="st-glass st-panel sg-panel"><h2>How often they bluffed <small>of their bets and raises after the flop</small></h2>${Si.rows(L.map(i => ({ b: T.seats[i].name, s: `${T.seats[i].mind ? `Thinker: ${O.style(T.seats[i].style).toLowerCase()}` : O.style(T.seats[i].style)}. Usual: ${Si.usual(T.seats[i])}`, v: Si.share(n(i)), p: n(i)[1] / n(i)[0] })))}<p class="note explain">A bluff here is a bet or a raise with nothing made yet. Usual is what such a player does over thousands of hands. A few bets say little, so watch somebody for a while.</p></section>` : "" };
 }
 function report() {
   clearTimeout(timer); const T = X.T, sng = T.kind === "sng", place = T.seats[me].place, rows = topicRows(tally(X.hands)), bad = worst(X.hands), weak = rows.find(r => r.n >= 2 && r.share < .85), title = window.Page.byId, pc = score(X), week = X.kind === "week", win = place === 1, cashed = place && place <= prizes(T).length, pts = (win ? 40 : cashed ? 20 : 10) + (X.extra || 0), C = window.Circuit, up = sng && win && !X.special && X.stop < C.STOPS.length - 1 ? C.STOPS[X.stop + 1] : null, air = bluffs(), stack = mine(T), have = `${Co.chips(stack, T.bb)} ${noun(stack, "chip")}`, left = Tb.left(T).length;

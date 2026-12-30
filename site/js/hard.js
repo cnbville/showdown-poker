@@ -12,28 +12,28 @@ const top = (T, x) => B.TOP[P.codeOf(T.seats[me].cards)] <= x;
    last: the street after which it cannot come up any more. skip: how many of the hands with a call as the best move are left out, so that calling is not right nearly every time. is: does your turn right now belong to it? See view().
    think: the questions to ask yourself. basics: what somebody gives away per decision here who plays by the beginner courses only, in big blinds (tools/test-hard.js basics) */
 const LIST = [
-  { id: "flopbet", name: "They bet the flop", line: "You called a raise before the flop. Now the raiser bets. Is your hand good enough to go on?", lesson: "post-facing-a-bet", basics: 1.8, last: 1, color: "#1f4fbf", art: ["Ts", "9s"],
+  { id: "flopbet", name: "They bet the flop", line: "You called a raise before the flop. Now the raiser bets. Is your hand good enough to go on?", lesson: "post-facing-a-bet", basics: 2, last: 1, color: "#1f4fbf", art: ["Ts", "9s"],
     skip: .5, deal: T => top(T, .45) && (at(T, 1) & 7) < 3, is: x => x.st === 1 && x.call && x.foes === 1 && x.pre.last !== me && x.pre.raises > 0 && x.q.agg === 1,
     think: ["How often does somebody who raised bet such a flop with nothing?", "How often do you win, and how often do you have to win for this price?", "Do you act last from now on? Acting first makes every call worth less."] },
-  { id: "second", name: "Bet again or stop", line: "You bet the flop and one player called. The turn card is out, and it is up to you.", lesson: "adv-keep-betting", basics: 3, last: 2, color: "#0e6b45", art: ["Ah", "Kd"],
+  { id: "second", name: "Bet again or stop", line: "You bet the flop and one player called. The turn card is out, and it is up to you.", lesson: "adv-keep-betting", basics: 3.4, last: 2, color: "#0e6b45", art: ["Ah", "Kd"],
     deal: T => top(T, .45), is: x => x.st === 2 && !x.call && x.foes === 1 && x.led(1),
     think: ["Which hands call on the flop and give up now? They are the reason to bet again.", "Did the new card help you or them?", "What do you do when they raise?"] },
-  { id: "bigpot", name: "Raised twice", line: "Two raises before the flop. The pot is big already, and one more bet can cost you all your chips.", lesson: "pro-spr", basics: 3.7, last: 1, color: "#7a1f5c", art: ["Qs", "Qd"],
+  { id: "bigpot", name: "Raised twice", line: "Two raises before the flop. The pot is big already, and one more bet can cost you all your chips.", lesson: "pro-spr", basics: 3.8, last: 1, color: "#7a1f5c", art: ["Qs", "Qd"],
     deal: T => top(T, .22), is: x => x.st === 1 && x.pre.raises >= 2 && x.foes === 1,
     think: ["Who raised last? That player has the big pairs more often.", "How big is the pot compared with the chips you have left?", "If you put in one more bet, can you still let the hand go?"] },
-  { id: "bigbet", name: "A big bet at the end", line: "All the cards are out, you have a pair or two, and somebody bets big.", lesson: "pro-bluff-catching", basics: 4, last: 3, color: "#a71930", art: ["Kc", "Jc"],
+  { id: "bigbet", name: "A big bet at the end", line: "All the cards are out, you have a pair or two, and somebody bets big.", lesson: "pro-bluff-catching", basics: 3.7, last: 3, color: "#a71930", art: ["Kc", "Jc"],
     deal: T => { const c = at(T, 3) & 7; return top(T, .45) && (c === 2 || c === 3); }, is: x => x.st === 3 && x.call && x.q.f >= .6 && (x.c === 2 || x.c === 3) && x.foes === 1,
     think: ["Which hands bet like this that you beat?", "Which draws could they have had on the flop, and did they miss?", "How often do you have to be right? Against a bet as big as the pot, one time in three."] },
-  { id: "missed", name: "Your draw missed", line: "All the cards are out and you have nothing. You can still win, but only with a bet.", lesson: "read-bluffs", basics: 3.9, last: 3, color: "#155e75", art: ["8h", "7h"],
+  { id: "missed", name: "Your draw missed", line: "All the cards are out and you have nothing. You can still win, but only with a bet.", lesson: "read-bluffs", basics: 3.6, last: 3, color: "#155e75", art: ["8h", "7h"],
     deal: T => top(T, .5) && (at(T, 1) & 7) === 1 && (at(T, 3) & 7) === 0, is: x => x.st === 3 && !x.call && x.c === 0 && x.foes === 1 && x.pot >= 5,
     think: ["What do your moves so far look like?", "Which better hands would fold, and how many of them can they have?", "How often do they have to fold? For half the pot one time in three, for the whole pot one time in two."] },
-  { id: "onepair", name: "One pair at the end", line: "All the cards are out and nobody has bet yet. Does a worse hand still pay you?", lesson: "post-value-bets", basics: 1.9, last: 3, color: "#8a6a12", art: ["As", "Jd"],
+  { id: "onepair", name: "One pair at the end", line: "All the cards are out and nobody has bet yet. Does a worse hand still pay you?", lesson: "post-value-bets", basics: 2, last: 3, color: "#8a6a12", art: ["As", "Jd"],
     deal: T => { const c = at(T, 3) & 7; return top(T, .45) && (c === 2 || c === 3); }, is: x => x.st === 3 && !x.call && (x.c === 2 || x.c === 3) && x.foes === 1,
     think: ["Which worse hands call a bet? If you find none, check.", "How big can the bet be so that they still call?", "If you check, do they bet hands that missed?"] },
-  { id: "raised", name: "They raise you", line: "You bet, and a player raises. For one good pair this is the most expensive moment there is.", lesson: "adv-check-raise", basics: 5.5, last: 2, color: "#8a3b12", art: ["Ac", "Td"],
+  { id: "raised", name: "They raise you", line: "You bet, and a player raises. For one good pair this is the most expensive moment there is.", lesson: "adv-check-raise", basics: 5.1, last: 2, color: "#8a3b12", art: ["Ac", "Td"],
     deal: T => top(T, .45) && (at(T, 1) & 7) > 0, is: x => x.st < 3 && x.call && x.q.agg >= 2 && x.led(x.st),
     think: ["Would this player raise with a draw, or with nothing?", "What does the call cost in the end, if more bets follow?", "Which better hands are possible on this board?"] },
-  { id: "crowd", name: "More than one opponent", line: "Three or more players see the flop. What is a good bet against one player is another thing here.", lesson: "pro-multiway", basics: 1.7, last: 1, color: "#5b21b6", art: ["Jh", "Tc"],
+  { id: "crowd", name: "More than one opponent", line: "Three or more players see the flop. What is a good bet against one player is another thing here.", lesson: "pro-multiway", basics: 2.1, last: 1, color: "#5b21b6", art: ["Jh", "Tc"],
     deal: T => top(T, .5) && at(T, 1) > 0, is: x => x.st === 1 && x.foes >= 2,
     think: ["How many hands do you have to beat?", "Who still acts after you?", "A bluff has to get past all of them. How likely is that?"] }
 ];
@@ -48,7 +48,7 @@ function view(T, o) {
 const FIELD = { w: { station: 1, rock: .8, lag: 1.2, tag: 1.4 }, minds: 3 }, HANDS = 60, YOU = [.23, .18];
 function seat(rng) {
   const foes = B.field(FIELD, 5, rng), T = Tb.create({ kind: "cash", stack: 200, sb: 1, bb: 2, btn: Math.floor(rng() * 6), seed: Math.floor(rng() * 4294967296), seats: [{ name: "You", you: true }, ...foes] }); T.hand = HANDS;
-  T.seats.forEach((s, i) => { const f = foes[i - 1], [v, r] = f ? B.TYPICAL[f.style] : YOU; const luck = f ? .8 + .4 * rng() : 1, seen = Math.round(v * luck * HANDS); s.seen = { n: HANDS, v: seen, r: Math.min(seen, Math.round(r * luck * (.9 + .2 * rng()) * HANDS)), b: 20, c: 10, sd: 6 }; if (f) { s.own = f.own; if (f.mind) s.mind = 1; } }); return T;
+  T.seats.forEach((s, i) => { const f = foes[i - 1], [v, r] = f ? B.typical(f) : YOU; const luck = f ? .8 + .4 * rng() : 1, seen = Math.round(v * luck * HANDS); s.seen = { n: HANDS, v: seen, r: Math.min(seen, Math.round(r * luck * (.9 + .2 * rng()) * HANDS)), b: 20, c: 10, sd: 6 }; if (f) { s.own = f.own; if (f.mind) s.mind = 1; } }); return T;
 }
 
 /* ---------- what every move is worth ---------- */
@@ -99,7 +99,7 @@ function again(T, rng) {
 function pick(done, was, rng) {
   const w = LIST.map(s => { const d = done[s.id], a = d && d.n >= 5 ? d.c / d.n / s.basics : 1; return s.id === was ? 0 : .35 + Math.min(2, a); }); let x = (rng || Math.random)() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) if ((x -= w[i]) < 0) return LIST[i].id; return LIST[0].id;
 }
-const PLAYED = "4,000"; // hands behind the numbers called basics
-const Hard = { PLAYED, LIST, spot, view, seat, worth, close, holds, find, again, pick, HANDS };
+const PLAYED = "5,000"; // hands behind the numbers called basics
+const Hard = { PLAYED, FIELD, LIST, spot, view, seat, worth, close, holds, find, again, pick, HANDS };
 if (node) module.exports = Hard; else root.Hard = Hard;
 })(typeof self !== "undefined" ? self : this);

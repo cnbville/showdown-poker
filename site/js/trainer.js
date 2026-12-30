@@ -45,6 +45,6 @@ pages.push({ re: /^hard-([a-z]+)$/, tab: "play", run(m) {
   const { view, room, light, go } = pg(), s = H.spot(m[1]); if (!s && m[1] !== "mix") return go("hard"); light(s ? s.color : "#1e4d7a", "#7a1f5c"); view.innerHTML = room('<div id="table"></div>', "page-room table-room"); T.open($("#table"), "hard", { sit: m[1] });
 } });
 // the way in from the Play page
-const card = () => { const D = St.s.hard, n = H.LIST.reduce((a, s) => a + (D[s.id] ? D[s.id].n : 0), 0); return `<a class="courserow wide" href="#hard"><span class="cr-text"><b>Difficult hands</b><small>Eight situations that cost the most chips, against players who work out what you can hold. Every decision gets a price.${n ? ` ${plural(n, "decision")} so far.` : ""}</small></span>${fan(["Qs", "Qd"])}<span class="st-btn glass">${n ? "Go on" : "Practice"}</span></a>`; };
+const card = () => { const D = St.s.hard, n = H.LIST.reduce((a, s) => a + (D[s.id] ? D[s.id].n : 0), 0); return `<a class="courserow wide hd-card" href="#hard"><span class="cr-text"><b>Difficult hands</b><small>Eight situations that cost the most chips, against players who work out what you can hold. Every decision gets a price.${n ? ` ${plural(n, "decision")} so far.` : ""}</small></span>${fan(["Qs", "Qd"])}<span class="st-btn glass">${n ? "Go on" : "Practice"}</span></a>`; };
 window.Trainer = { take, ahead, stop, card };
 })();

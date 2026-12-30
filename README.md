@@ -45,6 +45,8 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `ranks.js` | The ten hands: the list that opens beside every page, the exercises of the first lesson and their drill |
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
+| `mind.js`, `pairs.js` | Players who think: what everybody can hold after all the moves, and what follows from it; how often each starting hand beats each other one (made by `tools/pairs.js`) |
+| `hard.js`, `trainer.js` | Difficult hands: the eight situations, the search for a hand and the price of every move; the page around them |
 | `talk.js` | What the computer players say now and then, and how long they think. Both never depend on cards that are still closed |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `circuit.js` | The twelve tournament levels in two seasons, a win opens the next one; Today's special and the theme of Tonight's table, both picked by the date |
@@ -62,6 +64,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | --- | --- |
 | Home game, Mixed table, Tough table, Mystery table, Tonight's table, The climb | 200 chips each. Whoever has none left leaves, the student too, and each time the blinds double. The last one with chips wins. An evening in The climb also has a last hand |
 | Tournament | Twelve levels in `circuit.js`, each with its own players, chips, speed of the blinds and paid places, some with a twist: an ante from the first hand, 10 points for every knockout, secret styles, or Vera. A win opens the next level. Today's special is put together from the date and opens nothing |
+| Difficult hands | Every hand is a table of its own with 200 chips each, and the student sits down in the middle of it. Only decisions count, not chips. "Same again" does not count |
 | Practice table | A match of 20 hands with 100 chips each |
 | Weekly challenge | Ten hands. Everybody starts each of them with 200 chips, because friends compare their decisions |
 | Table with friends | A computer player without chips leaves for good. A friend can take 200 new chips, and what they lost still counts |
@@ -74,15 +77,35 @@ The first levels have to push back. A table that only calls and waits feels dead
 
 Every drawn player also has small habits on top of the style (`OWN`: bluffs more or less, hates to fold or folds soon, waits with strong hands, bets big or small). Over many players they even out, so the coach's numbers for a kind stay right. After some hands (`own.at`) the list of players names the habit that stands out, and only from then on does the coach count with it (`Bots.read`). Raises come in different sizes (`OPEN`), drawn without a look at the cards, because nobody at a real table raises to the same number every time.
 
+### Players who think
+
+The habits in `bots.js` look at their own cards, the seat and the price. Players with `seat.mind` (`mind.js`) also ask what everybody can hold. For each player they keep a weight for each of the 1,326 pairs of cards, and every move makes some pairs more likely and others less: by the seat, the size of the bet, the shared cards, and what somebody showed in the last 30 hands. From that they count how often each hand of their own wins, how often a bet makes everybody fold, and how many bluffs they can mix in without being easy to call. They never look at a closed card, and `tools/test-mind.js` proves it: it swaps all closed cards and asks for the same move again.
+
+So a bluff needs a story. With one pair on the river, such a player folds to a bet of the whole pot in 94 of 100 cases when the student has bet the flop and the turn too, and in 1 of 100 when the student has checked twice before. Whoever was caught bluffing three times gets called every time.
+
+How many of them sit at a table is `minds` in the field of a level or a table. The first four levels, the Home game and the Mixed table have none.
+
+A person who knows only the basics is the measure for them: `tools/basics.js` plays good starting hands by seat, bets good hands, folds the rest and never bluffs.
+
 ### How the coach judges a bluff
 
 The coach has no rule such as "fold this hand after a raise". It counts how often everybody would fold, from the habits of the players at this table, the hands they can still have, the student's own cards and what the others saw of the student lately. Before the flop that is `giveUp` in `coach.js`, after it `pushed`. A raise is worth what lies in the middle as often as everybody folds, less what it loses on average when somebody stays: `COST`, measured on thousands of played hands per group of starting hands, seat and kind of raiser. So the same bluff can be the best move against one player and a mistake against another. After a change to the habits in `bots.js`, run `node tools/test-coach.js bluffs 60`: it plays every bluff that the coach praises 60 times, and compares the folds with what the coach said.
+
+After the flop the coach counts every size of a bet, a check, a call and a fold in chips: `first` for a bet, `later` for what can still follow on the next streets, `lifted` for a raise, `trap` for a check that lets somebody else bet. It reads players who think with their own numbers from `mind.js`, but only with what the whole table can see. `Coach.cost` is the price of a move: how many big blinds it gives away against the best one. The grade follows the price, so a move that costs more than about a third of the pot is a mistake, whatever the rule of thumb says, and one that costs next to nothing is none.
+
+These counts were set beside about 45,000 hands that were played out to the end with every move. On average they agree within a twentieth of the pot. After a change to them, run all parts of `tools/test-coach.js` again.
 
 `FACE` in `bots.js` is how well the players defend a bet of their own against a raise. It is set so that somebody who raises every bet with nothing does not win by it.
 
 Vera (`adapt`) looks at what you do every 5 hands from the 10th and picks the style that works against it (`Bots.counter`).
 
 When a hand is over, the cards of the computer players open, also of those who folded (setting "Their cards": "After the hand" or "Hidden", and the button under the table). During a hand they stay closed at every table, so every decision and every win counts.
+
+### Difficult hands
+
+`hard.js` deals hands at random and plays them, with the student played by the coach, until one of the eight situations comes up. So the student always got there with cards that fit the moves, and nobody is set up to win or to lose. A hand counts as difficult when the second best move costs less than about a third of the pot, and the third is not just as good. "Same again" keeps the student's cards, the shared cards and the moves, and gives the others another hand that fits the same moves.
+
+Beside the student's own number stands `basics`: what somebody gives away per decision there who plays only the basics. It is measured with `node tools/test-hard.js basics`. Measure it again after a change to the coach or to the players. The names in `id` are what the progress hangs on, so they never change.
 
 ## Change a lesson
 
@@ -103,6 +126,9 @@ The longer ones, for bigger changes:
 ```
 node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave, that your cards change nothing for them, and that what they say is true
+node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
+node tools/test-hard.js 200           # hands for the eight difficult situations. With basics in front: what the basics give away there
+node tools/t/hard.js site             # the trainer on the page (also with: phone)
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, bluffs 20: does every bluff it praises win more than a check or a fold, and as many folds as it says, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
