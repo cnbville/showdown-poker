@@ -16,7 +16,7 @@ const TOPICS = {
 // when a style is hidden, or the player is a person: how well each kind fits what was seen so far
 function kinds(s, known) {
   if (known && KINDS.includes(s.style)) return [[s.style, 1]]; const { n, v, r } = s.seen, prior = { station: .36, rock: .24, lag: .12, tag: .28 };
-  const w = KINDS.map(k => { const [a, b] = B.TYPICAL[k]; return prior[k] * Math.exp(v * Math.log(a) + (n - v) * Math.log(1 - a) + r * Math.log(b) + (n - r) * Math.log(1 - b)); }), sum = w.reduce((a, b) => a + b, 0); return KINDS.map((k, i) => [k, w[i] / sum]).filter(x => x[1] > .04);
+  const l = KINDS.map(k => { const [a, b] = B.TYPICAL[k]; return Math.log(prior[k]) + v * Math.log(a) + (n - v) * Math.log(1 - a) + r * Math.log(b) + (n - r) * Math.log(1 - b); }), m = Math.max(...l), w = l.map(x => Math.exp(x - m)), sum = w.reduce((a, b) => a + b, 0); return KINDS.map((k, i) => [k, w[i] / sum]).filter(x => x[1] > .04);
 }
 const SLOT = { fold: 0, check: 1, call: 1, bet: 2, raise: 2 };
 // the small habits of a person (bots.js, OWN) count only when the student can know them
@@ -169,8 +169,8 @@ const LIMPED = {
   SB: [[4, 1.8, 1.1, 3.5, 2.5, 1.5, 2.1, 2.3, 3.4, 2.7, 1.6, .9, .3, -.2], [1.8, 1.2, .9, 1.5, 1.6, .8, 1.1, 1.1, 1.3, 1, .7, .5, .2, 0]], BB: [[1.9, .7, .4, 1.3, .8, .5, .8, .9, 1.5, 1.3, .8, .3, .1, -.2], new Array(14).fill(0)]
 };
 // one raise in front of you: r a re-raise to this much, c a call, f how often everybody folds to the re-raise. more: how much dearer it gets when this kind of player stays in, with the hands that share a high card with better ones, and with the others
-function worth(T, me, q, code, to, known, kind) {
-  const last = Tb.story(T).last, style = known ? T.seats[last].style : "", n = sortOf(code), at = q.n === 2 ? "two" : COST[q.pos] ? q.pos : "rest", f = giveUp(T, me, to, known), big = Math.max(0, q.to - 3 - q.limp), edge = 2 * risk(T, me, last);
+function worth(T, me, q, code, to, known, kind, away) {
+  const last = Tb.story(T).last, style = known ? T.seats[last].style : "", n = sortOf(code), at = q.n === 2 ? "two" : COST[q.pos] ? q.pos : "rest", f = away == null ? giveUp(T, me, to, known) : away, big = Math.max(0, q.to - 3 - q.limp), edge = 2 * risk(T, me, last);
   const more = q.n === 2 ? { lag: [.9, .9], tag: [-1.2, -1.2], rock: [-1.5, -1.5], station: [.5, .5] } : { lag: [-.5, -.2], tag: [1.6, .5], rock: [2, .3], station: [4, 3] }, top = ["JJ", "TT", "AQs"].includes(code), deep = q.eff >= 80 && q.pos !== "SB" ? [.3, .3, .3, .8, .5, .4, 0, .4][n] || 0 : 0;
   const cost = COST[at][n] + (more[style] || [0, 0])[[0, 3, 8, 9].includes(n) ? 0 : 1] - (top ? 1.5 : 0) + .9 * q.callers + .5 * big + edge * Math.min(to / T.bb, q.eff);
   return { n, f, r: f * Tb.pot(T) / T.bb - (1 - f) * cost, c: (CALL[at][kind] || CALL[at].wide)[n] + (top ? .7 : 0) - (style === "tag" && kind === "wide" && at !== "two" ? .4 : 0) + deep * (at === "rest" ? .5 : 1) - .35 * big - edge * q.call };
@@ -469,6 +469,6 @@ function judge(T, me, a, to, known) {
 const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ? " " + chips(m.n, bb) : ""}` })[m.a] || `${m.a === "bet" ? "bet" : "raised to"} ${chips(m.to, bb)}`;
 // what the coach would have done, when that is another move. Another size of the same move is in the reason already
 const better = (m, bb) => m.g === "best" || !m.b || m.b === m.a ? "" : ` The coach would ${!m.bt ? m.b : m.bx ? "go all-in" : `${m.b === "bet" ? "bet" : "raise to"} ${chips(m.bt, bb)}`}.`;
-const Coach = { giveUp, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
+const Coach = { giveUp, worth, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
 if (node) module.exports = Coach; else root.Coach = Coach;
 })(typeof self !== "undefined" ? self : this);
