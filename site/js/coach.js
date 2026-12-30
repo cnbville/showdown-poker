@@ -2,7 +2,7 @@
    and grades every move the way the lessons teach it. It never uses cards you cannot see. */
 (function (root) {
 "use strict";
-const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots;
+const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots, Sch = node ? require("./schemes.js") : root.Schemes;
 const { ID, rank, mix } = Tb, { CHART, TOP, KINDS } = B, per = x => Math.round(x * 100) + "%", low = s => s.toLowerCase();
 const chips = (n, bb) => bb === 2 ? String(n) : n.toLocaleString("en-US");
 // the lesson behind each kind of decision
@@ -31,19 +31,20 @@ function kinds(s, known) {
 }
 const SLOT = { fold: 0, check: 1, call: 1, bet: 2, raise: 2 };
 // the small habits of a person (bots.js, OWN) count only when the student can know them
-const asked = (q, s, known) => { if (q.own && !(known && B.read(s))) q.own = null; return q; };
+// what somebody is up to (schemes.js) counts from the moment the student has found it out
+const asked = (q, s, known) => { if (q.own && !(known && B.read(s))) q.own = null; if (q.s) q.s = Sch.open(q.s, s); return q; }, plans = (T, j, by) => { const s = T.seats[j], f = s.ploys && s.out ? Sch.open(Sch.facts(T, j, T.log.length, by), s) : null; return f ? { s: f } : {}; };
 // every pair of cards seat j can have, with a weight: the product of how likely that hand makes each of the moves we saw
 function range(T, j, dead, known) {
   if (thinks(T.seats[j])) { const M = Mi(), H = M.holds(T, j, T.log.length).sum, a = [], b = [], w = []; let sum = 0; for (let h = 0; h < M.N; h++) if (H[h] > 1e-8 && !dead[M.A[h]] && !dead[M.Z[h]]) { sum += H[h]; a.push(M.A[h]); b.push(M.Z[h]); w.push(sum); } return { a, b, w, sum, ks: [["mind", 1]], mind: true }; }
   const ks = kinds(T.seats[j], known), odd = ks.length > 1 ? .008 : .002, loose = p => p * (1 - 2 * odd) + odd, codes = {}, moves = []; // people do odd things now and then
   T.log.forEach((e, k) => { if (e.i === j && e.pot && e.a in SLOT) moves.push([e, k]); });
   const pre = moves.filter(([e]) => !e.s).map(([e, k]) => [asked(B.askPre(T, j, k), T.seats[j], known), SLOT[e.a]]);
-  B.CODES.forEach(c => { codes[c] = ks.map(([k, w]) => pre.reduce((x, [q, a]) => x * loose(B.preOdds(k, q, c)[a]), w)); });
-  const boards = [null, 3, 4, 5].map(n => n && T.board.length >= n ? B.boardInfo(T.board.slice(0, n).map(c => ID[c])) : null), late = moves.filter(([e]) => e.s).map(([e, k]) => { const q = asked(B.askPost(T, j, k), T.seats[j], known), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : 0; return [q, SLOT[e.a], e.s, e.a === "bet" ? (f <= .42 ? 0 : f <= .8 ? 1 : 2) : -1]; });
+  const sure = T.seats[j].out && Sch.strong(T, j); B.CODES.forEach(c => { codes[c] = ks.map(([k, w]) => pre.reduce((x, [q, a]) => x * loose(B.preOdds(k, q, c)[a]), sure && TOP[c] >= .1 ? .03 * w : w)); });
+  const boards = [null, 3, 4, 5].map(n => n && T.board.length >= n ? B.boardInfo(T.board.slice(0, n).map(c => ID[c])) : null), late = moves.filter(([e]) => e.s).map(([e, k]) => { const q = asked(B.askPost(T, j, k), T.seats[j], known), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : 0; return [q, SLOT[e.a], e.s, e.a === "bet" ? (f <= .42 ? 0 : f <= .8 ? 1 : 2) : -1, T.seats[j].out ? [0, 1, 2, 3, 4].map(c => Sch.weight(T, j, k, c)) : null]; });
   const A = [], Z = [], W = []; let sum = 0;
   for (let a = 0; a < 52; a++) if (!dead[a]) for (let b = a + 1; b < 52; b++) if (!dead[b]) {
     const x = Math.max(a % 13, b % 13), y = Math.min(a % 13, b % 13), suited = Math.floor(a / 13) === Math.floor(b / 13), code = x === y ? P.RANKS[x] + P.RANKS[x] : P.RANKS[x] + P.RANKS[y] + (suited ? "s" : "o"), w0 = codes[code]; let g = -1, gs = 0, w = 0;
-    ks.forEach(([k], n) => { let v = w0[n]; if (v < 1e-7) return; for (const [q, act, st, z] of late) { if (gs !== st) { g = B.group(a, b, boards[st]); gs = st; } v *= loose(B.post(k, q, g)[act]); if (z >= 0) v *= .04 + .9 * B.SIZE[k][g & 7][z]; } w += v; });
+    ks.forEach(([k], n) => { let v = w0[n]; if (v < 1e-7) return; for (const [q, act, st, z, y] of late) { if (gs !== st) { g = B.group(a, b, boards[st]); gs = st; } v *= loose(B.post(k, q, g)[act]); if (z >= 0) v *= .04 + .9 * B.sizes(k, q, g & 7)[z]; if (y) v *= y[g & 7]; } w += v; });
     if (w > 1e-8) { sum += w; A.push(a); Z.push(b); W.push(sum); }
   }
   return { a: A, b: Z, w: W, sum, ks };
@@ -53,7 +54,7 @@ const draw = (R, u) => { let x = u * R.sum, lo = 0, hi = R.w.length - 1; while (
 /* ---------- playing the rest out many times ---------- */
 let cache = { key: "" };
 function scene(T, me, known, only) {
-  const s = T.seats[me], key = [T.hand, T.btn, me, s.cards.join(""), T.board.join(""), !!known, only || "", T.seats.map(x => x.style + (x.mind || "") + x.seen.n + "." + x.seen.v).join(), JSON.stringify(T.seats[me].mem || 0), T.log.map(e => e.i + e.a[0] + e.to).join()].join("|"); if (cache.key === key) return cache.v;
+  const s = T.seats[me], key = [T.hand, T.btn, me, s.cards.join(""), T.board.join(""), !!known, only || "", T.seats.map(x => x.style + (x.mind || "") + x.seen.n + "." + x.seen.v).join(), JSON.stringify(T.seats[me].mem || 0), Sch.key(T), T.log.map(e => e.i + e.a[0] + e.to).join()].join("|"); if (cache.key === key) return cache.v;
   const mine = s.cards.map(c => ID[c]), board = T.board.map(c => ID[c]), dead = new Uint8Array(52); [...mine, ...board].forEach(x => { dead[x] = 1; });
   const acted = new Set(T.log.filter(e => e.pot && (e.a === "call" || e.a === "raise")).map(e => e.i)), foes = T.seats.map((x, i) => i).filter(i => i !== me && !T.seats[i].fold && (!only || acted.has(i) || !T.seats[i].stack || only === "in" && T.seats[i].in > 0)), R = foes.map(j => range(T, j, dead, known)), rng = P.seeded(mix(...mine, ...board, T.log.length, foes.length)), n = foes.length > 2 ? 500 : 700, info = board.length ? B.boardInfo(board) : null;
   const used = dead.slice(), buf = new Array(7), need = 5 - board.length, runs = []; let share = 0;
@@ -71,14 +72,14 @@ const rank2 = b => rank(b, 7);
 function trap(T, me, S, c, known) {
   const i = S.foes[0], s = T.seats[i], pot = Tb.pot(T), river = T.street === 3, most = Math.min(s.stack, T.seats[me].stack); let odds, size; if (!S.runs.length) return null;
   if (thinks(s)) { const p = plan(T, me, "check", 0, i); if (!p || !p.sizes) return null; const w = p.sizes.reduce((a, z) => a + z.w, 0) || 1, b = Math.min(p.sizes.reduce((a, z) => a + z.w * z.to, 0) / w, most); odds = x => p.raise[Mi().pairAt(x.a, x.b)]; size = () => b; }
-  else { const d = JSON.parse(JSON.stringify(T)); Tb.act(d, "check"); if (d.turn !== i) return null; const q = asked(B.askPost(d, i), s, known), ks = S.R[0].ks, big = q.own ? q.own.big : 1; odds = x => ks.reduce((a, [k, w]) => a + w * B.post(k, q, x.g)[2], 0); size = x => { const b = pot * big * ks.reduce((a, [k, w]) => a + w * B.SIZE[k][x.g & 7].reduce((n, z, l) => n + z * [.35, .63, 1][l], 0), 0); return b > .6 * most ? most : b; }; }
+  else { const d = JSON.parse(JSON.stringify(T)); Tb.act(d, "check"); if (d.turn !== i) return null; const q = asked(B.askPost(d, i), s, known), ks = S.R[0].ks, big = q.own ? q.own.big : 1; odds = x => ks.reduce((a, [k, w]) => a + w * B.post(k, q, x.g)[2], 0); size = x => { const b = pot * big * ks.reduce((a, [k, w]) => a + w * B.sizes(k, q, x.g & 7).reduce((n, z, l) => n + z * [.35, .63, 1][l], 0), 0); return b > .6 * most ? most : b; }; }
   const keep = river ? 1 : [.55, .82, .84, 1, 1.15][c]; let ev = 0, paid = 0, share = 0; // a very strong hand raises that bet
   for (const r of S.runs) { const x = r.o[0], u = odds(x), b = size(x); share += u; ev += (1 - u) * r.sh * pot * (river ? 1 : [.72, .95, .97, .96, .95][c]); paid += u * (r.sh * keep * (pot + 2 * b) - b); } return { ev: (ev + Math.max(0, paid)) / S.runs.length, share: share / S.runs.length };
 }
 // average result of putting in b more chips now (to = how much the others must add at most), when each player answers by habit
 function pushed(T, me, S, b, size, up) {
   const pot = Tb.pot(T), river = T.street === 3, c = S.g & 7, bet = up ? T.bet - T.seats[me].in : 0; b = Math.max(1, Math.min(b, Math.max(0, ...S.foes.map(j => T.seats[j].in + T.seats[j].stack)) - T.seats[me].in)); let sum = 0, called = 0, wins = 0, folds = 0, again = 0, back = 0;
-  const im = B.image(T, me) || {}, img = im.doubt || 0, fed = im.fed || 0, qs = S.foes.map(j => { const x = T.seats[j], owe = Math.max(0, T.seats[me].in + b - x.in); return { q: { img, fed, own: S.own[j], street: T.street, opp: 1, agg: up ? 2 : 1, lead: false, call: Math.min(owe, x.stack), pot: pot + b, f: size, big: size <= .42 ? 0 : size <= .8 ? 1 : 2, last: true, bets: 0, stack: x.stack }, pay: Math.min(owe, x.stack), ks: S.R[S.foes.indexOf(j)].ks, broke: !x.stack, plan: thinks(x) && x.stack ? plan(T, me, "raise", T.seats[me].in + b, j) : null }; });
+  const im = B.image(T, me) || {}, img = im.doubt || 0, fed = im.fed || 0, qs = S.foes.map(j => { const x = T.seats[j], owe = Math.max(0, T.seats[me].in + b - x.in); return { q: { img, fed, own: S.own[j], street: T.street, opp: 1, agg: up ? 2 : 1, lead: false, call: Math.min(owe, x.stack), pot: pot + b, f: size, big: size <= .42 ? 0 : size <= .8 ? 1 : 2, last: true, bets: 0, stack: x.stack, ...plans(T, j, me) }, pay: Math.min(owe, x.stack), ks: S.R[S.foes.indexOf(j)].ks, broke: !x.stack, plan: thinks(x) && x.stack ? plan(T, me, "raise", T.seats[me].in + b, j) : null }; });
   // a good hand that acts last can bet again on the later streets, and somebody who hates to fold pays every time
   const late = !up && !river && c > 2 && B.lastAt(T, me, T.log.length) ? T.street === 1 ? .04 + .13 * qs.reduce((a, q) => a + q.ks.reduce((n, [k, w]) => n + (k === "station" ? w : 0), 0), 0) / qs.length : .07 : 0;
   for (const r of S.runs) {
@@ -117,7 +118,7 @@ function reputation(T, me) {
 }
 // how often a call wins when those who have not answered the bet yet act by habit
 function calledDown(T, me, S, q) {
-  const wait = S.foes.map((j, k) => { const x = T.seats[j]; if (!x.stack || x.in >= T.bet) return null; const owe = Math.min(T.bet - x.in, x.stack), pot = Tb.reach(T, j, owe) + Math.min(Tb.legal(T).call, x.all + owe), f = owe / Math.max(1, pot - owe); return { q: { own: S.own[j], street: T.street, opp: S.foes.length, agg: Math.max(1, q.agg), lead: false, call: owe, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: false, bets: 0, stack: x.stack }, ks: S.R[k].ks, plan: thinks(x) ? plan(T, me, "call", 0, j) : null }; });
+  const wait = S.foes.map((j, k) => { const x = T.seats[j]; if (!x.stack || x.in >= T.bet) return null; const owe = Math.min(T.bet - x.in, x.stack), pot = Tb.reach(T, j, owe) + Math.min(Tb.legal(T).call, x.all + owe), f = owe / Math.max(1, pot - owe); return { q: { own: S.own[j], street: T.street, opp: S.foes.length, agg: Math.max(1, q.agg), lead: false, call: owe, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: false, bets: 0, stack: x.stack, ...plans(T, j) }, ks: S.R[k].ks, plan: thinks(x) ? plan(T, me, "call", 0, j) : null }; });
   if (!wait.some(Boolean)) return S.E; let sum = 0;
   for (const r of S.runs) { let best = 0, tie = 1; r.o.forEach((x, k) => { const w = wait[k]; if (w) { let p = 0; if (w.ks[0][0] === "mind") p = w.plan ? 1 - w.plan.fold[Mi().pairAt(x.a, x.b)] : 1; else for (const [kind, z] of w.ks) p += z * (1 - B.post(kind, w.q, x.g)[0]); if (x.u >= p) return; } if (x.v > best) { best = x.v; tie = 1; } else if (x.v === best) tie++; }); sum += r.v > best ? 1 : r.v === best ? 1 / (tie + 1) : 0; }
   return sum / Math.max(1, S.runs.length);

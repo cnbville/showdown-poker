@@ -52,6 +52,7 @@ const reach = (T, i, call) => { const s = T.seats[i], top = s.all + call; return
 const blinds = T => { const x = T.up * 2 ** (T.seats.length - left(T).length); return [x, 2 * x]; };
 
 function put(T, s, n) { n = Math.min(n, s.stack); s.stack -= n; s.in += n; s.all += n; return n; }
+const sch = () => typeof module !== "undefined" && module.exports ? require("./schemes.js") : root.Schemes;
 // starts the next hand. fixed: { cards: [[a, b], ...] by seat, run: five shared cards }
 function deal(T, fixed) {
   if (T.end) return T;
@@ -67,7 +68,7 @@ function deal(T, fixed) {
   const sb = n === 2 ? T.btn : after(T, T.btn, has), bb = after(T, sb, has), blind = (i, a, x) => T.log.push({ s: 0, i, a, n: put(T, T.seats[i], x), to: T.seats[i].in, all: !T.seats[i].stack });
   blind(sb, "sb", T.sb); blind(bb, "bb", T.bb);
   if (T.ante) { const s = T.seats[bb], x = Math.min(T.ante, s.stack); if (x) { s.stack -= x; T.dead += x; T.log.push({ s: 0, i: bb, a: "ante", n: x, to: x, all: !s.stack }); } }
-  seek(T, bb); return T;
+  seek(T, bb); if (T.seats.some(s => s.ploys)) sch().dealt(T); return T;
 }
 // what this seat still owes: with nobody left who can bet, only as much as the others have put in
 const others = (T, s) => T.seats.filter(x => x !== s && !x.fold);
@@ -133,7 +134,7 @@ function finish(T) {
   T.seats.forEach((s, i) => { if (!s.pos) return; s.seen.n++; if (voluntary.has(i)) s.seen.v++; if (raised.has(i)) s.seen.r++; if (show && !s.fold) s.seen.sd++; });
   T.result = { show, res, pots: list, net, out: [] };
   // what the computer players saw of each person in this hand (bots.js)
-  const B = typeof module !== "undefined" && module.exports ? require("./bots.js") : root.Bots; if (B && B.remember) T.result.told = B.remember(T);
+  const B = typeof module !== "undefined" && module.exports ? require("./bots.js") : root.Bots; if (B && B.remember) T.result.told = B.remember(T); if (T.seats.some(s => s.ploys)) T.result.plots = sch().after(T); // and what the plans of this hand have done (schemes.js)
   if (T.ko || T.kind === "sng") { // those who lost everything are out; with two at once, the bigger stack at the deal finishes higher
     const gone = T.seats.map((s, i) => i).filter(i => T.seats[i].pos && !T.seats[i].stack).sort((a, b) => T.seats[a].from - T.seats[b].from || (a - T.btn - 1 + n) % n - (b - T.btn - 1 + n) % n); let k = left(T).length;
     gone.forEach(i => { T.seats[i].place = k--; T.result.out.push(i); }); if (left(T).length === 1) { left(T)[0].place = 1; T.end = true; }

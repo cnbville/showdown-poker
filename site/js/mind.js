@@ -4,7 +4,7 @@
    seat.mind marks such a player. Their style (bots.js) still says how many hands they play and how readily they bluff. */
 (function (root) {
 "use strict";
-const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots, ODDS = (node ? require("./pairs.js") : root.Pairs).M;
+const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots, Sch = node ? require("./schemes.js") : root.Schemes, ODDS = (node ? require("./pairs.js") : root.Pairs).M;
 const { ID, rank, mix } = Tb, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lift = x => 1 / (1 + Math.exp(-x));
 
 /* ---------- the 1,326 pairs ---------- */
@@ -67,8 +67,8 @@ const SLOT = { fold: 0, check: 1, call: 1, bet: 2, raise: 2 }, moved = e => e.i 
 // a number for everything that is known in front of entry k of the log: the same number means the same thoughts
 const names = new WeakMap(), text = s => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x9E3779B1) >>> 0; return h; };
 function sign(T, k) {
-  let x = names.get(T); if (!x || x.hand !== T.hand) { x = { hand: T.hand, at: [mix(T.hand, T.btn, T.bb, T.ante, text(T.seats.map(s => [s.style, s.mind || 0, s.pos, s.from, s.seen.n, s.seen.v, s.seen.r, JSON.stringify(s.own || 0), JSON.stringify(s.mem || 0)].join()).join("|")))] }; names.set(T, x); }
-  const L = T.log, a = x.at; if (a.length > L.length + 1) a.length = 1; while (a.length <= k) { const e = L[a.length - 1]; a.push(mix(a[a.length - 1], e.i + 2, e.a.charCodeAt(0) * 256 + e.a.charCodeAt(1), e.to || 0, e.s, ...(e.cards || []).map(c => ID[c] + 1))); } return a[k];
+  let x = names.get(T); if (!x || x.hand !== T.hand || x.know !== (T.know || 0)) { x = { hand: T.hand, know: T.know || 0, at: [mix(T.hand, T.btn, T.bb, T.ante, text(T.seats.map(s => [s.style, s.mind || 0, s.pos, s.from, s.seen.n, s.seen.v, s.seen.r, JSON.stringify(s.own || 0), JSON.stringify(s.mem || 0), ...(s.out ? [JSON.stringify([s.out, s.ploys, s.plot])] : [])].join()).join("|")))] }; names.set(T, x); }
+  const L = T.log, a = x.at; if (a.length > L.length + 1) a.length = 1; while (a.length <= k) { const e = L[a.length - 1], y = T.signs ? Sch.trace(T, a.length - 1) : 0; a.push(mix(a[a.length - 1], e.i + 2, e.a.charCodeAt(0) * 256 + e.a.charCodeAt(1), e.to || 0, e.s, ...(e.cards || []).map(c => ID[c] + 1), ...(y ? [y] : []))); } return a[k];
 }
 // chips and players in front of entry k
 function at(T, k) {
@@ -88,19 +88,22 @@ const memo = new Map(), once = (key, f) => { let x = memo.get(key); if (x === un
 const ODD = .004, loose = p => p * (1 - 2 * ODD) + ODD; // people do odd things now and then
 const byCode = f => { const v = B.CODES.map(f), out = new Float32Array(N); for (let k = 0; k < N; k++) out[k] = v[CODE[k]]; return out; };
 const byGroup = (X, f) => { const v = new Map(), out = new Float32Array(N); for (const k of X.live) { const g = X.g[k]; let x = v.get(g); if (x === undefined) v.set(g, x = f(g)); out[k] = x; } return out; };
-const known = (q, s) => { if (q.own && !B.read(s)) q.own = null; return q; };
+// what a seat is up to (schemes.js) counts only once it has come out
+const known = (q, s) => { if (q.own && !B.read(s)) q.own = null; if (q.s) q.s = Sch.open(q.s, s); return q; };
 /* What seat j can hold in front of entry k: weights over the pairs, one list per kind of player that fits (w), and their sum. Every move counts by how likely each pair makes it */
 function holds(T, j, k) {
   let m = k - 1; while (m >= 0 && !(T.log[m].i === j && moved(T.log[m]))) m--; const s = T.seats[j];
-  if (m < 0) return once("h" + sign(T, 0) + ":" + j, () => { const ks = s.mind ? [["mind", 1]] : kinds(s), w = ks.map(([, p]) => new Float32Array(N).fill(p)); return { ks, w, sum: new Float32Array(N).fill(1) }; });
+  if (m < 0) return once("h" + sign(T, 0) + ":" + j + (s.out && Sch.strong(T, j) ? "s" : ""), () => { const ks = s.mind ? [["mind", 1]] : kinds(s), w = ks.map(([, p]) => new Float32Array(N).fill(p)), sum = new Float32Array(N).fill(1); if (s.out && Sch.strong(T, j)) [...w, sum].forEach(W => { for (let h = 0; h < N; h++) if (B.TOP[B.CODES[CODE[h]]] >= .1) W[h] *= .03; }); return { ks, w, sum }; });
   return once("h" + sign(T, m + 1) + ":" + j, () => {
     const was = holds(T, j, m), e = T.log[m], a = SLOT[e.a]; let w;
-    if (s.mind) { const p = plan(T, j, m), f = a === 2 && p.sizes ? p.sizes.reduce((x, y) => Math.abs(y.to - e.to) < Math.abs(x.to - e.to) ? y : x).p : a === 2 ? p.raise : a === 1 ? p.stay : p.fold; w = [was.w[0].map((x, i) => x && x * loose(f[i]))]; }
+    if (s.mind) { const p = plan(T, j, m), z = a === 2 && p.sizes ? p.sizes.reduce((x, y) => Math.abs(y.to - e.to) < Math.abs(x.to - e.to) ? y : x) : null, f = z ? z.j || z.p : a === 2 ? p.raise : a === 1 ? p.stay : p.fold; w = [was.w[0].map((x, i) => x && x * loose(f[i]))]; }
     else if (!e.s) { const q = known(B.askPre(T, j, m), s); w = was.ks.map(([kind], n) => { const f = byCode(c => loose(B.preOdds(kind, q, c)[a])); return was.w[n].map((x, i) => x * f[i]); }); }
     else {
       const X = prep(T.board.slice(0, e.s + 2).map(c => ID[c])), q = known(B.askPost(T, j, m), s), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : -1, z = f < 0 ? -1 : f <= .42 ? 0 : f <= .8 ? 1 : 2, im = B.person(s) && B.image(T, j) || null, d = im ? im.doubt : 0, sly = im ? Math.min(.7, .16 + .25 * im.c.S) : 0; // sly: a strong hand checks now and then, and more often with somebody who has shown a trap
-      w = was.ks.map(([kind], n) => { const p = byGroup(X, g => { const c = g & 7; let x = B.post(kind, q, g)[a]; if (a === 2 && c < 2 && d) x *= d > 0 ? 1 + 1.6 * d : 1 + .7 * d; if (im && e.a === "check" && c > 2) x = x + (1 - x) * (c === 4 ? sly : sly / 3); return loose(Math.min(1, x)) * (z < 0 ? 1 : .04 + .9 * B.SIZE[kind][c][z]); }); return was.w[n].map((x, i) => x * p[i]); });
+      w = was.ks.map(([kind], n) => { const p = byGroup(X, g => { const c = g & 7; let x = B.post(kind, q, g)[a]; if (a === 2 && c < 2 && d) x *= d > 0 ? 1 + 1.6 * d : 1 + .7 * d; if (im && e.a === "check" && c > 2) x = x + (1 - x) * (c === 4 ? sly : sly / 3); return loose(Math.min(1, x)) * (z < 0 ? 1 : .04 + .9 * B.sizes(kind, q, c)[z]); }); return was.w[n].map((x, i) => x * p[i]); });
     }
+    // a word or a movement that means something, once the table knows what
+    if (s.out && e.s) { const y = [0, 1, 2, 3, 4].map(c => Sch.weight(T, j, m, c)); if (y.some(v => v !== 1)) { const X = prep(T.board.slice(0, e.s + 2).map(c => ID[c])); w.forEach(W => { for (const h of X.live) W[h] *= y[X.g[h] & 7]; }); } }
     const sum = w[0].slice(); for (let n = 1; n < w.length; n++) for (let i = 0; i < N; i++) sum[i] += w[n][i]; return { ks: was.ks, w, sum };
   });
 }
@@ -114,7 +117,7 @@ function stays(T, i, j, k, X, S, owe, pot, up, seen) {
   if (s.mind) {
     const E = seen(), want = clamp((up ? .8 : .92) / (1 + f), .05, 1), W = H.sum, line = top(X, W, E, want), out = new Float32Array(N); let sum = 0, stay = 0; for (const h of X.live) { const w = W[h]; if (!w) continue; sum += w; stay += out[h] = w * lift((E[h] - line) / .035); } return { W: out, out: sum ? 1 - stay / sum : 0 };
   }
-  const im = i >= 0 && B.image(T, i) || {}, q = { img: im.doubt || 0, fed: im.fed || 0, own: s.own && B.read(s) ? s.own : null, street: S.street, opp: 1, agg: up ? 2 : 1, lead: false, call: pay, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: true, bets: 0, stack: S.st[j] };
+  const im = i >= 0 && B.image(T, i) || {}, q = { img: im.doubt || 0, fed: im.fed || 0, own: s.own && B.read(s) ? s.own : null, street: S.street, opp: 1, agg: up ? 2 : 1, lead: false, call: pay, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: true, bets: 0, stack: S.st[j], ...(s.out && s.ploys ? { s: Sch.open(Sch.facts(T, j, k, i), s) } : {}) };
   const easy = B.person(s) ? clamp(1 - .8 * ((B.image(T, j) || {}).soft || 0), .5, 1.4) : 1, W = new Float32Array(N); let sum = 0, stay = 0;
   H.ks.forEach(([kind], n) => { const p = byGroup(X, g => Math.min(1, (1 - B.post(kind, q, g)[0]) * ((g & 7) < 4 ? easy : 1))), w = H.w[n]; for (const h of X.live) { const x = w[h]; if (!x) continue; sum += x; const y = x * p[h]; W[h] += y; stay += y; } }); return { W, out: sum ? 1 - stay / sum : 0 };
 }
@@ -130,7 +133,24 @@ const KEEP = { check: [[.55, .82, .85, .97, 1.02], [.72, .95, .97, .96, .93]], c
 const LEAST = [0, .72, .7, .72];
 // how many bluffs come with ten good hands, by street: one more card can still turn a bluff into a good hand
 const MIX = [0, 1.5, .85, .5], BOLD = { station: .3, rock: .2, tag: 1, lag: 1.5 }, TAU = .05;
-const plan = (T, i, k) => once("p" + sign(T, k) + ":" + i, () => T.log.slice(0, k).some(e => e.a === "deal") ? later(T, i, k) : first(T, i, k));
+const bare = (T, i, k) => once("p" + sign(T, k) + ":" + i, () => T.log.slice(0, k).some(e => e.a === "deal") ? later(T, i, k) : first(T, i, k));
+/* What somebody who thinks is up to (schemes.js) bends this plan. All of it when they move themselves, and when the others think about them only what has come out by now */
+const REP = new Int16Array(169).fill(-1); for (let h = 0; h < N; h++) if (REP[CODE[h]] < 0) REP[CODE[h]] = h;
+const plan = (T, i, k) => { const s = T.seats[i], b = bare(T, i, k); if (!s.ploys || !s.out) return b; return once("o" + sign(T, k) + ":" + i, () => bent(T, i, k, b, Sch.open(Sch.facts(T, i, k), s))); };
+function bent(T, i, k, b, f) {
+  if (!f) return b; const q = { ...b.q, s: f }; if (!b.E) { const p = Array.from(REP, (h, n) => Sch.pre([b.fold[h], b.stay[h], b.raise[h]], q, B.TOP[B.CODES[n]])); return { q, fold: wide(p.map(x => x[0])), stay: wide(p.map(x => x[1])), raise: wide(p.map(x => x[2])) }; }
+  const S = at(T, k), X = prep(S.ids), G = X.g, fold = new Float32Array(N), stay = new Float32Array(N), raise = new Float32Array(N), W = [0, 1, 2, 3, 4].map(c => q.call ? null : Sch.wants(q, c)), sizes = b.sizes && b.sizes.map(z => ({ ...z, j: new Float32Array(N) }));
+  // a plan with a size of its own needs a bet of that size to choose from
+  if (sizes && !q.call) for (const w of W) if (w && w.from) { const to = Math.min(S.inn[i] + S.st[i], Math.max(T.bb, S.pot * (w.from + w.to) / 2)); if (!sizes.some(z => Math.abs(z.to - to) < .06 * S.pot)) sizes.push({ to, F: sizes[0].F, p: new Float32Array(N), w: 1e-3, j: new Float32Array(N), own: true }); }
+  const kind = sizes && sizes.map(z => { const y = z.to / S.pot; return y <= .42 ? 0 : y <= .8 ? 1 : 2; });
+  for (const h of X.live) {
+    const c = G[h] & 7, p = Sch.post([b.fold[h], b.stay[h], b.raise[h]], q, G[h]); fold[h] = p[0]; stay[h] = p[1]; raise[h] = p[2]; if (!sizes) continue;
+    const was = b.raise[h], part = sizes.map((z, n) => n < b.sizes.length ? was > 1e-6 ? z.w * z.p[h] / was : z.w : 0), w = W[c]; let share = part;
+    if (w) { const mid = S.pot * (w.from + w.to) / 2, best = w.from ? sizes.reduce((a, z, n) => Math.abs(z.to - mid) < Math.abs(sizes[a].to - mid) ? n : a, 0) : -1; share = part.map((v, n) => { const same = kind.filter(x => x === kind[n]).length; return v * (1 - w.x) + w.x * (best >= 0 ? (n === best ? 1 : 0) : w.z[kind[n]] / same); }); const sum = share.reduce((a, x) => a + x, 0) || 1; share = share.map(x => x / sum); }
+    sizes.forEach((z, n) => { z.j[h] = p[2] * share[n]; });
+  }
+  return { ...b, q, fold, stay, raise, sizes };
+}
 
 // the table as it was in front of entry k, ready to go on from there
 function back(T, k) {
@@ -161,7 +181,7 @@ const pick = (v, tau) => { const m = Math.max(...v), e = v.map(x => Math.exp((x 
 /* Before the flop. Nobody in yet: the opening charts, and from the last seats every hand with which the blinds fold often enough. After a raise: how often each hand wins against
    what the raiser can hold in that seat, how well it plays later, and how often a re-raise makes everybody fold. So a raise from the first seat gets more respect than one from the last */
 function first(T, i, k) {
-  const t = back(T, k), s = t.seats[i], q = known(B.askPre(t, i), s), style = s.style, S = at(T, k), st = Tb.story(T, k), C = node ? require("./coach.js") : root.Coach, loose = style === "lag" ? 1 : 0, bold = Math.log((s.own || {}).bold || 1), bb = T.bb, L = Tb.legal(t); let p = null, F = null;
+  const t = back(T, k), s = t.seats[i], q = { ...known(B.askPre(t, i), s), s: null }, style = s.style, S = at(T, k), st = Tb.story(T, k), C = node ? require("./coach.js") : root.Coach, loose = style === "lag" ? 1 : 0, bold = Math.log((s.own || {}).bold || 1), bb = T.bb, L = Tb.legal(t); let p = null, F = null;
   if (q.raises && q.eff > 0) {
     const foe = st.last, W = byName(holds(T, foe, k).sum), E = versus(W), pot = q.pot, need = q.call / (pot + q.call), rest = S.gone.filter((x, j) => !x && j !== i && j !== foe && S.st[j] > 0 && !st.call.includes(j)).length, mine = byName(holds(T, i, k).sum);
     st.call.forEach(j => { if (j !== i && !S.gone[j]) { const e = versus(byName(holds(T, j, k).sum)); for (let c = 0; c < 169; c++) E[c] *= .35 + .65 * e[c]; } });
@@ -228,11 +248,15 @@ function later(T, i, k) {
 
 /* ---------- a move ---------- */
 // before the flop: the chances for [fold, call or check, raise] with the own two cards. bots.js draws the move and its size
-const chance = (T, i) => { const p = plan(T, i, T.log.length), h = pairOf(T.seats[i].cards); return [p.fold[h], p.stay[h], p.raise[h]]; };
+const chance = (T, i, why) => { const s = T.seats[i], b = bare(T, i, T.log.length), h = pairOf(s.cards), p = [b.fold[h], b.stay[h], b.raise[h]]; return s.ploys ? Sch.pre(p, { ...b.q, s: Sch.facts(T, i) }, B.TOP[B.CODES[CODE[h]]], why) : p; };
 const aim = (T, L, to, r) => to >= L.max ? L.max : Tb.fit(T, Math.max(L.min, B.nice(to * (.94 + .12 * r()), T)));
 // after the flop: the move and its size. The size comes from what fits all hands together, never from the own cards
-function decide(T, i, r) {
-  const s = T.seats[i], L = Tb.legal(T), p = plan(T, i, T.log.length), h = pairOf(s.cards), x = r();
+function decide(T, i, r, why) {
+  const s = T.seats[i], L = Tb.legal(T), k = T.log.length, b = bare(T, i, k), f = s.ploys ? Sch.facts(T, i) : null, p = f ? bent(T, i, k, b, f) : b, h = pairOf(s.cards), x = r();
+  if (f) { // with a plan of their own the size may depend on the hand: that is what gives them away
+    const q = p.q, g = prep(T.board.map(c => ID[c])).g[h], pot = Tb.pot(T); Sch.post([b.fold[h], b.stay[h], b.raise[h]], q, g, why); if (!q.call) { let u = x; const z = p.sizes.find(y => (u -= y.j[h]) < 0); return z && L.raise ? { a: "raise", to: aim(T, L, z.to, r), ids: Sch.sized(q, g & 7, z.to / pot) } : { a: "check" }; }
+    if (x >= 1 - p.raise[h] && L.raise && p.sizes) { const z = Sch.raise(q, g & 7, r); return z === "min" ? { a: "raise", to: L.min, ids: ["click"] } : { a: "raise", to: aim(T, L, p.sizes[0].to, r) }; }
+  }
   if (!p.q.call) { let u = r(); const z = p.sizes.find(y => (u -= y.w) < 0) || p.sizes[p.sizes.length - 1]; return z && x < z.p[h] && L.raise ? { a: "raise", to: aim(T, L, z.to, r) } : { a: "check" }; }
   if (x < p.fold[h] && !L.check) return { a: "fold" }; if (x >= 1 - p.raise[h] && L.raise && p.sizes) return { a: "raise", to: aim(T, L, p.sizes[0].to, r) }; return { a: L.check ? "check" : "call" };
 }
