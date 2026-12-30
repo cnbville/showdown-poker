@@ -101,6 +101,6 @@ function offer(who, unit, rng) {
 }
 const need = o => o.a / (o.a + o.b), comes = (o, run) => FLOPS[o.id][1](run.slice(0, 3).map(c => ID[c]));
 
-const Missions = { LIST, byId, of, PAY, sum, truth, HOLDS, FLOPS, BOOKIES, chance, offer, need, comes, look, worth };
+const Missions = { LIST, byId, of, PAY, sum, right, truth, HOLDS, FLOPS, BOOKIES, chance, offer, need, comes, look, worth };
 if (node) module.exports = Missions; else root.Missions = Missions;
 })(typeof self !== "undefined" ? self : this);

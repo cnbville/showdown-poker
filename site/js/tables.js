@@ -55,7 +55,7 @@ function deal() {
   if (X.kind === "week") { T.r = Tb.mix(weekSeed(), T.hand + 1); T.seats.forEach(s => { s.stack = START; }); }
   // a game that was begun before that rule: everybody is filled up one last time
   else if (T.kind === "cash" && !T.ko && !h) { T.seats.forEach((s, i) => Tb.topUp(T, i, START)); T.ko = true; T.up = GAMES[X.kind].win ? T.sb : 0; }
-  Tb.deal(T); if (h) h.dealt(X); fresh = new Set(T.seats[me].cards); fresh.add("back"); save();
+  Tb.deal(T, h && X.deal || undefined); delete X.deal; if (h) h.dealt(X); fresh = new Set(T.seats[me].cards); fresh.add("back"); save();
 }
 /* Difficult hands (hard.js): every hand is a table of its own, and you sit down in the middle of it. trainer.js looks for the next one while you play.
    x: { id: the situation, T: the table at your turn }, same: the situation of the hand before once more, with other cards for the others */
@@ -69,7 +69,7 @@ const dice = T => X.kind === "week" ? P.seeded(Tb.mix(weekSeed(), T.hand, T.log.
 function bot() { const T = X.T, m = B.decide(T, T.turn, dice(T)); if (own()) own().watch(X, T.turn, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); X.talk = skip || X.kind === "week" || hard() ? null : Talk.move(T, me, X.said = X.said || []); }
 // the betting is over and cards are still to come: what your share of the pot is worth now (skill.js)
 function weigh() { const T = X.T; if (own()) window.Perks.face(X); if (T.kind === "cash" && X.fair == null && window.Skill.now(T, me)) X.fair = window.Skill.fair(T, me); }
-const count = T => T.log.filter(e => e.i >= 0 && !["sb", "bb", "ante"].includes(e.a)).length;
+const count = T => T.log.filter(e => e.i >= 0 && !["sb", "bb", "ante", "bomb"].includes(e.a)).length;
 
 /* What stands behind a decision after the flop, kept with it: w: every move with what it gives away [move, size, big blinds, the coach's one], r: what each of the others could hold [seat, shares of the five groups of hands] */
 function deep(T, to) {
@@ -93,8 +93,15 @@ function tick() {
 const talking = () => X.talk && !X.T.over && !X.T.face && X.talk.k === X.T.log.length ? X.talk : null;
 // the others wait while somebody is shown around
 const around = () => { clearTimeout(timer); window.Tour.start(window.Tour.table(X.T, me), tick); };
+/* A night with a clock (nights.js): so many seconds for each move, and when they are over you check or fold. The time stands still while the page is hidden, a window is open or somebody is shown around */
+let watch = 0;
+function clock() {
+  clearInterval(watch); const T = X.T, key = `${X.hand}:${T.log.length}`; if (!own() || !X.clock || X.rep) return; if (X.leftAt !== key) { X.left = X.clock; X.leftAt = key; }
+  const show = () => { const b = root && $("#tb-clock", root); if (b) { b.style.setProperty("--left", Math.max(0, X.left / X.clock)); b.classList.toggle("low", X.left <= 5); $("b", b).textContent = Math.ceil(Math.max(0, X.left)); } };
+  show(); watch = setInterval(() => { if (!root || !root.isConnected || !X || X.T !== T || T.over || T.turn !== me || X.leftAt !== key) return clearInterval(watch); if (document.hidden || window.Tour.on || $("dialog[open]")) return; X.left -= .25; show(); if (X.left <= 0) { clearInterval(watch); const L = Tb.legal(T); toast(L.check ? "Time is up. You check." : "Time is up. You fold."); play(L.check ? "check" : "fold", 0); } }, 250);
+}
 function yourTurn() {
-  const T = X.T, L = Tb.legal(T); save(); drawTable(); drawDock(); drawSide();
+  const T = X.T, L = Tb.legal(T); save(); drawTable(); drawDock(); drawSide(); clock();
   const made = O.inWords(T.seats[me].cards, T.board), foes = T.log.slice(X.told || 0).filter(e => e.i !== me && e.i >= 0).map(e => `${T.seats[e.i].name} ${O.word(e, T.bb, true)}`); X.told = T.log.length;
   if (hard() && !X.g.length) say(`${spot().name}. ${sofar(T)}`);
   const w = talking(); say(`${foes.length ? foes.join(". ") + ". " : ""}${w ? `${T.seats[w.i].name} says: ${w.t} ` : ""}Your move. You have ${made}. ${L.check ? "You can check." : `${Co.chips(L.call, T.bb)} to call.`}`);
@@ -331,7 +338,7 @@ function drawSeen() { const el = $("#sd-seen", root); if (el) el.innerHTML = see
 function drawSide() {
   const T = X.T, el = $("#tb-side", root); if (!el) return; const last = X.g[X.g.length - 1], week = X.kind === "week";
   const coach = hint ? `<span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(hint.best.why)}</p>` : week ? `<p>In the challenge the coach stays quiet until the last hand. Your score is the quality of your decisions, not your luck. Everybody starts every hand with ${START} chips, so that it is the same for all of you. ${St.s.week[X.week] ? "Your first try of this week stays the one that counts." : "Your friends see it on the Class page, and only your first try counts."}</p>` : X.mute && !X.rep ? "<p>The coach is not here. You hear about your decisions when it is over.</p>" : set.coach === "off" ? `<p>The coach is off. You can still ask for a hint${own() && !own().hints(X) ? " at most tables, but not here" : ""}, and every hand can be reviewed.</p>` : set.coach === "each" ? last ? `<div>${past(last)}${judge(last)}</div>${T.turn === me && !T.over && !T.todo ? `<div><p><b>Your turn again.</b> ${esc(again(T, last))} ${own() && !own().hints(X) ? "" : "Not sure? Ask for a hint first."}</p></div>` : ""}` : hard() ? `<div>${intro(T)}</div>` : `<p>Make a move and you will hear how it rates.${own() && !own().hints(X) ? "" : " Not sure? Ask for a hint first."}</p>` : judged() || (T.over ? "<p>You had nothing to decide in this hand.</p>" : "<p>You will hear about every move when the hand is over.</p>");
-  const air = Si.at() !== "no" && !hard(), row = (s, i) => { const open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; const away = own() && !s.stack && (T.over || !s.pos); return `<li class="${s.place || away ? "gone" : ""}"><button type="button" data-who="${i}"><b>${esc(s.name)}</b><small>${s.place ? `Out, ${O.nth(s.place)}` : away ? "No chips left" : open && y ? label(s) : "Style unknown"}</small><span>${n ? Math.round(s.seen.v / n * 100) + "%" : "\u2013"}<i>plays</i></span><span>${n ? Math.round(s.seen.r / n * 100) + "%" : "\u2013"}<i>raises</i></span>${air ? `<span>${Si.share(bets(i))}<i>bluffs</i></span>` : ""}</button>${!open && n >= enough() && !X.guessed[i] && !away ? `<div class="st-chips wrap" role="group" aria-label="What kind of player is ${esc(s.name)}?">${B.KINDS.map(k => `<button type="button" data-guess="${i}" data-k="${k}">${O.style(k)}</button>`).join("")}</div>` : ""}</li>`; };
+  const air = Si.at() !== "no" && !hard(), row = (s, i) => { const open = !secret() || s.known, y = B.STYLES[s.style], n = s.seen.n; const away = own() && !s.stack && (T.over || !s.pos); return `<li class="${s.place || away ? "gone" : ""}"><button type="button" data-who="${i}"><b>${esc(s.name)}</b><small>${s.place ? `Out, ${O.nth(s.place)}` : away ? s.later ? "Comes later" : s.kept != null ? `Has gone home with ${s.kept}` : "No chips left" : open && y ? label(s) : "Style unknown"}</small><span>${n ? Math.round(s.seen.v / n * 100) + "%" : "\u2013"}<i>plays</i></span><span>${n ? Math.round(s.seen.r / n * 100) + "%" : "\u2013"}<i>raises</i></span>${air ? `<span>${Si.share(bets(i))}<i>bluffs</i></span>` : ""}</button>${!open && n >= enough() && !X.guessed[i] && !away ? `<div class="st-chips wrap" role="group" aria-label="What kind of player is ${esc(s.name)}?">${B.KINDS.map(k => `<button type="button" data-guess="${i}" data-k="${k}">${O.style(k)}</button>`).join("")}</div>` : ""}</li>`; };
   const choice = (name, cur, list) => `<div class="choice"><span>${name}</span><div class="st-chips wrap" role="group" aria-label="${name}">${list.map(([v, t]) => `<button type="button" data-set="${v}" aria-pressed="${String(cur) === v.split(":")[1]}">${t}</button>`).join("")}</div></div>`;
   el.innerHTML = `${own() ? own().side(X) : ""}<section class="st-glass st-panel side-coach"><h2>Coach</h2><div class="feedback plain verdicts">${coach}</div></section>${hard() ? trainerSide() : ""}<div id="sd-seen">${seen()}</div>
     <section class="st-glass st-panel"><h2>This hand</h2><div id="sd-log"></div></section>
@@ -343,7 +350,7 @@ function drawSide() {
   drawLog();
 }
 // somebody who thinks plays much the same way with either of the two styles that bet, so both guesses are right
-function guess(i, k) { const s = X.T.seats[i], ok = s.style === k || s.base === k || !!s.mind && /ag/.test(k); s.known = true; X.guessed[i] = k; St.guess(ok); if (own()) own().guessed(X, ok); save(); toast(s.mind ? `${ok ? "Right. " : ""}${O.styled(s.name, s.style)}, and works out what you can hold.${ok ? " +5 XP" : ""}` : ok ? `Right. ${O.styled(s.name, k)}. +5 XP` : O.styled(s.name, s.style)); drawSide(); drawTable(); }
+function guess(i, k) { const s = X.T.seats[i], ok = s.style === k || s.base === k || !!s.mind && /ag/.test(k); s.known = true; X.guessed[i] = k; St.guess(ok); if (own()) own().guessed(X, ok, i); save(); toast(s.mind ? `${ok ? "Right. " : ""}${O.styled(s.name, s.style)}, and works out what you can hold.${ok ? " +5 XP" : ""}` : ok ? `Right. ${O.styled(s.name, k)}. +5 XP` : O.styled(s.name, s.style)); drawSide(); drawTable(); }
 
 /* ---------- opening a table ---------- */
 // the first difficult hand has to be found: until then the page says so

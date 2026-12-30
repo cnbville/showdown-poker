@@ -10,7 +10,7 @@
 const fs = require("fs"), path = require("path"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), B = js("bots.js"), Co = js("coach.js"), Hd = js("hard.js"), Pe = js("people.js"), Ms = js("missions.js"), Pk = js("perks.js"), C = js("career.js"), Tr = fs.existsSync(path.join(__dirname, "../site/js/train.js")) ? js("train.js") : null;
 // the tournaments live in a file with a page, so they are read out of it
 const STOPS = (() => { const w = { UI: { $: 0, $$: 0 }, Store: {}, Poker: P, Table: Tb, PAGES: [] }; new Function("window", "document", fs.readFileSync(path.join(__dirname, "../site/js/circuit.js"), "utf8"))(w, { addEventListener() {} }); return Object.fromEntries(w.Circuit.STOPS.map(s => [s.id, s])); })();
-const me = 0, count = T => T.log.filter(e => e.i >= 0 && !["sb", "bb", "ante"].includes(e.a)).length, up = e => e.a === "bet" || e.a === "raise";
+const me = 0, count = T => T.log.filter(e => e.i >= 0 && !["sb", "bb", "ante", "bomb"].includes(e.a)).length, up = e => e.a === "bet" || e.a === "raise";
 // a move by somebody who follows the coach in a share q of the decisions and otherwise plays like a beginner
 function move(T, q, r, known) {
   if (r() < q) { const b = Co.advise(T, me, known).best; return { a: b.a, to: b.to }; } const s = T.seats[me], was = s.style, x = r(); s.style = x < .6 ? "station" : x < .85 ? "lag" : "rock"; const m = B.decide(T, me, r); s.style = was; return { a: m.a, to: m.to || 0 };
@@ -36,12 +36,12 @@ function guess(T, q, r, known) { const L = Hd.holds(T, known); if (!L.length) re
 function play(X, o) {
   const { q, r } = o, Z = { n: 0, p: 0, net: 0, sq: 0, by: {}, hands: 0 }; X.n = 0; X.moves = 0; X.guessed = {}; const known = !X.mask;
   for (let guard = 0; guard < 500 && !X.done; guard++) {
-    o.before(X); let T = X.T; X.g = []; Tb.deal(T); C.dealt(X);
+    o.before(X); let T = X.T; X.g = []; Tb.deal(T, X.deal || undefined); C.dealt(X);
     while (!T.over) {
       Pk.face(X); if (T.todo) { Tb.step(T); continue; } if (T.turn !== me) { const i = T.turn, m = B.decide(T, i, C.dice(X, T) || undefined); C.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); continue; }
       if (Pk.canSwap(X) && B.TOP[P.codeOf(T.seats[me].cards)] > .6 && X.hand > 3) Pk.swap(X, r);
       if (T.street && !X.read && X.reading && T.seats.filter((s, i) => i !== me && !s.fold).length === 1) X.read = guess(T, .85, r, known);
-      const m = o.go && r() < .85 && attempt(T, o.go(X), r) || move(T, q, r, known), g = Co.judge(T, me, m.a, m.to || 0, known); X.g.push({ k: count(T), h: 0, ...g }); X.moves++; const v = g.g === "best" ? 1 : g.g === "ok" ? .5 : 0; X.n += v; Z.n++; Z.p += v; Tb.act(T, m.a, m.to || 0);
+      const m = o.toward && o.toward(T) || o.go && r() < .85 && attempt(T, o.go(X), r) || move(T, q, r, known), g = Co.judge(T, me, m.a, m.to || 0, known); X.g.push({ k: count(T), h: 0, ...g }); X.moves++; const v = g.g === "best" ? 1 : g.g === "ok" ? .5 : 0; X.n += v; Z.n++; Z.p += v; Tb.act(T, m.a, m.to || 0);
     }
     if (T.seats[me].pos) { const x = T.result.net[me] / T.bb; Z.net += x; Z.sq += x * x; Z.hands++; } T.seats.forEach((s, i) => { if (s.who && s.pos) { const y = Z.by[s.who] = Z.by[s.who] || [0, 0]; y[0] += T.result.net[i] / T.bb; y[1]++; } });
     o.ended(X); if (!T.plain) B.moods(T, r);
