@@ -38,8 +38,8 @@ window.addEventListener("load", () => setTimeout(() => {
   if (TABLE) { Dossier.Box.count().then(async n => { const at = await Dossier.where(); await Dossier.Box.add({ at: Date.now(), day: "2026-01-01", r: null, f: [], g: null, by: [] }); tell(`note VERSION the file: ${n} hands at the start, ${await Dossier.Box.count()} now, in a ${at}`); }).catch(e => tell("note VERSION the file does not open: " + e));
     const go = Element.prototype.animate; let moves = 0, slow = .1; Element.prototype.animate = function (...a) { const x = go.apply(this, a); if (this.closest(".tbl")) { moves++; x.playbackRate = slow; } return x; };
     location.hash = "table-home"; setTimeout(async () => { Tables.stop(); tell("note VERSION at a table"); await Feel.load(); setTimeout(() => {
-      slow = 1; location.hash = "play"; setTimeout(() => { location.hash = "table-home"; const act = setInterval(() => { const b = document.querySelector('#tb-dock [data-act="call"], #tb-dock [data-go="next"]'); if (b) b.click(); }, 700);
-        setTimeout(() => { clearInterval(act); const P = Air.now; tell(`note VERSION the place: ${Air.here() ? P ? `${P.key}, ${P.layers} go on, heard ${[...new Set(Air.heard)].join(" ")}` : "silent" : "its files are not here"}`); Tables.stop(); setTimeout(() => { const f = Feel.about(); tell(`note VERSION a hand: sound ${f.state}, its file begins after ${f.zero.toFixed(3)} seconds, ${f.heard.length} sounds, ${moves} movements, ${document.querySelectorAll(".feel .g").length} left over`); }, 1500); }, 14000); }, 300); }, 8000); }, 60); }
+      slow = 1; location.hash = "play"; Feel.change("music", true); setTimeout(() => { location.hash = "table-home"; const act = setInterval(() => { const b = document.querySelector('#tb-dock [data-act="call"], #tb-dock [data-go="next"]'); if (b) b.click(); }, 700);
+        setTimeout(() => { clearInterval(act); const P = Air.now; tell(`note VERSION the place: ${Air.here() ? P ? `${P.key}, ${P.layers} go on, heard ${[...new Set(Air.heard)].join(" ")}` : "silent" : "its files are not here"}`); const R = Radio.now; tell(`note VERSION the music: ${R ? `${R.name}, a beat of ${Math.round(R.sec)} seconds` : "silent"}`); Tables.stop(); setTimeout(() => { const f = Feel.about(); tell(`note VERSION a hand: sound ${f.state}, its file begins after ${f.zero.toFixed(3)} seconds, ${f.heard.length} sounds, ${moves} movements, ${document.querySelectorAll(".feel .g").length} left over`); }, 1500); }, 14000); }, 300); }, 8000); }, 60); }
 }, 300));
 """
 
@@ -143,10 +143,12 @@ def visit(app, name):
 def table():
     """What moves and what can be heard at a table. The Macs at GitHub are set to "Reduce motion", so this copy does not ask for it."""
     calm = {n: re.sub(rb'\(prefers-reduced-motion: ?reduce\)', b'(max-width: 1px)', d) for n, d in build.site().items() if n.endswith(('.css', '.js'))}
-    app = copy(version('1.1.0', table=True, more=calm), 3, HOME + '/table')
+    app = copy(version('1.1.0', table=True, more=calm), 3, HOME + '/table', whole=True)
     with App(app) as a:
         a.hears('1.1.0 at a table'); time.sleep(1.5); picture('7 the cards fly'); time.sleep(1.5); picture('8 the cards are turned over'); said = a.hears(r'a hand: sound (\w+), its file begins after ([\d.]+) seconds, (\d+) sounds, (\d+) movements, (\d+) left over', 60)
         if said[1] != 'running' or not .01 < float(said[2]) < .2 or int(said[3]) < 10 or int(said[4]) < 30 or int(said[5]): raise SystemExit('The table does not move or sound as it should.')
+        # the air of the place (js/air.js) and the music for whoever switches it on (js/radio.js): both lie inside this copy
+        if build.ROOMS: a.hears(r'the place: kitchen, [1-9]\d* go on, heard \w+.*', 5); a.hears(r'the music: .+, a beat of 1\d\d seconds', 5); a.never(r'page: (warn |error )?(air|radio) ')
         a.never('page: .*feel'); file = a.hears(r'the file: (\d+) hands at the start, (\d+) now, in a (\w+)', 5); kept = int(file[2])
         if file[3] != 'database' or kept < 1: raise SystemExit('The hands of the player do not lie in a database.')
     with App(app) as a:
