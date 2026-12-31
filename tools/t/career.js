@@ -2,7 +2,7 @@
 // Everything without internet: whatever wants to go anywhere else is a mistake.
 //   node tools/t/career.js <site folder> [part] [phone]
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs"), dir = path.resolve(process.argv[2] || "site"), args = process.argv.slice(3), phone = args.includes("phone"), only = args.find(a => a !== "phone"), js = f => require(path.join(dir, "js", f));
-const C = js("career.js"), Pe = js("people.js"), Nt = js("nights.js"), Tr = js("train.js"), real = JSON.parse(fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8")); let bad = 0, URL0 = ""; const parts = {}, part = (n, f) => parts[n] = f;
+const C = js("career.js"), Pe = js("people.js"), Nt = js("nights.js"), Tr = js("train.js"), real = JSON.parse(fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8")); delete real.career; let bad = 0, URL0 = ""; const parts = {}, part = (n, f) => parts[n] = f;
 const ok = (n, c, t, x) => { if (!c && bad++ < 60) console.log(`BAD [${n}] ${t}`, x === undefined ? "" : typeof x === "string" ? x.slice(0, 400) : JSON.stringify(x).slice(0, 600)); };
 /* a page with something saved. state: what the school has saved, or nothing for somebody who is here for the first time */
 async function open(b, n, state, hash, set) {
