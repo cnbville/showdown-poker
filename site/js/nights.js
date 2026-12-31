@@ -28,6 +28,7 @@ const tell = (t, R, X) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([
    guests: { id: hand }: everybody plays exactly one hand with you, and then somebody else sits down (places.js, visitors). chips, in a written hand: { id: chips }, what somebody has in front of them in this hand.
    rest: all the others sit down with so many chips, and you with what you have (for places where your chips come along).
    twice: everybody starts again with the chips they had before the last hour (for one long night).
+   boat: for a knockout game: it is over as soon as only so many people have chips, and all of them are on the boat. fame: "wild" or "tame", what the table believes of you from the first hand on: that you bluff all the time, or that you never do.
    torn: the torn deck itself lies on the table, and the page says where your 2 cards come from (journey.js).
    ink: the red ink has run out, all cards are black, and hearts and diamonds can only be told apart by their shape (journey.js).
    adds: { id: chips } on top of what somebody has, where chips are carried along (places.js). mate: you play together with this person. pairs: [[id, id], ...]: these two belong together, hush: and nobody tells you who (schemes.js, pair) */
@@ -36,7 +37,7 @@ const NAMES = { "7": "a 7", "2": "a 2", A: "an ace", K: "a king", Q: "a queen", 
 // the rules of a night in short lines, for the page before it and for the side of the table. n: how many hands it has
 function facts(r, hands) {
   const L = [], n = nameOf; if (!r) return L;
-  if (r.stack || r.deep) L.push(`${r.stack || CHIPS * r.deep} chips each`); if (r.mine) L.push(`${r.mine} chips for you, ${r.stack || CHIPS} for the others`); if (r.foe) L.push(`${n(r.foe[0])} brings ${r.foe[1]} chips`); if (r.rest) L.push(`The others have ${r.rest} chips each`); if (r.twice) L.push("Everybody starts again with the chips they had an hour ago"); if (r.torn) L.push("You play with the torn deck itself");
+  if (r.stack || r.deep) L.push(`${r.stack || CHIPS * r.deep} chips each`); if (r.mine) L.push(`${r.mine} chips for you, ${r.stack || CHIPS} for the others`); if (r.foe) L.push(`${n(r.foe[0])} brings ${r.foe[1]} chips`); if (r.rest) L.push(`The others have ${r.rest} chips each`); if (r.twice) L.push("Everybody starts again with the chips they had an hour ago"); if (r.torn) L.push("You play with the torn deck itself"); if (r.boat) L.push(`The boat has ${r.boat} seats: when only ${r.boat} people have chips, the game is over`); if (r.fame) L.push(r.fame === "wild" ? "They have heard that you bluff all the time" : "They have heard that you never bluff");
   if (r.blinds) L.push(`Blinds ${r.blinds[0]} and ${r.blinds[1]}`);
   if (r.seats) L.push("Everybody has a chair of their own, and one was free for you"); if (r.gap) { const [w, id] = r.gap.split(":"); L.push(w === "after" ? `Your chair is right after ${n(id)}` : `Your chair is right before ${n(id)}`); } if (r.btn) L.push(r.btn === "me" ? "You have the dealer's button in every hand" : `${n(r.btn)} has the dealer's button in every hand`);
   if (r.gone) L.push(`${n(r.gone[0])} leaves after hand ${r.gone[1]}`); if (r.come) L.push(`${n(r.come[0])} comes late, in hand ${r.come[1]}`); if (r.masks) L.push("Everybody wears a mask"); else if (r.secret) L.push(r.secret === 1 ? "Nobody tells you how they play" : `Nobody knows how ${r.secret.map(n).join(" or ")} plays`);
@@ -64,7 +65,7 @@ function begin(X, spec) {
   if (r.come) { const s = T.seats[seatOf(X, r.come[0])]; if (s) { s.kept = s.stack; s.stack = 0; s.later = 1; } } if (r.ante) T.ante = r.ante; if (r.blinds) { T.sb = r.blinds[0]; T.bb = r.blinds[1]; }
   if (r.mate) T.seats[me].duo = "us"; if (r.pairs && !r.hush) r.pairs.flat().forEach(id => { const s = T.seats[seatOf(X, id)]; if (s && s.ploys) (s.out = s.out || {}).pair = 1; });
   (r.hot || []).forEach(id => { const s = T.seats[seatOf(X, id)]; if (s && B.UPSET[s.base] && s.style !== B.UPSET[s.base]) { s.style = B.UPSET[s.base]; s.mood = { k: "upset", left: 12 }; } });
-  if (r.masks) X.masks = 1; if (r.masks || r.secret) X.mask = true; if (r.hints != null) X.hints = r.hints; if (r.mute) { X.hints = 0; X.mute = true; } if (r.clock) X.clock = r.clock; if (r.jar) X.jar = 0; return X;
+  if (r.masks) X.masks = 1; if (r.masks || r.secret) X.mask = true; if (r.hints != null) X.hints = r.hints; if (r.mute) { X.hints = 0; X.mute = true; } if (r.clock) X.clock = r.clock; if (r.jar) X.jar = 0; if (r.fame) T.seats[me].mem = [0, 1, 2].map(() => [0, r.fame === "wild" ? "B" : "V"]); return X;
 }
 /* turns: [[8, { ante: 3 }], [15, { bomb: [1, 4] }]]: from hand 8 on another rule counts, and from hand 15 on yet another one. Of the rules in TURNS only what stands there counts from then on, everything else goes back to normal */
 const TURNS = ["blinds", "ante", "bomb", "btn", "bonus", "clock", "hints", "rake", "ink"];
@@ -82,8 +83,12 @@ function stage(X, rng) {
     const out = [...run, ...at.flat()], L = P.shuffle(P.fullDeck().filter(c => !out.includes(c)), rng || Math.random); fixed = { ...(fixed || {}), shuffle: false, cards: at.map(c => c || [L.pop(), L.pop()]), run: [...run, ...L].slice(0, 5), ...(fx.lamp ? { lamp: fx.lamp } : {}) }; } return fixed;
 }
 /* After a hand: what the rules of the night move besides the pot. Gives back lines to tell */
+// a boat with so many seats: as soon as only so many people have chips, the game is over, and more chips are the better place. True when it is
+function aboard(X) {
+  const n = (X.rule || {}).boat, T = X.T, L = n && !T.end ? Tb.left(T) : []; if (!n || T.end || L.length > n) return !!(n && T.end); L.sort((a, b) => b.stack - a.stack).forEach((s, i) => { s.place = i + 1; }); return T.end = true;
+}
 function settle(X) {
-  const r = X.rule, T = X.T, out = []; if (!r) return out; const R = T.result, w = R.pots.filter(p => !p.back).flatMap(p => p.win), top = w.length ? w.reduce((a, i) => R.net[i] > R.net[a] ? i : a) : -1, name = i => i === me ? "You" : T.seats[i].name; if (top < 0) return out;
+  const r = X.rule, T = X.T, out = []; if (!r) return out; aboard(X); const R = T.result, w = R.pots.filter(p => !p.back).flatMap(p => p.win), top = w.length ? w.reduce((a, i) => R.net[i] > R.net[a] ? i : a) : -1, name = i => i === me ? "You" : T.seats[i].name; if (top < 0) return out;
   if (r.bonus && w.every(i => i === top)) { const c = T.seats[top].cards.map(x => x[0]).sort().join(""), k = [...r.bonus.card].sort().join(""); if (c === k) { let n = 0; T.seats.forEach((s, i) => { if (i !== top && s.pos) { const x = Math.min(s.stack, r.bonus.pay); s.stack -= x; n += x; } }); T.seats[top].stack += n; out.push(`${name(top)} won with ${[...r.bonus.card].map(x => NAMES[x]).join(" and ")} and ${top === me ? "get" : "gets"} ${n} chips from the others.`); } }
   if (r.price) { const i = seatOf(X, r.price[0]); if (i > 0 && i !== top && T.seats[i].pos && !T.seats[i].stack && T.seats[i].kept == null) { T.seats[top].stack += r.price[1]; out.push(`${name(top)} took the last chips of ${T.seats[i].name}: ${r.price[1]} on top.`); } }
   if (r.rake) { const all = R.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0), x = all > 10 ? Math.min(r.rake, T.seats[top].stack) : 0; if (x) { T.seats[top].stack -= x; X.raked = (X.raked || 0) + x; } }
@@ -181,6 +186,6 @@ function plan(R, id, who, len) {
 function mark(R, id, k, ok) { const w = R.wn[id] = R.wn[id] || [0, 0]; w[0] = Math.max(w[0], k + 1); if (ok) w[1] |= 1 << k; }
 const done = (R, id) => { const w = R.wn && R.wn[id] || [0, 0], b = BOOK[id]; return { told: b ? Math.min(w[0], b.nights.length) : 0, did: b ? b.nights.filter(n => w[1] >> n.k & 1).length : 0, all: b ? b.nights.length : 0 }; };
 
-const Nights = { HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, TURNS, add, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, fresh, plan, mark, done, had };
+const Nights = { aboard, HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, TURNS, add, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, fresh, plan, mark, done, had };
 if (node) module.exports = Nights; else root.Nights = Nights;
 })(typeof self !== "undefined" ? self : this);
