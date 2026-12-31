@@ -23,6 +23,7 @@ const SHAPES = {
   hunt: { name: "A hunt", carry: "me", unit: "day", how: "You keep your chips from day to day, but nobody here counts them. What counts is how many hands you win, and every day asks for other ones." },
   ladder: { name: "A ladder", how: "One opponent after the other, each with rules of their own." },
   grades: { name: "8 grades in one room", unit: "grade", how: "Every evening is a grade, from the 1st to the 8th, and every grade asks something else of you. Whoever has finished the 8th grade may take the exam." },
+  pages: { name: "Page by page", unit: "page", how: "Every evening is a page in the book of the village, and every page asks something else of you. When the last page is full, there is still the last line." },
   boats: { name: "A seat on the boat", how: "Every evening 6 people play for the seats on the boat. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   balloon: { name: "A seat in the balloon", how: "Every evening 6 people play for the seats in the basket. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   hut: { name: "A seat in the blind", unit: "night", how: "Every night you all play for the seats in a blind, a hut from which you can watch birds. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
@@ -85,6 +86,7 @@ function fix(x, p) {
   if (f.t && x.t) all.forEach(id => { f.t[id] = nums(x.t[id], 5, 1e6); }); for (const k of ["st", "sb"]) if (x[k] && typeof x[k] === "object") f[k] = Object.fromEntries(all.filter(id => Number.isFinite(x[k][id])).map(id => [id, int(x[k][id], 0, 1e6, 0)])); // what everybody has in front of them now, and what they had an hour ago
   if (Array.isArray(x.ch)) f.ch = [int(x.ch[0], 0, n, 0), int(x.ch[1], 0, 9, 0)]; f.log = (Array.isArray(x.log) ? x.log : []).slice(0, n).filter(Array.isArray).map(a => nums(a, 5, 1e6)); f.say = p.who.includes(x.say) ? x.say : "";
   if (Array.isArray(x.im)) f.im = x.im.filter(e => Array.isArray(e) && Number.isFinite(e[0]) && typeof e[1] === "string" && e[1].length === 1).slice(-40).map(e => e.length > 2 ? [int(e[0], -99, 0, 0), e[1], int(e[2], 2, 6, 6)] : [int(e[0], -99, 0, 0), e[1]]);
+  if (x.pages && typeof x.pages === "object") { f.pages = {}; for (let i = 0; i < n; i++) if (Array.isArray(x.pages[i])) f.pages[i] = x.pages[i].filter(t => typeof t === "string").slice(0, 12).map(t => t.slice(0, 80)); } // what you have said is written down there (recall)
   if (x.mid && typeof x.mid === "object" && f.k >= p.mid) { const m = fix({ ...x.mid, mid: null }, p); if (m) f.mid = { k: m.k, t: m.t, purse: m.purse, st: m.st, sb: m.sb, log: m.log }; } return f;
 }
 C.also.push((x, out) => { out.pl = {}; out.go = ""; if (x.pl && typeof x.pl === "object") for (const p of LIST) { const s = x.pl[p.id] && fix(x.pl[p.id], p); if (s) out.pl[p.id] = s; } if (out.pl[x.go]) out.go = x.go; });
@@ -170,7 +172,7 @@ const toOpen = (X, q) => X.rule[q] && [X.aim, X.must].find(a => a && a.k === q &
 function wonder(X) {
   let a = toOpen(X, "why"), z = null; if (a) { const m = X.g.filter(m => m.y && reason(m.y) >= 0 && !(a.all && a.got >> reason(m.y) & 1)).pop(); if (m) z = { q: "why", y: m.y, r: reason(m.y), n: m.to, s: m.s }; }
   if (!z && toOpen(X, "odds")) { const m = X.g.filter(m => m.price && PRICE.some(x => fair(m.price, x))).pop(); if (m) z = { q: "odds", p: m.price, a: m.a, g: m.g, s: m.s }; }
-  if (!z && toOpen(X, "lineup")) z = lineup(X); if (!z && toOpen(X, "saw")) z = seen(X); if (z) X.quiz = { ...z, h: X.hand, a: -1 };
+  if (!z && toOpen(X, "lineup")) z = lineup(X); if (!z && toOpen(X, "saw")) z = seen(X); if (!z && X.rule.recall) z = witness(X); if (z) X.quiz = { ...z, h: X.hand, a: -1 };
 }
 /* What have you seen? You had let go, the others played on, and afterwards somebody asks (nights.js, saw). Only what nobody can read off the table any more: who raised first (up), how many saw the flop (many), who bet first after it (lead),
    what somebody did on a street before the last one (did), how large the first raise was (size). Everything stands in the log of the hand, which stays closed until you have answered, and the same question does not come twice in a row */
@@ -210,6 +212,41 @@ function lineup(X) {
   out.sort((a, b) => b.v - a.v); const one = out[0], free = x => ![M.A[one.h], M.Z[one.h]].some(c => c === M.A[x.h] || c === M.Z[x.h]) && M.CODE[x.h] !== M.CODE[one.h], also = one && (out.find(x => (x.f !== one.f || x.strong !== one.strong) && free(x)) || out.find(free)); if (!also) return null;
   return { q: "lineup", name: T.seats[i].name, r: 0, real: two(real), no: [one, also].map(x => [two(x.h), W[x.f].a, W[x.f].s, x.strong ? 1 : 0]), did: deeds(X, i), turn: Math.floor(dice() * 3) };
 }
+/* What happened before? (nights.js, recall) After every 2nd or 3rd hand somebody asks about the hand before that one, or about the one 2 hands before it. Nothing on the page tells it any more, so you have to have kept it in mind, also when you had folded.
+   note keeps of a hand what can be asked about: p: who had cards, win: who got the pot, when it was only one, first: who raised first before the flop, flop: how many saw the first 3 cards, board, pot: what lay in the middle, cat: what it was won with, when it had to be shown, own: your own 2 cards */
+function note(X) {
+  const T = X.T, res = T.result, L = T.log, w = [...new Set(res.pots.filter(p => !p.back).flatMap(p => p.win || []))], up = L.find(e => !e.s && e.a === "raise");
+  (X.past = (X.past || []).slice(-2)).push({ p: X.ids.filter((_, i) => T.seats[i].pos), win: w.length === 1 ? X.ids[w[0]] : "", first: up ? X.ids[up.i] : "", board: T.board.slice(), pot: res.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0),
+    flop: T.board.length < 3 ? 0 : T.seats.filter((s, i) => s.pos && !L.some(e => e.i === i && !e.s && e.a === "fold")).length, cat: res.show && w.length === 1 && res.res[w[0]] ? P.CATS.indexOf(res.res[w[0]].cat) : -1, own: T.seats[me].cards.slice(0, 2).join(" ") });
+}
+/* The questions. q: the words, {b} is the hand it is about. of: the right answer out of what is known about the hand, "" when it cannot be asked. The answers are people (who), numbers, cards or kinds of hands. line: the sentence for the book */
+const WON = ["a high card", "a pair", "2 pair", "3 of a kind", "a straight", "a flush", "a full house", "4 of a kind", "a straight flush"], SUIT = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" }, RANK = { T: "10", J: "jack", Q: "queen", K: "king", A: "ace" }, callIt = c => `the ${RANK[c[0]] || c[0]} of ${SUIT[c[1]]}`;
+const PAST = {
+  win: { who: 1, q: "Who got the pot {b}?", of: r => r.win, line: x => `${x} got the pot` },
+  first: { who: 1, q: "Who was the first one to raise before the flop, {b}?", of: r => r.first, line: x => `${x} raised first` },
+  flop: { q: "How many people saw the first 3 cards {b}?", of: r => String(r.flop), all: r => ["0", "2", "3", "4", "5", "6"].filter(n => +n <= r.p.length), say: n => n === "0" ? "Nobody" : `${n} people`, line: n => `${n === "0" ? "Nobody" : `${n} people`} saw the first 3 cards` },
+  card: { cards: 1, q: "Which card came last {b}?", of: r => r.board.length > 3 ? r.board[r.board.length - 1] : "", line: c => `The last card was ${callIt(c)}` },
+  pot: { q: "How many chips lay in the middle in the end, {b}?", of: r => r.pot > 11 ? String(r.pot) : "", say: n => `${n} chips`, line: n => `${n} chips lay in the middle` },
+  cat: { q: "What was the pot won with, {b}?", of: r => r.cat > 0 && r.cat < 7 ? String(r.cat) : "", all: () => ["1", "2", "3", "4", "5", "6"], say: n => `With ${WON[n]}`, line: n => `The pot was won with ${WON[n]}` },
+  own: { cards: 1, q: "And what did you have yourself {b}?", of: r => r.own, line: c => `The guest had ${c.split(" ").map(callIt).join(" and ")}` }
+};
+function witness(X) {
+  const w = X.rule.recall, L = X.past || [], dice = P.seeded(X.hand * 131 + X.T.log.length * 17 + L.length), since = X.hand - (X.recAt || 0), b = w.back || 1, r = L[L.length - 1 - b]; if (!r || since < 2 || since === 2 && dice() < .4) return null; const pick = L => L[Math.floor(dice() * L.length)], mix = L => L.map(x => [dice(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]), paid = w.pay && w.pay[0];
+  for (const k of mix(w.of || Object.keys(PAST))) {
+    const S = PAST[k], real = S.of(r); if (!real || k === X.recOf && dice() < .8) continue; let no;
+    if (S.who) { no = mix(r.p.filter(x => x !== real)); if (paid && real !== paid && no.includes(paid)) no = [paid, ...no.filter(x => x !== paid)]; }
+    else if (k === "card") no = [pick(r.board.slice(0, -1)), pick(Tb.CARD.filter(c => !r.board.includes(c) && c[0] !== real[0]))]; else if (k === "own") { const D = mix(Tb.CARD.filter(c => !real.includes(c))), pair = i => D.slice(i, i + 2).sort((x, y) => P.rv(y) - P.rv(x)).join(" "); no = [`${real.slice(0, 2)} ${D.find(c => c[0] !== real[3] && c[0] !== real[0])}`, pair(4)]; } else if (k === "pot") { const v = dice(), f = v < .33 ? [.5, .75] : v < .67 ? [.65, 1.5] : [1.4, 2]; no = f.map(x => String(Math.round(r.pot * x))); }
+    else { const all = S.all(r), i = all.indexOf(real), from = Math.max(0, Math.min(all.length - 3, i - Math.floor(dice() * 3))); no = all.slice(from, from + 3).filter(x => x !== real); }
+    no = no.filter(Boolean).slice(0, 2); if (no.length < 2) continue; X.recAt = X.hand; X.recOf = k; const o = [real, ...no]; return { q: "recall", k, b, r: 0, x: S.who || S.cards ? mix(o) : o.sort((x, y) => x - y), y: real };
+  }
+  return null;
+}
+const BACK = ["", "in the hand before this one", "2 hands before this one"];
+// the question and its answers. {said}: the sentence that is written down, {right}: how it really was
+function recall(w, { k, b, x, y, h }) {
+  const S = PAST[k], name = (c, me) => S.who ? c === YOU ? me : CAST[c].name : c, line = c => S.line(S.who ? name(c, "The guest") : c), t = L => { const own = S.who && y !== YOU ? L.filter(t => !t.includes("{right}") || !t.includes(CAST[y].name)) : L, M = own.length ? own : L; return M[h % M.length].replace(/\{right\}/g, line(y)); }; // nobody talks about themselves by their name
+  return { who: w.ask, t: t(w.t).replace("{q}", S.q.replace("{b}", BACK[b])), cards: S.cards, o: x.map(c => [S.who ? name(c, "I did") : S.say ? S.say(c) : c, c === y ? 1 : 0, t(c === y ? w.ok : k === "own" && w.mine || w.no).replace(/\{said\}/g, line(c)) + (w.pay && c === w.pay[0] ? " " + w.pay[2] : "")]), line: x.map(line) };
+}
 const MOVE = { fold: 1, check: 1, call: 1, bet: 1, raise: 1 };
 // what somebody did in this hand, street by street: "Before the flop Ada calls. On the flop, Kd 7s 2c, she checks and calls 8."
 function deeds(X, i) {
@@ -243,6 +280,7 @@ function ended(X, R) {
   const him = T.seats[X.ids.indexOf(X.foe)]; if (X.fm === "night") X.line.push([Nt.had(mine) - mine.bought, him ? Nt.had(him) - him.bought : 0]);
   const was = [X.aim, X.must].map(a => a ? [a.ok, a.q] : null); if (E.read) Nt.said(X, E.read); Nt.hand(X, H, f); const how = (a, w) => !a ? 0 : a.ok > 0 && !w[0] ? 1 : a.ok < 0 && !w[0] ? -1 : a.q > w[1] && a.n > 1 && ["win", "read", "lay", "guess"].includes(a.k) ? 2 : 0; E.aim = how(X.aim, was[0]); E.must = how(X.must, was[1]);
   const d = H.dealt && written(X); E.tell = [...(d && d.x ? [{ who: d.who || speaker(X), t: d.x }] : []), ...(part(X).ev || []).filter(e => e.h === X.hand)].map(e => ({ who: e.who, t: Nt.tell(e.t, R, X) })).filter(e => e.t);
+  if (X.rule.recall && !T.result.dark) note(X);
   if (!X.done) { const z = (part(X).quiz || []).findIndex(z => z.h === X.hand); if (z >= 0) X.quiz = { z, a: -1 }; else if (!ring(X, E)) wonder(X); } delete X.so; X.ev = E; return E;
 }
 /* You are the host, and in the middle of the evening you have to decide something (calls in a part): from hand h on, or as soon as somebody has lost everything (out: 1, no more than n times). Every call comes once, and whoever is out comes first */
@@ -266,8 +304,8 @@ function host(X, o) {
   if (o.calm) { const c = T.seats[X.ids.indexOf(o.calm)]; if (c && c.mood) { c.style = c.base; c.mood = null; } }
 }
 // a question about the hand that is just over. The next hand waits for the answer
-const ASK = { why, odds, lineup: guess, saw }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
-function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; if (X.quiz.q === "call") host(X, part(X).calls[X.quiz.c].o[X.quiz.on[k]]); else Nt.answered(X, !!o[1], X.quiz.r, X.quiz.q); return { ok: !!o[1], t: o[2] }; }
+const ASK = { why, odds, lineup: guess, saw, recall }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
+function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; if (X.quiz.q === "call") host(X, part(X).calls[X.quiz.c].o[X.quiz.on[k]]); else Nt.answered(X, !!o[1], X.quiz.r, X.quiz.q); if (X.quiz.q === "recall") { (X.book = X.book || []).push(z.line[k]); const w = X.rule.recall.pay, i = w && X.quiz.x[k] === w[0] ? X.ids.indexOf(w[0]) : -1, n = i > 0 ? Math.min(w[1], X.T.seats[i].stack) : 0; if (n) { X.T.seats[i].stack -= n; X.T.seats[me].stack += n; } } return { ok: !!o[1], t: o[2] }; }
 // you say out loud that something is not right (nights.js, stop)
 function stop(X) { const k = Nt.stop(X), a = [X.aim, X.must].find(a => a && a.k === "stop"); if (k) X.slip = { who: a.who || speaker(X), t: k > 0 ? a.r : a.x, said: k }; return k; }
 const part = X => X.match ? BOOK[X.place].match : BOOK[X.place].parts[X.part];
@@ -328,6 +366,7 @@ function leave(X, R, rng) {
     S.w = 0; lose(R, p.id, S); return X.rep = S;
   }
   // the last name that somebody has called you (nick in nights.js) stays with you, so the texts can come back to it: {nicklag?...}, {nicktag?...}, {nickstation?...}, {nickrock?...}
+  if (X.book) (s.pages = s.pages || {})[X.part] = S.page = X.book.slice(); // what you have said is in the book now, and there it stays
   if (X.rule.nick) { ["lag", "tag", "station", "rock"].forEach(k => { delete R.mk["nick" + k]; }); R.mk["nick" + (X.nick && X.nick.length ? X.nick[X.nick.length - 1][1] : Nt.manner(X))] = 1; }
   if (by) S.was = C.place({ t: s.t });
   if (by === "duel") { const sn = { who: p.who, k: s.k, len: p.parts.length, t: s.t, res: [] }, r = C.count(X, R, sn, p.clean || 82); Object.assign(S, { foe: r.foe, w: r.w, res: r.res, double: r.double }); pts = S.pts = sn.res[0][3]; }
@@ -361,6 +400,6 @@ function buy(R, id, what, who) { const s = R.pl[id]; if (!s || s.c < 1) return f
 function again(R, id) { const s = R.pl[id], f = fresh(BOOK[id]); R.pl[id] = { ...f, did: s.did, told: s.told, won: s.won, prize: s.prize, im: s.im, n: s.n, tries: s.tries, backs: s.backs }; return R.pl[id]; }
 const clues = (R, id) => { const p = BOOK[id], s = of(R, id); return s.log.map((l, k) => p.parts[k].clue ? { k, good: l[1] || l[0] > 0 ? 1 : 0, t: p.parts[k].clue[l[1] || l[0] > 0 ? 0 : 1] } : null).filter(Boolean); };
 
-const Places = { DOOR, around, ranks, was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, how, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, why, reason, odds, lineup, answer, more, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
+const Places = { DOOR, around, ranks, was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, how, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, why, reason, odds, lineup, PAST, answer, more, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
 if (node) module.exports = Places; else root.Places = Places;
 })(typeof self !== "undefined" ? self : this);

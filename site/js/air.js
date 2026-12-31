@@ -93,6 +93,7 @@ const AIR = {
   saturday: "~train 90-240 .4, clock .5, ~steps 50-160 .3, creak 60-170 .3, ~gong 160-400 .18, ~few .25",
   silverpass: "~howl .4, whirr 45-140 .3, clock .4, vent .35, cat 120-340 .28, creak 80-220 .25",
   moor: "fire .4, drips .3, ~horn 60-180 .25, ~breeze .3, clock .15, ~owl 90-240 .2, creak 40-120 .25",
+  hush: "clock .36, ~breeze .3, dishes 60-180 .24, creak 45-140 .28, paper 70-200 .2, door 160-380 .18, ~dog 200-460 .14",
   smallblind: "frogs .32, lap .3, ~breeze .35, ~horn 150-420 .2, splash 60-180 .22, creak 45-140 .28, paper 90-260 .12",
   schoolhouse: "clock .32, ~breeze .28, steps 60-180 .25, creak 45-140 .3, dishes 90-240 .2, cough 120-320 .15, door 160-380 .2, ~train 240-500 .2",
   booth: "neon .45, crickets .45, breeze .35, ~owl 60-180 .3, ~train 240-500 .2, ~dog 160-400 .15, paper 60-160 .2",
