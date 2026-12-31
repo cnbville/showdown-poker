@@ -73,6 +73,7 @@ const AIR = {
   bookbus: "rain .5, creak 25-80 .35, paper 20-70 .35, ~cow 45-150 .35, drips .25, ?~thunder 200-500 .2",
   lowwater: "sea .55, lap .45, breeze .4, gull 50-160 .25, steps 60-170 .2",
   roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
+  openhouse: "few .5, clock .3, dishes 35-120 .35, glass 40-130 .3, laugh 60-180 .3, steps 50-150 .28, creak 60-180 .25, door 120-300 .25",
   mole: "few .4, vent .3, glass 35-120 .35, steps 45-140 .3, dishes 60-190 .25, creak 50-160 .3, laugh 90-240 .22, door 180-440 .2",
   somebody: "clock .45, ~rain .3, paper 30-110 .28, creak 50-150 .3, ~car 70-190 .3, laugh 90-240 .2, door 160-420 .25, clap 240-560 .14",
   wrongstation: "clock .5, ~neon .35, typing 25-90 .3, steps 40-120 .3, phone 200-520 .2, door 150-380 .22",
