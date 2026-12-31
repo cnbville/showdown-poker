@@ -55,6 +55,9 @@
   .lo-cases{grid-template-columns:repeat(2, minmax(0,1fr))}.lo-cases > h2,.lo-cases > h2 ~ :last-child:nth-child(even){grid-column:1/-1}
   .lo-more .pair{grid-template-columns:repeat(6, minmax(0,1fr))}.lo-more .pair > *{grid-column:span 2}.lo-more .pair > :nth-child(n+4){grid-column:span 3}
 
+  /* ---------- the big tournament: its 3 sizes beside each other, then its parts, then the people ---------- */
+  .big-page .stage{grid-template-columns:repeat(6, minmax(0,1fr));gap:clamp(16px, 1.2vw, 26px)}.big-page .stage > *{grid-column:span 2}.big-page .stage > :is(.daily,.big-six){grid-column:1/-1}.big-page .stage > :is(.big-table,.big-people):nth-last-child(-n+2):not(:has(~ .big-past)):not(.big-past){grid-column:span 3}
+  .big-six ol{grid-template-columns:repeat(3, minmax(0,1fr));gap:22px clamp(20px, 2vw, 44px)}
   /* ---------- a course: its picture stays on the left, the lessons run on the right ---------- */
   #view:has(> .course-hero){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
   .course-hero{position:sticky;top:var(--under);min-height:calc(100vh - var(--under))}
@@ -165,6 +168,7 @@
   .stage .cc-stops,.stage .courselist:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}
   .lo-cases{grid-template-columns:repeat(6, minmax(0,1fr))}.lo-cases > :not(h2){grid-column:span 2}.lo-cases > :nth-child(n+5),.lo-cases > h2 ~ :last-child:nth-child(even){grid-column:span 3}
   .stage:has(> .cx-banner):has(> .wt-intro) > :is(.cx-banner,.wt-intro){grid-column:auto}
+  .big-end{grid-template-columns:repeat(3, minmax(0,1fr))}.big-end > .last{grid-column:auto;grid-template-columns:minmax(0,1fr)}
 }
 /* the column beside a table or a story has two wings, next to each other once there is room for them */
 @media (min-width:1700px){
