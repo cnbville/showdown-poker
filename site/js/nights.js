@@ -116,6 +116,8 @@ const KINDS = {
   win: { hand(H, a, X) { if (fits(H, a, X) && ++a.q >= a.n) a.ok = 1; else if (!a.ok && (a.by && X.hand >= a.by || a.at && X.hand >= a.at)) a.ok = -1; }, far: (X, a) => count(a) },
   // so many decisions in a row without a mistake. st: 0 before the flop, 1 after it
   row: { hand(H, a) { H.G.forEach(m => { if (a.st != null && !!m.s !== !!a.st || a.ok) return; a.q = m.g === "mistake" ? 0 : a.q + 1; if (a.q >= a.n) a.ok = 1; }); }, far: (X, a) => count(a) },
+  // stay calm: after every hand that has cost you at least so many chips (lost), the next one without a mistake. n: how often it may go wrong
+  cool: { hand(H, a, X) { if (a.on && H.G.length) { a.seen = (a.seen || 0) + 1; a.on = 0; if (H.G.some(m => m.g === "mistake") && ++a.q > (a.n || 0)) a.ok = -1; } if (H.T.result.net[me] <= -(a.lost || 5)) a.on = 1; }, end: (X, a) => a.q <= (a.n || 0), far: (X, a) => X.mute ? "counted at the end" : a.seen ? `${a.seen - a.q} of ${a.seen} so far` : "not needed yet" },
   // you said what somebody holds, and were right
   read: { said(x, a) { if (x.ok && (!a.who || x.who === a.who) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
   // you folded a pair or better, and it was beaten
