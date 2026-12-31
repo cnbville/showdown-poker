@@ -1,0 +1,31 @@
+name: Ahead
+
+# Before a release: does the app that people have installed get this version by itself, and does everything in it work without internet? For changes of the app and of the rooms.
+on:
+  push:
+    branches: [claude/project-thread-y6swv8]
+    paths: ['mac/**', 'site/js/backroom.js', 'site/js/update.js', '.github/workflows/ahead.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ahead-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: The newest release gets this version
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm run build
+      - run: python3 mac/build.py
+      - run: python3 mac/ahead.py --cut
+      - run: python3 mac/test.py rooms
+        if: always()
+      - name: Pictures, for tools/pictures.py
+        if: always()
+        run: for f in out/pictures/*.png; do n="$(basename "${f%.png}" | tr -cs 'A-Za-z0-9\n' '-').jpg"; sips -s format jpeg -s formatOptions 80 -Z 1600 "$f" --out "out/pictures/$n" > /dev/null; echo "PICTURE $n"; base64 -i "out/pictures/$n" | tr -d '\n' | fold -w 2000; echo; echo "END"; done

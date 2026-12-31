@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Tries the app on this Mac, with a little server in the place of GitHub: it starts, takes new versions, goes back when one is broken, works without a
-network, replaces itself, and runs from a disk image. Run python3 mac/build.py first. Pictures of the screen go to out/pictures/.
+network, replaces itself, runs from a disk image, and fetches the big files of a room one by one. Run python3 mac/build.py first. Pictures of the screen go to
+out/pictures/. With "rooms" behind it, it only tries the big files and the room.
 
 The test works on a copy with an id of its own, so the school that is installed on this Mac and its progress are left alone."""
 import functools, http.server, json, os, plistlib, re, shutil, signal, socketserver, subprocess, sys, tempfile, threading, time
@@ -23,36 +24,49 @@ window.addEventListener("load", () => setTimeout(() => {
     if (b && !window.leaving) { window.leaving = true; setTimeout(() => { location.hash = "library"; }, 4000); }
   }, 1000);
   if (PAGE) location.hash = PAGE;
+  // the room: its card says how far its files are. As soon as it can, this script goes in. The test then presses a key to sit down, and where that is not allowed, the script does it
+  if (ROOM) { let was = "", since = 0; location.hash = "play"; setInterval(() => {
+    const c = document.querySelector(".br-card"), f = document.querySelector("#backroom-win iframe"), t = c ? c.textContent.replace(/\\s+/g, " ").trim() : "none", sit = f && f.contentDocument && f.contentDocument.getElementById("sit");
+    if (t !== was) tell("note VERSION card: " + (was = t)); if (c && c.href && !f) c.click(); if (!sit || !sit.offsetParent || !f.contentDocument.body.classList.contains("at-title")) return;
+    if (!since) { since = Date.now(); tell("note VERSION at the table"); } else if (since > 1 && Date.now() - since > 6000) { since = 1; tell("note VERSION no key came"); sit.click(); }
+  }, 250); }
 }, 300));
 """
 
-def version(v, touched=False, page='', broken=False, restless=False):
-    files = build.site(); files['js/mac-test.js'] = WATCH.replace('VERSION', v).replace('TOUCHED', json.dumps(touched)).replace('RESTLESS', json.dumps(restless)).replace('PAGE', json.dumps(page)).encode()
+def version(v, touched=False, page='', broken=False, restless=False, room=False, more=None):
+    files = {**build.site(), **(more or {})}; files['js/mac-test.js'] = WATCH.replace('VERSION', v).replace('TOUCHED', json.dumps(touched)).replace('RESTLESS', json.dumps(restless)).replace('PAGE', json.dumps(page)).replace('ROOM', json.dumps(room)).encode()
     files['index.html'] = files['index.html'].replace(b'</body>', b'<script src="js/mac-test.js"></script></body>')
     if broken: files['js/app.js'] = b'throw new Error("this version is broken")'
     return build.pack(files, v, '2026-01-01')
 
-def copy(packed, level, folder):
-    """A copy of the finished app with another id, version and level."""
+def copy(packed, level, folder, whole=False):
+    """A copy of the finished app with another id, version and level. whole: with the big files inside, like the app in the disk image."""
     path = os.path.join(folder, build.NAME + '.app'); shutil.rmtree(path, ignore_errors=True); os.makedirs(folder, exist_ok=True); subprocess.run(['ditto', MADE, path], check=True)
+    if not whole: shutil.rmtree(path + '/Contents/Resources/files', ignore_errors=True)
     with open(path + '/Contents/Resources/school.pack', 'wb') as f: f.write(packed)
     with open(path + '/Contents/Info.plist', 'rb') as f: info = plistlib.load(f)
     info.update(CFBundleIdentifier=ID, SchoolLevel=level)
     with open(path + '/Contents/Info.plist', 'wb') as f: plistlib.dump(info, f)
     build.sign(path); return path
 
-def offer(v, packed, level=1, app=None, damaged=False):
-    """What the server says is the newest release, built the same way as the real one."""
+def offer(v, packed, level=1, app=None, damaged=False, big=None):
+    """What the server says is the newest release, built the same way as the real one. big: the files that come one by one, by their fingerprint."""
     os.makedirs(f'{SERVED}/{v}', exist_ok=True); os.makedirs(SERVED + '/latest', exist_ok=True)
     with open(f'{SERVED}/{v}/school.pack', 'wb') as f: f.write(packed)
     news = {'version': v, 'date': '2026-01-01', 'pack': build.part(f'{SERVED}/{v}/school.pack', f'../{v}/school.pack')}
     if damaged: news['pack']['sha256'] = '0' * 64
+    if big is not None:
+        news['files'] = '../files/'; os.makedirs(SERVED + '/files', exist_ok=True)
+        for name, data in big.items():
+            with open(f'{SERVED}/files/{name}', 'wb') as f: f.write(data)
     if app: build.zipped(app, f'{SERVED}/{v}/app.zip'); news['app'] = {'level': level, **build.part(f'{SERVED}/{v}/app.zip', f'../{v}/app.zip')}
     with open(SERVED + '/latest/new', 'w') as f: json.dump(news, f)
     os.replace(SERVED + '/latest/new', SERVED + '/latest/update.json')
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
+    asked = []   # the big files that somebody asked for
     def log_message(self, *_): pass
+    def log_request(self, *_): Quiet.asked += [self.path.rsplit('/', 1)[1]] if self.path.startswith('/files/') else []
 class Local(http.server.ThreadingHTTPServer):
     def server_bind(self): socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address   # without looking for a name, which makes macOS ask for permission
 class Server:
@@ -101,6 +115,16 @@ class App:
 def picture(name):
     os.makedirs(PICTURES, exist_ok=True); subprocess.run(['screencapture', '-x', f'{PICTURES}/{name}.png'], stderr=subprocess.DEVNULL)
 
+def key(code):
+    """Presses a key, like a person. A page may not make a sound before that."""
+    r = subprocess.run(['osascript', '-e', f'tell application "System Events" to key code {code}'], capture_output=True, text=True)
+    if r.returncode: print('  the key could not be pressed:', r.stderr.strip())
+
+def visit(app, name):
+    """In the room: sits down and waits until it runs."""
+    app.hears('back room: ready after', 60); app.hears('at the table', 30); time.sleep(1); key(36); said = app.hears(r'back room: (\d+) pictures a second.*', 60); picture(name)
+    if 'sound running, music' not in said[0] or int(said[1]) < 5: raise SystemExit('The room does not run as it should.')
+
 def tidy():
     subprocess.run(['defaults', 'delete', ID], stderr=subprocess.DEVNULL)
     for place in ('Application Support', 'WebKit', 'Caches', 'HTTPStorages'): shutil.rmtree(os.path.expanduser(f'~/Library/{place}/{ID}'), ignore_errors=True)
@@ -145,8 +169,37 @@ def main():
         try:
             with App(f'{mounted}/{build.NAME}.app') as a: a.hears('started 1.0.6'); a.hears('app 3 has to be downloaded by hand'); a.hears('1.0.6 sees .*Download the app'); picture('4 from the disk image')
         finally: subprocess.run(['hdiutil', 'detach', '-force', '-quiet', mounted])
+    if build.ROOMS: rooms()
     print('all good')
 
+def rooms():
+    """The big files: fetched one by one and kept, a room that works without a network, and a new version that brings only what is new in it."""
+    big = {build.fingerprint(data): data for data in build.big(build.site()).values()}; kept = os.path.expanduser(f'~/Library/Application Support/{ID}/files')
+    def here(): return sorted(os.listdir(kept)) if os.path.isdir(kept) else []
+    app = copy(version('1.0.7', room=True), 3, HOME + '/room')
+    with Server():
+        offer('1.0.7', version('1.0.7', room=True), big=big)
+        with App(app) as a: a.hears('1.0.7 has all its big files', 60); a.hears('1.0.7 card: .*Vera is waiting'); assert here() == sorted(big) == sorted(Quiet.asked), 'every big file once'; visit(a, '5 the back room')
+    with App(app) as a: a.hears('looking failed: GitHub did not answer'); a.never('1.0.7 has all its big files'); visit(a, '6 the back room without a network')
+    # a version with one more big file. This Mac has everything, so the new version waits until the new file is here too
+    new = os.urandom(300000); name = build.fingerprint(new); more = {'backroom/data/new.png': new}; Quiet.asked.clear(); old, young = kept + '/' + 'a' * 64, kept + '/' + 'b' * 64
+    for path in (old, young): open(path, 'w').close()
+    os.utime(old, (0, 0))
+    with Server():
+        offer('1.0.8', version('1.0.8', more=more), big=big); open(f'{SERVED}/files/{name}', 'wb').write(b'x' * len(new))
+        with App(app) as a:
+            a.hears('looking failed: The download was damaged'); a.never('kept 1.0.8'); assert name not in here()
+            offer('1.0.8', version('1.0.8', more=more), big={name: new}); a.hears('kept 1.0.8'); a.hears('started 1.0.8'); assert name in here() and set(Quiet.asked) == {name}, 'only the new file'
+            time.sleep(1); assert os.path.basename(old) not in here() and os.path.basename(young) in here(), 'what nobody needs goes after a while'
+    # the app from the disk image has everything inside. When it replaces itself, all of it stays on this Mac
+    shutil.rmtree(kept); app = copy(version('1.0.9', room=True), 3, HOME + '/whole', whole=True)
+    with App(app) as a: a.hears('1.0.9 card: .*Vera is waiting'); a.hears('back room: ready after', 60); assert not here(), 'nothing was fetched'
+    with Server():
+        offer('1.0.9', version('1.0.9'), 4, copy(version('1.0.9'), 4, HOME + '/slim'), big={})
+        with App(app) as a: a.hears('app 4 is in its place', 60); assert here() == sorted(big), 'the big files were kept'
+    assert not os.path.exists(app + '/Contents/Resources/files')
+    with App(app) as a: a.hears('started 1.0.9'); a.never('has all its big files')
+
 if __name__ == '__main__':
-    try: main()
+    try: main() if sys.argv[1:] != ['rooms'] else (tidy(), rooms(), print('all good'))
     finally: tidy(); shutil.rmtree(HOME, ignore_errors=True)

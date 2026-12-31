@@ -6,6 +6,9 @@
 // ~/Library/Application Support/<id of the app>/. From then on it shows that one. A version that does not start is put away
 // again, and the last good one comes back. Now and then the app itself changes too; then it puts the new app in its own place.
 //
+// Pictures, sounds and 3D are too big to come again with every version. The pack only names them, each by its fingerprint. They
+// are fetched one by one and kept beside the packs, so a new version brings what is new in it and nothing else.
+//
 // Nothing about one school is in this file: name, address and repository come from school.json by way of the Info.plist, the
 // menu "Go" by way of the pack. Progress belongs to the id of the app and to the address of the page, so neither may change.
 #import <Cocoa/Cocoa.h>
@@ -16,6 +19,8 @@
 static const NSTimeInterval Between = 15 * 60;   // how often the app looks for a new version while it is open
 static const NSTimeInterval Again = 2 * 60;      // coming back to the window looks again, but not more often than this
 static const int64_t Patience = 20;              // seconds a downloaded version has to show its first page, once it is in the window
+static const NSInteger Much = 5 * 1000 * 1000;   // more bytes than this are not fetched over a phone or where the Mac has to save data, unless somebody asks for it
+static const NSTimeInterval Keep = 14 * 24 * 3600;   // a big file that no version here needs stays this long. It can belong to one that is still on its way
 
 // what happens is written to the error output, for the test and for looking into a problem
 static void note(NSString *format, ...) NS_FORMAT_FUNCTION(1, 2);
@@ -40,6 +45,7 @@ static NSString *sha256(NSData *data) {
 @interface Pack : NSObject
 @property (nonatomic, readonly) NSString *version, *date;
 @property (nonatomic, readonly) NSDictionary<NSString *, NSData *> *files;
+@property (nonatomic, readonly) NSDictionary<NSString *, NSDictionary *> *big;   // the files that are too big for the pack, by their path: { sha256, size }
 @property (nonatomic, readonly) NSArray *menu;   // groups of [title, page, key]
 @end
 
@@ -51,8 +57,12 @@ static NSString *sha256(NSData *data) {
   if (![d isKindOfClass:NSDictionary.class] || !text(d[@"version"]).length) return nil;
   NSDictionary *files = d[@"files"];
   if (![files isKindOfClass:NSDictionary.class] || ![files[@"index.html"] isKindOfClass:NSData.class]) return nil;
+  NSDictionary *big = [d[@"big"] isKindOfClass:NSDictionary.class] ? d[@"big"] : @{};
+  // a fingerprint becomes the name of a file on this Mac, so it has to be one
+  NSPredicate *print = [NSPredicate predicateWithFormat:@"SELF MATCHES '[0-9a-f]{64}'"];
+  for (NSString *path in big) if (![big[path] isKindOfClass:NSDictionary.class] || ![print evaluateWithObject:text(big[path][@"sha256"])] || number(big[path][@"size"]) <= 0) return nil;
   Pack *p = [Pack new];
-  p->_version = d[@"version"]; p->_date = text(d[@"date"]); p->_files = files; p->_menu = [d[@"menu"] isKindOfClass:NSArray.class] ? d[@"menu"] : @[];
+  p->_version = d[@"version"]; p->_date = text(d[@"date"]); p->_files = files; p->_big = big; p->_menu = [d[@"menu"] isKindOfClass:NSArray.class] ? d[@"menu"] : @[];
   return p;
 }
 @end
@@ -66,6 +76,8 @@ static NSString *sha256(NSData *data) {
 @property (nonatomic, readonly) NSString *failed, *skipped;  // why the last look did not work; a version that did not start here
 @property (nonatomic, readonly) NSURL *folder;               // where all this is kept on this Mac
 @property (nonatomic, readonly) NSString *app;               // a newer app: "next" (in its place, runs from the next start on) or "hand" (has to be downloaded)
+@property (nonatomic) Pack *shown;                           // the version in the window
+@property (nonatomic, readonly) NSDictionary *big;           // how far its big files are, for the page: { need, have (bytes), busy, waits, failed }, and { coming, left } while a newer version waits for its own
 @property (nonatomic, copy) void (^changed)(void);
 @end
 
@@ -74,6 +86,9 @@ static NSString *sha256(NSData *data) {
   NSURL *_feed;
   NSDate *_asked;
   NSInteger _level, _done;   // the level of this app, and the newest level that was taken care of
+  NSString *_where, *_short; // where the big files are, seen from the feed; why they are not here yet
+  BOOL _filling, _waits, _anyway;   // they are being fetched; they wait for another network; somebody wants them over this one
+  Pack *_coming, *_whole;    // a newer version that is here, but not all of its big files are; the last one that had them all
 }
 
 - (instancetype)init {
@@ -88,7 +103,7 @@ static NSString *sha256(NSData *data) {
   _folder = [[NSFileManager.defaultManager URLForDirectory:NSApplicationSupportDirectory inDomain:NSUserDomainMask appropriateForURL:nil create:YES error:nil] URLByAppendingPathComponent:NSBundle.mainBundle.bundleIdentifier isDirectory:YES];
   _level = _done = number(setting(@"SchoolLevel"));
   _builtIn = [Pack packWithData:[NSData dataWithContentsOfURL:[NSBundle.mainBundle URLForResource:@"school" withExtension:@"pack"]]];
-  _looked = [kept objectForKey:@"looked"]; _failed = @""; _app = @""; _skipped = @"";
+  _looked = [kept objectForKey:@"looked"]; _failed = @""; _app = @""; _skipped = @""; _where = @""; _short = @"";
   for (NSString *version in self.bad) if (newer(version, self.newest.version)) _skipped = version;
   return self;
 }
@@ -115,6 +130,11 @@ static NSString *sha256(NSData *data) {
 - (void)works:(Pack *)pack {
   if (_skipped.length && !newer(_skipped, pack.version)) _skipped = @"";
   for (NSURL *file in self.packs) if (!newer(file.URLByDeletingPathExtension.lastPathComponent, pack.version) && ![file.lastPathComponent isEqual:[pack.version stringByAppendingString:@".pack"]]) [NSFileManager.defaultManager removeItemAtURL:file error:nil];
+  NSMutableSet *needed = [NSMutableSet set]; for (Pack *p in @[pack, self.builtIn ?: pack]) for (NSDictionary *big in p.big.allValues) [needed addObject:big[@"sha256"]];
+  for (NSURL *file in [NSFileManager.defaultManager contentsOfDirectoryAtURL:self.kept includingPropertiesForKeys:nil options:0 error:nil]) {
+    NSDate *since = nil; [file getResourceValue:&since forKey:NSURLContentModificationDateKey error:nil];
+    if (![needed containsObject:file.lastPathComponent] && -since.timeIntervalSinceNow > Keep) [NSFileManager.defaultManager removeItemAtURL:file error:nil];
+  }
 }
 // this version did not: never again
 - (void)fails:(Pack *)pack {
@@ -123,20 +143,73 @@ static NSString *sha256(NSData *data) {
 }
 - (Pack *)take { Pack *p = _ready; _ready = nil; return p; }
 
+/* ---------- the big files ---------- */
+- (NSURL *)kept { return [_folder URLByAppendingPathComponent:@"files" isDirectory:YES]; }
+// where such a file is on this Mac: fetched before, or in the app itself when that came from the disk image. nil when it is not here
+- (NSURL *)find:(NSDictionary *)big {
+  for (NSURL *folder in @[self.kept, [NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"files" isDirectory:YES]]) {
+    NSURL *file = [folder URLByAppendingPathComponent:big[@"sha256"]]; NSNumber *size = nil;
+    if ([file getResourceValue:&size forKey:NSURLFileSizeKey error:nil] && size.integerValue == number(big[@"size"])) return file;
+  }
+  return nil;
+}
+// what a page of this version asks for. A big file is not read before somebody uses it
+- (NSData *)file:(NSString *)path of:(Pack *)pack {
+  NSURL *file = pack.files[path] || !pack.big[path] ? nil : [self find:pack.big[path]];
+  return file ? [NSData dataWithContentsOfURL:file options:NSDataReadingMappedIfSafe error:nil] : pack.files[path];
+}
+// every fingerprint once, also when two paths have the same file. Always in the same order
+static NSArray<NSDictionary *> *each(Pack *pack) {
+  NSMutableDictionary *all = [NSMutableDictionary dictionary]; NSMutableArray *list = [NSMutableArray array];
+  for (NSString *path in [pack.big.allKeys sortedArrayUsingSelector:@selector(compare:)]) { NSDictionary *big = pack.big[path]; if (!all[big[@"sha256"]]) { all[big[@"sha256"]] = big; [list addObject:big]; } }
+  return list;
+}
+static NSInteger bytes(NSArray<NSDictionary *> *list) { NSInteger sum = 0; for (NSDictionary *big in list) sum += number(big[@"size"]); return sum; }
+- (NSArray<NSDictionary *> *)missing:(Pack *)pack { return [each(pack) filteredArrayUsingPredicate:[NSPredicate predicateWithBlock:^BOOL(NSDictionary *big, id _) { return ![self find:big]; }]]; }
+- (NSDictionary *)big {
+  NSInteger need = bytes(each(_shown));
+  return @{ @"need": @(need), @"have": @(need - bytes([self missing:_shown])), @"busy": @(_filling), @"waits": @(_waits), @"failed": _short, @"coming": _coming.version ?: @"", @"left": @(bytes([self missing:_coming])) };
+}
+// Fetches what this version needs and this Mac does not have, one file after the other. What has come stays, so the next try goes on from there
+- (void)gather:(Pack *)pack then:(void (^)(NSString *why))then {
+  NSArray *missing = [self missing:pack]; NSDictionary *big = missing.firstObject; BOOL careful = !_anyway && bytes(missing) > Much; _waits = NO;
+  if (!big) return then(nil);
+  if (!_where.length) return then(@"GitHub sent something this app does not understand.");
+  [self fetchPart:@{ @"file": [_where stringByAppendingString:big[@"sha256"]], @"size": big[@"size"], @"sha256": big[@"sha256"] } careful:careful then:^(NSData *data, NSString *why) {
+    if (!data) return then(why);
+    [NSFileManager.defaultManager createDirectoryAtURL:self.kept withIntermediateDirectories:YES attributes:nil error:nil];
+    if (![data writeToURL:[self.kept URLByAppendingPathComponent:big[@"sha256"]] options:NSDataWritingAtomic error:nil] || ![self find:big]) return then(@"The pictures and sounds could not be saved on this Mac. Is its disk full?");
+    self.changed(); [self gather:pack then:then];
+  }];
+}
+// The version in the window gets what it still needs. Until then it works without: only the pages that use such files have to wait
+- (void)fill {
+  Pack *pack = _ready ?: _shown;
+  if (_filling || !_where.length || !pack.big.count) return;
+  if (![self missing:pack].count) { if (_whole != pack) note(@"%@ has all its big files", pack.version); _whole = pack; return; }
+  _filling = YES; _short = @""; self.changed();
+  [self gather:pack then:^(NSString *why) {
+    self->_filling = NO; self->_short = why ?: @""; if (why) note(@"the big files of %@: %@", pack.version, why);
+    self.changed(); if (!why) [self fill];   // says that all of them are here, or goes on with a newer version that came meanwhile
+  }];
+}
+// somebody asked for them on the page: now, and over any network
+- (void)fillAnyway { _anyway = YES; if (_where.length && [self missing:_ready ?: _shown].count) [self fill]; else [self look]; }
+
 /* ---------- looking on GitHub ---------- */
 - (void)lookIfDue { if (!_asked || -_asked.timeIntervalSinceNow > Again) [self look]; }
 
 - (void)look {
   if (_busy) return;
   _busy = YES; _asked = NSDate.date; _failed = @""; self.changed();
-  [self fetch:_feed then:^(NSData *data, NSString *why) {
+  [self fetch:_feed careful:NO then:^(NSData *data, NSString *why) {
     NSDictionary *news = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
     BOOL clear = [news isKindOfClass:NSDictionary.class] && text(news[@"version"]).length && [news[@"pack"] isKindOfClass:NSDictionary.class];
     if (!clear) return [self end:data ? @"GitHub sent something this app does not understand." : why];
-    self->_looked = NSDate.date; [NSUserDefaults.standardUserDefaults setObject:self->_looked forKey:@"looked"];
+    self->_looked = NSDate.date; [NSUserDefaults.standardUserDefaults setObject:self->_looked forKey:@"looked"]; self->_where = text(news[@"files"]);
     [self takePack:news then:^(NSString *why) {
-      if (why) return [self end:why];
-      [self takeApp:news[@"app"] then:^{ [self end:@""]; }];
+      if (why) { [self end:why]; return [self fill]; }
+      [self takeApp:news[@"app"] then:^{ [self end:@""]; [self fill]; }];
     }];
   }];
 }
@@ -146,14 +219,21 @@ static NSString *sha256(NSData *data) {
   NSString *version = news[@"version"];
   note(@"newest %@", version);
   if (!newer(version, (_ready ?: self.newest).version) || [self.bad containsObject:version]) return then(nil);
-  [self fetchPart:news[@"pack"] then:^(NSData *data, NSString *why) {
+  [self fetchPart:news[@"pack"] careful:NO then:^(NSData *data, NSString *why) {
     if (!data) return then(why);
-    if (![[Pack packWithData:data].version isEqual:version]) return then(@"The new version was not complete, so nothing was changed.");
-    NSURL *file = [self->_folder URLByAppendingPathComponent:[version stringByAppendingString:@".pack"]];
-    [NSFileManager.defaultManager createDirectoryAtURL:self->_folder withIntermediateDirectories:YES attributes:nil error:nil];
-    if (![data writeToURL:file options:NSDataWritingAtomic error:nil]) return then(@"The new version could not be saved on this Mac.");
-    note(@"kept %@", version);
-    self->_ready = [Pack packWithData:data]; then(nil);
+    Pack *pack = [Pack packWithData:data];
+    if (![pack.version isEqual:version]) return then(@"The new version was not complete, so nothing was changed.");
+    // A school that has everything keeps everything, also on a flight: a new version only comes in with all its big files. Where some are missing anyway, it comes in at once
+    void (^keep)(NSString *) = ^(NSString *why) {
+      self->_coming = nil; if (why) return then(why);
+      NSURL *file = [self->_folder URLByAppendingPathComponent:[version stringByAppendingString:@".pack"]];
+      [NSFileManager.defaultManager createDirectoryAtURL:self->_folder withIntermediateDirectories:YES attributes:nil error:nil];
+      if (![data writeToURL:file options:NSDataWritingAtomic error:nil]) return then(@"The new version could not be saved on this Mac.");
+      note(@"kept %@", version);
+      self->_ready = pack; then(nil);
+    };
+    if ([self missing:self->_shown].count) return keep(nil);
+    self->_coming = pack; [self gather:pack then:keep];
   }];
 }
 
@@ -168,7 +248,7 @@ static NSString *sha256(NSData *data) {
   // started from the disk image or from a folder that only an administrator may change, the app can not replace itself
   NSString *mine = NSBundle.mainBundle.bundlePath; NSFileManager *files = NSFileManager.defaultManager;
   if ([mine containsString:@"/AppTranslocation/"] || ![files isWritableFileAtPath:mine] || ![files isWritableFileAtPath:mine.stringByDeletingLastPathComponent]) { note(@"app %ld has to be downloaded by hand", level); _app = @"hand"; return then(); }
-  [self fetchPart:app then:^(NSData *zip, NSString *why) {
+  [self fetchPart:app careful:NO then:^(NSData *zip, NSString *why) {
     if (!zip) { note(@"app %ld: %@", level, why); self->_done = self->_level; return then(); }   // the next look tries again
     dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
       NSString *why = [self place:zip level:level];
@@ -195,7 +275,12 @@ static NSString *sha256(NSData *data) {
       if (code) CFRelease(code);
       if (!whole) why = @"is damaged";
       else if (![info[@"CFBundleIdentifier"] isEqual:NSBundle.mainBundle.bundleIdentifier] || number(info[@"SchoolLevel"]) != level) why = @"is not the one that was announced";
-      else why = [files replaceItemAtURL:mine withItemAtURL:app backupItemName:nil options:NSFileManagerItemReplacementUsingNewMetadataOnly resultingItemURL:nil error:&error] ? nil : error.localizedDescription;
+      else {
+        // the new app comes without big files. What only this one has inside is kept first (on the same disk that takes no room)
+        [files createDirectoryAtURL:self.kept withIntermediateDirectories:YES attributes:nil error:nil];
+        for (NSURL *big in [files contentsOfDirectoryAtURL:[NSBundle.mainBundle.resourceURL URLByAppendingPathComponent:@"files" isDirectory:YES] includingPropertiesForKeys:nil options:0 error:nil]) [files copyItemAtURL:big toURL:[self.kept URLByAppendingPathComponent:big.lastPathComponent] error:nil];
+        why = [files replaceItemAtURL:mine withItemAtURL:app backupItemName:nil options:NSFileManagerItemReplacementUsingNewMetadataOnly resultingItemURL:nil error:&error] ? nil : error.localizedDescription;
+      }
       break;
     }
   } else why = error.localizedDescription;
@@ -205,18 +290,21 @@ static NSString *sha256(NSData *data) {
 
 /* ---------- downloads ---------- */
 // a part of a release: { file, size, sha256 }. Its address is relative to the feed, and it has to come from the same place
-- (void)fetchPart:(NSDictionary *)part then:(void (^)(NSData *data, NSString *why))then {
+- (void)fetchPart:(NSDictionary *)part careful:(BOOL)careful then:(void (^)(NSData *data, NSString *why))then {
   NSURL *url = [NSURL URLWithString:text(part[@"file"]) relativeToURL:_feed].absoluteURL;
   if (!text(part[@"file"]).length || ![url.scheme isEqual:_feed.scheme] || ![url.host isEqual:_feed.host]) return then(nil, @"GitHub sent something this app does not understand.");
-  [self fetch:url then:^(NSData *data, NSString *why) {
+  [self fetch:url careful:careful then:^(NSData *data, NSString *why) {
     if (data && ((NSInteger)data.length != number(part[@"size"]) || ![sha256(data) isEqual:part[@"sha256"]])) { data = nil; why = @"The download was damaged, so nothing was changed."; }
     then(data, why);
   }];
 }
-- (void)fetch:(NSURL *)url then:(void (^)(NSData *data, NSString *why))then {
-  [[_session dataTaskWithURL:url completionHandler:^(NSData *data, NSURLResponse *answer, NSError *error) {
+- (void)fetch:(NSURL *)url careful:(BOOL)careful then:(void (^)(NSData *data, NSString *why))then {
+  NSMutableURLRequest *ask = [NSMutableURLRequest requestWithURL:url cachePolicy:NSURLRequestReloadIgnoringLocalCacheData timeoutInterval:30];
+  if (careful) ask.allowsExpensiveNetworkAccess = ask.allowsConstrainedNetworkAccess = NO;
+  [[_session dataTaskWithRequest:ask completionHandler:^(NSData *data, NSURLResponse *answer, NSError *error) {
     NSInteger code = [answer isKindOfClass:NSHTTPURLResponse.class] ? ((NSHTTPURLResponse *)answer).statusCode : 0;
-    if (error) then(nil, @"GitHub did not answer. The school works without internet and looks again later.");
+    if (error.userInfo[NSURLErrorNetworkUnavailableReasonKey]) { self->_waits = YES; then(nil, @"There are new pictures and sounds. They wait until this Mac is not on a phone and does not have to save data."); }
+    else if (error) then(nil, @"GitHub did not answer. The school works without internet and looks again later.");
     else if (code != 200) then(nil, [NSString stringWithFormat:@"GitHub answered with error %ld. The school looks again later.", code]);
     else then(data, nil);
   }] resume];
@@ -270,7 +358,7 @@ static NSString *sha256(NSData *data) {
 
 /* ---------- showing a version ---------- */
 - (void)show:(Pack *)pack {
-  _pack = pack; _own = _started = NO; [self buildMenu];
+  _pack = _updater.shown = pack; _own = _started = NO; [self buildMenu];
   NSString *last = [NSUserDefaults.standardUserDefaults stringForKey:@"shown"]; _updated = last && ![last isEqual:pack.version];
   note(@"shows %@", pack.version);
   _tries = 0; ++_turn; [self load];
@@ -334,7 +422,7 @@ static NSString *sha256(NSData *data) {
 /* ---------- talking with the page ---------- */
 - (void)run:(NSString *)script { [_web evaluateJavaScript:script completionHandler:nil]; }
 - (void)tellPage {
-  NSDictionary *state = @{ @"version": _pack.version, @"date": _pack.date, @"ready": _updater.ready.version ?: @"", @"busy": @(_updater.busy), @"looked": @(floor(_updater.looked.timeIntervalSince1970)), @"failed": _updater.failed, @"skipped": _updater.skipped, @"app": _updater.app, @"updated": @(_updated) };
+  NSDictionary *state = @{ @"version": _pack.version, @"date": _pack.date, @"ready": _updater.ready.version ?: @"", @"busy": @(_updater.busy), @"looked": @(floor(_updater.looked.timeIntervalSince1970)), @"failed": _updater.failed, @"skipped": _updater.skipped, @"app": _updater.app, @"updated": @(_updated), @"big": _updater.big };
   _updated = NO;
   [self run:[NSString stringWithFormat:@"window.Update && Update.show(%@)", [[NSString alloc] initWithData:[NSJSONSerialization dataWithJSONObject:state options:0 error:nil] encoding:NSUTF8StringEncoding]]];
 }
@@ -347,6 +435,8 @@ static NSString *sha256(NSData *data) {
     [self tellPage];   // also when the same version was loaded again
   } else if ([what isEqual:@"look"]) [_updater look];
   else if ([what isEqual:@"use"]) [self use];
+  else if ([what isEqual:@"files"]) [_updater fillAnyway];
+  else if ([what isEqual:@"full"]) [_window toggleFullScreen:nil];
   else if ([what isEqual:@"download"]) [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:setting(@"SchoolDownload")]];
   else if ([what hasPrefix:@"note "]) note(@"page: %@", [what substringFromIndex:5]);
 }
@@ -362,12 +452,12 @@ static NSString *sha256(NSData *data) {
 
 /* ---------- the site's own address ---------- */
 - (void)webView:(WKWebView *)view startURLSchemeTask:(id<WKURLSchemeTask>)task {
-  static NSDictionary *types; if (!types) types = @{ @"html": @"text/html; charset=utf-8", @"css": @"text/css; charset=utf-8", @"js": @"text/javascript; charset=utf-8", @"json": @"application/json", @"txt": @"text/plain; charset=utf-8", @"woff2": @"font/woff2", @"png": @"image/png", @"jpg": @"image/jpeg", @"webp": @"image/webp", @"svg": @"image/svg+xml", @"mp3": @"audio/mpeg" };
-  NSString *path = task.request.URL.path, *name = path.length > 1 ? [path substringFromIndex:1] : @"index.html"; NSData *data = _pack.files[name];
+  static NSDictionary *types; if (!types) types = @{ @"html": @"text/html; charset=utf-8", @"css": @"text/css; charset=utf-8", @"js": @"text/javascript; charset=utf-8", @"json": @"application/json", @"txt": @"text/plain; charset=utf-8", @"woff2": @"font/woff2", @"png": @"image/png", @"jpg": @"image/jpeg", @"webp": @"image/webp", @"svg": @"image/svg+xml", @"mp3": @"audio/mpeg", @"wav": @"audio/wav" };
+  NSString *path = task.request.URL.path, *name = path.length > 1 ? [path substringFromIndex:1] : @"index.html"; NSData *data = [_updater file:name of:_pack];
   NSDictionary *headers = !data ? @{} : @{
     @"Content-Type": types[name.pathExtension.lowercaseString] ?: @"application/octet-stream", @"Content-Length": @(data.length).stringValue, @"Cache-Control": @"no-store",
     // the page may load its own files and nothing else. Only the updater above talks to the outside
-    @"Content-Security-Policy": @"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" };
+    @"Content-Security-Policy": @"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'" };
   [task didReceiveResponse:[[NSHTTPURLResponse alloc] initWithURL:task.request.URL statusCode:data ? 200 : 404 HTTPVersion:@"HTTP/1.1" headerFields:headers]];
   if (data) [task didReceiveData:data];
   [task didFinish];
