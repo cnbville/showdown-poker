@@ -2,7 +2,7 @@
 #   python -I finish.py <folder with the takes> <folder of the page> id-seed id-seed ...
 import json, os, subprocess, sys, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfiltfilt, sosfilt, resample_poly
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from songs import SONGS
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from songs import SONGS; from pulse import pulse
 BANDS = [(20, 60), (60, 120), (120, 250), (250, 500), (500, 1000), (1000, 2000), (2000, 4000), (4000, 8000), (8000, 15000)]
 WANT = [-6.5, -5.0, -9.0, -11.5, -14.5, -17.5, -20.5, -24.5, -30.0]      # how the loudness spreads over the bands in a dark R&B mix, against the whole
 def spread(x, sr):
@@ -27,7 +27,8 @@ def main():
         x, d = even(x, sr); L, _ = lufs(x, sr); x = limit(x * 10 ** ((-15.5 - L) / 20), sr); L2, _ = lufs(x, sr); n = int(.03 * sr); x[:n] *= np.linspace(0, 1, n)[:, None]; q = int(min(4.0, len(x) / sr / 6) * sr); x[-q:] *= (np.cos(np.linspace(0, np.pi, q)) * .5 + .5)[:, None]
         w = f"/tmp/song-{os.getpid()}.wav"; y = resample_poly(x, 147, 160, axis=0) if sr == 48000 else x; sf.write(w, y, 44100); f = f"{page}/song-{i}.mp3"; subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-codec:a", "libmp3lame", "-b:a", "112k", "-joint_stereo", "1", "-map_metadata", "-1", f], check=True); os.unlink(w)
         r = np.array([10 * np.log10((x[k:k + sr] ** 2).mean() + 1e-12) for k in range(0, len(x) - sr, sr // 2)]); full = np.percentile(r, 60) - 4.5; drop = next((k * .5 for k in range(len(r) - 6) if (r[k:k + 6] > full).mean() > .8), 0)      # from here on the drums are there
-        info.append(dict(name=s["name"], file=f"song-{i}", bpm=s["bpm"], sec=round(len(x) / sr, 2), drop=drop)); print(s["name"].ljust(16), f"{len(x) / sr:6.1f} s  drums {drop:4.1f} s  loud {L:.1f} -> {L2:.1f}  peak {np.abs(x).max():.2f}  equaliser", " ".join(f"{v:+.1f}" for v in d), f" {os.path.getsize(f) / 1e6:.2f} MB")
+        P, clap, clear, off = pulse(resample_poly(x, 1, 2, axis=0), sr // 2, s["bpm"])      # the grid of the claps: she nods along
+        info.append(dict(name=s["name"], file=f"song-{i}", sec=round(len(x) / sr, 2), drop=drop, beat=round(P / 2, 5), clap=round(float(clap), 3))); print(s["name"].ljust(16), f"{len(x) / sr:6.1f} s  drums {drop:4.1f} s  {240 / P:.2f} bpm {clear:.0f}x {off}  loud {L:.1f} -> {L2:.1f}  peak {np.abs(x).max():.2f}  equaliser", " ".join(f"{v:+.1f}" for v in d), f" {os.path.getsize(f) / 1e6:.2f} MB")
     # songs that are there already stay, in the order of songs.py
     f = page + "/songs.json"; old = json.load(open(f))["songs"] if os.path.exists(f) else []; new = {o["file"]: o for o in old + info}; json.dump(dict(songs=[new["song-" + s["id"]] for s in SONGS if "song-" + s["id"] in new]), open(f, "w"), indent=1)
 if __name__ == "__main__": main()

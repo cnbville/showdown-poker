@@ -52,7 +52,7 @@ export class Game {
   async my() {
     const { T, play: P, hud, act: A, voice } = this, L = Tb.legal(T), id = this.turn = {}; this.clock.speed = 1; this.tags(); this.shot(T.street ? 'seat' : 'cards'); this.wait(rnd(20, 32)).then(() => { if (this.turn === id) voice.say('slow', .75); }); let asked = false;
     const r = await hud.choose(T, L, sizes(T), { fit: x => Tb.fit(T, x), click: () => this.sound.play('ui', .8), hint: async () => { asked = true; const b = await this.brain.ask('advise', T); if (this.turn !== id) return; const say = b.a === 'raise' ? b.to >= L.max ? 'Go all in' : `${L.bet ? 'Bet' : 'Raise to'} ${b.to}` : cap(b.a); hud.note('The coach', plain(`${say}. ${b.why.replace(/ (Raise to about [\d.,]+|Go all-in)\./g, '')}`)); } }); this.turn = null;
-    hud.note(); this.did(); const pot = Tb.pot(T), had = L.call, hand = T.hand; this.judged.push(this.brain.ask('judge', T, r.a, r.to).then(j => { j.asked = asked; this.moves.push(j); this.stats.moves++; if (j.g !== 'mistake') this.stats.best++; else if (this.coach && !this.turn && T.hand === hand && !this.over) hud.note('The coach', plain(j.why + j.better)); }).catch(e => console.log('coach', e.message))); const e = Tb.act(T, r.a, r.to);
+    hud.note(); this.did(); const pot = Tb.pot(T), had = L.call, hand = T.hand; this.judged.push(this.brain.ask('judge', T, r.a, r.to).then(j => { j.asked = asked; this.moves.push(j); this.stats.moves++; if (j.g !== 'mistake') this.stats.best++; else if (this.coach && !this.turn && T.hand === hand && !this.over) hud.note(`The coach on your ${r.a === 'raise' && L.bet ? 'bet' : r.a}`, plain(j.why + j.better)); }).catch(e => console.log('coach', e.message))); const e = Tb.act(T, r.a, r.to);
     if (e.a === 'fold') { hud.have(); this.last = e; voice.say('youFold', .30); await P.foldMe(); return; }
     if (e.a === 'check') { this.sound.play('knock', .55, { x: 0, z: .3 }); A.look('you'); voice.say('youCheck', T.street || e.s ? .08 : 0); await this.wait(.35); return; }
     if (e.a === 'call') { voice.say('youCall', had >= 4 * T.bb ? .14 : 0); A.look('yourchips'); await P.payMe(e.n); this.tags(); A.look('you'); return; }
@@ -68,7 +68,7 @@ export class Game {
   }
   async ponder(L) {
     const { T, act: A } = this, e = T.log[T.log.length - 1], all = L.call && e && e.all; let t = clamp(Tk.think(T) / 1000 * 1.15, .75, 3.2); if (all) t = rnd(3.6, 5.2); const long = t > 2.3; A.auto = false; let chin = null; if (all) { this.shot('close'); this.sound.tense(true); }
-    if (long) { A.feel(pick(['think', 'doubt', 'flat', 'think'])); if (Math.random() < .6) { chin = pick(['l', 'l', 'r']); A.to(chin, 'chin', .7); } } let left = t - .3; const seen = ['board', 'pot', 'yourchips', 'you', 'hers', 'cards'].filter(x => T.board.length || x !== 'board');
+    if (long) { A.feel(pick(['think', 'doubt', 'flat', 'think'])); if (Math.random() < .6) { chin = pick(['l', 'l', 'r']); A.chin(chin, .7); } } let left = t - .3; const seen = ['board', 'pot', 'yourchips', 'you', 'hers', 'cards'].filter(x => T.board.length || x !== 'board');
     while (left > 0) { const d = Math.min(left, rnd(.45, 1.05)); A.look(pick(seen)); if (long && !chin && Math.random() < .22 && !A.busy.l) A.drum('l'); await this.wait(d); left -= d; } A.look('you'); await this.wait(.3); A.feel('calm'); if (chin) await A.rest(chin, .45); A.auto = true; if (all) { this.sound.tense(false); this.shot('seat'); }
   }
   // ---- the next shared card, or the end

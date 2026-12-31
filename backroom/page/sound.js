@@ -15,7 +15,7 @@ export class Sound {
     const n = Math.round(c.sampleRate * .8), ir = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const t = i / c.sampleRate, a = .75 - .68 * Math.min(1, t / .45); y += ((Math.random() * 2 - 1) - y) * a; d[i] = y * Math.exp(-t / .13) * (t < .006 ? t / .006 : 1); } }
     const room = c.createConvolver(); room.buffer = ir; room.connect(this.master); this.bus = { table: gain(this.vol.table, this.master), voice: gain(this.vol.voice, this.master), music: gain(0, this.master) }; this.send = { table: gain(.26, room), voice: gain(.20, room) };
     this.dark = c.createBiquadFilter(); this.dark.type = 'lowpass'; this.dark.frequency.value = OPEN; this.dark.Q.value = .4; this.dark.connect(this.bus.music);
-    this.radio = new Radio(c, this.dark, get, n => this.onBeat && this.onBeat(n)); const [w, info] = await Promise.all([get('data/sounds.wav'), get('data/sounds.json')]); this.info = JSON.parse(new TextDecoder().decode(info)); const dec = b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); p && p.then && p.then(ok, no); });
+    this.radio = new Radio(c, this.dark, get, (n, beat) => this.onBeat && this.onBeat(n, beat)); const [w, info] = await Promise.all([get('data/sounds.wav'), get('data/sounds.json')]); this.info = JSON.parse(new TextDecoder().decode(info)); const dec = b => new Promise((ok, no) => { const p = c.decodeAudioData(b, ok, no); p && p.then && p.then(ok, no); });
     this.buf = await dec(w); this.ready = true;
   }
   async start() { if (!this.c) return; try { await this.c.resume(); } catch { return; } if (this.ready) this.music(); }

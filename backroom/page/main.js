@@ -45,7 +45,7 @@ async function open() {
   // ---- settings
   const set = { voice: 1, table: 1, music: .7, coach: true, still: calm.matches, save: false, mute: false, ...keep.get('set') }, apply = () => { sound.set('voice', set.voice); sound.set('table', set.table); sound.set('music', set.music); sound.quiet(set.mute); game.coach = set.coach; game.still = cam.calm = set.still; stage.saving(set.save); $('b-mute').setAttribute('aria-pressed', set.mute); }, change = (k, v) => { set[k] = v; keep.set('set', set); apply(); };
   for (const k of ['voice', 'table', 'music']) { const e = $('v-' + k), line = () => e.style.setProperty('--at', e.value); e.value = set[k]; line(); e.addEventListener('input', () => { line(); change(k, +e.value); }); e.addEventListener('change', () => { if (k === 'table') noise('chips', .8); }); } $('o-coach').checked = set.coach; $('o-coach').onchange = e => change('coach', e.target.checked); $('o-calm').checked = set.still; $('o-calm').onchange = e => change('still', e.target.checked); $('o-save').checked = set.save; $('o-save').onchange = e => change('save', e.target.checked);
-  sound.onBeat = n => { $('beat').textContent = n; }; $('b-skip').onclick = hud.onSkip = () => { if (sound.radio && sound.radio.skip()) noise('ui', .8); };
+  let song = 0; sound.onBeat = (n, beat) => { $('beat').textContent = n; const e = $('song'); e.lastElementChild.textContent = n; e.style.setProperty('--beat', (beat || .9) + 's'); clearTimeout(song); if (set.music > .02 && !set.mute) { e.classList.add('on'); song = setTimeout(() => e.classList.remove('on'), 7000); } }; $('b-skip').onclick = hud.onSkip = () => { if (sound.radio && sound.radio.skip()) noise('ui', .8); };
   $('b-mute').onclick = hud.onMute = () => change('mute', !set.mute); $('b-full').onclick = () => { const d = document, on = d.fullscreenElement || d.webkitFullscreenElement, f = on ? d.exitFullscreen || d.webkitExitFullscreen : d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen; if (f) try { const p = f.call(on ? d : d.documentElement); p && p.catch && p.catch(() => {}); } catch { /* not allowed here */ } }; if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) $('b-full').hidden = true; apply();
 
   // ---- the window
@@ -55,7 +55,7 @@ async function open() {
   // ---- one picture after the other
   let last = 0, t = 0, flick = 3, neon = 0, pics = 0, since = 0, rate = 0; const sway = at(0, 0, 0), base = [lamp.light.position.clone(), lamp.key.position.clone()], head = at(0, 0, 0);
   const step = dt => {
-    clock.tick(dt); t += dt; voice.update(dt); act.update(dt); play.update(); cam.update(dt);
+    clock.tick(dt); t += dt; voice.update(dt); act.groove = sound.radio && set.music > .02 && !set.mute ? sound.radio.pulse() : null; act.update(dt); play.update(); cam.update(dt);
     // the lamp hangs on a cord and is never quite still; the sign has a bad contact
     const a = .0035 + .012 * Math.exp(-t / 9); sway.set(a * Math.sin(t * 1.87), 0, a * .7 * Math.sin(t * 1.63 + 1)); lamp.group.position.x = sway.x; lamp.group.position.z = -.10 + sway.z; lamp.light.position.copy(base[0]).add(sway); lamp.key.position.copy(base[1]).add(sway);
     flick -= dt; if (flick < 0 && !cam.calm) { flick = Math.random() < .5 ? rnd(.05, .16) : rnd(6, 26); neon = Math.random() < .6 ? rnd(.35, 1) : 0; if (neon > .3) sound.buzz(); } if (flick > .3) neon *= Math.exp(-dt * 30); walls.u.neon.value = neon; sign.intensity = 2.6 * (1 - .85 * neon); air.update(dt, cam.name); hud.place(vera.headPos(head), dt);

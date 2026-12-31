@@ -3,23 +3,74 @@
   {
    "name": "Low light",
    "file": "song-lowlight",
-   "bpm": 65,
    "sec": 129.71,
-   "drop": 17.5
+   "drop": 17.5,
+   "beat": 0.92225,
+   "clap": 0.925
   },
   {
    "name": "Passenger side",
    "file": "song-passenger",
-   "bpm": 68,
    "sec": 131.19,
-   "drop": 13.0
+   "drop": 13.0,
+   "beat": 0.88209,
+   "clap": 0.905
   },
   {
    "name": "Rust",
    "file": "song-rust",
-   "bpm": 140,
    "sec": 130.78,
-   "drop": 11.5
+   "drop": 11.5,
+   "beat": 0.85714,
+   "clap": 0.815
+  },
+  {
+   "name": "Afterimage",
+   "file": "song-afterimage",
+   "sec": 130.82,
+   "drop": 14.0,
+   "beat": 0.92668,
+   "clap": 1.6
+  },
+  {
+   "name": "Rain on glass",
+   "file": "song-rainglass",
+   "sec": 128.63,
+   "drop": 13.0,
+   "beat": 0.88235,
+   "clap": 0.865
+  },
+  {
+   "name": "Blue hour",
+   "file": "song-bluehour",
+   "sec": 129.77,
+   "drop": 12.5,
+   "beat": 0.92236,
+   "clap": 0.91
+  },
+  {
+   "name": "Leather seats",
+   "file": "song-leather",
+   "sec": 129.54,
+   "drop": 11.5,
+   "beat": 0.93459,
+   "clap": 0.935
+  },
+  {
+   "name": "Overpass",
+   "file": "song-overpass",
+   "sec": 128.89,
+   "drop": 0.0,
+   "beat": 0.83542,
+   "clap": 0.885
+  },
+  {
+   "name": "Voicemail",
+   "file": "song-voicemail",
+   "sec": 126.25,
+   "drop": 15.0,
+   "beat": 0.96774,
+   "clap": 1.065
   }
  ]
 }
