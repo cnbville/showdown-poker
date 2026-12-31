@@ -3,7 +3,7 @@
 (function (root) {
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
-const ROW = ["Gundula puts 3 pairs of cards on the table. One of them was {who}.", "“Nobody goes home yet,” says Gundula. In front of you lie 3 pairs of cards, and one of them was {who}.", "“Which one was it?” asks Gundula and puts down 3 pairs of cards. She means {who}."];
+const ROW = ["Gundula puts 3 pairs of cards on the table. One of them is what {who} had.", "“Nobody goes home yet,” says Gundula. In front of you lie 3 pairs of cards, and one of them belonged to {who}.", "“Which one was it?” asks Gundula and puts down 3 pairs of cards. She means {who}."];
 
 Pl.add({ id: "wrongstation", extra: 1, course: "reading-opponents", name: "The Wrong Station", at: "at the wrong station", color: "#2d5a8a", color2: "#7a6238", shape: "evenings", after: 10, mid: 4, hints: 4, f: ["night", 18], lesson: "read-narrowing",
   line: "The railway thinks that this is a train station. It is a police station, and somebody in the town brings things back.", skill: "Know what somebody can have",
