@@ -12,7 +12,7 @@
   .stage{display:grid}
   .plain-page{padding-block:28px 40px}.page-room{padding-block:28px 72px;min-height:calc(100vh - var(--under))}#say{top:0}.cx-room .st-wrap{padding-block:0 30px}
   /* the head of a page, one below the other */
-  .side :is(.page-head,.you-head,.cx-title,.lesson-head) h1{font-size:clamp(30px, 2.42vw, 50px);line-height:.98;overflow-wrap:break-word}
+  .side :is(.page-head,.you-head,.cx-title,.lesson-head) h1{font-size:clamp(30px, 2.36vw, 49px);line-height:.98;overflow-wrap:break-word}
   .side :is(.page-head,.you-head,.cx-title,.lesson-head) p{font-size:15.5px;line-height:1.45}
   .side .you-head{display:block}.side .you-head > .st-outline{display:none}
   .side .cx-top{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}.side .cx-nav{flex-wrap:wrap;gap:8px}.side .cx-nav .st-btn{white-space:nowrap}
