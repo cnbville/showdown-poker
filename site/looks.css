@@ -101,10 +101,12 @@
 @keyframes lt-car{0%{transform:translateX(-100%);opacity:0}20%{opacity:.7}80%{opacity:1}100%{transform:translateX(230%);opacity:0}}
 .lt b.lt-train{display:block;inset:-10% -120%;background:repeating-linear-gradient(90deg, transparent 0 24px, rgba(255,226,166,.2) 44px 104px, transparent 124px 150px);animation:lt-train 5.4s linear both}
 @keyframes lt-train{0%{transform:translateX(34%);opacity:0}16%{opacity:1}82%{opacity:1}100%{transform:translateX(-34%);opacity:0}}
-.at-rest .lt.lt.lt i,:is(.at-rest,.moves-off) :is(.st-room > i,.st-hero-art::before){animation-play-state:paused}.lt-still .lt.lt.lt i{animation:none;opacity:.8}
+.at-rest .lt.lt.lt i,:is(.at-rest,.moves-off) .st-room > i,:is(.at-rest,.moves-off) .st-hero-art::before{animation-play-state:paused}.lt-still .lt.lt.lt i{animation:none;opacity:.8}
 @media (prefers-reduced-motion:reduce){.lt.lt.lt.lt i{animation:none;opacity:.8}.lt.lt.lt b{display:none}}
 
 /* ---------- the people at the table ---------- */
+/* Whoever has folded steps back, and still can be read on every cloth: on dark red and on planks the plate has to be more than a shadow, above all with open cards behind it */
+.sp.out .plate.plate{background:rgba(14,15,19,.8)}.sp.out.peek .plate.plate{background:rgba(14,15,19,.95)}.sp.out .plate.plate > :not(.dl,.pl-face){opacity:.72}.sp.out .plate.plate > .pl-face{opacity:.6}.sp.me.out .open.open{opacity:.68}
 /* Where there is room for it everybody has a portrait on the plate, and what somebody says comes out of it. On a small table the names have to do */
 .pl-face{display:none}
 @media (min-width:1200px) and (min-height:700px){
