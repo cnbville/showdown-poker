@@ -32,9 +32,9 @@
 /* chips in a match have 4 digits */
 .cx-score.jo-num b{font-size:23px}.cx-score.jo-num .cx-face{--s:34px}.cx-score.jo-num{gap:6px}.cx-score.jo-num > span{gap:7px}
 /* what somebody says before a hand, the sign for your partner, the word that something is not right, and a question about the hand that is over */
-.jo-slip{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--fill-1)}.jo-slip .cx-face{--s:34px;flex:none}.jo-slip p{margin:0;font-size:15px;line-height:1.4}.jo-slip p span,.jo-quiz p span{display:block}.jo-slip p span + span,.jo-quiz p span + span{margin-top:6px}
+.jo-slip{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--fill-1)}.jo-slip .cx-face{--s:34px;flex:none}.jo-slip p{margin:0;font-size:15px;line-height:1.4}.jo-slip p > span,.jo-quiz p > span{display:block}.jo-slip p > span + span,.jo-quiz p > span + span{margin-top:6px}
 .jo-words{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jo-words .note{margin:0}
-.jo-quiz > div{display:grid;gap:10px;flex:1;min-width:0}.jo-quiz p{margin:0}.jo-quiz .jo-back span{display:inline}
+.jo-quiz > div{display:grid;gap:10px;flex:1;min-width:0}.jo-quiz p{margin:0}.jo-quiz .jo-back > span{display:inline}
 .jo-say{justify-content:flex-start}
 /* a season for 3: the chips at your table and at the next one */
 /* 4 people have exchanged their plans: what stood on the slips, and who has whose */

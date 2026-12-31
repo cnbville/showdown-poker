@@ -198,7 +198,7 @@ function change(what, on) {
   if ((what === "sound" || what === "air") && window.Air) if (on) { window.Air.look(); window.Air.level(.3); } else window.Air.stop(.2);
   if ((what === "sound" || what === "music") && window.Radio) { if (on) { window.Air.look(); window.Radio.level(); } else window.Radio.pause(.2); if (what === "music") $$(".beat-line").forEach(e => { e.hidden = !on; }); }
   if ((what === "sound" || what === "voice" || what === "people") && !on && window.Speak) window.Speak.stop(); if (what !== "sound" && what !== "moves") return;
-  if (what === "moves") $$(".tbl,.duel .felt").forEach(el => { el.classList.toggle("fly", flies()); el.classList.toggle("calm", !on); }); else if (on) { wake(); load().then(() => play("chips")); } else if (ctx && ctx.state === "running") ctx.suspend();
+  if (what === "moves" && window.Looks) window.Looks.again(); if (what === "moves") $$(".tbl,.duel .felt").forEach(el => { el.classList.toggle("fly", flies()); el.classList.toggle("calm", !on); }); else if (on) { wake(); load().then(() => play("chips")); } else if (ctx && ctx.state === "running") ctx.suspend();
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-feel]"); if (!b) return; const [k, t] = b.dataset.feel.split(":"), v = said(t); change(k, k in vol && v ? +v : v);
   // whoever chooses how loud a voice is hears it at once

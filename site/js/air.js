@@ -71,8 +71,14 @@ const AIR = {
   roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
   mole: "few .4, vent .3, glass 35-120 .35, steps 45-140 .3, dishes 60-190 .25, creak 50-160 .3, laugh 90-240 .22, door 180-440 .2",
   somebody: "clock .45, ~rain .3, paper 30-110 .28, creak 50-150 .3, ~car 70-190 .3, laugh 90-240 .2, door 160-420 .25, clap 240-560 .14",
+  wrongstation: "clock .5, ~neon .35, typing 25-90 .3, steps 40-120 .3, phone 200-520 .2, door 150-380 .22",
+  fleamarket: "wind .3, crowd .35, bird 20-70 .3, bell 90-240 .15, dog 120-300 .15",
+  wire: "wind .35, water .35, drip 10-40 .3, phone 90-260 .16, dog 200-500 .1",
+  tollbooth: "breeze .55, ~howl .3, coin 40-130 .22, car 120-340 .2, creak 50-150 .3, ding 90-240 .15",
+  fairweather: "vent .35, ~city .45, lift 40-130 .4, steps 50-150 .3, clock .3, gong 120-300 .25, creak 90-240 .2",
   tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
+  taxistand: "~rain .4, ~idle .4, crackle .12, clock .3, ~car 25-80 .35, door 70-200 .3, ~whistle 240-560 .15",
   swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
   topbank: "vent .55, ~city .5, lift 50-160 .35, clock .25, ~howl .2, ~jet 240-560 .2",
   vineyard: "crickets .5, breeze .3, drips .3, glass 60-180 .35, fire .3, ~dog 160-420 .22",
@@ -139,7 +145,7 @@ async function start(key, near) {
 const last = {};
 function shot(C, n, l, me) {
   const V = list.shots[l.name]; if (!V || me !== turn || C.ctx.state !== "running") return; let i = Math.floor(Math.random() * V.length); if (V.length > 1 && i === last[l.name]) i = (i + 1) % V.length; last[l.name] = i;
-  sound(l.name).then(buf => { if (me !== turn) return; const s = C.ctx.createBufferSource(), g = way(C, n.bus, { ...l, v: l.v * rnd(.7, 1.05) }, rnd(-.75, .75)); s.buffer = buf; s.playbackRate.value = rnd(.95, 1.05); s.connect(g); s.onended = () => g.disconnect(); s.start(C.ctx.currentTime, V[i][0], V[i][1]); heard.push(l.name); if (heard.length > 200) heard.shift(); }).catch(e => console.warn("air", l.name, e));
+  sound(l.name).then(buf => { if (me !== turn) return; const s = C.ctx.createBufferSource(), g = way(C, n.bus, { ...l, v: l.v * rnd(.7, 1.05) }, rnd(-.75, .75)); s.buffer = buf; s.playbackRate.value = rnd(.95, 1.05); s.connect(g); s.onended = () => g.disconnect(); s.start(C.ctx.currentTime + (root.Looks && root.Looks.event(l.name) && l.name === "thunder" ? 1.3 : 0), V[i][0], V[i][1]); heard.push(l.name); if (heard.length > 200) heard.shift(); }).catch(e => console.warn("air", l.name, e));
 }
 
 /* What the page knows about places. A second visit has the air of the first one */

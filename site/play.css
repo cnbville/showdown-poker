@@ -78,7 +78,7 @@ dialog.ask::backdrop{background:rgba(0,0,0,.5)}:root[data-theme="light"] dialog.
 .tbl{position:relative;height:clamp(340px, calc(100vh - 330px), 500px);margin-block:4px;container:oval / size}
 /* a long title reaches over the top seat: leave it some air */
 @media (min-width:761px){:is(#table,#live) .tbl{margin-top:14px}}
-.cloth{position:absolute;inset:13% 8% 15%;border-radius:999px;background:radial-gradient(75% 80% at 50% 36%, color-mix(in oklab, var(--felt) 84%, var(--lamp, #fff)), var(--felt) 52%, color-mix(in oklab, var(--felt) 48%, #000));box-shadow:0 0 0 2px var(--inlay, transparent), 0 0 0 13px var(--rail), 0 0 0 14px rgba(255,255,255,.08), inset 0 0 0 2px rgba(255,255,255,.06), inset 0 22px 70px rgba(0,0,0,.5), 0 34px 60px 8px rgba(0,0,0,.45)}
+.cloth{position:absolute;inset:13% 8% 15%;border-radius:999px;background:radial-gradient(75% 80% at 50% 36%, color-mix(in oklab, var(--felt) var(--glow, 84%), var(--lamp, #fff)), var(--felt) 52%, color-mix(in oklab, var(--felt) 48%, #000));box-shadow:0 0 0 2px var(--inlay, transparent), 0 0 0 13px var(--rail), 0 0 0 14px rgba(255,255,255,.08), inset 0 0 0 2px rgba(255,255,255,.06), inset 0 22px 70px rgba(0,0,0,.5), 0 34px 60px 8px rgba(0,0,0,.45)}
 .cloth::after{content:"";position:absolute;inset:14%;border-radius:999px;border:1.5px solid rgba(255,255,255,.1)}
 .mid{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);display:grid;gap:9px;justify-items:center;color:#fff}
 .mid .hand{flex-wrap:nowrap;gap:7px}.mid .pc{--w:clamp(44px, 5.2vw, 60px)}

@@ -150,7 +150,7 @@ const reason = ([won, , c, dr]) => dr > 1 && c < 2 && won > 14 && won < 56 ? 2 :
 const toOpen = (X, q) => X.rule[q] && [X.aim, X.must].find(a => a && a.k === q && !a.ok);
 function wonder(X) {
   let a = toOpen(X, "why"), z = null; if (a) { const m = X.g.filter(m => m.y && reason(m.y) >= 0 && !(a.all && a.got >> reason(m.y) & 1)).pop(); if (m) z = { q: "why", y: m.y, r: reason(m.y), n: m.to, s: m.s }; }
-  if (!z && toOpen(X, "odds")) { const m = X.g.filter(m => m.p && PRICE.some(x => fair(m.p, x))).pop(); if (m) z = { q: "odds", p: m.p, a: m.a, g: m.g, s: m.s }; }
+  if (!z && toOpen(X, "odds")) { const m = X.g.filter(m => m.price && PRICE.some(x => fair(m.price, x))).pop(); if (m) z = { q: "odds", p: m.price, a: m.a, g: m.g, s: m.s }; }
   if (!z && toOpen(X, "lineup")) z = lineup(X); if (z) X.quiz = { ...z, h: X.hand, a: -1 };
 }
 /* How often a call has to work: what it costs, out of everything that lies there afterwards. 12 chips for a pot of 24 are 12 out of 36, 1 time out of 3. Nobody asks when it lies between two of these */
@@ -159,7 +159,7 @@ function odds(w, { p, a, g, s, h }) {
   const [n, pot, won] = p, c = CAST[w.count].name, k = PRICE.findIndex(x => fair(p, x)); if (k < 0) return null; const v = PRICE[k][0] / PRICE[k][1], far = PRICE.filter(([x, y]) => x / y / v > 1.45 || x / y / v < .69), up = far.filter(([x, y]) => x / y > v), low = far.filter(([x, y]) => x / y < v), one = up[up.length - 1 - h % Math.min(2, up.length || 1)], two = low[h % Math.min(2, low.length || 1)];
   const L = [PRICE[k], ...(one && two ? [one, two] : (one ? up.slice(-2) : low.slice(0, 2)))].sort((x, y) => y[0] / y[1] - x[0] / x[1]), need = n / (n + pot) * 100, good = g !== "mistake", call = a === "call", yes = won > need + 4 && (call ? good : g !== "best"), no = won < need - 4 && (call ? g !== "best" : good);
   const say = `“${n} more makes ${n + pot}, and ${n} out of ${n + pot} is ${Math.abs(n / (n + pot) - v) < 1e-9 ? "" : "about "}${times(PRICE[k])},” says ${c}. “${won < 4 ? "You hardly ever win there" : won > 96 ? "You nearly always win there" : `You win there ${out10(won)}`}${yes ? call ? ", so it was a good price" : ", so you could have paid that" : no ? call ? ", so it was too expensive" : ", so you were right to let it go" : ""}.”`;
-  return { who: w.ask, t: w.t[(h || 0) % w.t.length].replace("{n}", n).replace("{p}", pot).replace("{s}", STREET[s]) + " How often do you have to win there, so that it pays?", o: L.map(x => [`About ${times(x)}`, x === PRICE[k] ? 1 : 0, say]) };
+  return { who: w.ask, t: w.t[(h || 0) % w.t.length].replace(/\{n\}/g, n).replace(/\{p\}/g, pot).replace(/\{s\}/g, STREET[s]) + " How often do you have to win there, so that it pays?", o: L.map(x => [`About ${times(x)}`, x === PRICE[k] ? 1 : 0, say]) };
 }
 /* Which of 3 hands did somebody have? The hand is over, and nobody had to show anything. After every move of theirs is counted what they could still have (told.js, mind.js). One of the 3 hands is the real one, and it is only asked when it fits what they did.
    The other 2 fell out at some point: with one of them somebody like that lets go before the flop, with the other one they would have raised. The answer says where */
