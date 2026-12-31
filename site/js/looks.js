@@ -7,6 +7,8 @@
 const LOOK = {
   // the six rooms of the career, and the quick tables by way of them (air.js knows which table is in which room)
   kitchen: "oil #0e5d42 #6b4628 #8a6440 #fde0b0", bar: "felt #6a2a1c #2a1712 #8a6438 #fdc890 neon", club: "felt #1c3f66 #3b1f18 #8c7442 #fbe6c4", casino: "felt #641c4c #16131a #a88a44 #f4ecf6 slots", big: "velvet #38207a #120f18 #b48e40 #e4d8fb", last: "velvet #54400f #1b1206 #caa450 #fde2a4 candles",
+  // the big tournament
+  arena: "lozenge #1d4f5e #17181e #bfa056 #f2f4fa",
   // the line
   annes: "tile #1d5660 #59666b #94a8ad #dcf2ea neon", boatshed: "wood #24525a #85704e #a8946c #fdd9a0 water", border: "leather #58451c #2b2114 #a0864a #fbe4b4 lamp", bridges: "stone #28564f #2f3a3c #7c8c88 #e6f0e4 water", carriage: "velvet #3b2c66 #4a2416 #b4904c #fdcf92 rails", claypit: "brick #6a3022 #38201a #8c5a40 #fdb48a kiln", clocktower: "stone #35475f #86682e #c4a454 #f4e8c8 lamp", deepend: "mosaic #125060 #46606a #9cc4ca #daf0f2 water",
   fair: "stripe #86381f #2c3768 #d8b45e #fde0a0 slots", ferry: "wood #274c66 #6a5230 #a08a5c #e8eef4 water", foundry: "steel #45372c #23201d #9c5c2e #fdb880 kiln", foxglove: "quilt #663454 #4a3a26 #a08c60 #fbdcc8 fire", fullcircle: "linen #3b3f6e #5a3c26 #c8a470 #fbe4c8 candles", gasstation: "leather #76331c #848e94 #ccd4d8 #dff0f8 neon", gate: "canvas #2c4a60 #3a4248 #9cb0be #eaf4fb", halfway: "halves #643c18 #2b3a3c #a48a54 #fdd49c candles",

@@ -17,6 +17,8 @@ const AIR = {
   casino: "hall .75, slot 25-80 .28, glass 40-120 .3, laugh 70-200 .22, coin 40-120 .3",
   big: "vent .55, ~city .6, glass 35-110 .4, lift 120-300 .25, ~siren 300-700 .12",
   last: "hall .5, cough 40-120 .3, clap 200-420 .25, vent .4",
+  // the big tournament: one hall with up to 20 tables. With every table that breaks up it gets quieter (where)
+  arena: "hall .7, ~few .5, vent .3, ~coin 8-28 .3, steps 25-80 .3, cough 40-130 .25, glass 70-190 .2, clap 160-400 .2, gong 400-800 .12",
   // on the way
   diner: "rails .7, glass 35-110 .35, creak 30-90 .3, dishes 70-200 .25, whistle 150-380 .22, ~train 240-500 .25",
   train: "rails .85, creak 25-80 .35, whistle 120-300 .28, ~train 200-420 .3",
@@ -128,7 +130,7 @@ function layers(key, day = "") {
 const number = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
 // whose sounds a chapter has: its own, the ones it names itself (air), those of the first visit, of the room of whoever asks for a favor, or of the dining car. room(id): the room of somebody from home
 const home = (p, room) => [p.id, p.air, p.of, p.favor && room(p.favor), p.four && "diner"].find(k => k && AIR[k]) || "";
-/* Which air belongs to a page, and how near it is: 1 at a table, less on a page that only tells about the place. hash: the address of the page, X: the table, o: { place(id): the place whose recipe it has, person(id): where somebody sits, room(): the room of the career } */
+/* Which air belongs to a page, and how near it is: 1 at a table, less on a page that only tells about the place. hash: the address of the page, X: the table, o: { place(id): the place whose recipe it has, person(id): where somebody sits, room(): the room of the career, full(): how full the hall of the big tournament is, 1 with 20 tables and 0 at the last one } */
 const QUICK = { home: "kitchen", mixed: "bar", tough: "club", wild: "casino", night: "bar", sng: "casino", week: "club", omaha: "club" };
 function where(hash, X, o) {
   let m; const h = String(hash || ""); if ((m = h.match(/^table-([a-z]+)$/))) return QUICK[m[1]] ? [QUICK[m[1]], 1] : null;
@@ -137,6 +139,7 @@ function where(hash, X, o) {
   if (h === "evening") { const p = X && X.kind === "place" && o.place(X.place); return p ? [p, 1] : null; } if ((m = h.match(/^place-([a-z0-9]+)$/))) { const p = o.place(m[1]); return p ? [p, .6] : null; } if ((m = h.match(/^person-([a-z0-9]+)$/))) { const p = o.person(m[1]); return p ? [p, .5] : null; }
   if (h === "stop") return ["train", 1]; if (h === "night-train") return ["train", .6]; if (h === "map") return ["map", .6]; if (h === "sol-game") return ["sol", 1]; if (h === "lake-table") return ["lake", 1]; if (h === "lake" || h === "lake-end") return ["lake", .6];
   if ((m = h.match(/^handshake-(\d+)(-table)?$/))) { const k = o.hall && o.hall(+m[1]); return k ? [k, m[2] ? 1 : .6] : null; }
+  if (h === "big-table") return ["arena", Math.round((.5 + .5 * o.full()) * 50) / 50]; if (h === "big") return ["arena", .4];
   if (/^chair-\d+$/.test(h)) return ["tapes", 1]; if (/^(tapes|tape-\d+|week|week-\d+|night-\d)$/.test(h)) return ["tapes", .5]; return null;
 }
 if (typeof module !== "undefined" && module.exports) { module.exports = { AIR, layers, where, home, QUICK }; return; }
@@ -186,7 +189,7 @@ function shot(C, n, l, me) {
 
 /* What the page knows about places. A second visit has the air of the first one */
 const B = () => root.Places && root.Places.BOOK, place = id => { const p = B() && B()[id], Pe = root.People; return p ? home(p, x => (Pe.ROOMS[Pe.CAST[x].room] || {}).id) : ""; };
-const facts = { place, hall: n => ((root.Handshake && root.Handshake.byN(n)) || {}).air || "", person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
+const facts = { place, full() { const X = root.Tables && root.Tables.own("big"), n = X && X.F && X.F.tables.length || 1; return Math.sqrt(Math.min(1, (n - 1) / 19)); }, hall: n => ((root.Handshake && root.Handshake.byN(n)) || {}).air || "", person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
   room() { const R = root.Street && root.Street.run(), i = R && R.sn && R.ph !== "break" ? R.sn.r : R ? Math.min(R.open || 0, 5) : 0; return (root.People.ROOMS[i] || root.People.ROOMS[0]).id; } };
 // an evening at a place has a table of its own. Tables.X is the one that somebody left at a quick table
 const at = () => { const h = root.Page && root.Page.shown || location.hash.slice(1), T = root.Tables; return where(h, T && (h === "evening" ? T.own("place") : T.X), facts); };
@@ -198,7 +201,7 @@ let still = false, talking = 0; const lower = s => { const v = still ? .3 : talk
 const hush = on => { if (on !== still) { still = on; lower(on ? .18 : 1.6); } }, under = sec => { clearTimeout(talking); talking = setTimeout(() => { talking = 0; lower(.9); }, sec * 1000); lower(.15); };
 const hand = () => { idle = Date.now(); if (asleep) { asleep = false; later(); } else if (!now) later(200); };
 for (const t of ["pointerdown", "keydown", "pad-press"]) document.addEventListener(t, hand, { capture: true, passive: true }); hand();
-setInterval(() => { if (!asleep && Date.now() - idle > IDLE) { asleep = true; stop(3); if (root.Radio) root.Radio.look(false); } }, 20e3);
+setInterval(() => { if (!asleep && Date.now() - idle > IDLE) { asleep = true; stop(3); if (root.Radio) root.Radio.look(false); } else if (now && now.key === "arena") look(); }, 20e3);
 root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(.15); if (root.Radio) root.Radio.look(false); } else later(300); });
 if (root.Update && root.Update.watch) root.Update.watch(() => later());
 root.Air = { AIR, layers, at, here: app, look: later, level, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
