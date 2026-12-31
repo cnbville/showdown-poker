@@ -128,7 +128,7 @@ The backpack is standing next to the door. Somebody has dusted it. “It was onl
   match: { t: "On a gas can", f: ["duel", 1500, 7], a: `On the new platform stand a bench and a gas can. Above you the sign is swinging a little. Romy puts the 2 of spades on the can.
 “This is my ticket,” she says. “When I win, I keep it, and I go. When you win, it is yours.”
 “And then?”
-“Then I stay.” She has thought about it for a long time. “Or you take me along.”
+“Then I stay.” She has thought about it for quite a while. “Or you take me along.”
 In the south the light of the train has gotten bigger. In the desert you see it for 40 minutes before it is there. It is not possible to be surprised by anything here.
 “Whoever goes first needs a good reason,” says Romy. She takes a deep breath. “I will begin.”`,
     w: "Romy looks at the last hand, and at the light that is coming, and at the light behind her. In the house Zoltan is standing at the window. He lifts his cup. “I had thought that I needed a reason to go,” she says. “But I only needed somebody who stays.” Then she puts on the backpack.",

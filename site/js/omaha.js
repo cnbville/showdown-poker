@@ -87,10 +87,10 @@ function read(B, a, b, c, d, first) {
 // hole and board are cards as text here, "Kh"
 const { ID, best4, rank4 } = Tb, low = x => x.toLowerCase(), one = v => low(P.RNAME[v]), many = v => low(P.PLUR[v]), an = w => (/^[ae]/.test(w) ? "an " : "a ") + w, list = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1], nums = L => L.map(c => ID[c]);
 const SUITS = { s: "spades", h: "hearts", d: "diamonds", c: "clubs" }, COUNT = ["no", "one", "two", "three", "four"];
-// 4 cards before the flop: "a pair of aces, a king and a seven, two suits"
+// 4 cards before the flop: "a pair of aces, a king and a seven, with two hearts". The "with" is there because of "seven and two, two hearts"
 function startWords(hole) {
   const v = hole.map(P.rv).sort((a, b) => b - a), n = {}, su = {}; v.forEach(x => { n[x] = (n[x] || 0) + 1; }); hole.forEach(c => { su[c[1]] = (su[c[1]] || 0) + 1; }); const more = [...new Set(v)].filter(x => n[x] > 1).map(x => n[x] === 2 ? `a pair of ${many(x)}` : `${COUNT[n[x]]} ${many(x)}`), rest = [...new Set(v)].filter(x => n[x] === 1);
-  const suits = Object.entries(su).filter(x => x[1] > 1); return `${list([...more, ...rest.map(x => more.length ? an(one(x)) : one(x))])}, ${suits.length === 2 ? `two ${SUITS[suits[0][0]]} and two ${SUITS[suits[1][0]]}` : suits.length ? `${COUNT[suits[0][1]]} ${SUITS[suits[0][0]]}` : "all four suits"}`;
+  const suits = Object.entries(su).filter(x => x[1] > 1); return `${list([...more, ...rest.map(x => more.length ? an(one(x)) : one(x))])}, ${suits.length === 2 ? `with two ${SUITS[suits[0][0]]} and two ${SUITS[suits[1][0]]}` : suits.length ? `with ${COUNT[suits[0][1]]} ${SUITS[suits[0][0]]}` : "all four suits"}`;
 }
 // what 4 cards make with the board, in words that say which of it is yours: "three nines, a set"
 function tell(hole, board) {

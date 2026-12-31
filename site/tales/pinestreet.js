@@ -41,7 +41,7 @@ Pine Street has 40 houses and not a single pine. In number 12, above a shop for 
   b: `They have all come to the platform. Hanno waves with a blue arm. Selma shows you with her hand that you should look over your shoulder before you get on. Abel stands behind them, and the pencil is behind his ear.
 “Did he say something?” asks the conductor when the train is moving.
 “One word,” you say. “Then a few more.”
-“He used to talk all day,” she says. “You could hear him down at the platform.” She punches your ticket, although it has already been punched. Then she stands at the window for a long time, until there is no more Pine Street.`,
+“He used to talk all day,” she says. “You could hear him down at the platform.” She punches your ticket, although it has already been punched. Then she stands at the window for quite a while, until there is no more Pine Street.`,
   parts: [
     { t: "5 slips", by: "abel", a: `Abel lays 5 slips on the table, one next to the other, as if they were a hand.
 “All hands are written. I have dealt them many times.” “Everybody has 200 chips, and in the next hand again.” “Nobody helps anybody.” “I do not say if it was right. You hear that at the end.”
@@ -167,7 +167,7 @@ Abel puts the clock from the kitchen on the table. “20 seconds,” he writes. 
 “11 years ago,” says Bertil. “On a Saturday.”
 Abel tears off a slip. “Today's question,” it says. “When do you let go?”`,
       rule: exam({
-        1: { pos: "BTN", me: "KhKd", run: "9s8s7d6sAh", with: { HJ: "JsTs" }, so: "f r6 f r18 f f c x b20 c b60", t: "“It was the best hand for a long time,” says the slip. “And now?”" },
+        1: { pos: "BTN", me: "KhKd", run: "9s8s7d6sAh", with: { HJ: "JsTs" }, so: "f r6 f r18 f f c x b20 c b60", t: "“It was the best hand for a good while,” says the slip. “And now?”" },
         2: { pos: "BB", me: "AdQc", run: "Qh8h4c9hTs", with: { BTN: "Jh7h" }, so: "f f f r5 f c x b5 c x b16" },
         3: { pos: "CO", me: "JcJd", run: "Qs7d2cKh4s", with: { UTG: "KsKc" }, so: "r6 f c f f f b9", t: "“A pair of jacks,” says the slip. “Many people take it personally.”" },
         4: { pos: "BTN", me: "AcKd", run: "As9c9d5hJc", with: { BB: "Td9h" }, so: "f f f r5 f c x b5 r18" },

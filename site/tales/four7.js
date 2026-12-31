@@ -1,0 +1,78 @@
+/* The 4 cards with a 7 on them: a night in the dining car with 4 people who all say something else than they mean, and with a woman who cannot help translating it. In the second hour they exchange their plans, and you find out who has whose. What the parts mean is written in js/places.js. Whoever wants to play the story should not read on. */
+(function (root) {
+"use strict";
+const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
+
+Pl.add({ id: "four7", four: "7", name: "The 7th language", shape: "long", hints: 4, f: ["night", 18], lesson: "adv-balance",
+  line: "An interpreter speaks 7 languages, and she cannot keep quiet in any of them.", skill: "Who means what",
+  how: "Listen to what people say, but count what they do. Each of the 4 has a plan, and every plan leaves a trace. One says something when you lose a pot, and after that bets only good hands. One turns over the good cards, so that you believe the next bets. One bets a lot with nothing, and only a little with a very good hand. And one raises before the flop, lets a round go by, and bets on the 4th card. So do not ask who it is. Ask which of these 4 things you have just seen. And when somebody tells you what they have, think about it for a moment: it could be true.",
+  who: ["magnus", "mila", "zeno", "gregor", "delphine"],
+  people: {
+    delphine: { name: "Delphine", he: "she", style: "lag", own: { bold: 1.1 }, ploys: { truth: .95 }, next: ["reach", "suits", "revenge"], temper: .1, who: "54, an interpreter with 7 languages. She has taken the night train because people are quiet at night.",
+      habit: "Delphine says out loud what she has. It is true, and nobody believes her.", beat: "Believe her. When she says that there is nothing behind it, stay in. When she says that she has it, let it go.", first: "Good evening. Say something, and I will tell the others what it was.", up: "You have just said thank you. Without moving your lips.", down: "I am sorry. I mean that exactly the way I say it.", seen: "You did not say a word, and it was still a lie. I have to write that down.", ok: "With you I have nothing to translate. That is very restful.",
+      face: { skin: "#d9a98a", hair: ["#4a2f2a", "fringe"], top: ["#3a5a6b", "roll"], phones: "#d8d2c4", age: 1, mouth: "flat", brow: "up", back: "#33293a" } }
+  },
+  a: `You lay the 4 cards next to each other on the conductor's folding table: 7, 7, 7 and an ace of hearts. “That is not 4 of a kind,” she says. “It is, if you know where they come from,” you say. She looks at the last one for longer than at the others. Then she takes the key to the dining car from the board. “You will need cotton for your ears,” she says. “Gregor is getting on.”
+They get on one after the other. Magnus has brought 6 pairs of felt slippers, for the floor. Mila has ink on her fingers and a new deck in her pocket. Zeno stands on the platform for a while, because the car has 2 doors. “The left one!” he calls. “Did you see that?” And Gregor you can hear long before the train stops. “IS THAT IT?” he shouts. “IS THAT IT?” asks the mountain.
+At the end of the long table sits a woman with headphones around her neck and with her eyes closed. “Please do not mind me,” she says quietly. “I only want to spend one night in a place where nobody says anything.”
+“GOOD EVENING!” shouts Gregor.`,
+  b: `It is getting light. “One thing is still missing,” says Mila while she looks for her shoes. “What does our student say, when you translate it?” Everybody looks at Delphine, and Delphine looks at you. She listens for a long time, although you have not said anything. “No,” she says then. “I will keep that one to myself.” She has never done that before, in any language.
+They get off one after the other, and by now you can do it without her. “GET SOME SLEEP! YOU LOOK TERRIBLE!” shouts Gregor from the platform. Take care of yourself, you translate. “My watch has stopped,” says Magnus. “I will have to look at that some day.” It was a beautiful night. Zeno stands between the 2 doors for a while, and then he simply takes one of them. He does not say anything about it.
+“I would like to stay a little longer,” says Delphine.
+You turn around to see who has said that. But there is nobody left in the dining car except the 2 of you.`,
+  gift: ["The 7th dictionary", `“I have a small book for every language,” says Delphine. “The 7th one was empty until last night.” You read it on the way home.
+THERE IS A DRAFT! = I have kept the warm chair for you.
+You are 2 minutes late. = I was worried.
+Step right up! = I do not know where to sit.
+Take a good look. = I am tired of being the only one who sees it.
+On the last page there is only an equal sign. There is nothing to the left of it, and nothing to the right.`],
+  parts: [
+    { t: "What he really said", by: "delphine", a: `“SIT DOWN!” shouts Gregor at you. “NOT THERE! THERE IS A DRAFT!”
+“I have kept the warm chair for you,” says the woman with the headphones. She says it in a calm, clear voice, and her eyes are still closed.
+Everybody looks at her. “Excuse me,” she says and turns red. Her name is Delphine, and she has been sitting in a glass booth for 27 years and telling people what other people have said. “I have learned 6 languages,” she says. “The 7th is what they mean. That one simply comes out.”
+“You are 2 minutes late,” says Magnus to you. “I was worried,” says Delphine. Magnus cleans his glasses.
+“Step right up!” calls Zeno. “I do not know where to sit,” says Delphine, this time into her hand. It does not help.`,
+      must: { k: "net", n: -20, t: "Do not lose more than 20 chips in this hour." }, aim: { k: "ahead", of: ["magnus", "mila", "zeno", "gregor"], n: 3, t: "You know all 4 of them. At the end of this hour be ahead of 3 of them: win more than they do, or lose less." },
+      ev: [{ h: 5, who: "mila", t: "“Take a good look,” says Mila and passes her new deck around. “Does anybody see something?” “I am tired of being the only one who sees it,” says Delphine. Mila looks at the deck as if it had talked." }, { h: 10, who: "zeno", t: "“I raise!” calls Zeno. “I would like it if all of you went away now,” says Delphine. Zeno quickly puts both hands over his cards. “It is nothing personal,” he says to the table." }, { h: 15, who: "gregor", t: "“WHAT DO THE 4 OF US HAVE IN COMMON, ANYWAY?” shouts Gregor. Magnus counts it up. “A clock, a printing press, a wheel and a broken table. Nothing at all, I would say.” Delphine opens her mouth. Then she quickly puts on her headphones, although they are not plugged in anywhere." }],
+      w: `“You play as if you had known all of us for years,” says Mila to you. “And she listens as if she had known us for longer,” says Magnus. For once Delphine does not translate anything. He has meant it exactly the way he said it.
+A little later the 4 of them stand out in the corridor, with the door closed and their heads together. Through the glass you see a cap go around. It is the first thing that they do together tonight.`,
+      l: `“She reads us out loud, and you have paid for listening,” says Mila and helps you stack what is left. “With her at the table nobody can keep anything to themselves.”
+A little later the 4 of them stand out in the corridor, with the door closed and their heads together. Through the glass you see a cap go around. It is the first thing that they do together tonight.` },
+    { t: "4 slips in a cap", by: "gregor", f: ["night", 24], a: `“She understands every one of us,” says Magnus in the corridor. “So each of us has to be somebody else.” Nobody has ever heard such a wild idea from him. Everybody writes down how they win their chips.
+“I raise, I wait for 3 cards, and I bet on the 4th,” writes Magnus. “A lot when I have nothing, and a little when I have a lot,” writes Mila. “I show them the good ones, so that they believe the others,” writes Zeno. “WHEN THEY LOSE, I SAY SOMETHING! THEN I ONLY BET WHEN I HAVE IT!” writes Gregor. He writes the way he talks.
+The slips go into his cap, the cap goes around, and nobody gets their own. “May I keep my foot?” asks Zeno. “The foot stays with you,” says Magnus.
+“We are not going to tell you who has whose,” says Mila to you. “If you cannot see it, then she cannot hear it.” They go back in and sit down as if nothing had happened. Zeno whistles. He cannot whistle.`,
+      rule: { fresh: 1, secret: ["magnus", "mila", "zeno", "gregor"], play: { magnus: { style: "tag", mind: 1, own: { glue: 1.15 }, ploys: { needle: .95 } }, mila: { style: "tag", own: { glue: .85, sly: 1.1 }, ploys: { delay: .95 } }, zeno: { style: "tag", ploys: { mirror: .95 } }, gregor: { style: "lag", mind: 1, own: { bold: 1.05 }, ploys: { shows: .95 } } } },
+      must: { k: "cool", n: 0, lost: 5, t: "Stay calm, whatever they say. In a hand right after one that has cost you 5 chips or more, make no mistake." },
+      aim: { k: "whose", of: ["magnus", "mila", "zeno", "gregor"], plan: ["delay", "mirror", "shows", "needle"], is: ["gregor", "magnus", "mila", "zeno"], slip: ["raises, waits for 3 cards, and bets on the 4th", "bets a lot with nothing, and a little with a lot", "turns over the good cards, and then bluffs", "says something when you lose, and then bets only good hands"], t: "Everybody has somebody else's plan, and nobody has their own. Say here who has whose, before the last hand is over." },
+      ev: [{ h: 6, who: "delphine", t: "Delphine turns her head from one to the other, like somebody who hears a radio between 2 stations. “You all have an accent,” she says in the end. “An hour ago you did not have that.” Nobody says anything. Zeno whistles." }, { h: 12, who: "magnus", t: "Somebody giggles. It takes a while until you find out that it is Magnus. “I have been the same person for so long,” he says and wipes his eyes. “I did not know that one can have an evening off.”" }, { h: 18, who: "delphine", t: "“I do not understand a word,” says Delphine. It gets very quiet. “For 27 years I have understood everybody. In every room, at the next table, through the wall of the hotel.” She takes the headphones off and lays them on the white cloth. “I do not understand a single word,” she says once more. And only then do you see that she is smiling." }],
+      w: `At 2 in the morning the slips lie on the table. Magnus had Gregor's, and he still cannot believe what he said to you. “And you stayed so calm!” he says. Gregor had Zeno's. “I SHOWED THEM EVERYTHING!” he shouts. “AND THEN I HAD NOTHING! AND NOBODY NOTICED!”
+Zeno had Mila's. “I had to decide everything 2 times,” he says. “Once the right way, and once the wrong way round. It was wonderful.” And Mila had Magnus'. “To see something, and then to wait for one more card,” she says to him. “You have nerves like a clock.”
+Delphine looks from one to the other. “You did that because of me?” she asks. It is the best present that she has gotten in 27 years.`,
+      l: `At 2 in the morning the slips lie on the table. Magnus had Gregor's. “I am sorry for what I said to you,” he says to you. “I am afraid that it worked.” Gregor had Zeno's. “I SHOWED THEM EVERYTHING!” he shouts. “AND THEN I HAD NOTHING! AND NOBODY NOTICED!”
+Zeno had Mila's. “I had to decide everything 2 times,” he says. “Once the right way, and once the wrong way round. It was wonderful.” And Mila had Magnus'. “To see something, and then to wait for one more card,” she says to him. “You have nerves like a clock.”
+Delphine looks from one to the other. “You did that because of me?” she asks. It is the best present that she has gotten in 27 years.` },
+    { t: "An hour without a word", by: "delphine", rule: { mute: 1 }, a: `“Could you do that once more?” asks Delphine. “But without the words?” She would like to have one hour in which nobody says anything. She has not had one since she was 27.
+The 4 look at each other. Magnus believes that it can be done. Mila nods. Zeno wants to ask somebody, and then he decides it himself. Gregor takes a napkin, folds it 2 times, and puts it between his teeth.
+Then it is quiet. You hear the wheels, and the chips, and a spoon that trembles in a cup. No hints in this hour, and no grades until it is over. Nobody is going to tell you anything. You will have to look.`,
+      must: { k: "top", n: 3, t: "Be one of the 3 with the most chips when the hour is over." }, aim: { k: "read", n: 2, t: "Say what somebody holds, and be right 2 times. You can say it above the buttons when only one player is left against you." },
+      ev: [{ h: 5, who: "magnus", t: "The train stops somewhere, and the door is open. Cold air comes in. One could get off here. Everybody looks at the door, and then at each other. Magnus takes out his watch and pulls at the small wheel until it stands still. Then he puts it away again, as if he had only wanted to know what time it is." }, { h: 10, who: "gregor", t: "Gregor gets up and pours tea for everybody. All of the cups are still full. He does it anyway, very carefully, and every single one runs over. He looks at the puddles, and then at you, with the napkin between his teeth. You lift your cup with both hands and nod." }, { h: 14, who: "zeno", t: "Delphine rubs her arms. Zeno looks at his red coat, then at her, then at his coat again. You can see how he decides it. He puts it around her shoulders. Mila is already dealing the next hand, much too early, so that nobody gets the idea of going to bed." }],
+      w: `Your chips stand in front of you in straight towers, and nobody has said a word about it.
+“Thank you,” says Delphine. Everybody jumps. “You wanted to know what the 4 of you have in common. The whole night you have all been saying the same sentence. I only translated the words.”
+“AND WHAT IS IT?” shouts Gregor. The napkin falls into his tea.
+Delphine looks at the full cups, at the coat, and at the watch that stands still. “Stay a little longer,” she says.
+For a while it is quiet again. This time nobody needs a napkin for it.`,
+      l: `Your chips have gone the way everything goes in this hour, without a sound.
+“Thank you,” says Delphine. Everybody jumps. “You wanted to know what the 4 of you have in common. The whole night you have all been saying the same sentence. I only translated the words.”
+“AND WHAT IS IT?” shouts Gregor. The napkin falls into his tea.
+Delphine looks at the full cups, at the coat, and at the watch that stands still. “Stay a little longer,” she says.
+For a while it is quiet again. This time nobody needs a napkin for it.` }
+  ],
+  match: { t: "In her own words", f: ["duel", 1500, 7], a: `At 4 o'clock Magnus is asleep, sitting up straight. Mila has laid her head on her new deck. Zeno has the window seat, and he is very proud of it.
+“I always say I,” says Delphine, “and I always mean somebody else. When the minister has a cold, I say: I have a cold.” She pushes the headphones to the edge of the table. “Now I would like to say something myself. 1,500 chips each, and I tell you what I have.”
+“AND IS IT TRUE?” shouts Gregor.
+“It is always true,” says Delphine. “That is the whole trouble. I have never learned the other thing, and nobody has ever believed me.”`,
+    w: "“I told you the truth the whole time,” says Delphine and looks at the place where her chips were. “I do that with everybody. And you believed me.” She counts on her fingers, once through all of her languages. “Do you know that you are the first one?”",
+    l: "“But I told you,” says Delphine. She sounds really sorry about it. “I said it quite clearly. Everybody thinks that there has to be something behind it.” She pushes your chips back to you and shuffles. “Once more. And this time I am going to say it slowly.”" }
+});
+})(typeof self !== "undefined" ? self : this);
