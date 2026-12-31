@@ -1,5 +1,5 @@
 // Every page of the school, one list for all tests. It runs in the page: await p.evaluate(require("../pages.js"))
-module.exports = () => ["home", "courses", "play", "train", "library", "you", "class", "plan", "nights", "clock", "choice", "deck", "my-charts", "notebook", "watch", "climb", "circuit", "hard", "hard-mix", "career", "night", "people", "torn-deck", "map", "night-train", "stop", "live", "check", "search", "sprint", "placement", "daily",
+module.exports = () => ["home", "courses", "play", "train", "library", "you", "class", "plan", "nights", "clock", "choice", "deck", "my-charts", "notebook", "file", "habit-pay", "again", "watch", "climb", "circuit", "hard", "hard-mix", "career", "night", "people", "torn-deck", "map", "night-train", "stop", "live", "check", "search", "sprint", "placement", "daily",
   ...["home", "mixed", "tough", "wild", "night", "sng", "week"].map(x => "table-" + x), ...window.People.ROOMS.map(r => "room-" + r.id), ...window.People.IDS.map(id => "person-" + id), ...window.Places.LIST.map(p => "place-" + p.id), ...window.Places.LIST.slice(0, 4).map(p => "person-" + p.who[4]), ...["hands", "charts", "odds", "tools", "glossary"].map(x => "library-" + x), ...window.School.watch.map(w => "watch-" + w.id), ...window.Drills.LIST.map(d => "drill-" + d.id),
   ...window.School.courses.flatMap(c => ["course-" + c.id, "exam-" + c.id, "decisions-" + c.id, ...c.lessons.map(l => "lesson-" + l.id)])];
 // Things that open on a click, for the walk on a Mac (mac/painted.py): a name, the page, and what to press there, one after the other.
@@ -18,6 +18,7 @@ module.exports.opens = [
   ["folded", "table-home", "?[data-act='fold']"],
   ["priced", "hard-second", 5000, "?[data-act='call']", 1500],
   ["paid", "hard-bigbet", 8000, "?[data-act='call']", 2500],
+  ["held", "hard-bigbet", 8000, "?[data-act='call']", 2500, "?a[href^='#hand-h']", 800, "?.hl-panel [data-go='-1']"],
   ["raised", "table-mixed", "?[data-to]", "?[data-act='raise']"],
   ["night", "nights", "#n-new"],
   ["players", "check", ".hc-more summary"],

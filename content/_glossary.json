@@ -993,6 +993,51 @@
    "term": "Wheel",
    "def": "The lowest straight, A-2-3-4-5, where the ace counts as 1.",
    "tag": "cards"
+  },
+  {
+   "term": "Overbet",
+   "def": "A bet that is bigger than the pot. It mostly means a very strong hand or nothing at all, and hardly ever something in between.",
+   "tag": "betting",
+   "lesson": "lc-overbet",
+   "also": [
+    "overbets"
+   ]
+  },
+  {
+   "term": "Capped",
+   "def": "Said of a player who can hardly hold one of the very best hands any more, because those would have raised earlier.",
+   "tag": "strategy",
+   "lesson": "lc-overbet",
+   "also": [
+    "capped range"
+   ]
+  },
+  {
+   "term": "Thin value bet",
+   "def": "A bet with a hand that is good but not great. Worse hands call it only a little more often than better ones, so it earns a little each time.",
+   "tag": "strategy",
+   "lesson": "lc-thin",
+   "also": [
+    "thin value"
+   ]
+  },
+  {
+   "term": "Scare card",
+   "def": "A card on the turn or the river that makes a strong hand look possible, for example an ace or a third card of one suit.",
+   "tag": "strategy",
+   "lesson": "tc-next-card",
+   "also": [
+    "scare cards"
+   ]
+  },
+  {
+   "term": "Squeeze",
+   "def": "A re-raise before the flop after a raise and at least one call. The first player is caught between you and the caller.",
+   "tag": "betting",
+   "lesson": "rt-squeeze",
+   "also": [
+    "squeezing"
+   ]
   }
  ]
 }

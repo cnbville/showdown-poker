@@ -96,7 +96,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 @keyframes deal{from{opacity:0;transform:translateY(-18px) rotate(-6deg) scale(.9)}to{opacity:1;transform:none}}
 @media (max-width:520px){.pc{--w:min(50px, 12.5vw)}.pc.sm{--w:32px}.pc.lg{--w:min(62px, 15.8vw)}.hand{gap:6px}} /* five shared cards and four of your own fit in one line on every phone */
 /* cards overlap by .44 of a width, so a fan of n is (.56n + .44) cards wide; the padding gives back what the outer margins take */
-.fan{display:flex;justify-content:center;--fw:64px;--n:2;--wide:calc(.56 * var(--n) + .44);padding-inline:calc(var(--fw) * .22)}
+.fan{display:flex;justify-content:center;--fw:64px;--n:2;--wide:calc(.56 * max(var(--n), 2) + .44);padding-inline:calc(var(--fw) * .22)}
 .fan-c{margin-inline:calc(var(--fw) * -.22);transform:translateY(calc(max(var(--k), var(--k) * -1) * 7%)) rotate(calc(var(--k) * 11deg));transform-origin:50% 120%}
 .fan .pc{--w:var(--fw);transition:none}
 
