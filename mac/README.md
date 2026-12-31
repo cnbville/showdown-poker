@@ -48,7 +48,7 @@ There is no signing key. The apps trust what GitHub serves for this repository o
 | --- | --- |
 | `webkit.messageHandlers.update.postMessage("started")` | The first page is up, so this version works |
 | `"look"`, `"use"`, `"download"` | Look for a new version, switch to the one that is ready, open the download in the browser |
-| `"files"`, `"full"` | Fetch the big files now, over any network; fill the screen or leave it again (from level 3 on) |
+| `"files"`, `"full"`, `"tap"` | Fetch the big files now, over any network; fill the screen or leave it again; a small tap in the trackpad while a finger lies on it (from level 3 on) |
 | `"note …"` | A line for the log |
 | `webkit.messageHandlers.keep.postMessage({ name, data })` | Save a file, with the data in base64. The app asks where, and answers `Paper.kept("kept")`, `"declined"` or `"no"` |
 
