@@ -137,7 +137,9 @@ function shot(C, n, l, me) {
 const B = () => root.Places && root.Places.BOOK, place = id => { const p = B() && B()[id]; return p ? AIR[p.id] ? p.id : p.of && AIR[p.of] ? p.of : "" : ""; };
 const facts = { place, person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
   room() { const R = root.Street && root.Street.run(), i = R && R.sn && R.ph !== "break" ? R.sn.r : R ? Math.min(R.open || 0, 5) : 0; return (root.People.ROOMS[i] || root.People.ROOMS[0]).id; } };
-function look() { if (!F() || !app()) return; const w = where(root.Page && root.Page.shown || location.hash.slice(1), root.Tables && root.Tables.X, facts), key = w && w[0] || ""; if (root.Radio) root.Radio.look(!!key && !asleep && !document.hidden); if (!key) { if (now) stop(.7); return; } if (now && now.key === key) { if (now.near !== w[1]) { now.near = w[1]; level(.8); } return; } start(key, w[1]); }
+// an evening at a place has a table of its own. Tables.X is the one that somebody left at a quick table
+const at = () => { const h = root.Page && root.Page.shown || location.hash.slice(1), T = root.Tables; return where(h, T && (h === "evening" ? T.own("place") : T.X), facts); };
+function look() { if (!F() || !app()) return; const w = at(), key = w && w[0] || ""; if (root.Radio) root.Radio.look(!!key && !asleep && !document.hidden); if (!key) { if (now) stop(.7); return; } if (now && now.key === key) { if (now.near !== w[1]) { now.near = w[1]; level(.8); } return; } start(key, w[1]); }
 const later = (ms = 60) => { clearTimeout(soon); soon = setTimeout(look, ms); };
 
 // everybody is all in: the room holds its breath. And whoever speaks is heard
@@ -148,5 +150,5 @@ for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, hand, {
 setInterval(() => { if (!asleep && Date.now() - idle > IDLE) { asleep = true; stop(3); if (root.Radio) root.Radio.look(false); } }, 20e3);
 root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(.15); if (root.Radio) root.Radio.look(false); } else later(300); });
 if (root.Update && root.Update.watch) root.Update.watch(() => later());
-root.Air = { AIR, layers, here: app, look: later, level, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
+root.Air = { AIR, layers, at, here: app, look: later, level, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
 })(typeof self !== "undefined" ? self : this);

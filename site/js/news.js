@@ -4,6 +4,7 @@
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.5";
 const NEW = [
   ["backroom", "Vera remembers you", "470 lines instead of 67. She knows how your last evening ended, tells small stories while she shuffles, and asks you things. Whoever answers will hear about it", "#5a2a12", ["Qs", "Qh"]],
+  ["map", "Every place has its own table", "Planks in the hut, bricks at the clay pit, ice on the lake, velvet at the opera. Whoever likes the green felt better can have it everywhere, under Settings", "#5b3a1e", ["Jd", "Th"]],
   ["settings", "All settings on one page", "How loud each part of the sound is, the speed, the coach and the keys. You hear at once what you choose. It is the last page under You", "#1f4fbf", ["Th", "9h"]],
   ["map", "Music for the big moments", "An evening that you win ends with three chords. A card of the torn deck comes with an old music box", "#3b2f6b", ["Ah", "Kd"]],
   ["settings", "A deck in four colors", "Blue diamonds and green clubs, for whoever wants to tell the suits apart at a glance. Choose it under Settings, or beside a table", "#1e3a8a", ["7d", "7c"]],
