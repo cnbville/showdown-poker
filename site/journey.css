@@ -36,3 +36,5 @@
 .jo-words{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jo-words .note{margin:0}
 .jo-quiz > div{display:grid;gap:10px;flex:1;min-width:0}.jo-quiz p{margin:0}.jo-quiz .jo-back span{display:inline}
 .jo-say{justify-content:flex-start}
+/* the small words above a title: every place has a light of its own behind them, and the gray of the school is too weak on some */
+.cx-room .st-label{color:var(--fg2)}
