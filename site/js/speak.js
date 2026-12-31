@@ -31,7 +31,7 @@ async function sound({ b, l }) {
 
 /* Two can speak at the same time: Sol, or whoever has the word on a page, and somebody at the table. run: { mark, end } what is being said */
 const lane = () => ({ turn: 0, run: null }), near = lane(), far = lane();
-function show() { $$("[data-say]").forEach(b => { const yes = !!near.run && b.dataset.say === near.run.mark; b.classList.toggle("on", yes); b.setAttribute("aria-label", yes ? "Stop" : "Hear it"); }); }
+function show() { $$("[data-ear]").forEach(b => { const yes = !!near.run && b.dataset.ear === near.run.mark; b.classList.toggle("on", yes); b.setAttribute("aria-label", yes ? "Stop" : "Hear it"); }); }
 function quiet(L) { L.turn++; const r = L.run; L.run = null; if (r) { r.end(); if (L === near) show(); } }
 const stop = () => { quiet(near); quiet(far); };
 // o: { wait: seconds before it begins, rate: how much higher and faster than recorded, x: where in the room, v: how loud }
@@ -64,13 +64,13 @@ const app = () => !!(root.webkit && root.webkit.messageHandlers && root.webkit.m
 function ear(text) { if (!text || !app()) return ""; const m = mark(text); if (ready()) return button(m); if (here()) load().then(fill); return `<span hidden data-soon="${m}"></span>`; }
 // a page that was there before the lists: its buttons come as soon as it is known what can be heard
 function fill() { if (!ready()) return; $$("[data-soon]").forEach(s => { const t = document.createElement("template"); t.innerHTML = button(s.dataset.soon); if (t.content.firstChild) s.replaceWith(t.content.firstChild); else s.remove(); }); first(); }
-function button(m) { const on = !!near.run && near.run.mark === m; return find(m) ? `<button type="button" class="sol-ear${on ? " on" : ""}" data-say="${m}" aria-label="${on ? "Stop" : "Hear it"}">${icon("sound")}<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></button>` : ""; }
+function button(m) { const on = !!near.run && near.run.mark === m; return find(m) ? `<button type="button" class="sol-ear${on ? " on" : ""}" data-ear="${m}" aria-label="${on ? "Stop" : "Hear it"}">${icon("sound")}<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></button>` : ""; }
 /* What somebody says to you on a page of the story, when you come in or after a match: with the button, and the first time it is heard by itself. Only the first one on a page speaks up, and nobody says the same
    thing twice in one day */
 const told = new Set(); let soon = 0;
-const first = () => { clearTimeout(soon); soon = setTimeout(() => { const b = $$("#view .cx-quote [data-say]")[0], m = b && b.dataset.say; if (!m || told.has(m) || document.hidden || !F().sound || !F().people) return; told.add(m); tell(m); }, 450); };
+const first = () => { clearTimeout(soon); soon = setTimeout(() => { const b = $$("#view .cx-quote [data-ear]")[0], m = b && b.dataset.ear; if (!m || told.has(m) || document.hidden || !F().sound || !F().people) return; told.add(m); tell(m); }, 450); };
 function quote(text) { const b = ear(text); if (b) first(); return b; }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-say]"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (near.run && near.run.mark === b.dataset.say) stop(); else { if (F() && !F().sound) F().change("sound", true); tell(b.dataset.say, 0, true); } }, true);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ear]"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (near.run && near.run.mark === b.dataset.ear) stop(); else { if (F() && !F().sound) F().change("sound", true); tell(b.dataset.ear, 0, true); } }, true);
 root.addEventListener("hashchange", stop); document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
 if (here()) load().then(fill); else if (root.Update && root.Update.watch) root.Update.watch(() => { if (here() && !ready()) load().then(fill); });
 root.Speak = { mark, say, stop, seat, ear, quote, here, load, voiceOf, get now() { return near.run && near.run.mark; }, get table() { return far.run && far.run.mark; }, get book() { return book.sol; }, get people() { return book.people; } };
