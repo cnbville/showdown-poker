@@ -1,6 +1,6 @@
 # Showdown School
 
-An online poker school for a group of friends: 10 courses with short lessons, exams, drills, calculators, six-seat tables and tournaments against computer players, and a coach who grades every move. There is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, and a deck of cards that somebody tore apart. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -31,6 +31,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | Folder | What is in it |
 | --- | --- |
 | `site/` | The finished site |
+| `site/tales/` | The story: every written night, what the conductor says, the cards of the torn deck. Plain data, no code. `docs/world.md` says how it all hangs together. It gives the ending away |
 | `content/` | The lessons as JSON, one file per course, plus the glossary (`_glossary.json`), the order of the courses (`_syllabus.json`) and the told hands (`_watch.js`) |
 | `engine/` | Hand values, odds and opening charts, copied into `site/js/` by the build |
 | `tools/` | The format of the lessons (`SPEC.md`), the checker, the build step and the tests |
@@ -49,7 +50,12 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `hard.js`, `trainer.js` | Difficult hands: the eight situations, the search for a hand and the price of every move; the page around them |
 | `talk.js` | What the computer players say now and then, and how long they think. Both never depend on cards that are still closed |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
-| `circuit.js` | The twelve tournament levels in two seasons, a win opens the next one; Today's special and the theme of Tonight's table, both picked by the date |
+| `people.js`, `missions.js`, `perks.js` | The 21 people of the career and those who come and go: habits, faces, words; what they ask of you; the 14 things from the night train |
+| `nights.js` | What a written night is made of: rules of its own, tasks, things that happen in the middle of it, questions that are remembered. The texts are in `site/tales/` |
+| `career.js`, `street.js`, `story.js` | The career: seasons, standings, money, matches against the hosts. Its pages. The pages of the written nights and of the torn deck |
+| `train.js`, `station.js` | The night train: 28 stops, each with a goal. Its pages and the conversations with the conductor |
+| `schemes.js`, `casebook.js` | The 35 schemes that people at the tables follow, from the blind thief to two who play together; the notebook at the table that finds them, and the book of schemes. Where they come from and how to add one: `docs/schemes.md` |
+| `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
@@ -63,11 +69,32 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | Table | Rule |
 | --- | --- |
 | Home game, Mixed table, Tough table, Mystery table, Tonight's table, The climb | 200 chips each. Whoever has none left leaves, the student too, and each time the blinds double. The last one with chips wins. An evening in The climb also has a last hand |
-| Tournament | Twelve levels in `circuit.js`, each with its own players, chips, speed of the blinds and paid places, some with a twist: an ante from the first hand, 10 points for every knockout, secret styles, or Vera. A win opens the next level. Today's special is put together from the date and opens nothing |
+| A night of the career | 15 hands with 200 chips each, and no new chips for anybody. The one of you two who has won more chips beats the other, whatever the rest of the table does. A written night can have rules of its own (`nights.js`) |
+| A match against a host | The rules are different with each of the five (`DUELS` in `career.js`) |
+| A stop of the night train | As soon as the goal is reached or can no longer be reached |
+| Tournament | Twelve of them in `circuit.js`, all open, each with its own players, chips, speed of the blinds and paid places, some with a twist: an ante from the first hand, 10 points for every knockout, secret styles, or Vera. Today's special is put together from the date |
 | Difficult hands | Every hand is a table of its own with 200 chips each, and the student sits down in the middle of it. Only decisions count, not chips. "Same again" does not count |
 | Practice table | A match of 20 hands with 100 chips each |
 | Weekly challenge | Ten hands. Everybody starts each of them with 200 chips, because friends compare their decisions |
 | Table with friends | A computer player without chips leaves for good. A friend can take 200 new chips, and what they lost still counts |
+
+### The career
+
+`career.js` holds the rules and knows no page, so `tools/career-rates.js` can play whole careers without one. A season is ten nights (the first one five) with the same five people, and everybody meets everybody twice. All three matches of a night are played at the same table, so nothing in the standings is made up. A won match is worth 2 points, the last night counts double, and whoever plays well gets 1 more: from `CLEAN` percent like the coach on. First place opens the next door. Second place, or `VOUCH` people who speak up for you, gets you a match against the host for it. Last place goes down a room.
+
+The first season in every room is written: `site/tales/` has ten nights for it (the kitchen five), each with a story, a rule and a task. What was missed comes back in a later season. The nights after that are drawn. **Only what is written counts as content**: `node tools/hours.js` adds up how long it takes to meet everything once, and says what it assumes.
+
+The numbers were measured like this, by somebody who decides like the coach in 30, 60 and 85 of 100 cases:
+
+```
+node tools/nights.js bar:6 60 .8                # one written night, 60 times: how often is the task done? 30 to 85 of 100 is the aim
+node tools/career-rates.js seasons 10 1 .6      # ten seasons in room 1: the places, the money, who plays the host
+node tools/career-rates.js duel 100 3 .6        # matches against the host of room 3
+node tools/career-rates.js stops 100 .8         # every stop of the night train: the page says "about 6 out of 10 make it"
+node tools/career-rates.js careers 10 .6        # from the first night to the last table
+```
+
+To write a night, copy one in `site/tales/home.js`. What a night can be made of is explained at the top of `nights.js`. Then `node tools/test-career.js texts`, and `node tools/nights.js` for how hard it is. Never change the id of a room, a person, a mission, a stop, a card or a conversation, and never put a night in front of others that are out already: the progress of everybody hangs on them.
 
 ### Who sits down
 
@@ -86,6 +113,10 @@ So a bluff needs a story. With one pair on the river, such a player folds to a b
 How many of them sit at a table is `minds` in the field of a level or a table. The first four levels, the Home game and the Mixed table have none.
 
 A person who knows only the basics is the measure for them: `tools/basics.js` plays good starting hands by seat, bets good hands, folds the rest and never bluffs.
+
+### What people are up to
+
+Some people follow a scheme (`seat.ploys`): the same move again and again, a long plan, or a habit that gives them away. `schemes.js` bends the chances that their style gives them. After every hand it counts what everybody could see, and compares it with what is usual for somebody like them. The notebook (`casebook.js`) shows that next to the table, says when somebody stands out, and asks what it is. From the right answer on (`seat.out`) the coach counts with the scheme and names it. The people of the career keep their schemes and what you have found out about them, strangers get another one every game. Measured in 96 evenings: 79 of 100 remarks point at the right scheme, and 53 of 100 schemes come out within the evening. The sources, the rules of the notes and how to add a scheme are in `docs/schemes.md`.
 
 ### How the coach judges a bluff
 
@@ -126,6 +157,8 @@ The longer ones, for bigger changes:
 ```
 node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave, that your cards change nothing for them, and that what they say is true
+node tools/test-schemes.js all        # the schemes: texts, closed cards, how often they show, the hints of the notebook, the coach (each part alone: texts, closed, signs, notes, coach; pays 9000 ids=trap: is it worth knowing?)
+node tools/t/schemes.js site          # the notebook and the book on the page: a remark, a wrong and a right answer, two who belong together, the career (also with: phone)
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
 node tools/test-hard.js 200           # hands for the eight difficult situations. With basics in front: what the basics give away there
 node tools/t/hard.js site             # the trainer on the page (also with: phone)
@@ -150,6 +183,8 @@ node tools/t/table.js site            # the practice table on seven screen sizes
 node tools/t/sync.js site             # progress on several devices and the class table
 node tools/t/new31.js site            # charts, sprint, luck, deck, search, news, progress code
 node tools/t/climb.js site 8          # whole years of The climb (also with: phone)
+node tools/t/career.js site           # the story: the first night, questions, masks, a clock, a match for a card, the night train, all of it without internet (also with: phone)
+node tools/test-career.js careers 200 # whole careers: does the money add up, do the standings, can everything be saved (also: texts, nights 5, train 40)
 node tools/t/check.js site            # "Check a hand" (also with: phone)
 node tools/t/back.js site             # going back to the place you left, headings (also with: phone)
 node tools/t/games.js site            # the other poker games (also with: phone)

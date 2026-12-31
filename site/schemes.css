@@ -1,0 +1,43 @@
+/* The schemes (casebook.js, class names with cs-): small movements at the table, the mark on somebody who stands out, the notebook next to the table, its window, and the book. Builds on showtime.css, school.css, play.css and street.css */
+
+/* ---------- at the table ---------- */
+/* a small movement is not said, so it has no speech bubble: dark, leaning, without the little arrow */
+.plate .says.does{background:#2b2e38;color:#f4f5f7;font-style:italic;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.22)}
+.plate .says.does::after{content:none}
+.odd{position:absolute;z-index:4;left:-7px;top:-7px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#ffdf80;color:#2b2408;font-size:14px;font-weight:900;line-height:1;box-shadow:0 3px 9px rgba(0,0,0,.5)}
+:is(.s4,.s5) .odd{left:auto;right:-7px}
+.sp.out .plate > .odd.odd{opacity:1}
+.log li.sign b{font-weight:500;font-style:italic;color:var(--fg2)}
+.cs-go{border:0;background:none;padding:0;color:var(--fg);font-weight:700;text-decoration:underline;text-decoration-color:color-mix(in oklab, var(--fg) 45%, transparent);text-underline-offset:3px;cursor:pointer}.cs-go:hover{text-decoration-color:currentColor}
+.st .cs-go{font-size:inherit;line-height:inherit}
+.meaning button{justify-self:start;margin-top:6px;border:0;border-radius:99px;padding:8px 14px;background:var(--fill-3);color:var(--fg);font-size:14px;font-weight:700;cursor:pointer}.meaning button:hover{background:var(--fill-2)}
+.cs-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cs-list li{display:grid;gap:8px}
+.cs-known,.cs-row{display:grid;gap:3px;padding:11px 14px;border-radius:var(--radius-md);background:var(--fill-1);text-align:left}.cs-known b,.cs-row b{font-size:15px;font-weight:700;line-height:1.25}.cs-known small,.cs-row small{font-size:13.5px;line-height:1.4;color:var(--fg2)}
+.cs-known{background:color-mix(in oklab, var(--good) 15%, transparent)}
+.cs-row{grid-template-columns:minmax(0,1fr) 18px;align-items:center;width:100%;border:0;cursor:pointer}.cs-row:hover{background:var(--fill-2)}.cs-row b,.cs-row small{grid-column:1}.cs-row svg{grid-column:2;grid-row:1/3;width:18px;height:18px;color:var(--fg2)}
+.cs-end{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cs-end li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;padding:11px 14px;border-radius:var(--radius-md);background:var(--fill-1)}.cs-end li.ok{background:color-mix(in oklab, var(--good) 15%, transparent)}.cs-end b{display:block;font-size:15.5px}.cs-end small{display:block;font-size:14px;line-height:1.4;color:var(--fg2)}
+
+/* ---------- the window ---------- */
+dialog.ask.cs-sheet{width:min(620px, calc(100vw - 32px));max-height:min(92vh, 860px)}
+.cs-sheet h2:focus{outline:none}.cs-sheet p{font-size:16px;line-height:1.45}.cs-sheet p.note{font-size:14px}
+.cs-who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.cs-who .cx-face{--s:60px}
+.cs-seen{display:grid;gap:8px}.cs-seen h3,.cs-why h4{font-size:14px;font-weight:600;color:var(--fg2)}.cs-seen ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.cs-seen li{padding:10px 14px;border-radius:var(--radius-md);background:var(--fill-1);font-size:15px;line-height:1.4}.cs-seen li small{display:block;font-size:13px;color:var(--fg2)}
+.cs-pick label{align-items:flex-start}.cs-pick label > input{margin-top:1px}.cs-pick span{display:grid;gap:2px}.cs-pick b{font-size:16px;font-weight:700;line-height:1.25}.cs-pick small{font-size:14px;font-weight:400;line-height:1.4;color:var(--fg2)}
+.cs-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}.cs-head .fan{--fw:62px;padding-block:8px 10px}.cs-head > div{display:grid;gap:4px}.cs-head .st-label{letter-spacing:.02em;text-transform:none;font-size:13px;color:var(--fg2)}.cs-head h3{font-size:clamp(26px, 4vw, 34px);font-weight:800;line-height:1;letter-spacing:-.02em}.cs-head small{font-size:14px;color:var(--fg2)}
+.cs-why{display:grid;gap:4px}.cs-why h4{margin:0}.cs-why h4:not(:first-child){margin-top:12px}.cs-why ul{margin:0;padding-left:20px;display:grid;gap:4px}.cs-why li,.cs-why p{font-size:15px;line-height:1.45}.cs-why small{font-size:13px;color:var(--fg2)}
+
+/* ---------- the book ---------- */
+.cs-top .st-outline{right:8px}.cs-top .pbar{height:8px;background:var(--fill-2)}.cs-top .pbar i{background:var(--fg)}
+.cs-book{display:grid;grid-template-columns:repeat(auto-fill, minmax(238px, 1fr));gap:var(--space-4)}
+.cs-card{position:relative;display:grid;align-content:start;justify-items:start;gap:7px;padding:20px 20px 18px;border:0;border-radius:var(--radius-xl);background:radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--accent) 34%, transparent), transparent 70%), var(--raised);box-shadow:var(--shadow-card);color:var(--fg);text-align:left}
+button.cs-card{cursor:pointer;transition:transform .35s var(--ease)}button.cs-card:hover{transform:translateY(-4px)}
+.cs-card .fan{--fw:58px;margin:2px 0 14px 4px}.cs-card b{font-size:19px;font-weight:800;line-height:1.1;letter-spacing:-.01em}.cs-card small{font-size:14px;line-height:1.42;color:var(--fg2)}.cs-card .st-pill{margin-top:4px}
+.cs-card.dark{background:var(--fill-1);box-shadow:inset 0 0 0 1px var(--edge)}.cs-card.dark .fan{opacity:.55}.cs-card.dark b{color:var(--fg2)}
+@media (prefers-reduced-motion:reduce){button.cs-card,button.cs-card:hover{transition:none;transform:none}}
+@media (max-width:760px){
+  .odd{width:18px;height:18px;font-size:12px;left:-6px;top:-6px}:is(.s4,.s5) .odd{right:-6px}
+  .cs-top .st-outline{display:none}dialog.ask.cs-sheet{width:100vw;max-height:92dvh}.cs-book{grid-template-columns:repeat(2, minmax(0,1fr));gap:10px}.cs-card{padding:14px 14px 13px;border-radius:var(--radius-lg)}.cs-card .fan{--fw:44px;margin-bottom:8px}.cs-card b{font-size:16px}.cs-card small{font-size:13px}
+  .cs-head{gap:16px}.cs-head .fan{--fw:50px}
+}
+#table > .cs-report + *{margin-top:var(--space-5)}
+.cs-row.up b::before{content:"!";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#ffdf80;color:#2b2408;font-size:12px;font-weight:900;line-height:1;vertical-align:2px}

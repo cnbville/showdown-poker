@@ -1,0 +1,729 @@
+/* Schemes: the plans that people at a real table follow. They come from books, columns and interviews of players, put into our own words (docs/schemes.md names every source).
+   A style (bots.js) says how somebody plays on an ordinary night. A scheme says what they are up to: something with a beginning and a purpose, that you can notice, name and beat.
+
+   What a seat needs for it, all of it plain data:
+     seat.ploys = { trap: .8, float: .5 }   the plans of this person, and how often they follow each one when its moment comes, 0 to 1. Any of them can be combined.
+     seat.duo = "a"                         only for "pair": the two seats with the same word belong together. Without it all seats with "pair" do
+     seat.turn = { style, mind, own, at }   only for "role": who is really sitting there, and after how many hands it comes out. seat.style is the part they play until then
+   What grows while people play, also plain data and worth keeping for somebody you meet again:
+     seat.out = { trap: 1 }                 what the student has found out about this person. Only that counts for the coach and for the other players
+     seat.book = { ... }                    the notes about this person, counted from what everybody could see
+     seat.plot = { ... }                    where the long plans stand
+   A seat without ploys plays exactly as it did before there were schemes. Nobody looks at a closed card of somebody else, and all chance comes from the numbers that are passed in. */
+(function (root) {
+"use strict";
+const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table, Bt = () => node ? require("./bots.js") : root.Bots;
+const { ID, mix } = Tb, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+/* ---------- the book ---------- */
+/* name: how the school calls it. aka: how poker players call it. part: when it happens. leak: a weak spot and no weapon. hard: how difficult it is to notice, 1 to 5.
+   is: what somebody does. signs: how you notice it. beat: how you beat it. why: why people do it. story: something that really happened, with where it is told */
+const BOOK = {
+  /* before the flop */
+  steal: { name: "The blind thief", aka: "Stealing the blinds", part: "before", hard: 1,
+    is: "Raises from the last seats with nearly any 2 cards, because only the blinds are left to say no.",
+    signs: ["Everybody folds to them in one of the last seats, and they raise nearly every time.", "In the first seats they play far fewer hands.", "They give up quickly when somebody raises back."],
+    beat: "Stay in more often when you sit in the blinds, and raise back with your better hands. A thief has little to stand on.",
+    why: "A raise to 5 chips to win blinds of 3 chips pays when it works more than 5 times in 8. In quiet games it does.",
+    story: ["In 2007 Annette Obrestad won an online tournament with 180 players and looked at her cards only once. A sticky note on the screen covered them. She played the seats and the people instead.", "Poker Power"] },
+  resteal: { name: "Raises you back", aka: "The re-steal", part: "before", hard: 2,
+    is: "Sits in the blinds, sees a raise from one of the last seats, and raises again with all kinds of hands.",
+    signs: ["You raise from a late seat, and the same person in the blinds raises again.", "It happens far more often than anybody gets good cards.", "When a first seat raises, they stay quiet."],
+    beat: "Raise a little less often in front of them, and when they raise back, go on with every good hand. Now and then raise a 3rd time.",
+    why: "A raise from a late seat is often weak, and they know it. A second raise makes most weak hands fold at once.",
+    story: ["In 2005 Phil Ivey and Paul Jackson raised each other 4 times on a flop of 7, jack and jack. Ivey held queen-8 and Jackson 6-5, so neither had more than the 2 jacks on the table. Ivey went all-in, and Jackson folded.", "PokerNews"] },
+  squeeze: { name: "The squeeze", aka: "The squeeze play", part: "before", hard: 2,
+    is: "Waits until one player raises and another one only calls. Then they raise big, and both are caught in between.",
+    signs: ["A very big raise right after a raise and a call.", "They hardly ever do it when nobody has called.", "The cards you see afterwards are often weak."],
+    beat: "Go on with a hand that can stand it. Against somebody who does it often, even a middling pair is good enough to call.",
+    why: "The first player does not know what the second one will do. And the second one had no hand to raise with. So both fold a lot.",
+    story: ["At the final table of the World Series of Poker in 2004 one player raised with king-9 and another one called with ace-2. Dan Harrington was known as a very careful player. He went all-in for 1,200,000 chips with 6-2, and everybody folded.", "Card Player"] },
+  isolate: { name: "Wants you alone", aka: "The isolation play", part: "before", hard: 1,
+    is: "Somebody only calls the big blind. They raise to get rid of everybody else and play the pot against that one person.",
+    signs: ["They raise nearly every time somebody has only called.", "The raise is bigger than their usual one.", "Without a caller in front of them they play fewer hands."],
+    beat: "Stop just calling. Raise or fold. When it happens to somebody else, raise again with your good hands, because theirs is often weak.",
+    why: "Whoever only calls seldom has a great hand. Alone against them, with the last word, an average hand earns money.",
+    story: null },
+  limptrap: { name: "The quiet monster", aka: "The limp and re-raise", part: "before", hard: 3,
+    is: "Holds one of the best hands there are, only calls the big blind, and waits for somebody to raise. Then comes the second raise.",
+    signs: ["They only call before the flop, somebody raises, and suddenly they raise again.", "It happens rarely.", "When you see the cards, they are aces, kings or queens."],
+    beat: "When somebody calls first and then raises again, believe it. Let go of everything but the very best.",
+    why: "Nobody expects a great hand behind a quiet call. So the next player walks right into it.",
+    story: null },
+  jam: { name: "All-in or nothing", aka: "Shove or fold", part: "before", hard: 1,
+    is: "With few chips they put in everything before the flop, or they fold. No small raises, no calls, no decisions afterwards.",
+    signs: ["All-in before the flop, again and again.", "They never just call."],
+    beat: "Count how often it comes. The more often they do it, the more hands are good enough to call. Never call because you are annoyed.",
+    why: "Whoever has less experience loses most of it on the later streets. All-in takes those streets away.",
+    story: ["The book Kill Phil by Blair Rodman and Lee Nelson builds a whole system on it. It is meant for beginners who have to sit down with professionals.", "Huntington Press"] },
+  stopgo: { name: "Stop and go", aka: "The stop-and-go", part: "before", hard: 3,
+    is: "Has few chips left and faces a raise. They do not go all-in at once. They call, and then go all-in on the flop, whatever it brings.",
+    signs: ["They call a raise although they have hardly any chips left.", "Then they are all-in on the flop before anybody else can bet."],
+    beat: "Call with any pair. With an ace, too, when it costs you little. On most flops they have nothing either.",
+    why: "Two cards of different ranks miss the flop 2 times out of 3. Before the flop you would have called. Now you have nothing and fold.",
+    story: null },
+  rush: { name: "On a roll", aka: "Playing the rush", part: "before", leak: true, hard: 2,
+    is: "Has just won a pot and believes in the lucky streak. So they play the next hand, whatever the cards are.",
+    signs: ["Right after a win they are in the next hand nearly every time.", "The cards you see afterwards are weak."],
+    beat: "When they have just won a pot, play your good hands against them. They have 2 random cards.",
+    why: "The cards remember nothing. But many people keep away from a winner, and sometimes that is enough.",
+    story: ["Jack Straus had won a few pots in a row, so he raised with 7-2, the worst hand there is. Later in the hand he offered to show one of his 2 cards for $25. The other player paid and saw a 2. They thought the second card was a 2 as well, and folded the better hand.", "Wikipedia"] },
+
+  /* after the flop */
+  trap: { name: "The slow trap", aka: "Slow playing", part: "after", hard: 3,
+    is: "Has a very strong hand and acts as if it were nothing special. They check, they call, and they wait for the last card.",
+    signs: ["They check and call, and then raise late in the hand.", "After the hand you see a very strong hand that had only checked.", "They like it best against people who bet a lot."],
+    beat: "Do not bet just because they check. With one pair, check as well. When the raise comes late, let go.",
+    why: "Whoever bets at everything does the work for them.",
+    story: ["In the last hand of the World Series of Poker in 1988 Johnny Chan had a straight on the flop. He only called, and on the turn he checked. Erik Seidel had a pair of queens, went all-in on the river, and Chan was world champion.", "PokerNews"] },
+  checkraise: { name: "Check, then raise", aka: "The check-raise", part: "after", hard: 1,
+    is: "Checks, lets you bet, and then raises. Sometimes with a great hand, sometimes with nothing.",
+    signs: ["They check, somebody bets, they raise. More than once.", "They seldom bet first."],
+    beat: "When they check, take the free card with a middling hand. Bet hands that can stand a raise, and hands you can throw away without pain.",
+    why: "Your bet is already in the middle when the raise comes. So it wins more than a bet of their own.",
+    story: ["In some home games and small casino games a house rule forbids it. Older books call it sandbagging.", "Wikipedia"] },
+  float: { name: "Calls now, takes later", aka: "The float", part: "after", hard: 3,
+    is: "Calls your bet on the flop with nothing at all. When you check on the turn, they bet and take the pot.",
+    signs: ["They call on the flop, you check the turn, they bet. Every time.", "They only do it when they speak after you."],
+    beat: "Bet again on the turn. Or check a good hand on purpose, and raise when they bet.",
+    why: "Many people bet the flop with everything and give up on the turn. They have noticed that.",
+    story: null },
+  delay: { name: "The late bet", aka: "The delayed bet", part: "after", hard: 3,
+    is: "Raised before the flop, but checks the flop. The bet comes on the turn, when everybody thinks the pot is free.",
+    signs: ["They raise before the flop, check the flop, and bet the turn.", "It comes with good hands and with nothing."],
+    beat: "Bet the turn yourself before they can. If they speak first, call once with any pair.",
+    why: "On the flop nobody has shown any interest. So the bet on the turn meets weak hands, and it costs less than two bets.",
+    story: null },
+  barrel: { name: "Three shots", aka: "The triple barrel", part: "after", hard: 2,
+    is: "Bets the flop, the turn and the river, with a great hand or with nothing. Each bet is bigger than the one before.",
+    signs: ["They keep betting after somebody has called.", "When somebody calls to the end, there is often nothing."],
+    beat: "Decide early. With a good pair, call to the end. With a weak one, fold before it gets expensive.",
+    why: "Most people can call once. The third bet asks for everything they have.",
+    story: ["In the last match of the World Series of Poker in 2016 Qui Nguyen bet the flop, the turn and then all he had, 73,200,000 chips, with jack-5. Gordon Vayo had a pair of 9s all along. He folded.", "PokerNews"] },
+  lead: { name: "Bets into you", aka: "The donk bet", part: "after", hard: 1,
+    is: "You raised before the flop, so everybody expects a bet from you. They bet first, and small, with a middling hand.",
+    signs: ["They bet on the flop although somebody else had raised before it.", "The bet is small.", "The cards you see are a weak pair, or a hand that still needs a card."],
+    beat: "Raise. A small bet like that seldom stands up to it.",
+    why: "They are afraid of a bigger bet from you, so they set the price themselves.",
+    story: null },
+  block: { name: "The small stopper", aka: "The blocking bet", part: "after", hard: 3,
+    is: "Bets a little on the river with a middling hand, so that you do not bet a lot.",
+    signs: ["A small bet on the river, about a quarter of the pot, from somebody who speaks before you.", "With very good hands their bet is bigger."],
+    beat: "Raise with your good hands, and now and then with nothing. They have one pair and do not want to pay more.",
+    why: "Most people just call a small bet. So a middling hand gets to see the cards for little money.",
+    story: null },
+  over: { name: "More than the pot", aka: "The overbet", part: "after", hard: 2,
+    is: "Bets more than there is in the middle, mostly on the river, and mostly with a hand that cannot lose.",
+    signs: ["A bet that is bigger than the pot.", "When somebody calls, it is nearly always very strong."],
+    beat: "Fold one pair. Call only with your best hands, until you have seen them do it with nothing.",
+    why: "A strange bet makes people curious. And curious people pay.",
+    story: null },
+  click: { name: "The smallest raise", aka: "The min-raise", part: "after", leak: true, hard: 2,
+    is: "Raises by the smallest amount that is allowed. It looks friendly. It is the best hand they know.",
+    signs: ["A raise that only doubles the bet.", "Behind it there is a very good pair or better."],
+    beat: "Believe the small raise. Pay it with a great hand, or when one more card gives you one, because the price is good. Fold the rest.",
+    why: "They are afraid that you run away. So they ask for a little.",
+    story: null },
+  stab: { name: "Takes what nobody wants", aka: "The stab", part: "after", hard: 2,
+    is: "As soon as everybody has checked once, they bet. What they hold does not matter.",
+    signs: ["Everybody checks, and on the next card they bet. Nearly every time.", "They give up when somebody calls or raises."],
+    beat: "Call with any pair, or raise. They bet at your check, not at your hand.",
+    why: "A bet of half the pot only has to work 1 time in 3 to pay for itself.",
+    story: null },
+  sheriff: { name: "The sheriff", aka: "The hero caller", part: "after", leak: true, hard: 1,
+    is: "Wants to keep everybody honest. They call to the end with any pair, and sometimes with just an ace.",
+    signs: ["They call on every street and never raise.", "On the river they show a small pair, or nothing but an ace."],
+    beat: "Do not bluff them. Bet your good hands bigger, and bet them 3 times.",
+    why: "Against people who bluff all the time it even works. Against everybody else it is expensive.",
+    story: ["In 1990 Stu Ungar called an all-in on the river with nothing but a 10 as his best card. First he told Mansour Matloubi which hands he could have: 4-5 or 5-6. It was 4-5, and Ungar had won the match for $50,000.", "SoMuchPoker"] },
+  small: { name: "Many small pots", aka: "Small ball", part: "after", hard: 4,
+    is: "Raises little and often, bets little and often, and never plays a big pot without a big hand.",
+    signs: ["They raise with many hands before the flop, and always by the smallest amount.", "Their bets are about a third of the pot.", "They fold as soon as it gets expensive."],
+    beat: "Make the pots bigger. Raise again before the flop, and raise their small bets when you have something.",
+    why: "Every mistake stays cheap, and after the flop the better player wins.",
+    story: ["Daniel Negreanu explained this style in his newspaper column. His rule for tournaments: never raise to more than 2½ big blinds.", "Falls Church News-Press"] },
+  scale: { name: "The size tells", aka: "The bet sizing tell", part: "after", leak: true, hard: 3,
+    is: "Bets big with a good hand and small with a weak one. Every time.",
+    signs: ["Compare the size of the bet with the cards you see afterwards. It always fits."],
+    beat: "Fold to the big bets and raise the small ones.",
+    why: "Nobody has told them. This is a weak spot, not a plan.",
+    story: null },
+
+  /* chips and prizes */
+  bully: { name: "The big stack", aka: "The big stack bully", part: "chips", hard: 2,
+    is: "Has the most chips and lets everybody feel it. They raise and bet at everybody who could go broke.",
+    signs: ["Since they have the most chips, they play far more hands.", "They bet at people with few chips and leave the others alone."],
+    beat: "Wait for a good hand and put everything in. They bet with too many hands, and they have the chips to pay you.",
+    why: "You can lose everything in this hand. They cannot.",
+    story: ["At the World Series of Poker in 1997 Stu Ungar came to the final table with about twice as many chips as anybody else. He raised hand after hand, and most of the others folded or fell apart. It was his third title.", "Card Player"] },
+  ladder: { name: "Waits for the prizes", aka: "Laddering", part: "chips", leak: true, hard: 2,
+    is: "Would rather survive than win. When only a few players are left, they fold nearly everything until somebody else goes broke.",
+    signs: ["As soon as somebody else has very few chips, they stop playing.", "They give up their blinds without a fight."],
+    beat: "Raise when they sit in the blinds, every time. And when they do put chips in, get out of the way.",
+    why: "One more player out means a better place for everybody who is left.",
+    story: ["In 2023 Joe Hachem, a former world champion, folded a pair of kings shortly before the prizes began. The other player showed a pair of aces.", "PokerNews"] },
+
+  /* plans that need a whole evening */
+  advert: { name: "The advertisement", aka: "Advertising", part: "plot", hard: 4,
+    is: "Plays a silly hand on purpose and makes sure that everybody sees it. After that, they only bet good hands.",
+    signs: ["Early in the evening they show a wild bluff and laugh about it.", "From then on they play few hands, and they bet all of them."],
+    beat: "Forget the show. Count what they have done since.",
+    why: "You remember the one hand that made you laugh. So the next time they bet, you call.",
+    story: ["Mike Caro used to burn $100 bills at the table before he played. Everybody thought he did not care about money, and he waited for good hands. He called it very cheap advertising.", "PokerNews"] },
+  sleeper: { name: "The sleeper", aka: "Cashing in a tight image", part: "plot", hard: 5,
+    is: "Folds for a long time, until everybody believes in their good hands. Then comes one big bluff.",
+    signs: ["Many hands without a single bet.", "Then suddenly a big raise, just when everybody looks weak."],
+    beat: "Count the quiet hands. The first big bet after a long sleep is the one that may have nothing behind it.",
+    why: "Whoever has waited for an hour gets believed. That is worth one big pot.",
+    story: null },
+  role: { name: "Plays a part", aka: "The hustle", part: "plot", hard: 5,
+    is: "Plays like a beginner for a long time. They call too much and say silly things. When the pots get big, somebody else is sitting there.",
+    signs: ["From one hand to the next they play completely differently.", "It does not come after a bad loss. It comes when there is something to win."],
+    beat: "Look at their last 10 hands, not at the first 30. The old picture is the trap.",
+    why: "You have made up your mind about them, and people seldom look twice.",
+    story: ["Titanic Thompson, a gambler of the 1920s, played golf equally well with both hands. He played rich men with one hand and hid how good he was. Then he offered them double or nothing, and said he would use the other hand.", "Card Player"] },
+  revenge: { name: "Wants it back", aka: "Revenge tilt", part: "plot", leak: true, hard: 2,
+    is: "Has lost a big pot to somebody. From now on they play against that one person, whatever the cards are.",
+    signs: ["After a big loss they fight with the winner in nearly every hand.", "Against everybody else they play as before."],
+    beat: "If they are after you, wait for a good hand and let them come. Do not bluff, they will not fold.",
+    why: "It is not a plan, it is anger. To them it feels like a plan.",
+    story: ["At the final table of 1997 Ron Stanley lost a big pot with a pair of kings. Soon after that he went all-in with jack-8 and ran into a pair of aces.", "Card Player"] },
+  hunter: { name: "Picks a target", aka: "Hunting the weak player", part: "plot", hard: 4,
+    is: "Has chosen one person at the table and plays nearly only with them. Mostly it is the one who calls too much or folds too much.",
+    signs: ["They raise whenever that person is in the hand.", "When that person folds, they fold as well."],
+    beat: "Find out who it is. If it is you, fight back with your good hands. If it is somebody else, join in: the hunter seldom has much.",
+    why: "At most tables the chips come from 1 or 2 people. Whoever plays the most hands with them wins the most.",
+    story: null },
+  study: { name: "Learns you by heart", aka: "Exploitative play", part: "plot", hard: 5,
+    is: "Watches what you do and picks the plan that hurts you most. If you fold a lot, they bluff. If you call a lot, they wait for good hands.",
+    signs: ["A while after you change something, they change something, too."],
+    beat: "Keep changing. As soon as they have an answer, give them another question.",
+    why: "Every habit has an answer. They only need to know yours.",
+    story: null },
+
+  /* words and small movements */
+  actor: { name: "The bad actor", aka: "Weak means strong", part: "words", hard: 2,
+    is: "Sighs when the cards are great, and puffs up when they are bad.",
+    signs: ["They sigh or shrug, bet, and then they have it.", "They stare at you, slam the chips down, and have nothing."],
+    beat: "Turn it around. Weak means strong, and strong means weak.",
+    why: "Whoever puts on a show wants you to do the wrong thing. So they show you the opposite.",
+    story: ["It is an old rule: whoever is weak acts strong, and whoever is strong acts weak. Mike Caro has written a whole book about such signs.", "Wikipedia"] },
+  truth: { name: "Tells the truth", aka: "Honest table talk", part: "words", hard: 3,
+    is: "Says out loud what they have. It is true, and nobody believes it.",
+    signs: ["Compare what they say with the cards you see afterwards. It fits every time."],
+    beat: "Believe them. Then decide.",
+    why: "At a poker table everybody expects a lie.",
+    story: ["In the last hand of the World Series of Poker in 2006 Paul Wasicka said that he had no queen. Jamie Gold answered: Then I've got you. It was the truth. Wasicka called, and Gold won $12,000,000.", "VegasSlotsOnline"] },
+  needle: { name: "Gets under your skin", aka: "Needling", part: "words", hard: 3,
+    is: "Teases you after every pot you lose, until you want to teach them a lesson. Then they only bet good hands against you.",
+    signs: ["They have a remark ready whenever you lose.", "After the remark their bets against you are real."],
+    beat: "Smile and fold. The remark is part of the bet.",
+    why: "An angry player calls too much.",
+    story: null },
+  clock: { name: "The clock tells", aka: "The timing tell", part: "words", leak: true, hard: 3,
+    is: "Thinks for a long time when the hand is strong, and acts at once when it is weak. They do not notice it themselves.",
+    signs: ["Compare how long they think with the cards you see afterwards."],
+    beat: "After a long pause, be careful. After a quick call, bet again.",
+    why: "With a weak hand there is nothing to think about. With a strong one they work out how to get paid.",
+    story: null },
+  tell: { name: "One small movement", aka: "The tell", part: "words", leak: true, hard: 4,
+    is: "Does the same small thing again and again, and it always means the same.",
+    signs: ["Watch for the movement. Then look at the cards when the hand is over."],
+    beat: "Find out what it means, say nothing, and use it.",
+    why: "Most people control their face and forget their hands.",
+    story: ["The player Steve O'Dwyer calls a sign that is right every time an Oreo cookie tell. In the film Rounders a man breaks a cookie apart and eats the cream whenever his hand is good.", "PokerNews"] },
+
+  /* two people */
+  pair: { name: "Two against the table", aka: "Collusion", part: "two", hard: 5,
+    is: "2 people secretly play together. They never hurt each other, they show each other what they have with small signs, and they push out whoever gets between them.",
+    signs: ["When only the 2 of them are left, nobody bets.", "One raises, the other one raises again, and at the end one of them folds.", "Before one of them raises, the other one makes the same small movement."],
+    beat: "Never get caught between their raises without a great hand. When you are sure who they are, tell the floor, quietly. Do not shout it across the table.",
+    why: "Two hands know more than one, and two raises cost you twice. It is cheating, and no room allows it.",
+    story: null }
+};
+const IDS = Object.keys(BOOK);
+IDS.forEach(id => { BOOK[id].id = id; });
+const PARTS = { before: "Before the flop", after: "After the flop", chips: "Chips and places", plot: "Plans for a whole evening", words: "Words and small movements", two: "Two people" };
+
+/* Which plans fit the people of the career (people.js). A plan that goes with what everybody already says about them, and for most of them a second one that nobody has noticed yet */
+const WHO = {
+  joy: { sheriff: .8 }, sam: { lead: .8, block: .6 }, nico: { advert: .8, over: .5 }, edda: { limptrap: .9 }, gus: { isolate: .8 },
+  walt: { bully: .9, barrel: .5 }, rita: { rush: .9, jam: .6 }, otis: { trap: .9, click: .6 }, lou: { revenge: .9, clock: .7 },
+  magnus: { delay: .8, sleeper: .8 }, frank: { limptrap: .9, ladder: .8 }, priya: { study: .8 }, ivy: { checkraise: .8, truth: .7 },
+  cleo: { squeeze: .8, float: .6 }, omar: { hunter: .8, needle: .6 }, yuki: { stab: .9, float: .7 }, marta: { sheriff: .9, tell: .8 },
+  vera: { study: .9 }, theo: { over: .8, actor: .8 }, zoe: { barrel: .8, resteal: .6 }, lasse: { small: .8, steal: .8 }
+};
+
+
+/* Everybody else is drawn anew for every table (Bots.field). Which kinds of player each scheme fits: a style, "mind" for somebody who thinks, "" for all of them. Only those for whom it would be unusual, so that it can be noticed: somebody who raises all the time anyway does not steal, they just raise.
+   Two of them need more than a seat: "role" somebody who plays a part, "pair" a second person. They only come up where cast() is told so */
+const FITS = {
+  steal: "tag rock", resteal: "tag lag rock", squeeze: "tag lag rock mind", isolate: "tag rock", limptrap: "rock tag mind", jam: "rock station lag", stopgo: "tag lag station mind", rush: "", trap: "tag lag mind", checkraise: "tag rock station", float: "tag rock mind", delay: "tag rock station mind",
+  barrel: "lag tag mind", lead: "station rock mind", block: "tag rock station mind", over: "lag tag rock mind", click: "", stab: "tag rock station mind", sheriff: "rock lag tag station", small: "tag lag mind", scale: "station rock tag lag", bully: "tag mind rock", ladder: "station lag", advert: "lag tag", sleeper: "tag lag mind",
+  role: "tag lag mind", revenge: "station lag tag", hunter: "tag lag mind", study: "mind", actor: "", truth: "", needle: "lag tag mind", clock: "", tell: "", pair: ""
+};
+const fits = (s, id) => !FITS[id] || FITS[id].split(" ").includes(s.mind ? "mind" : s.style);
+/* Gives some of the people at a new table a scheme. o.n: how many of them, o.hard: how difficult they may be to notice, from and to, o.found: what the student has found out before (that comes up less often. The three that only exist in tournaments come up more often there), o.more: may somebody play a part, may two belong together?
+   Somebody who watches you anyway (adapt: Vera) always studies you, and has a second scheme that is another one every time. Gives back who got what: [[seat, id], ...] */
+function cast(T, o, rng) {
+  const r = rng || Math.random, out = [], [lo, hi] = o.hard || [1, 5], found = o.found || {}, deep = T.kind !== "sng" ? 1e9 : Math.min(T.seats[0].stack / T.bb, (T.per || 99) * 8), much = () => Math.round((.85 + .15 * r()) * 100) / 100, free = () => T.seats.map((s, i) => i).filter(i => !T.seats[i].you && !T.seats[i].ploys);
+  const give = (i, id) => { const s = T.seats[i]; (s.ploys = s.ploys || {})[id] = much(); out.push([i, id]); if (id === "role") { s.turn = { style: s.style, ...(s.mind ? { mind: 1 } : {}), ...(s.own ? { own: s.own } : {}), at: 18 + Math.floor(r() * 8) }; s.style = "station"; if (s.base) s.base = "station"; s.gear = ""; delete s.mind; } if (id === "pair") { const j = P.shuffle(free().filter(j => j !== i), r)[0]; T.seats[j].ploys = { pair: s.ploys.pair }; s.duo = T.seats[j].duo = "a"; out.push([j, id]); } };
+  const may = id => { const b = BOOK[id]; if (b.hard < lo || b.hard > hi || out.some(x => x[1] === id)) return false; if (id === "role" || id === "pair") return !!o.more && T.seats.length > 4 && free().length > 1; if (id === "jam" || id === "stopgo") return deep < 80; if (id === "ladder") return T.kind === "sng" && (T.prizes || [40, 20]).length > 1 && T.seats.length > 4; return id !== "sleeper" || deep > 80; };
+  T.seats.forEach((s, i) => { if (s.adapt && !s.ploys) { give(i, "study"); give(i, P.shuffle(["trap", "checkraise", "barrel", "over", "delay", "float", "block", "actor", "clock"].filter(id => !out.some(x => x[1] === id)), r).sort((a, b) => !!found[a] - !!found[b])[0]); } });
+  for (let n = o.n || 0; n > 0; n--) {
+    const L = IDS.filter(may).map(id => [id, free().filter(i => fits(T.seats[i], id)), (found[id] ? 1 : 4) * (/^(jam|stopgo|ladder)$/.test(id) ? 3 : 1)]).filter(x => x[1].length); if (!L.length) break; let x = r() * L.reduce((a, l) => a + l[2], 0); const [id, seats] = L.find(l => (x -= l[2]) < 0) || L[L.length - 1]; give(seats[Math.floor(r() * seats.length)], id);
+  }
+  return out;
+}
+
+/* ---------- what a plan has to know ---------- */
+// how strongly seat i follows each plan in this hand. A plan that has just failed twice rests for a while, and somebody who studies you borrows the plan that fits you
+function plans(T, i) {
+  const s = T.seats[i], L = s.ploys, m = s.plot || {}; if (!L) return null; const o = {}; let n = 0;
+  for (const id of ORDER) if (L[id]) { o[id] = clamp(L[id] * ((m.rest || {})[id] >= T.hand ? .3 : 1), 0, 1); n++; }
+  if (o.study && m.plan) { o[m.plan] = Math.max(o[m.plan] || 0, o.study); } return n ? o : null;
+}
+// the other half of a pair, or -1
+function mate(T, i) { const s = T.seats[i]; if (!s.ploys || !s.ploys.pair) return -1; return T.seats.findIndex((x, j) => j !== i && x.ploys && x.ploys.pair && (x.duo || "") === (s.duo || "")); }
+const LATE = ["CO", "BTN", "SB"], SLEEP = 14; // so many quiet hands until a sleeper wakes up
+/* The situation of seat i in front of entry k of the log (without k: now): what the whole table can see.
+   by: who is thought to have just bet, for the question what somebody would do after a bet that has not been made yet */
+function scan(T, i, k, by) {
+  const s = T.seats[i], L = T.log, end = k == null ? L.length : Math.min(k, L.length), street = k != null && k < L.length ? L[k].s : T.street;
+  const gone = T.seats.map(x => !x.pos), last = [-1, -1, -1, -1], checked = new Set(), acted = new Set(), calls = new Set(), limped = new Set(); let raises = 0, called = false, bet = false;
+  for (let j = 0; j < end; j++) {
+    const e = L[j]; if (e.i < 0 || !e.pot) continue; if (e.a === "fold") { gone[e.i] = true; continue; } if (e.s === street) acted.add(e.i);
+    if (e.a === "bet" || e.a === "raise") { last[e.s] = e.i; if (!e.s) raises++; if (e.s === street && e.i === i) bet = true; } else if (e.a === "call") { if (!e.s) { if (raises) { if (e.i === i) called = true; } else limped.add(e.i); } if (e.i === i) calls.add(e.s); } else if (e.a === "check" && e.s === street) checked.add(e.i);
+  }
+  if (by != null) { last[street] = by; if (!street) raises++; } const boss = last[0], foe = last[street], prev = street ? last[street - 1] : -1, inn = j => j >= 0 && j !== i && !gone[j], left = T.seats.map((x, j) => j).filter(inn), rest = Math.max(1, ...left.map(j => T.seats[j].from));
+  // bet: has bet or raised on this street, limped: only called before anybody raised, called: called a raise before the flop, passed: has checked on this street, pfr: raised last before the flop
+  // ahead: whoever raised before the flop still has to speak, quiet: nobody bet on the street before, took: called a bet on the street before, fell: whoever made that bet has checked now
+  return { street, bet, limped: limped.has(i), called, passed: checked.has(i), pfr: boss === i, ahead: inn(boss) && !acted.has(boss), quiet: street > 1 && prev < 0, took: street > 0 && calls.has(street - 1) && prev !== i && (street > 1 || called), fell: inn(prev) && checked.has(prev), few: s.from <= 16 * T.bb,
+    won: ((s.plot || s.book || {}).wins || []).includes(T.hand - 1), rich: s.from >= 1.4 * rest && s.from >= 20 * T.bb, near: near(T, i), foe, left, acted, limps: limped };
+}
+// the prizes are near when one more has to go, or when somebody else has next to nothing left
+function near(T, i) {
+  const s = T.seats[i], live = T.seats.filter(x => x.pos).length, poor = T.seats.some((x, j) => j !== i && x.pos && x.from > 0 && x.from < 8 * T.bb && x.from < .5 * s.from), paid = T.kind === "sng" ? (T.prizes || [40, 20]).length : 0;
+  return live > 2 && s.from > 5 * T.bb && (poor || live === paid + 1);
+}
+// the same with the plans of seat i and where they stand. Null for a seat without plans
+function facts(T, i, k, by) {
+  const p = plans(T, i); if (!p) return null; const f = scan(T, i, k, by), m = T.seats[i].plot || {}, { left, foe, street } = f; f.p = p;
+  const mark = j => !left.includes(j) ? "" : foe === j ? "bet" : left.length === 1 ? "only" : street ? "in" : f.limps.has(j) ? "limp" : !f.acted.has(j) && (T.seats[j].pos === "SB" || T.seats[j].pos === "BB") ? "blind" : f.acted.has(j) ? "in" : "";
+  if (p.revenge && m.foe) f.foe2 = mark(m.foe.i); if (p.hunter && m.prey) { f.prey = mark(m.prey.i); f.kind = m.prey.k; f.out = !left.includes(m.prey.i); }
+  if (p.needle && m.sore >= T.hand) { const y = you(T); f.sore = left.includes(y) && (foe === y || left.length === 1); }
+  if (p.advert) f.ad = (m.ad || {}).k || "show"; if (p.sleeper) f.awake = (m.quiet || 0) >= SLEEP;
+  if (p.pair) { const j = mate(T, i); if (left.includes(j)) { f.third = left.filter(y => y !== j && (street || f.acted.has(y) || T.seats[y].pos === "BB")).length; f.mate = foe === j ? "bet" : left.length === 1 ? "only" : "in"; f.sign = signs(T).some(x => x.id === "pair" && x.i === j); } }
+  return f;
+}
+const you = T => T.seats.findIndex(x => x.you);
+// what the others know of it: only the plans that have come out
+function open(f, s) { if (!f || !s.out) return null; const p = {}, lent = s.out.study && (s.plot || {}).plan; let n = 0; for (const id in f.p) if (s.out[id] || id === lent) { p[id] = f.p[id]; n++; } return n ? { ...f, p } : null; }
+
+/* ---------- how a plan bends a move ---------- */
+/* p: the chances for [fold, check or call, bet or raise] that the style gives. A plan pulls them towards what it wants, the more the stronger it is (x). So the same function that makes somebody act tells
+   the coach, once the plan has come out, which hands fit. t: the place of the two cards among all hands before the flop, 0 best, 1 worst. c: nothing, draw, medium, good, strong */
+const up = (p, v, x) => { const r = p[2] + Math.max(0, v - p[2]) * x, k = p[2] < 1 ? (1 - r) / (1 - p[2]) : 0; return [p[0] * k, p[1] * k, r]; };
+const down = (p, v, x) => { const r = p[2] - Math.max(0, p[2] - v) * x; return [p[0], p[1] + p[2] - r, r]; };
+const stay = (p, v, x) => { const add = Math.max(0, v - 1 + p[0]) * x; return [p[0] - add, p[1] + add, p[2]]; };
+const quit = (p, v, x) => { const s = 1 - p[0], w = s - Math.max(0, s - v) * x, k = s ? w / s : 0; return [1 - w, p[1] * k, p[2] * k]; };
+const all = (p, k, x) => p.map((v, n) => v * (1 - x) + (n === k ? x : 0)), FOLD = 0, CALL = 1, RAISE = 2;
+// the order counts: what stands later decides when two plans want something different
+const ORDER = ["sheriff", "small", "steal", "resteal", "squeeze", "isolate", "bully", "rush", "jam", "stopgo", "stab", "float", "delay", "lead", "barrel", "block", "over", "checkraise", "trap", "limptrap", "click", "scale", "value", "study", "hunter", "revenge", "needle", "advert", "sleeper", "ladder", "role", "pair", "actor", "truth", "clock", "tell"];
+const SMALL = { UTG: .3, HJ: .36, CO: .46, BTN: .62, SB: .5, BB: 0 }, MORE = { UTG: .2, HJ: .26, CO: .36, BTN: .52, SB: .45, BB: 0 };
+/* Many plans for later need a flop first, so these people come along more often: with a raise of their own (opens), from the blinds (defends), when they speak last (joins), or for a small price from everywhere (visits) */
+const opens = (p, q, t, x) => !q.raises && !q.limp && t < MORE[q.pos] + (q.n < 4 ? .15 : 0) ? up(p, .95, x) : p, one = q => q.raises === 1 && !q.mine && !q.jam && !q.done && q.eff > 14 && q.call <= 5;
+const defends = (p, q, t, x) => one(q) && (q.pos === "BB" || q.pos === "SB") && t < (q.pos === "BB" ? .7 : .45) ? stay(p, .85, x) : p, joins = (p, q, t, x) => one(q) && (q.last || q.late) && q.callers < 2 && t < .7 ? stay(down(p, .05, x), .95, x) : p;
+const visits = (p, q, t, x) => one(q) && t < (q.last || q.pos === "BB" ? .45 : .28) ? stay(p, .8, x) : !q.raises && q.pos !== "BB" && q.eff > 14 && t < .5 ? stay(p, .7, x) : p;
+const PRE = {
+  float: joins, lead: (p, q, t, x) => defends(visits(p, q, t, x), q, t, x), checkraise: defends, delay: opens, barrel: opens, stab: visits, block: (p, q, t, x) => defends(visits(p, q, t, x), q, t, x), over: visits, click: (p, q, t, x, f) => q.raises === 1 && !q.mine && !q.jam && t < .07 ? up(p, .92, x) : visits(p, q, t, x), trap: visits, sheriff: visits, scale: visits,
+  steal: (p, q, t, x) => !q.raises && !q.limp && q.eff > 10 && (q.n === 2 ? q.pos === "BTN" : q.late) ? up(p, t < .8 ? 1 : .7, x) : p,
+  resteal: (p, q, t, x) => q.raises === 1 && !q.mine && !q.callers && !q.jam && !q.done && (q.pos === "BB" || q.pos === "SB") && LATE.includes(q.opener) && t > .03 ? up(p, t < .5 ? .95 : t < .85 ? .7 : .3, x) : p,
+  squeeze: (p, q, t, x) => q.raises === 1 && !q.mine && q.callers && !q.jam && !q.done && t > .03 ? up(p, t < .5 ? .9 : t < .85 ? .6 : .2, x) : p,
+  isolate: (p, q, t, x, f) => !q.raises && q.limp && q.limp < 3 && !f.limped && q.eff > 10 ? up(p, t < .7 ? .95 : t < .9 ? .6 : 0, x) : p,
+  // other hands only call as well, or a call would give the big ones away
+  limptrap: (p, q, t, x, f) => !q.raises && q.eff > 12 && q.pos !== "BB" ? t < .09 ? all(p, CALL, x) : t < .3 ? all(p, CALL, .4 * x) : p : q.raises && f.limped && !q.done ? t < .09 ? all(p, RAISE, x) : t < .16 ? all(p, RAISE, .5 * x) : p : p,
+  jam: (p, q, t, x) => {
+    if (q.jam || q.done || q.eff > 26) return p; if (!q.raises) return all(p, t < (q.n === 2 ? .5 : q.late ? .34 : .2) ? RAISE : FOLD, x);
+    return q.raises === 1 && !q.mine ? all(p, t < (LATE.includes(q.opener) ? .13 : .085) ? RAISE : FOLD, x) : p;
+  },
+  stopgo: (p, q, t, x) => q.raises === 1 && !q.mine && !q.done && q.eff <= 15 && (q.pos === "BB" || q.pos === "SB") && !q.last && q.call < .5 * q.eff && t < .5 ? all(p, CALL, x) : p,
+  rush: (p, q, t, x, f) => !f.won || q.jam ? p : !q.raises ? up(p, .97, x) : q.raises === 1 ? stay(p, q.call < .25 * q.eff ? .97 : .8, x) : t < .4 ? stay(p, .8, x) : p,
+  small: (p, q, t, x) => !q.raises ? t < SMALL[q.pos] + (q.n < 4 ? .15 : 0) ? up(p, .95, x) : p : q.raises > 1 && q.mine && t > .03 ? quit(p, .2, x) : p,
+  bully: (p, q, t, x, f) => !f.rich || q.jam ? p : !q.raises ? up(p, t < .85 ? .97 : .75, x) : q.raises === 1 && !q.mine && t < .5 ? up(p, .35, x) : p,
+  ladder: (p, q, t, x, f) => f.near && t > (q.jam || q.done ? .013 : .03) ? all(p, FOLD, x) : p,
+  advert: (p, q, t, x, f) => f.ad === "show" ? q.jam || t < .3 ? p : !q.raises ? up(p, .7, x) : q.raises === 1 && q.call <= 4 ? stay(p, .55, x) : p : t > .15 ? quit(p, .04, x) : p,
+  sleeper: (p, q, t, x, f) => !f.awake ? t > .06 ? quit(p, .03, x) : p : !q.jam && !q.done && q.eff > 15 && q.callers < 2 && (q.raises ? q.raises === 1 && !q.mine : q.late || q.n < 4) ? up(p, .9, x) : p,
+  revenge: (p, q, t, x, f) => !f.foe2 || q.jam && t > .3 ? p : f.foe2 === "bet" ? stay(up(p, t < .3 ? .55 : t < .6 ? .15 : 0, x), t < .75 ? .85 : .3, x) : !q.raises && f.foe2 !== "in" ? up(p, t < .7 ? .75 : .2, x) : p,
+  hunter: (p, q, t, x, f) => f.prey == null ? p : f.out ? t > .08 ? quit(p, .4, x) : p : q.jam ? p : f.prey === "bet" ? stay(up(p, t < .3 ? .45 : 0, x), t < .5 ? .8 : 0, x) : f.prey === "limp" && !q.raises ? up(p, t < .6 ? .95 : 0, x) : f.prey && !q.raises ? up(p, t < .5 ? .7 : 0, x) : p,
+  // never against each other. With somebody in between: raise again, also with nothing, when the other one has made the sign
+  pair: (p, q, t, x, f) => !f.mate ? p : f.mate === "bet" ? f.third ? q.jam ? p : up(p, f.sign ? t < .6 ? .8 : .3 : t < .1 ? .6 : 0, x) : t > .015 ? all(p, FOLD, x) : p : f.sign && !q.jam && q.raises < 2 ? up(p, t < .6 ? .6 : 0, x) : p
+};
+const POST = {
+  sheriff: (p, q, c, g, x) => !q.call ? p : c === 2 ? down(stay(p, [.99, .98, .96][q.street - 1], x), 0, x) : c === 0 ? stay(p, (g & 32 ? [.95, .88, .85] : [.7, .5, .35])[q.street - 1], x) : p,
+  small: (p, q, c, g, x) => !q.call ? up(p, [.5, .65, .5, .85, .85][c], x) : c < 3 && (q.agg > 1 || q.big > 1) ? quit(p, .12, x) : p,
+  stab: (p, q, c, g, x, f) => !q.call && !f.pfr && (f.quiet || q.last && q.street === 1 && !f.ahead) ? up(p, [.92, .94, .82, .95, .95][c], x) : f.bet && q.call && c < 2 ? quit(p, .05, x) : p,
+  float: (p, q, c, g, x, f) => q.street < 3 && q.call && q.agg === 1 && q.opp < 3 && q.last && q.big < 2 && c < 2 ? stay(down(p, 0, x), q.street === 1 ? .96 : .55, x) : q.street > 1 && f.took && f.fell && !q.call && q.last ? up(p, [.92, .92, .8, .95, .95][c], x) : p,
+  delay: (p, q, c, g, x, f) => !f.pfr || q.call ? p : q.street === 1 ? down(p, [.03, .08, .05, .1, .12][c], x) : f.quiet && q.street === 2 ? up(p, [.92, .95, .92, .97, .97][c], x) : p,
+  lead: (p, q, c, g, x, f) => q.street === 1 && !q.call && !q.last && f.ahead ? c === 4 ? down(p, .1, x) : up(p, [.65, .94, .96, .9][c], x) : p,
+  barrel: (p, q, c, g, x, f) => q.call || !(q.lead && q.street > 1 || f.pfr && q.street === 1) ? p : c === 2 && q.street > 2 ? down(p, .25, x) : up(p, [[.94, .95, .85, .97, .97], [.95, .96, .75, .97, .98], [.92, .92, 0, .92, .98]][q.street - 1][c], x),
+  block: (p, q, c, g, x, f) => q.street < 2 ? p : !q.call && !q.last ? c === 2 ? up(p, .85, x) : c === 3 ? up(p, .75, x) : c === 1 && q.street === 2 ? up(p, .7, x) : p : q.call && f.bet && c < 4 ? quit(p, c === 3 ? .5 : .12, x) : p,
+  over: (p, q, c, g, x) => q.street < 2 || q.call ? p : c === 4 || c === 3 && q.street === 3 ? up(p, .97, x) : c === 0 ? up(p, .3, x) : c === 2 ? down(p, .05, x) : p,
+  scale: (p, q, c, g, x) => q.call ? p : up(p, [.4, .6, .55, .9, .94][c], x),
+  checkraise: (p, q, c, g, x, f) => !q.call ? !q.last && q.street < 3 ? down(p, [.12, .25, .15, .2, .06][c], x) : p : f.passed && q.agg === 1 ? up(p, [.5, .85, .2, .75, .97][c], x) : p,
+  // with a good hand they wait on the flop as well, only the very strong ones keep waiting
+  trap: (p, q, c, g, x) => c === 3 && q.street === 1 ? down(p, q.call ? .06 : .15, x) : c !== 4 ? p : q.street === 3 ? up(p, .96, x) : !q.call ? down(p, .06, x) : q.street === 1 ? down(p, .04, x) : up(down(p, .5, x), .5, x),
+  click: (p, q, c, g, x) => !q.call ? p : c === 4 ? up(p, .95, x) : c === 3 ? up(p, q.agg === 1 ? .7 : .2, x) : down(p, .02, x),
+  value: (p, q, c, g, x) => c < 2 ? down(p, .04, x) : !q.call && c > 2 ? up(p, .96, x) : p,
+  bully: (p, q, c, g, x, f) => !f.rich ? p : !q.call ? up(p, [.75, .85, .6, .92, .92][c], x) : c < 2 && q.agg === 1 ? up(p, [.12, .4][c], x) : p,
+  hunter: (p, q, c, g, x, f) => f.prey == null || f.out || f.prey === "in" ? p : f.kind === "calls" ? !q.call ? c < 2 ? down(p, .12, x) : up(p, [0, 0, .62, .96, .96][c], x) : p : !q.call ? up(p, [.85, .88, .5, .9, .92][c], x) : c < 2 ? up(p, [.12, .35][c], x) : p,
+  revenge: (p, q, c, g, x, f) => !f.foe2 || f.foe2 === "in" ? p : !q.call ? up(p, [.75, .85, .55, .92, .92][c], x) : stay(up(p, [.18, .42, .1, .4, .7][c], x), [.45, .95, .95, 1, 1][c], x),
+  needle: (p, q, c, g, x, f) => !f.sore ? p : c < 2 ? down(p, 0, x) : c > 2 && !q.call ? up(p, .97, x) : p,
+  advert: (p, q, c, g, x, f) => f.ad === "show" ? c > 1 ? p : !q.call ? q.street === 3 ? down(p, .1, x) : up(p, q.street === 1 ? .92 : .6, x) : q.street === 3 && q.big < 2 ? stay(p, .4, x) : p : c < 2 ? down(p, 0, x) : !q.call ? c === 2 ? down(p, .05, x) : up(p, .97, x) : p,
+  sleeper: (p, q, c, g, x, f) => !f.awake ? c < 2 ? quit(down(p, 0, x), .1, x) : p : !q.call && (q.lead || f.pfr) ? up(p, .94, x) : p,
+  ladder: (p, q, c, g, x, f) => !f.near ? p : c < 3 ? quit(down(p, .03, x), c === 1 && q.big < 1 ? .5 : .1, x) : c === 3 && q.call && q.big > 1 ? quit(p, .4, x) : p,
+  pair: (p, q, c, g, x, f) => !f.mate ? p : f.mate === "only" || f.mate === "bet" && !f.third ? !q.call ? down(p, 0, x) : c < 4 ? all(p, FOLD, x) : down(p, 0, x) : !q.call ? up(p, [.4, .6, .4, .9, .9][c], x) : f.mate === "bet" && q.agg === 1 ? up(p, [.35, .5, .1, .5, .85][c], x) : p,
+  // few chips, and the call came before the flop: now everything, whatever lies there
+  stopgo: (p, q, c, g, x, f) => q.street === 1 && !q.call && f.few && f.called ? up(p, .97, x) : p
+};
+/* which: only the plans that have come out are in q.s when somebody else asks. why: a list that takes [id, before, after] of every plan that changed something, for the count of what a plan has done */
+function pre(p, q, t, why) { const f = q.s; for (const id of ORDER) if (f.p[id] && PRE[id]) { const was = p; p = PRE[id](p, q, t, f.p[id], f); if (why && was !== p) why.push([id, was, p]); } return q.call ? p : [0, p[0] + p[1], p[2]]; }
+// nobody gives up a big pot to save a few chips, whatever the plan is
+function post(p, q, g, why) { const f = q.s, c = g & 7, base = p; for (const id of ORDER) if (f.p[id] && POST[id]) { const was = p; p = POST[id](p, q, c, g, f.p[id], f); if (why && was !== p) why.push([id, was, p]); } return !q.call ? [0, p[0] + p[1], p[2]] : p[0] > base[0] && (q.call < .18 * q.pot && q.done || q.call >= q.stack && q.call < .45 * q.pot) ? base : p; }
+
+/* ---------- how much ---------- */
+/* The size of a bet when nobody has bet yet: [the chances for a small, a normal and a big one, and if the plan has a size of its own the part of the pot from and to]. Small is up to .42 of the pot, normal up to .8 */
+const SIZE = {
+  small: (q, c) => c === 4 && q.street > 1 ? null : [[1, 0, 0], .28, .38], lead: (q, c, f) => q.street === 1 && !q.last && f.ahead ? [[1, 0, 0], .26, .4] : null, barrel: (q, c, f) => q.lead && q.street > 1 ? [[0, .35, .65], 0, 0] : null,
+  block: (q, c) => q.street > 1 && !q.last && c > 0 && c < 4 && (q.street === 2 || c > 1) ? [[1, 0, 0], .2, .3] : null, over: (q, c) => q.street > 1 && (c === 4 || c === 0 || c === 3 && q.street === 3) ? [[0, 0, 1], 1.3, 2.1] : null, scale: (q, c) => c > 2 ? [[0, 0, 1], .9, 1.15] : [[1, 0, 0], .25, .36],
+  value: (q, c) => c > 2 ? [[.1, .5, .4], 0, 0] : null, needle: (q, c, f) => f.sore && c > 2 ? [[0, .5, .5], 0, 0] : null, advert: (q, c, f) => f.ad === "show" ? [[.9, .1, 0], 0, 0] : c > 2 ? [[.1, .5, .4], 0, 0] : null, sleeper: (q, c, f) => f.awake ? [[0, .4, .6], 0, 0] : null, stab: (q, c, f) => f.quiet && !f.pfr ? [[.3, .7, 0], 0, 0] : null
+};
+// the plan that decides about the size for this group, with its three chances, its own size (from and to, or 0) and how strong it is. Null when there is none
+function wants(q, c) { const f = q.s; let w = null; for (const id of ORDER) if (f.p[id] && SIZE[id]) { const s = SIZE[id](q, c, f); if (s) w = { id, z: s[0], from: s[1], to: s[2], x: f.p[id] }; } return w; }
+// which plans show in the size of a bet, y: the part of the pot
+const sized = (q, c, y) => { const f = q.s, on = id => f.p[id] && SIZE[id](q, c, f); return ["over", "block", "small", "scale"].filter(id => on(id) && (id === "over" ? y >= 1.27 : id === "block" ? y <= .33 : id === "small" ? y <= .41 : c > 2 === y > .5)); };
+// z: the three chances of the style
+function sizes(z, q, c) { const f = q.s; for (const id of ORDER) if (f.p[id] && SIZE[id]) { const s = SIZE[id](q, c, f), x = f.p[id]; if (s) z = z.map((v, k) => v * (1 - x) + s[0][k] * x); } return z; }
+// the bet itself, as a part of the pot. x: which of the three it is
+function part(q, c, x, usual, r) { const f = q.s; let id = "", s = null; for (const k of ORDER) if (f.p[k] && SIZE[k]) { const y = SIZE[k](q, c, f); if (y && y[1]) { id = k; s = y; } } return s && s[0][x] === 1 && r() < .35 + .65 * f.p[id] ? s[1] + (s[2] - s[1]) * r() : usual; }
+// a raise to how much: before the flop a factor for the usual size, "min" for the smallest and "max" for everything
+function raise(q, c, r) {
+  const f = q.s, on = id => f.p[id] && r() < .25 + .75 * f.p[id]; if (!q.street) return q.eff <= 26 && !q.jam && f.p.jam && q.raises < 2 && on("jam") ? "max" : q.eff <= 13 ? 1 : f.p.small && !q.raises && !q.limp && on("small") || f.p.click && q.raises && !q.jam && on("click") ? "min" : q.raises === 1 && q.callers && f.p.squeeze ? 1.3 : !q.raises && q.limp && f.p.isolate ? 1.2 : 1;
+  return q.street === 1 && !q.call && f.few && f.called && f.p.stopgo ? "max" : q.call && c > 2 && f.p.click && on("click") ? "min" : 1;
+}
+
+/* ---------- words and small movements ---------- */
+/* Most of what somebody does at the table means nothing. With a few plans it does, and only then it depends on the own two cards, because giving something away is what these people do.
+   T.signs keeps it for the hand: { i: who, k: the entry in the log it belongs to, id: the plan or "" for a movement without a meaning, v: what everybody could see, t: the text }. A text with a star in front is a movement, not words */
+const MOVES = ["touches the watch", "looks at the chips", "leans back", "sits up straight", "taps the table", "rubs the chin", "looks out of the window", "takes a sip of water", "straightens the cards", "turns a chip over"];
+const HINTS = ["touches the left ear", "puts a chip on the cards", "coughs quietly", "folds both hands"]; // how one of a pair tells the other one
+const WORDS = {
+  actor: { weak: ["*sighs", "*shrugs", "I suppose I have to bet.", "*looks unhappy", "Oh well."], strong: ["*stares at you", "*slams the chips down", "You don't want to call this.", "*pushes the chips far into the middle"] },
+  truth: { have: ["I have it. Really.", "Fold. I mean it.", "This one is strong. Don't pay me.", "I would not call."], nothing: ["I have nothing at all.", "Pure bluff. Call me.", "There is nothing behind this.", "Honestly? Nothing."] },
+  clock: { slow: ["*thinks for a long time"], fast: ["*acts at once"] },
+  needle: { tease: ["You make this too easy.", "I could do this all night.", "Same time tomorrow?", "Did you look at your cards at all?", "Don't be angry. It's only money.", "I almost felt sorry. Almost."] },
+  revenge: { start: ["I'll get that back.", "That one was mine. You'll see.", "We're not done, you and I."], end: ["Now we're even.", "That's better."] },
+  study: { note: ["*writes something down", "*watches you for a while", "*nods slowly and looks at your chips"] },
+  role: { naive: ["Is a flush better than a straight?", "Wait, is it my turn?", "What beats two pair?", "Do I have to bet now?", "I never know when to stop.", "My cousin says I should just call."], out: ["It took you long enough.", "Ah. You noticed.", "And I was having such a good time."] },
+  hunter: { eye: ["*looks at NAME first, then at the cards"] }
+};
+const word = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
+// the one movement of somebody with "tell", and whether it means a good hand or nothing. Both hang on the name, so they stay the same from evening to evening
+const habit = s => { const h = word(s.name + "?"); return { t: MOVES[h % MOVES.length], v: h >>> 8 & 1 ? "good" : "bad" }; }, hint = (T, i) => HINTS[word([T.seats[i].name, (T.seats[mate(T, i)] || {}).name || ""].sort().join()) % HINTS.length];
+const signs = T => T.signs && T.signs.h === T.hand ? T.signs.l : [], used = T => T.used && T.used.h === T.hand ? T.used.l : [];
+const say = (id, v, n) => { const L = WORDS[id][v]; return L[Math.floor(n * L.length) % L.length]; }, note = (T, x) => { if (!T.signs || T.signs.h !== T.hand) T.signs = { h: T.hand, l: [] }; T.signs.l.push(x); };
+// right after the deal: one of a pair has a very good hand and shows it to the other one
+function dealt(T) {
+  T.signs = { h: T.hand, l: [] }; T.used = { h: T.hand, l: [] };
+  T.seats.forEach((s, i) => { const m = s.plot; if (!m || !m.foes) return; const j = T.seats.findIndex((x, k) => k !== i && (x.you ? m.foes[0] === "you" : x.name === m.foes[0])); if (j >= 0) m.foe = { i: j, left: m.foes[1], who: m.foes[0] }; delete m.foes; });
+  T.seats.forEach((s, i) => { if (s.pos && s.ploys && s.ploys.pair && mate(T, i) >= 0 && T.seats[mate(T, i)].pos && s.cards.length === 2 && Bt().TOP[P.codeOf(s.cards)] < .1) note(T, { i, k: T.log.length, id: "pair", v: "strong", t: "*" + hint(T, i) }); });
+}
+/* What seat i shows with the move it is about to make. c: its group after the flop, -1 before it. a: the move */
+function show(T, i, a, c, r) {
+  const s = T.seats[i], p = plans(T, i) || {}, k = T.log.length, put = (id, v, t) => note(T, { i, k, id, v, t: t || say(id, v, r()) }), hot = a === "raise", m = s.plot || {};
+  if (p.role && !m.turned && r() < .1) return put("role", "naive"); if (p.hunter && m.prey && !T.street && hot && T.seats[m.prey.i] && !T.seats[m.prey.i].fold && r() < .7) return put("hunter", "eye", say("hunter", "eye", 0).replace("NAME", T.seats[m.prey.i].you ? "you" : T.seats[m.prey.i].name));
+  if (p.study && m.fresh === T.hand && !signs(T).some(x => x.i === i)) return put("study", "note"); if (c < 0) return r() < .03 ? idle(T, i, k, r) : null;
+  if (p.actor && hot && c !== 2 && r() < .85 * p.actor) return put("actor", c > 2 ? "weak" : "strong"); if (p.truth && hot && c !== 2 && r() < .85 * p.truth) return put("truth", c > 2 ? "have" : "nothing");
+  if (p.clock && a !== "fold" && c !== 2 && r() < p.clock) return put("clock", c > 2 ? "slow" : "fast"); if (p.tell && a !== "fold" && (habit(s).v === "good") === c > 2 && c !== 2 && r() < p.tell) return put("tell", habit(s).v, "*" + habit(s).t);
+  return r() < .05 ? idle(T, i, k, r) : null;
+}
+// a movement without a meaning, never the one that gives this person away
+const idle = (T, i, k, r) => { const s = T.seats[i], own = s.ploys && s.ploys.tell ? habit(s).t : "", L = MOVES.filter(t => t !== own); note(T, { i, k, id: "", v: "", t: "*" + L[Math.floor(r() * L.length)] }); };
+// the newest sign that belongs to the last move, or to the deal: { i, t, k }, k: how many moves the hand had by then, as in talk.js
+function said(T) { const k = T.log.length, L = signs(T).filter(x => x.id === "pair" ? x.k === k : x.k === k - 1 && (T.log[k - 1] || {}).i === x.i), x = L[L.length - 1]; return x ? { i: x.i, t: x.t, k } : null; }
+/* Once a sign has come out, it says something about the cards: how likely each group shows it. c: the group of a hand at that moment. Null when the sign says nothing about a hand after the flop */
+const SAYS = { actor: { weak: [.03, .03, .06, .8, .8], strong: [.8, .8, .06, .03, .03] }, truth: { have: [.03, .03, .06, .8, .8], nothing: [.8, .8, .06, .03, .03] }, clock: { slow: [.03, .03, .08, .9, .9], fast: [.9, .9, .2, .03, .03] }, tell: { good: [.03, .03, .05, .8, .8], bad: [.8, .8, .05, .03, .03] } };
+function weight(T, i, k, c) { const s = T.seats[i]; let w = 1; if (!s.out) return w; for (const x of signs(T)) if (x.i === i && x.k === k && s.out[x.id] && SAYS[x.id]) w *= SAYS[x.id][x.v][c]; return w; }
+// a number for the signs at entry k of the log that say something by now, 0 without any (for the memory of mind.js)
+const trace = (T, k) => { let h = 0; for (const x of signs(T)) if (x.k === k && SAYS[x.id] && (T.seats[x.i].out || {})[x.id]) h = mix(h, x.i, word(x.id + x.v)); return h; };
+// what the coach and the players who think have to look at again when it changes
+const key = T => T.seats.map(s => s.out ? JSON.stringify([s.out, s.ploys, s.plot || 0]) : "").join("|") + (T.know || 0) + ":" + signs(T).length;
+// the sign of a pair means a very good hand before the flop
+const strong = (T, i) => { const s = T.seats[i]; return !!(s.out && s.out.pair) && signs(T).some(x => x.i === i && x.id === "pair"); };
+
+/* ---------- who somebody really is ---------- */
+// somebody who plays a part acts, after a while, like the person they are. The table still sees the part until it has come out
+function real(T, i) { const s = T.seats[i], t = s.turn; if (!t || !s.ploys || !s.ploys.role || !(s.plot || {}).turned || (s.out || {}).role) return T; return { ...T, seats: T.seats.map((x, j) => j === i ? { ...x, style: t.style, mind: t.mind, own: t.own || null } : x) }; }
+
+/* ---------- what the coach says about it ---------- */
+/* One sentence about somebody whose plan has come out, when that plan matters for the decision of seat me right now: { i, id, t }, or null. The numbers of the coach count with it already, this is the reason in words */
+function words(T, me) {
+  if (T.over || !T.seats.some((s, i) => i !== me && s.out && !s.fold && s.pos)) return null; const B = Bt(), L = T.log, st = T.street, seats = T.seats, nm = j => j === me ? "you" : seats[j].name, live = j => j >= 0 && j !== me && seats[j].pos && !seats[j].fold, known = j => live(j) && seats[j].out;
+  const view = (j, k) => { const f = facts(T, j, k); return f && open(f, seats[j]); }, last = (j, t) => L.reduce((a, e, k) => e.i === j && e.s === t && e.pot && up2(e) ? k : a, -1);
+  // two who play together, and somebody who stands between them
+  const a2 = seats.findIndex((s, j) => known(j) && s.out.pair && live(mate(T, j))); if (a2 >= 0 && L.some(e => (e.i === a2 || e.i === mate(T, a2)) && e.s === st && e.pot && up2(e))) return { i: a2, id: "pair", t: `${nm(a2)} and ${nm(mate(T, a2))} play together. Do not get caught between them without a great hand.` };
+  let k = -1; for (let n = L.length - 1; n >= 0 && k < 0; n--) if (L[n].i >= 0 && L[n].i !== me && L[n].s === st && L[n].pot && up2(L[n])) k = n; const L2 = Tb.legal(T), facing = L2 && L2.call > 0 && k >= 0;
+  if (facing && known(L[k].i)) { // somebody has bet or raised, and you have to answer
+    const e = L[k], j = e.i, n = nm(j), f = view(j, k), q = st ? B.askPost(T, j, k) : B.askPre(T, j, k), on = id => f && f.p[id], out = (id, t) => ({ i: j, id, t }), size = e.n / Math.max(1, e.pot), sign = signs(T).find(x => x.i === j && x.k === k && SAYS[x.id] && seats[j].out[x.id]), after = f && f.foe2 && (seats[j].plot || {}).foe, prey = f && f.prey && (seats[j].plot || {}).prey, lent = seats[j].out.study && (seats[j].plot || {}).plan;
+    if (sign) { const good = { weak: 1, have: 1, slow: 1, good: 1 }[sign.v], end = good ? "a good hand" : "a weak hand"; return out(sign.id, sign.id === "actor" ? good ? `${n} looked unhappy before this ${e.a}. With ${n} that means a good hand.` : `${n} tries to look strong. With ${n} that means there is nothing behind it.` : sign.id === "truth" ? `${n} says ${good ? "the hand is good" : "there is nothing behind it"}, and ${n} tells the truth.` : sign.id === "clock" ? `${n} ${good ? "thought for a long time" : "acted at once"}. With ${n} that means ${end}.` : `${n} ${sign.t.replace(/^\*/, "")}. With ${n} that means ${end}.`); }
+    if (!st) {
+      if (on("limptrap") && f.limped) return out("limptrap", `${n} only called at first and now raises. That means one of the best hands.`);
+      if (on("jam") && e.all && q.eff <= 26) return out("jam", `With few chips ${n} goes all-in with many hands, not only with the best ones.`);
+      if (after) return out("revenge", `${n} wants the chips back from ${nm(after.i)}${after.i === me ? "" : ","} and raises with many hands.`.replace(", and", " and"));
+      if (prey) return out("hunter", prey.i === me ? `${n} has picked you as the target, so this can be an average hand.` : `${n} is after ${nm(prey.i)}, so this can be an average hand.`);
+      if (on("sleeper") && f.awake) return out("sleeper", `${n} has been quiet for a long time. This is the moment for a big bluff.`);
+      if (on("advert")) return out("advert", f.ad === "cash" ? `Since the show ${n} raises only with good hands.` : `${n} is putting on a show again and raises with silly hands.`);
+      if (on("ladder") && f.near) return out("ladder", `${n} is waiting for somebody else to go broke. A raise now means one of the best hands.`);
+      if (on("squeeze") && q.raises === 1 && q.callers) return out("squeeze", `${n} raises big whenever somebody has only called, also with weak hands.`);
+      if (on("resteal") && q.raises === 1 && !q.callers && (q.pos === "BB" || q.pos === "SB") && LATE.includes(q.opener)) return out(lent === "resteal" ? "study" : "resteal", lent === "resteal" ? `${n} has noticed that you raise a lot, and raises back with all kinds of hands.` : `From the blinds ${n} raises back with all kinds of hands.`);
+      if (on("isolate") && !q.raises && q.limp) return out("isolate", `${n} raises at everybody who only calls, so this need not be a strong hand.`);
+      if (on("rush") && f.won) return out("rush", `${n} has just won a pot and plays nearly every hand now.`);
+      if (on("bully") && f.rich) return out("bully", `With the most chips at the table ${n} raises with nearly anything.`);
+      if (on("steal") && !q.raises && !q.limp && q.late) return out(lent === "steal" ? "study" : "steal", lent === "steal" ? `${n} has noticed that you raise back seldom, and goes for the blinds with nearly any 2 cards.` : `From a late seat ${n} raises with nearly any 2 cards when only the blinds are left.`);
+      if (on("small") && !q.raises) return out("small", `${n} raises with many hands, but gives most of them up when it gets expensive.`); return null;
+    }
+    if (on("stopgo") && st === 1 && e.all && f.few && f.called) return out("stopgo", `${n} decided on this all-in before the flop came, so it can be anything.`);
+    if (on("needle") && f.sore) return out("needle", `After the remark ${n} bets only good hands against you.`);
+    if (after && f.foe2 !== "in") return out("revenge", after.i === me ? `${n} is after you and bets with many hands.` : `${n} is after ${nm(after.i)} and bets with many hands.`);
+    if (prey && !f.out && f.prey !== "in") return out("hunter", prey.i !== me ? `${n} is after ${nm(prey.i)}.` : f.kind === "calls" ? `${n} has noticed that you call a lot, and bets only good hands against you.` : `${n} has noticed that you fold a lot, and bets with nearly anything.`);
+    if (on("advert")) return out("advert", f.ad === "cash" ? `Since the show ${n} bets only good hands.` : `${n} is putting on a show again and bets with silly hands.`);
+    if (on("sleeper") && f.awake) return out("sleeper", `${n} has been quiet for a long time. This is the moment for a big bluff.`);
+    if (on("ladder") && f.near) return out("ladder", `So close to the prizes ${n} bets only very good hands.`);
+    if (on("click") && e.a === "raise" && !e.all && e.to <= 2.1 * e.bet) return out("click", `With ${n} the smallest raise means a very good hand.`);
+    if (on("checkraise") && e.a === "raise" && f.passed) return out("checkraise", `${n} likes to check and then raise, with good hands and with draws.`);
+    if (on("trap") && st > 1 && (e.a === "raise" || st === 3 && !q.lead)) return out("trap", `${n} likes to wait with a very strong hand and to strike late. This looks like it.`);
+    if (on("over") && st === 3 && e.a === "bet" && size >= 1.27) return out("over", `When ${n} bets more than the pot, it is nearly always a very strong hand.`);
+    if (on("block") && st > 1 && e.a === "bet" && size <= .33) return out("block", `With ${n} a small bet late in the hand means a middling hand.`);
+    if (on("scale") && e.a === "bet") return out("scale", size > .5 ? `With ${n} a big bet means a good hand.` : `With ${n} a small bet means a weak hand.`);
+    if (on("lead") && st === 1 && e.a === "bet" && f.ahead) return out("lead", `${n} bets into the raiser with draws and middling hands. A raise often ends it.`);
+    if (lent) return out("study", lent === "value" ? `${n} has noticed that you call a lot, and bets only good hands against you.` : `${n} has watched you, and thinks that you fold too often. So this can be a bluff.`);
+    if (on("float") && st > 1 && f.took && f.fell) return out("float", `${n} called before to take the pot now, often with nothing.`);
+    if (on("delay") && st === 2 && f.pfr && f.quiet) return out("delay", `${n} likes to save the bet for the turn, with good hands and with nothing.`);
+    if (on("stab") && e.a === "bet" && !f.pfr && (f.quiet || q.last)) return out("stab", `${n} bets as soon as nobody shows any interest, whatever the cards are.`);
+    if (on("barrel") && e.a === "bet" && (q.lead || f.pfr)) return out("barrel", `${n} keeps betting, with good hands and with nothing.`);
+    if (on("bully") && f.rich) return out("bully", `With the most chips ${n} bets with nearly anything.`);
+    if (on("small") && e.a === "bet" && size <= .41) return out("small", `${n} bets small with nearly everything and gives up when it gets expensive.`);
+    if (on("sheriff") && e.a === "raise") return out("sheriff", `${n} calls with nearly everything and hardly ever raises. So this raise is real.`); return null;
+  }
+  if (facing || !L2) return null; const me2 = scan(T, me, null), rest = seats.map((s, j) => j).filter(known); // nobody has bet: what will they do when you bet, or when you check?
+  for (const j of rest) {
+    const n = nm(j), f = view(j, null), on = id => f && f.p[id], out = (id, t) => ({ i: j, id, t }), m = seats[j].plot || {}, blind = seats[j].pos === "BB" || seats[j].pos === "SB", spoke = L.some(e => e.i === j && e.s === st && e.pot); if (!f) continue;
+    if (!st) {
+      if (on("limptrap") && f.limped) return out("limptrap", `${n} has only called. That can be one of the best hands, waiting for a raise.`); if (on("ladder") && f.near && blind) return out("ladder", `${n} folds nearly everything until somebody else is out. So a raise often wins the blinds.`);
+      if (blind && !spoke && m.foe && m.foe.i === me && on("revenge")) return out("revenge", `${n} is after you and hardly ever folds to you. A bluff is wasted.`); if (blind && !spoke && on("resteal") && ["CO", "BTN", "SB"].includes(seats[me].pos)) return out("resteal", `${n} often raises back from the blinds, so think about what you do then.`); continue;
+    }
+    if (on("revenge") && m.foe && m.foe.i === me) return out("revenge", `${n} is after you and hardly ever folds to you. A bluff is wasted.`); if (on("ladder") && f.near) return out("ladder", `${n} folds nearly everything until somebody else is out.`);
+    if (on("trap") && spoke) return out("trap", `${n} likes to wait with a very strong hand, so a check from ${n} says little.`); if (on("checkraise") && spoke && st < 3) return out("checkraise", `${n} likes to check and then raise. So bet hands that can stand it, or hands you can throw away.`);
+    if (on("sheriff")) return out("sheriff", `${n} calls with any pair and more. Bet your good hands, and do not bluff.`); if (on("float") && f.took && !spoke) return out("float", `When you check, ${n} bets with nearly anything.`); if (on("delay") && st === 1 && f.pfr && !spoke) return out("delay", `${n} often checks this flop and bets the turn.`);
+    if (on("stab") && !spoke && !f.pfr) return out("stab", `When everybody checks, ${n} bets with nearly anything.`); if (on("small")) return out("small", `${n} does not pay for a big pot without a big hand. So a bigger bet works better than a small one.`);
+  }
+  return null;
+}
+/* How somebody who has raised looks by now, when what has come out changes the picture: "lag" for a raise with nearly anything, "rock" for one that means a very good hand, "" when it changes nothing */
+function like(T, j) {
+  const s = T.seats[j], B = Bt(); if (!s || !s.out) return ""; let k = -1; T.log.forEach((e, n) => { if (e.i === j && !e.s && up2(e)) k = n; }); if (k < 0) return ""; const q = B.askPre(T, j, k), f = q.s && open(q.s, s); if (!f) return ""; const run = x => { let a = 0; for (const c of B.CODES) a += B.preOdds(s.style, { ...q, own: null, s: x }, c)[2] * (c.length === 2 ? 6 : c[2] === "s" ? 4 : 12) / 1326; return a; }, w = run(f), u = run(null);
+  return w > .3 && w > 1.25 * u ? "lag" : w < .07 && w < .7 * u ? "rock" : "";
+}
+
+/* ---------- what a plan has done ---------- */
+// the plans that made this move more likely are kept until the hand is over. k: 0 fold, 1 check or call, 2 bet or raise
+function mark(T, i, why, k, extra) {
+  if (!T.used || T.used.h !== T.hand) T.used = { h: T.hand, l: [] }; const ids = new Set(why.filter(([, a, b]) => b[k] - a[k] > .15).map(x => x[0])); (extra || []).forEach(id => ids.add(id)); ids.forEach(id => T.used.l.push([i, id, T.log.length]));
+}
+
+/* ---------- the notes ---------- */
+/* What everybody could see somebody do, counted for every opponent, also for those without a plan. [does this decision count, did they do it] with q (bots.js, askPre and askPost), f (scan) and e, the entry in the log.
+   With "seen" the cards have to be open after the hand: then g is the group of the hand at that moment, 0 nothing to 4 strong. With "cards" t is the place of the two cards among all hands before the flop, 0 best, 1 worst */
+const up2 = e => e.a === "bet" || e.a === "raise", frac = (q, e) => e.n / Math.max(1, e.pot);
+const LOOK = {
+  steal: [(q, f, e) => !e.s && !q.raises && !q.limp && q.eff > 10 && (q.n === 2 ? q.pos === "BTN" : q.late), (q, f, e) => up2(e)],
+  resteal: [(q, f, e) => !e.s && q.raises === 1 && !q.mine && !q.callers && !q.jam && (q.pos === "BB" || q.pos === "SB") && LATE.includes(q.opener), (q, f, e) => up2(e)],
+  squeeze: [(q, f, e) => !e.s && q.raises === 1 && !q.mine && q.callers > 0 && !q.jam, (q, f, e) => up2(e)],
+  isolate: [(q, f, e) => !e.s && !q.raises && q.limp > 0 && q.limp < 3 && !f.limped && q.eff > 10, (q, f, e) => up2(e)],
+  limptrap: [(q, f, e) => !e.s && f.limped && q.raises > 0, (q, f, e) => up2(e)],
+  jam: [(q, f, e) => !e.s && q.eff <= 26 && q.eff > 5 && (up2(e) || e.a === "call") && q.raises < 2 && !q.jam, (q, f, e) => up2(e) && (e.all || e.to >= .9 * q.eff * f.bb)],
+  stopgo: [(q, f, e) => e.s === 1 && !q.call && f.few && f.called && !q.last, (q, f, e) => up2(e) && e.all],
+  stopgo2: [(q, f, e) => !e.s && q.raises === 1 && !q.mine && !q.last && f.few && (q.pos === "BB" || q.pos === "SB") && q.call < .5 * q.eff, (q, f, e) => e.a === "call"],
+  rush: [(q, f, e) => !e.s && f.won && !q.jam && q.raises < 2 && !(q.call === 0 && e.a === "check"), (q, f, e) => e.a !== "fold"],
+  bully: [(q, f, e) => !e.s && f.rich && !q.raises, (q, f, e) => up2(e)],
+  ladder: [(q, f, e) => !e.s && f.near && q.call > 0, (q, f, e) => e.a === "fold"],
+  checkraise: [(q, f, e) => e.s > 0 && f.passed && q.call > 0 && q.agg === 1, (q, f, e) => up2(e)],
+  float: [(q, f, e) => e.s > 1 && f.took && f.fell && !q.call, (q, f, e) => up2(e)],
+  delay: [(q, f, e) => e.s === 2 && f.pfr && f.quiet && !q.call, (q, f, e) => up2(e)],
+  barrel: [(q, f, e) => e.s > 1 && q.lead && !q.call, (q, f, e) => up2(e)],
+  lead: [(q, f, e) => e.s === 1 && !q.call && !q.last && f.ahead, (q, f, e) => up2(e)],
+  stab: [(q, f, e) => e.s > 0 && !q.call && !f.pfr && (f.quiet || q.last && e.s === 1 && !f.ahead), (q, f, e) => up2(e)],
+  sheriff: [(q, f, e) => e.s > 0 && q.call > 0 && q.f > .2, (q, f, e) => e.a === "call"],
+  block: [(q, f, e) => e.s > 1 && !q.last && e.a === "bet", (q, f, e) => frac(q, e) <= .33],
+  over: [(q, f, e) => e.s > 1 && e.a === "bet" && !e.all, (q, f, e) => frac(q, e) >= 1.27],
+  small: [(q, f, e) => e.s > 0 && e.a === "bet" && !e.all, (q, f, e) => frac(q, e) <= .4],
+  click: [(q, f, e) => e.a === "raise" && (e.s > 0 || q.raises > 0) && !e.all, (q, f, e) => e.to <= 2.1 * e.bet],
+  trap: [(q, f, e, g) => e.s > 0 && e.s < 3 && !q.call && (g === 4 || g === 3 && e.s === 1), (q, f, e) => !up2(e), "seen"],
+  // a second sign of the same plan ends with a 2
+  trap2: [(q, f, e, g) => e.s === 1 && q.call > 0 && g > 2, (q, f, e) => !up2(e), "seen"],
+  limptrap2: [(q, f, e, g, t) => !e.s && !q.raises && q.pos !== "BB" && t < .06, (q, f, e) => e.a === "call", "cards"],
+  ladder2: [(q, f, e, g, t) => !e.s && f.near && q.call > 0 && t < .15, (q, f, e) => e.a === "fold", "cards"],
+  delay2: [(q, f, e) => e.s === 1 && f.pfr && !q.call, (q, f, e) => !up2(e)],
+  barrel2: [(q, f, e, g) => e.s > 1 && q.lead && !q.call && g >= 0 && g < 2, (q, f, e) => up2(e), "seen"],
+  float2: [(q, f, e, g) => e.s === 1 && q.call > 0 && q.agg === 1 && q.opp < 3 && q.last && q.big < 2 && g === 0, (q, f, e) => e.a === "call", "seen"],
+  sheriff2: [(q, f, e, g) => e.s === 3 && q.call > 0 && q.f > .2 && g >= 0 && g < 3, (q, f, e) => e.a === "call", "seen"],
+  scale: [(q, f, e, g) => e.s > 0 && e.a === "bet" && !e.all && (frac(q, e) <= .37 || frac(q, e) > .85), (q, f, e, g) => g > 2 === frac(q, e) > .5, "seen"]
+};
+// the same in words. y: how often, n: out of how many
+const NOTES = {
+  steal: "Raises from the last seats when everybody else has folded", resteal: "Raises again from the blinds after a raise from a late seat", squeeze: "Raises big after a raise and a call", isolate: "Raises when somebody has only called",
+  limptrap: "Only calls at first, then raises again after a raise", jam: "Comes in with few chips and puts in everything", stopgo: "Calls a raise with few chips, then goes all-in on the flop", rush: "Is in the next hand right after winning a pot",
+  bully: "Raises with the most chips at the table", ladder: "Folds when somebody else is almost out of chips", checkraise: "Checks, then raises when somebody bets", float: "Calls a bet, then bets as soon as you check",
+  delay: "Raises before the flop, checks the flop, bets the turn", barrel: "Bets again after somebody has called", lead: "Bets on the flop into the player who raised", stab: "Bets when nobody has shown any interest", sheriff: "Calls when somebody bets after the flop",
+  block: "Bets a little late in the hand, speaking first", over: "Bets more than the pot late in the hand", small: "Bets about a third of the pot, not more", click: "Raises by the smallest amount", trap: "Had a good hand and checked", trap2: "Had a good hand on the flop and only called", limptrap2: "Had one of the best hands and only called before the flop", stopgo2: "Only calls a raise in the blinds with few chips", ladder2: "Folded a very good hand while somebody else was almost out of chips", delay2: "Raises before the flop and then checks the flop", barrel2: "Kept betting with nothing", float2: "Called a bet on the flop with nothing", sheriff2: "Called on the river with a weak pair or less", scale: "Big bet with a good hand, small bet with a weak one"
+};
+/* how often people with the plan do it, and how often everybody else does: [with the plan, somebody who calls a lot, who plays few hands, who bets a lot, who bets good hands, somebody who thinks].
+   Measured over many hands (tools/test-schemes.js rates does it again). The difference says how much a note tells */
+const RATE = {
+  steal: [.84, .04, .03, .55, .32, .37], resteal: [.6, .02, .02, .11, .06, .13], squeeze: [.64, .02, .02, .09, .04, .12], isolate: [.7, .04, .04, .26, .07, .47], limptrap: [.5, .01, .02, .07, .02, .1], limptrap2: [.87, .29, .29, .09, .02, .02],
+  jam: [.85, .02, .22, .31, .41, .48], stopgo: [.9, .12, .17, .34, .27, .12], stopgo2: [.46, .46, .14, .19, .06, .07], rush: [.88, .56, .18, .52, .21, .3], bully: [.84, .04, .05, .49, .29, .29], ladder: [.92, .45, .84, .5, .84, .72], ladder2: [.78, .02, .2, .05, .24, .23],
+  checkraise: [.48, .05, .03, .16, .07, .07], float: [.75, .2, .15, .45, .5, .55], float2: [.74, .4, .08, .22, .15, .15], delay: [.86, .28, .28, .44, .36, .4], delay2: [.9, .65, .62, .35, .4, .41], barrel: [.8, .38, .27, .51, .38, .36],
+  barrel2: [.82, .09, .03, .43, .25, .24], lead: [.66, .12, .11, .4, .24, .07], stab: [.8, .11, .1, .33, .14, .11], sheriff: [.72, .52, .24, .34, .31, .43], sheriff2: [.68, .41, .04, .29, .16, .31], block: [.6, .13, .04, .08, .12, .06],
+  over: [.58, .01, .01, .02, .01, .32], small: [.82, .35, .36, .2, .4, .18], click: [.82, .01, .01, .02, .03, .03], trap: [.82, .57, .6, .23, .24, .33], trap2: [.92, .78, .82, .71, .7, .75], scale: [.95, .68, .58, .49, .68, .63]
+};
+const usually = (id, s) => { const k = s.mind ? 4 : ["station", "rock", "lag", "tag"].indexOf(s.style), r = RATE[id]; return k < 0 ? (r[1] + r[2] + r[3] + r[4]) / 4 : r[k + 1]; };
+// how often somebody like that lets a round go by without a bet, alone against one other
+const CALM = { station: .82, rock: .83, lag: .4, tag: .56 }, calm = s => s.mind ? .5 : CALM[s.style] || .65;
+/* The entry of one kind of move: [how often they did it, how often they could have, how much that tells, how often somebody like them does it, added up]. The last two follow the style of that very hand, because people change during an evening.
+   open: can the student see the cards of everybody after a hand (sight.js), or only those that were shown */
+const tenth = x => Math.round(x * 100) / 100, odds = (yes, h, u) => Math.log(yes ? h / u : (1 - h) / (1 - u));
+function watch(T, open) {
+  const B = Bt(), R = T.result, y = you(T); if (!R || !T.seats.some(s => s.ploys)) return; const ids = T.board.map(c => ID[c]), boards = [null, 3, 4, 5].map(n => n && ids.length >= n ? B.boardInfo(ids.slice(0, n)) : null);
+  T.seats.forEach((s, i) => {
+    if (i === y || !s.pos) return; const b = s.book = s.book || {}, c = b.c = b.c || {}, seen = s.cards.length === 2 && (open || R.show && !s.fold), add = (o, k, yes) => { const x = o[k] = o[k] || [0, 0]; x[1]++; if (yes) x[0]++; }, G = {}, t = seen ? B.TOP[P.codeOf(s.cards)] : 1; let first = null, bold = false;
+    T.log.forEach((e, k) => {
+      if (e.i !== i || !e.pot || e.a === "bomb") return; const q = e.s ? B.askPost(T, i, k) : B.askPre(T, i, k), f = scan(T, i, k), g = e.s && seen && boards[e.s] ? B.group(ID[s.cards[0]], ID[s.cards[1]], boards[e.s]) & 7 : -1; f.bb = T.bb; G[k] = g; if (up2(e)) bold = true; if (!e.s && !first) first = { q, f, e };
+      for (const id in LOOK) { const [when, did, see] = LOOK[id]; if ((!see || (see === "cards" ? seen : g >= 0)) && when(q, f, e, g, t)) { const yes = did(q, f, e, g), u = usually(id, s), x = c[id] = c[id] || [0, 0, 0, 0]; x[1]++; if (yes) x[0]++; x[2] = tenth(x[2] + odds(yes, RATE[id][0], u)); x[3] = tenth(x[3] + u); } }
+    });
+    b.h = (b.h || 0) + 1;
+    // how many hands they raise: the last 60, for somebody who changes from one hand to the next. Not while they are upset or in another gear, which everybody can see
+    if (!s.mood) b.r = ((b.r || "") + (T.log.some(e => e.i === i && !e.s && e.a === "raise") ? "R" : T.log.some(e => e.i === i && e.a !== "bomb" && up2(e)) ? "B" : T.log.some(e => e.i === i && e.a === "call") ? "C" : "-")).slice(-60);
+    // a long silence, and what ended it
+    const run = b.q || 0; if (bold) { if (run >= SLEEP - 1) { const e = T.log.filter(x => x.i === i && x.s && up2(x)).pop(), k = T.log.indexOf(e); b.w = { h: T.hand, n: run, v: e && seen ? G[k] < 2 ? "bad" : G[k] > 2 ? "good" : "" : "" }; } b.q = 0; } else b.q = run + 1;
+    // the bets of this hand with cards that came out: a wild one early in the evening, the good ones after it, and those after a remark
+    const bets = T.log.map((e, k) => [e, k]).filter(([e, k]) => e.i === i && e.s && up2(e) && G[k] >= 0), wild = bets.length && bets.every(([, k]) => G[k] < 2) && B.TOP[P.codeOf(s.cards)] > .3;
+    if (b.a && b.a.h === T.hand) { } else if (wild && (!b.a || !b.a.show && b.a.y < b.a.n)) b.a = { h: T.hand, y: 0, n: 0 }; else if (b.a && bets.length && T.hand - b.a.h <= 20) { b.a.n++; if (G[bets[bets.length - 1][1]] > 2) b.a.y++; }
+    if (b.t && b.t.h < T.hand && b.t.h >= T.hand - 9 && bets.length && T.log.some(e => e.i === y && e.s)) { b.t.n++; if (G[bets[bets.length - 1][1]] > 2) b.t.y++; }
+    // words and movements, with what was behind them
+    for (const x of signs(T)) if (x.i === i) { const key = x.id === "tell" || !x.id || x.id === "pair" || x.id === "study" || x.id === "hunter" ? x.t.replace(/^\*/, "") : x.id + ":" + x.v, m = b.m = b.m || {}, z = m[key] = m[key] || [0, 0, 0]; z[2]++; const g = G[x.k]; if (g > 2) z[0]++; else if (g >= 0 && g < 2) z[1]++; if (Object.keys(m).length > 14) delete m[Object.keys(m).find(j => m[j][2] < 2) || Object.keys(m)[0]]; }
+    // whom they go after: raises when somebody is in the hand already, and against the one who took a big pot from them
+    if (first) {
+      const { q, f, e } = first, came = T.log.slice(0, T.log.indexOf(e)).filter(x => x.pot && !x.s && (x.a === "call" || up2(x))).map(x => x.i), v = b.v = b.v || {}; T.seats.forEach((x, j) => { if (j !== i && x.pos) add(v, j + (came.includes(j) ? "" : "-"), up2(e)); });
+      if (b.l && T.hand - b.l.h > 14) { const z = b.lp = b.lp || [0, 0, 0]; z[0] += b.l.y; z[1] += b.l.n; if (b.l.said) z[2]++; b.l = null; } if (b.l) { const j = b.l.j; if (came.includes(j) || !q.raises && T.seats[j] && (T.seats[j].pos === "BB" || T.seats[j].pos === "SB")) { b.l.n++; if (up2(e) || came.includes(j) && e.a === "call") b.l.y++; } }
+    }
+    const lost = -(R.net[i] || 0); if (lost >= 6 * T.bb) { const j = R.net.indexOf(Math.max(...R.net)); if (j !== i && R.net[j] > 0) { if (b.l) { const z = b.lp = b.lp || [0, 0, 0]; z[0] += b.l.y; z[1] += b.l.n; if (b.l.said) z[2]++; } b.l = { j, h: T.hand, y: 0, n: 0, ...((s.plot || {}).vow === T.hand ? { said: 1 } : {}) }; } }
+    // two who never bet against each other
+    T.seats.forEach((x, j) => { if (j === i || j === y || !x.pos) return; for (let st = 1; st < 4; st++) { const L = T.log.filter(e => e.s === st && e.pot), out = new Set(T.log.filter(e => e.s < st && e.a === "fold").map(e => e.i)), in2 = T.seats.map((z, n) => n).filter(n => T.seats[n].pos && !out.has(n)); if (in2.length === 2 && in2.includes(i) && in2.includes(j) && L.length > 1) { const yes = !L.some(up2), z = (b.d = b.d || {})[x.name] = b.d[x.name] || [0, 0, 0]; z[1]++; if (yes) z[0]++; z[2] = tenth(z[2] + odds(yes, .96, calm(s) * calm(x))); } } });
+  });
+}
+
+/* What stands out about somebody: a list of { id, w: how much it tells, t: the strongest note in words, y: how often you have seen it, all: every note about it [{ t, k: what was counted, u: how often somebody like them does it }] }, the strongest first. It follows from the notes alone, so it can also point the wrong way */
+const times = n => n === 1 ? "1 time" : n + " times", list = n => n === 2 ? "both times" : "every time";
+function suspects(T, i, need) {
+  const s = T.seats[i], b = s.book || {}, L = [], nm = j => (T.seats[j] || {}).you ? "you" : (T.seats[j] || {}).name || "", put = (id, w, t, y, k, u) => { const x = L.find(z => z.id === id), a = { t, ...(k ? { k, u } : {}) }; if (!x) return L.push({ id, w, t, v: w, y: y || 0, all: [a] }); x.w += w; x.y += y || 0; if (w > x.v) { x.v = w; x.t = t; x.all.unshift(a); } else x.all.push(a); };
+  for (const id in b.c || {}) { const [y, n, w, e] = b.c[id]; if (y || w < 0) put(id.replace("2", ""), w, `${NOTES[id]}: ${n === 1 ? "1 time" : y === n ? `${n} times out of ${n}` : `${y} of ${n} times`}.`, y, id, e / n); }
+  if (b.w) put("sleeper", b.w.v === "bad" ? 3 : b.w.v === "good" ? -1 : 1.4, `Did not bet for ${b.w.n} hands. Then came a big bet${b.w.v === "bad" ? ", with nothing" : b.w.v === "good" ? ", with a good hand" : ""}.`, 3);
+  if (b.a) put("advert", (b.a.show ? 2.2 : .3) + .5 * b.a.y - .9 * (b.a.n - b.a.y), `${b.a.show ? "Turned over" : "Showed"} a wild bluff${b.a.h > 0 ? ` in hand ${b.a.h}` : ""}${b.a.show ? " and laughed about it" : ""}.${b.a.n > 1 ? ` Since then you saw ${times(b.a.n)} what they bet with: ${b.a.y === b.a.n ? "always a good hand" : `a good hand ${b.a.y} of ${times(b.a.n)}`}.` : ""}`, (b.a.show ? 2 : 1) + b.a.y);
+  if (b.t) put("needle", b.t.y < b.t.n ? .2 : .9 * b.t.c + .8 * b.t.n, `Teases you after you have lost a pot: ${times(b.t.c)}.${b.t.n > 1 ? ` What they bet with after that: a good hand ${b.t.y === b.t.n ? list(b.t.n) : `${b.t.y} of ${times(b.t.n)}`}.` : ""}`, b.t.c + b.t.n);
+  const z = b.lp || [0, 0, 0], l = b.l || { y: 0, n: 0 }, said = z[2] + (l.said ? 1 : 0), ly = z[0] + l.y, ln = z[1] + l.n;
+  const inn = (b.r || "").length > 9 ? clamp((b.r.length - b.r.split("-").length + 1) / b.r.length, .2, .8) : .5; if (said || ln > 1) put("revenge", 1.6 * said + ly * odds(true, .85, inn) + (ln - ly) * odds(false, .85, inn), `${said ? `Lost a big pot and said they want it back${said > 1 ? `, ${times(said)}` : ""}.` : `Lost a big pot${b.l ? ` to ${nm(l.j)} in hand ${l.h}` : ""}.`}${ln > 1 ? ` After that they went against whoever won it ${ly} of ${times(ln)}.` : ""}`, said + ly);
+  // somebody who plays differently from one hand to the next: where is the cut that fits best, and how much better does it fit than no cut?
+  const r = b.r || "", f = x => x.split("R").length - 1, L2 = (y, n) => { const u = (y + .3) / (n + .6); return y * Math.log(u) + (n - y) * Math.log(1 - u); }; if (r.length >= 20) { let best = null; for (let k = 10; k <= r.length - 6; k++) { const a = r.slice(0, k), z = r.slice(k), w = L2(f(a), a.length) + L2(f(z), z.length) - L2(f(r), r.length); if (f(z) / z.length - f(a) / a.length > .3 && (!best || w > best.w)) best = { w, a: f(a), an: k, z: f(z), zn: z.length }; } if (best && best.w > 2.6) put("role", best.w - 1.6, `Raised in ${best.a} of ${best.an} hands before the flop. Then in ${best.z} of the last ${best.zn}.`, 3); }
+  // the one they raise most
+  let top = null; for (const k in b.v || {}) if (!k.endsWith("-")) { const [y, n] = b.v[k]; let oy = 0, on = 0; for (const o in b.v) if (o !== k && o !== k + "-" && !o.endsWith("-")) { oy += b.v[o][0]; on += b.v[o][1]; } if (n > 3 && on > 3) { const w = 6 * (y / n - (oy + .5) / (on + 1)) * Math.min(1, n / 6); if (!top || w > top.w) top = { w, j: +k, y, n, oy, on }; } } if (top && top.w > 1) put("hunter", top.w, `Raises when ${nm(top.j)} ${nm(top.j) === "you" ? "are" : "is"} in the hand: ${top.y} of ${top.n} times. With the others: ${top.oy} of ${top.on}.`, top.y);
+  let move = null, two = null; const eyes = [0, []]; // eyes: how often, and what: somebody who studies you
+  for (const k in b.m || {}) {
+    const [g, n, all] = b.m[k], [id, v] = k.split(":"), sum = g + n, seen = sum ? `${sum === g ? `a good hand ${sum === 1 ? "" : list(sum)}` : sum === n ? `nothing ${sum === 1 ? "" : list(sum)}` : `a good hand ${times(g)}, nothing ${times(n)}`}`.trim() : "";
+    if (WORDS[id] && v && SAYS[id]) put(id, (v === "weak" || v === "have" || v === "slow" ? g - 2 * n : n - 2 * g) * 1.1, `${{ weak: "Sighs or shrugs before a bet", strong: "Stares or slams the chips down before a bet", have: "Says the hand is good", nothing: "Says there is nothing behind the bet", slow: "Thinks for a long time", fast: "Acts at once" }[v]}: ${times(all)}.${seen ? ` The cards you saw: ${seen}.` : ""}`, sum);
+    else if (HINTS.includes(k)) put("pair", all > 1 ? .8 * all : .5, `Always the same small movement right after the deal: ${k}, ${times(all)}.`, all); else if (WORDS.study.note.includes("*" + k)) { eyes[0] += all; eyes[1].push(k.replace("*", "")); } else if (/first, then at the cards/.test(k)) put("hunter", .7 * all, `${k[0].toUpperCase() + k.slice(1)}: ${times(all)}.`, all);
+    else if (MOVES.includes(k) && all > 1) { const w = sum > 1 ? Math.abs(g - n) === sum ? 1.1 * sum : -1 : .2; if (!move || w > move.w) move = { w, y: sum, t: `${k[0].toUpperCase() + k.slice(1)}: ${times(all)}.${seen ? ` The cards you saw: ${seen}.` : ""}` }; }
+  }
+  if (eyes[0]) { const t = eyes[1].join(", "); put("study", .9 * eyes[0] - .2, `${t[0].toUpperCase() + t.slice(1)}: ${times(eyes[0])}. Nobody else does that.`, eyes[0]); }
+  if (move) put("tell", move.w, move.t, move.y);
+  for (const k in b.d || {}) { const [y, n] = b.d[k]; const w = b.d[k][2]; if (n > 1 && (!two || w > two.w)) two = { w, y, t: `When only ${s.name} and ${k} are left, nobody bets: ${y} of ${times(n)}.` }; }
+  if (two && two.w > 0) put("pair", two.w, two.t, two.y);
+  return L.filter(x => need == null ? x.w > 0 : x.w >= need).sort((a, b) => b.w - a.w);
+}
+
+/* ---------- after a hand ---------- */
+/* The long plans move on, and what the plans of this hand have done is counted. Gives back what happened: [{ i, id, k }], k: "won" or "lost" chips with it, "start" or "end" of a long plan, "show" for cards that somebody turns over on purpose,
+   with t: words that go with it. The numbers by chance come from the state of the table, so the next deal is the same as without all this */
+function after(T) {
+  const R = T.result, out = []; if (!R || T.plain || !T.seats.some(s => s.ploys)) return out; const B = Bt(), y = you(T), me = T.seats[y], n = T.seats.length, big = 8 * T.bb, wins = i => R.pots.some(p => !p.back && p.win.includes(i)), did = i => T.log.some(e => e.i === i && e.a !== "bomb" && up2(e));
+  T.seats.forEach((s, i) => { if (s.pos && wins(i)) { const m = s.ploys ? s.plot = s.plot || {} : s.book = s.book || {}; m.wins = [T.hand, ...(m.wins || [])].slice(0, 2); } });
+  T.seats.forEach((s, i) => {
+    if (!s.ploys || !s.pos) return; const m = s.plot = s.plot || {}, p = s.ploys, r = P.seeded(mix(T.r, T.hand, i, 97)), tell = (id, k, t) => out.push({ i, id, k, ...(t ? { t } : {}) }), net = R.net[i] || 0; m.n = (m.n || 0) + 1;
+    // what the plans of this hand brought in, and how much of it was yours. A plan that has failed twice against you lately rests for a while
+    const ids = [...new Set(used(T).filter(x => x[0] === i).map(x => x[1]))], from = y >= 0 ? Math.min(...used(T).filter(x => x[0] === i).map(x => x[2])) : 0, there = y >= 0 && me.pos && me.all > 0 && !T.log.slice(0, from).some(e => e.i === y && e.a === "fold"), yours = there ? net > 0 ? Math.min(net, me.all) : -Math.min(-net, Math.max(0, R.net[y])) : 0;
+    ids.forEach(id => { if (id === "value") id = "study"; if (!BOOK[id] || !p[id]) return; const a = m.did = m.did || {}, z = a[id] = a[id] || [0, 0, 0]; z[0]++; z[1] += Math.round(net); z[2] += Math.round(yours); tell(id, net > 0 ? "won" : net < 0 ? "lost" : "even"); if (net < 0 && there && R.net[y] > 0) { const f = m.fail = m.fail || {}; f[id] = [T.hand, ...(f[id] || [])].slice(0, 2); if (f[id].length > 1 && T.hand - f[id][1] <= 16) { (m.rest = m.rest || {})[id] = T.hand + 10; f[id] = []; tell(id, "rest"); } } });
+    m.quiet = did(i) ? 0 : (m.quiet || 0) + 1; const seen = s.cards.length === 2, silly = seen && B.TOP[P.codeOf(s.cards)] > .3 && T.log.some(e => e.i === i && e.s && B.bluffed(T, e) === 1);
+    if (p.advert) { // the show is over once everybody has seen it. Then it takes a while until people forget
+      const a = m.ad = m.ad || { k: "show", left: 14 }; a.left--; if (a.k === "show" && silly && (R.show && !s.fold || wins(i))) { m.ad = { k: "cash", left: 22 + Math.floor(r() * 10) }; { const z = (s.book = s.book || {}).a; s.book.a = { y: 0, n: 0, ...(z && z.show ? z : {}), h: T.hand, show: 1 }; } tell("advert", "show", `*turns over ${s.cards.map(P.label).join(" and ")} and laughs`); } else if (a.left <= 0) m.ad = { k: a.k === "show" ? "cash" : "show", left: 14 }; }
+    if (p.revenge) { // whoever takes a big pot from them is the one from now on, until it is paid back or forgotten
+      const f = m.foe, big = 6 * T.bb; if (f) { f.left--; if ((R.net[f.i] || 0) < 0 && net >= big / 2) { m.foe = null; tell("revenge", "end", say("revenge", "end", r())); } else if (f.left <= 0 || !T.seats[f.i].stack) m.foe = null; }
+      if (net <= -big) { const j = R.net.indexOf(Math.max(...R.net)); if (j !== i && R.net[j] > 0 && T.seats[j].stack > 0) { m.foe = { i: j, left: 12 + Math.floor(r() * 5), who: T.seats[j].you ? "you" : T.seats[j].name }; m.vow = T.hand; tell("revenge", "start", say("revenge", "start", r())); } } }
+    if (p.needle && y >= 0 && me.pos && (wins(i) && R.net[y] <= -2 * T.bb || R.net[y] <= -6 * T.bb) && !(m.sore >= T.hand + 4)) { m.sore = T.hand + 8; const z = (s.book = s.book || {}).t; s.book.t = { y: 0, n: 0, ...(z || {}), c: ((z || {}).c || 0) + 1, h: T.hand }; tell("needle", "start", say("needle", "tease", r())); }
+    if (p.hunter && T.hand >= 7 && (!m.prey || !(T.seats[m.prey.i] || {}).stack)) { // the one who gives away the most: calls a lot and seldom raises, or folds to every bet
+      let best = null; T.seats.forEach((x, j) => { if (j === i || j === mate(T, i) || !x.stack || !x.seen.n) return; const { n, v, r: up } = x.seen, im = B.image(T, j), calls = (v - up) / n, folds = im ? .9 * im.soft : v / n < .2 ? .25 : 0, w = Math.max(calls, folds) + .12 * r(); if (!best || w > best.w) best = { w, i: j, k: calls >= folds ? "calls" : "folds" }; }); m.prey = best && { i: best.i, k: best.k }; if (m.prey) tell("hunter", "start"); }
+    if (p.study && y >= 0 && me.pos && T.hand % 4 === 0) { // the plan that fits what the student does. It changes when the student changes
+      const im = B.image(T, y); if (im && im.n >= 8) { const c = [["barrel", im.soft / .15], ["value", Math.max(-im.soft / .2, im.doubt < 0 ? 0 : -im.soft / .3)], ["resteal", im.pre / .5], ["steal", -im.pre / .45], ["stab", .55]].sort((a, b) => b[1] - a[1])[0][0]; if (c !== m.plan) { if (m.plan) tell("study", "change"); m.plan = c; m.fresh = T.hand + 1; } else if (r() < .4) m.fresh = T.hand + 1; } }
+    if (p.role && s.turn && !m.turned && m.n >= (s.turn.at || 28)) { m.turned = true; tell("role", "start"); }
+  });
+  return out;
+}
+// everything about one plan has come out: from now on the coach and the others count with it. Somebody who played a part is from now on who they really are
+function reveal(T, i, id) {
+  const s = T.seats[i]; if (!BOOK[id]) return; (s.out = s.out || {})[id] = 1; T.know = (T.know || 0) + 1; if (id === "pair") { const j = mate(T, i); if (j >= 0) (T.seats[j].out = T.seats[j].out || {}).pair = 1; }
+  if (id === "role" && s.turn) { s.face = s.style; s.style = s.base = s.turn.style; s.mood = null; if (s.turn.mind) s.mind = 1; else delete s.mind; if (s.turn.own) s.own = s.turn.own; (s.plot = s.plot || {}).turned = true; }
+}
+
+/* What stays when the evening is over and you meet this person again another day: { out, book, plot }, small and without seats and numbers of hands, which mean nothing at the next table */
+function keep(s) {
+  const o = {}, b = s.book, m = s.plot; if (s.out) o.out = { ...s.out };
+  // once there is nothing left to find out, the counting is over, and only the hands stay
+  if (b && s.ploys && !hidden(s).length) o.book = { h: b.h || 0 }; else if (b) {
+    const z = o.book = { c: b.c || {}, h: b.h || 0 }, l = b.l || { y: 0, n: 0 }, p = b.lp || [0, 0, 0], sum = [p[0] + l.y, p[1] + l.n, p[2] + (l.said ? 1 : 0)]; if (sum[1] || sum[2]) z.lp = sum; if (b.r) z.r = b.r.slice(-24); if (b.w) z.w = { ...b.w, h: 0 }; if (b.a) z.a = { ...b.a, h: 0 }; if (b.t) z.t = { ...b.t, h: -99 }; if ((b.no || []).length) z.no = b.no.slice(-2);
+    if (b.m) z.m = Object.fromEntries(Object.entries(b.m).filter(([k, x]) => x[2] > 1 || k.includes(":")).sort((x, y) => y[1][2] - x[1][2]).slice(0, 7)); if (b.d) z.d = Object.fromEntries(Object.entries(b.d).filter(([, x]) => x[0] === x[1]).sort((x, y) => y[1][1] - x[1][1]).slice(0, 3));
+  }
+  if (m) { const z = o.plot = {}; if (m.did) z.did = m.did; if (m.ad) z.ad = m.ad; if (m.plan) z.plan = m.plan; if (m.foe && m.foe.who) z.foes = [m.foe.who, Math.max(6, m.foe.left)]; if (m.beat) z.beat = m.beat; }
+  return o;
+}
+
+/* ---------- what are they up to? ---------- */
+// what somebody still hides, and what of it can be seen by now: whoever plays a part shows nothing before they change
+const hidden = s => Object.keys(s.ploys || {}).filter(id => BOOK[id] && s.ploys[id] && !(s.out || {})[id]), live = s => hidden(s).filter(id => id !== "role" || (s.plot || {}).turned);
+/* Is something about seat i worth a remark? The suspicion that is, or null. This knows the truth: where there really is something, a little proof is enough, as long as it stands at the top of the notes. Everywhere else chance alone has to
+   look like a scheme, and that takes a lot. So a remark is right in 3 of 4 cases, and never a proof (tools/test-schemes.js notes measures it) */
+function stands(T, i) { const s = T.seats[i], h = live(s); return suspects(T, i).filter(x => !(s.out || {})[x.id]).find((x, n) => h.includes(x.id) ? n < 2 && x.w >= 1.2 && (x.y > 1 || x.id === "stopgo") : !n && x.w >= 4.5 && x.y > 3) || null; }
+// is there enough in the notes to ask, and when is the next try? true, or how many hands to wait
+const ready = (T, i) => { const s = T.seats[i], b = s.book || {}; if (b.wait > T.hand) return b.wait - T.hand; const L = suspects(T, i, .9); return L.length > 1 || L.some(x => x.w > 1.8) || (b.h || 0) >= 12 || !!stands(T, i) ? true : 0; };
+/* Six answers, always the same ones for the same notes: the plan that shows the most, plans that look alike, and "nothing special". right: the ones that are true */
+function ask(T, i) {
+  const s = T.seats[i], b = s.book || {}, L = suspects(T, i), w = id => (L.find(x => x.id === id) || { w: -9 }).w, true1 = live(s).sort((x, y) => w(y) - w(x)), best = true1[0], r = P.seeded(mix(word(s.name), Math.floor((b.h || 0) / 8), (b.no || []).length));
+  const no = b.no || [], can = IDS.filter(id => !true1.includes(id) && !(s.out || {})[id] && !no.includes(id)), out = best ? [best] : [], more = l => { for (const id of l) if (out.length < 5 && !out.includes(id)) out.push(id); };
+  more(L.filter(x => x.w > 0 && can.includes(x.id)).map(x => x.id).slice(0, 3)); const part = best ? BOOK[best].part : "after"; more(P.shuffle(can.filter(id => BOOK[id].part === part), r).slice(0, 2)); more(P.shuffle(can.slice(), r));
+  return { right: best ? true1 : [""], options: [...P.shuffle(out, r), ""] };
+}
+// the answer of the student. True when it is right. A wrong one costs a few hands of waiting
+function guess(T, i, id) {
+  const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
+}
+
+const Schemes = { BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+if (node) module.exports = Schemes; else root.Schemes = Schemes;
+})(typeof self !== "undefined" ? self : this);

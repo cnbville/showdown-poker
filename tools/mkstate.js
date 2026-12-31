@@ -6,4 +6,5 @@ const s = { v: 2, epoch: 0, name: "Cleo", board: false, last: S[2].lessons[1].id
 S.slice(0, 2).forEach((c, i) => { c.lessons.forEach(l => s.lessons[l.id] = { best: 100, done: now - 5 * day, tries: 1 }); s.exams[c.id] = { best: 92, tries: 1 }; s.certs[c.id] = now - (6 - i) * day; });
 S[2].lessons.slice(0, 2).forEach(l => s.lessons[l.id] = { best: 100, done: now - day, tries: 1 });
 s.miss[`${S[2].lessons[1].id}:0`] = { b: 0, due: key(now), at: 1 }; s.miss[`${S[1].lessons[1].id}:1`] = { b: 1, due: key(now + 2 * day), at: 3 };
+s.career = require("./story-state.js")(); // the career, half way
 console.log(JSON.stringify(s));

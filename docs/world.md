@@ -1,0 +1,154 @@
+# The world of the torn deck
+
+> **This gives the whole story away, the ending too.** Whoever wants to play it should stop here.
+
+What is already in the game: the home town (`site/tales/home.js`), the conductor of the night train (`site/tales/train.js`). Everything else in here is the plan for the places that follow.
+
+## What happened
+
+23 years ago 6 friends played on the last Saturday of every year, always with the same deck, in the old waiting room above platform 1: Joy, Walt, Magnus, Cleo, Vera and **Alma**. Alma worked for the railway. She had taught all of them to play, and she was the best. That year each of them was in trouble, and everything lay on the table: Joy's house, Walt's bar with the keys, Magnus' shop, the money of Cleo's sister, Vera's name. At 23:38 the light went out, at 23:42 it was back, and the night train had left at 23:40. The money, the deck and Alma were gone. Since then the 5 meet there once a year. The sixth chair stays empty.
+
+**The truth.** Joy had bought 2 identical decks at Frank's shop. In the last hand she changed her 7 of diamonds for an ace of hearts from the second one. Everybody was all-in and all cards were open but Alma's. Alma held the real ace of hearts, still face down, so only she could know. To show it would have exposed Joy. To fold would have let 4 friends lose everything to a cheat. So she turned off the light, took everything, and took the blame. Within weeks each of them got their own money back. Each of the 5 believes that only they got it back, and has kept silent for 23 years.
+
+She wrote numbers on the cards in the order in which they had been dealt, because the deck is the evidence, and gave them over the years to 52 people in 52 places. Each of them had learned something from her. Whoever brings the deck together shall decide what becomes of it. **Alma is the conductor of the night train.**
+
+**Hart** hunts the deck to find the thief who ruined his mother. He is Jack, Joy's son, 15 at the time. He has bought 3 cards. The player understands before he does that the truth will expose his own mother.
+
+## The last hand
+
+The button is Walt. The numbers on the backs are the order in which the cards left the deck. No page says so: the player finds out.
+
+| Seat | Cards | Numbers | What they had |
+| --- | --- | --- | --- |
+| Magnus | K♦ K♣ | 1, 7 | 3 kings on the flop |
+| Cleo | Q♠ J♠ | 2, 8 | A draw that did not come |
+| Vera | 6♣ 3♦ | 3, 9 | Nothing. She says to this day that she had aces |
+| Joy | A♦ and the false A♥ | 4, 10 | Her second card was the 7♦ |
+| Alma | A♥ 9♥ | 5, 11 | The proof |
+| Walt | K♠ Q♥ | 6, 12 | A pair of kings |
+
+Burned 2♣ (13). Flop A♠ 7♠ K♥ (14, 15, 16). Burned 7♣ (17). Turn 2♥ (18). Burned 5♠ (19). The river was never dealt: A♣ (20). It would have given Joy her third ace honestly. 21 to 52 are the rest of the deck.
+
+So there are 2 aces of hearts in the world and no 7 of diamonds. The last card lies where the journey began: in Joy's kitchen.
+
+## How the truth comes out
+
+1. **Clubs, around the home town.** There was a sixth, she was called Alma, she worked for the railway. Everybody got their money back, and nobody knows it of the others.
+2. **Diamonds, the cities.** The numbers are the order of the deal, so the last hand can be laid out again. A printer sees that one ace comes from another deck. Two things do not fit: a second ace of hearts, and nobody has the 7 of diamonds.
+3. **Hearts, coasts and islands.** Who Alma was, and what she gave to people. The engine driver at Land's End: she never left the line.
+4. **Spades, the north, the mountains, the desert, the night.** Hart, whose son he is, and the choice whether he hears it from you. Then the last carriage, where the light is on.
+5. **The end.** The 7 of diamonds in Joy's kitchen. The last hand once more, from each of the 6 chairs. The river is dealt at last. On the last Saturday of the year somebody sits on the sixth chair.
+
+What the player answered on the way (`career.said`, `run.mk`) decides who hears it from whom, not whether it ends well.
+
+## The 52 places
+
+The rank says how hard it is, the suit says where it lies. "How" is the shape of the place, see below.
+
+### Clubs: the home town and around it
+
+| Card | No. | Place | Keeper | How | What it asks for | The story |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2♣ | 13 | The kitchen | Joy | Season | Get paid for good hands | In the game |
+| 3♣ | 21 | Old Mill | Bruno, a miller without a mill | Knockouts | Few chips: all-in or nothing | One heater, 6 people. He counts to 3 before every bluff. Somebody told him to count to 4 |
+| 4♣ | 37 | The back room | Walt | Season | Stand up to loud people | In the game |
+| 5♣ | 22 | Post Office | Ottilie, 40 years behind the counter | Run | Take what is lying there, quickly | 11 letters that were never delivered. One of them smells of vanilla. It is signed Alma |
+| 6♣ | 3 | Foxglove | Henny, who sews | Season | Bluff people who wait | The card is sewn into a quilt. Each patch was a bluff that somebody believed |
+| 7♣ | 17 | The card club | Magnus | Season | Take the pots nobody wants | In the game |
+| 8♣ | 23 | Clay Pit | Teo, foreman at the brickworks | The long night | Bet good hands for more than feels right | Pay day. At midnight he plays for the money of his whole shift, and you have to stop him or win it |
+| 9♣ | 24 | Red Barn | Juno, who breeds horses | Season | Wait, then let them run into you | She got her barn back in an envelope, 23 years ago. It was not meant for her |
+| T♣ | 44 | The casino | Cleo | Season | Work out who is who | In the game |
+| J♣ | 25 | Pine Street | Abel, a dealer without a voice | Exam | Play without any help | Questions on slips of paper. He dealt at the last table once, when Alma was ill |
+| Q♣ | 26 | Halfway | Mo and Ria, who run the pub between 2 towns | Pairs | Play for 2 | They have not spoken to each other for a year. The card is torn in half |
+| K♣ | 7 | The big game | Vera | Season | Tell a story they believe | In the game |
+| A♣ | 20 | The last table | All 5 | Knockout | Everything at once | In the game, first ending |
+
+### Diamonds: the cities
+
+| Card | No. | Place | Keeper | How | What it asks for | The story |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2♦ | 27 | The Foundry | Ivo, who lost half of everything | Job | Play with less than the others | He can only pay for half a chair. You are the other half |
+| 3♦ | 9 | Ironworks | Dana, who leads the night shift | Knockouts | The blinds go up, and you must move | Between 2 sirens there are 40 minutes |
+| 4♦ | 28 | Nightingale | Leonie, an actress | Ladder | Tell a bluff from the first act on | She plays a gambler every night and has never held a real hand. Halfway through they change roles |
+| 5♦ | 29 | St. Anne's | Dr. Amara, who works at night | Exam | Pay the right price, quickly | She is in one of Yuki's photos. Every few hands she is called away, and you play her chips |
+| 6♦ | 30 | Juniper | Cassian, an auctioneer | Job | Know what something is worth | The card is lot 30. You need the money by Friday, and so does Hart |
+| 7♦ | 10 | Paper Street | Mila, who prints playing cards | Mystery | See what does not fit | It is not the 7 of diamonds. It is an ace of hearts, from another deck |
+| 8♦ | 31 | Marble Hall | Anselm, a night porter | Mystery | Read hands from the bets | A guest paid him with a card. Somebody has taken it out of the box for the keys. 5 guests, one of them lies |
+| 9♦ | 32 | Stonegate | Marit, who opens safes | Season | Small pots, small advantages | 5 people who make few mistakes. She opened the box in which Magnus got his money back |
+| T♦ | 33 | The Morning Line | Quentin, who writes about cards | Exam | Explain your move | He wrote the article that ruined Vera's name. He has sold the card, to a man in gray |
+| J♦ | 34 | Gate 52 | Ines, a pilot | Run | Judge strangers in 3 hands | Snow, no planes, 9 tables. You take your chips along |
+| Q♦ | 35 | The Opera House | Severin, who conducts | Ladder | Change how you play before they notice | Three acts. He hears when somebody repeats himself |
+| K♦ | 1 | The Clock Tower | Aurel, a watchmaker | Exam | Not one mistake | Number 1. He knows that somebody always has to get the first card |
+| A♦ | 4 | The top of the bank | Ruth, who lends money | Job | How much you may risk | She held the paper on Joy's house, and saw who paid it off |
+
+### Hearts: coasts and islands
+
+| Card | No. | Place | Keeper | How | What it asks for | The story |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2♥ | 18 | Saltmarsh | Piet, who never sleeps | Season | People who see everything | He swings a lamp when the train goes by. He has never asked who swings back |
+| 3♥ | 36 | Lantern Bay | Rosalind, who tells fortunes | Exam | Say what they hold | She knows that she is a fraud. With cards she is never wrong |
+| 4♥ | 38 | Ferry Landing | Kolya, the ferryman | Ladder | Two players, every hand | One crossing, one opponent. The boat leaves when somebody has everything |
+| 5♥ | 39 | Windmere | Somebody with a mask | Mystery | Know people by how they play | You have met one of the masks before |
+| 6♥ | 40 | The vineyard | Bea and her 3 brothers | Pairs | Help somebody without a word | The harvest is in. They play for who gets the vineyard, and nobody wants it |
+| 7♥ | 41 | The fair | Zeno, who runs the wheel | Run | Every hour another rule | The wheel decides the rule. The wheel is not honest |
+| 8♥ | 42 | The Juliet | Captain Ruiz | Festival | A tournament over 3 days | 40 players, one ship, and the lifeboat has a deck in it |
+| 9♥ | 11 | Three Bridges | Noor, who opens the bridges | Season for 3 | 3 players, nearly every hand | Her aunt taught her here. Her aunt was called Alma |
+| T♥ | 43 | The boat shed | Kai, who watches the sea | The long night | Ebb and flood: play tight, then loose | The blinds rise and fall with the water |
+| J♥ | 45 | The island wedding | Grandma Ilaria | Festival | Many people, few chips | Everybody at the wedding plays. The bride wants to win her ring back |
+| Q♥ | 12 | The Long Pier | Maud, who sells the tickets | Knockouts | Be there at the end, not first | The storm. 3 of 6 get onto the boat |
+| K♥ | 16 | The Lighthouse | Signe, who keeps the light | Ladder | Patience against patience | She posted a letter to a bar once, for a woman in uniform |
+| A♥ | 5 | Land's End | Emil, who drives the train | Season | Everything you have learned on the line | Alma's own card, the real one. "She never got off," he says |
+
+### Spades: the north, the mountains, the desert, the night
+
+| Card | No. | Place | Keeper | How | What it asks for | The story |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2♠ | 46 | The last gas station | Rosa, 19 | Season | Truck drivers in a hurry | In one of Yuki's photos. She wants to leave. The card is her ticket |
+| 3♠ | 47 | Mosswood | Everybody in the village | Season | They think you bluff all the time | Your name is on the wall. Somebody has been here before you, in gray |
+| 4♠ | 48 | The hunting lodge | Ferdinand, the last of 9 | Festival | Win hands, not chips | He has sold the card. The hunt is for the man who bought it |
+| 5♠ | 19 | The pass | Toni, who gets people out of the snow | The long night | One night, one table, no way out | The train is stuck. The conductor deals |
+| 6♠ | 49 | The inn in the north | Elin | Pairs | Trust | The card hangs in a frame above the bar, just as Marta said. The frame is newer than the card |
+| 7♠ | 15 | Quarry Hill | Gregor, who shouts | Season | Stay calm when they don't | He once broke a table. He has been repairing it for 23 years |
+| 8♠ | 50 | The monastery | Brother Matthias | Exam | Do nothing, on purpose | They play for silence. Whoever loses may speak |
+| 9♠ | 51 | Mirror Lake | 5 people who play the same way | Mystery | Find the one who is different | They all learned from the same woman |
+| T♠ | 52 | The station on the ice | Yrsa, who counts days | The long night | The same 4 people, for ever | Number 52, the bottom of the deck. 100 hands, the sun does not rise |
+| J♠ | 8 | The border | Radek, a customs officer | Ladder | Catch a lie, tell a better one | He took the card from somebody. It has been evidence for 9 years |
+| Q♠ | 2 | Silver Pass | Ilse, who looks at stars | Season | Players who think 3 steps ahead | She has worked out the last hand, all but one card |
+| K♠ | 6 | The hut at the end of the line | Hart | Match | Everything against somebody who never lets go of a pair | He puts his 3 cards on the table. You know by now where he got that habit |
+| A♠ | 14 | The last carriage | Alma | Match | One hand, with open cards | The light is on |
+
+**7♦** has no number and no place of its own. It lies between 2 recipes in Joy's kitchen, where the 2♣ was.
+
+## The shapes a place can have
+
+- **Season**: ten nights with a table of standings, as in the home town.
+- **Knockouts**: several small tournaments. The places add up.
+- **Run**: one table after the other. You keep your chips, and nobody waits for you.
+- **Ladder**: one opponent after the other, each with a rule of their own.
+- **Job**: a sum by a certain day. You choose where you sit down, and what you risk.
+- **Mystery**: somebody lies. What you see at the table is the evidence. At the end you say who, and you can be wrong.
+- **Exam**: single hands, written one by one, and somebody who wants to know why.
+- **Pairs**: you and a partner. Your chips count together.
+- **The long night**: 60 to 100 hands at one table. Things happen.
+- **Festival**: a big tournament over several days, with a life around it.
+- **Match**: you and one person.
+
+## Rules for writing
+
+- A place is 3 to 4 hours of things that are met for the first time: about 10 evenings, 5 new people with a habit each, 1 match for the card. Measure it (`node tools/hours.js`). A repeated evening does not count.
+- Every evening has a story, a rule or a task that no other evening has in this combination.
+- What somebody says about the past has to be true, or it has to be a lie that the player can find out.
+- Nobody in the game says the word "Alma" before the Post Office. The conductor never says that it is her.
+- Each keeper learned something from her, and it is what the place asks for.
+- Short plain sentences. Digits from 2 on. No poker word before the school has explained it.
+
+## What has been said already
+
+- Joy: a photo of a boy with a toy watch, 7 cups for 6 people, "I don't want it in the house any more".
+- Walt: the bell of the bar, the train waited for her. His card came with the stamp of a lighthouse. His money came in spring, with the keys.
+- Rita: a slow march for a lady from the railway. Otis: the last carriage with one light, somebody waves. He saw her crying that night.
+- Hart: gray suit, 3 cards, knows where 5 are, was 15 when his mother "lost everything", a yellow toy watch when he was 6, the smell of vanilla. He smooths the edge of the table with his thumb, as Joy does.
+- Frank sold her 2 decks: a woman with flour on her sleeves. Ivy lost to a woman in uniform on a train. Magnus: "one card too early". His money came in April, in a box.
+- Omar: 4 asked about the woman with the bag, one did not. Yuki: 11 pictures of cards, one is number 29, a doctor, a ferryman, a girl from a gas station. Marta: a patient, his granddaughter has an inn in the north, the card hangs in a frame. Cleo: her sister got the money after 5 weeks, in a shoe box.
+- Theo: a hotel guest gave the night porter a card. He has bought the old station, it comes down in spring. Somebody has paid the rent for the waiting room for 23 years, in cash. Zoe: 46 pins, all on the railway line. Lasse: the hut at the end of the line, a card on the window sill, Hart was there. Vera got her money back, too.
+- The conductor: one light stays on, 4 minutes late for 23 years, a kitchen that smelled of vanilla, she learned to deal in a waiting room, 52 circles on her map, "what would you do if a friend cheated?", "I held the ace of hearts once and wished it was any other card", "nobody ever misses the 7 of diamonds", the sixth chair wobbles.

@@ -1,4 +1,4 @@
-/* Your deck: 52 cards to earn. Spades are for learning, hearts for the table, diamonds for the opening charts, clubs for odds, people and good habits.
+/* 52 goals, one for every card of a deck (the torn deck of the story is something else, story.js). Spades are for learning, hearts for the table, diamonds for the opening charts, clubs for odds, people and good habits.
    Most cards follow from the progress that is saved anyway. A few belong to one moment, such as an all-in that you win: give() hands those out (tables.js). */
 (function () {
 "use strict";
@@ -16,20 +16,20 @@ const SUITS = [
 const RANKS = "A23456789TJQK", ALL = SUITS.flatMap(([s, , L]) => L.map(([text, test], i) => ({ id: RANKS[i] + s, suit: s, text, test }))), byId = Object.fromEntries(ALL.map(x => [x.id, x])), mine = id => S().cards[id];
 // how far a card is: [have, of]
 const far = x => mine(x.id) ? [1, 1] : x.test ? x.test() : [0, 1];
-function give(...ids) { const won = ids.filter(id => byId[id] && !mine(id)); if (!won.length) return; St.earn(won); toastLater(won.length > 1 ? `${won.length} new cards in your deck` : `New card in your deck: ${P.cardName(won[0]).replace(/^./, c => c.toLowerCase())}`); }
+function give(...ids) { const won = ids.filter(id => byId[id] && !mine(id)); if (!won.length) return; St.earn(won); toastLater(won.length > 1 ? `${won.length} goals reached` : `Goal reached: ${byId[won[0]].text.replace(/^./, c => c.toLowerCase())}`); }
 // looks for cards that were earned since the last time, a moment after every change. Much later would put off saving to the account (store.js waits 1.5 seconds after the last change)
 let timer = 0; const check = () => give(...ALL.filter(x => x.test && !mine(x.id) && (([a, b]) => a >= b)(x.test())).map(x => x.id)), soon = () => { clearTimeout(timer); timer = setTimeout(check, 250); };
 
 const held = () => ALL.filter(x => mine(x.id)), latest = n => held().sort((a, b) => mine(b.id) - mine(a.id)).slice(0, n).map(x => x.id);
 function page() {
   const { view, room, light, chosen } = pg(); clearTimeout(timer); check(); light("#8a6a12", "#a71930"); const n = held().length, near = ALL.filter(x => !mine(x.id) && x.test).map(x => [x, x.test()]).filter(([, f]) => f[1] > 1 && f[0]).sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]).slice(0, 4);
-  view.innerHTML = room(`${window.Plan.chips("deck")}<header class="you-head"><div><span class="st-label">Your deck</span><h1>${n === 52 ? "The full deck" : `${n} of 52 cards`}</h1><p>${n === 52 ? "Every card is yours. There is nothing left to deal." : "Every card stands for something worth doing. Tap one to see what it takes."}</p><span class="pbar"><i style="width:${n / 52 * 100}%"></i></span></div><span class="st-outline" aria-hidden="true">${n}</span></header>
+  view.innerHTML = room(`${window.Plan.chips("deck")}<header class="you-head"><div><span class="st-label">52 goals</span><h1>${n === 52 ? "All of them" : `${n} of 52 goals`}</h1><p>${n === 52 ? "Every goal is reached. There is nothing left to deal." : "One goal for every card of a deck, and all of them are worth doing. Tap one to see what it takes."}</p><span class="pbar"><i style="width:${n / 52 * 100}%"></i></span></div><span class="st-outline" aria-hidden="true">${n}</span></header>
     ${SUITS.map(([s, name]) => { const L = ALL.filter(x => x.suit === s), got = L.filter(x => mine(x.id)).length; return `<section class="stack tight"><div class="st-shelf-head"><h2>${name}</h2><span>${got} of 13</span></div><div class="mydeck">${L.map(x => `<button type="button" class="dk-c ${mine(x.id) ? "won" : ""}" data-dk="${x.id}" aria-label="${P.cardName(x.id)}, ${mine(x.id) ? "earned" : "not earned yet"}: ${esc(x.text)}">${card(x.id)}</button>`).join("")}</div></section>`; }).join("")}
     ${near.length ? `<section class="st-glass st-panel"><h2>Next in reach</h2><div class="st-meters">${near.map(([x, [a, b]]) => meter(x.text, a / b, `${count(a)}/${count(b)}`)).join("")}</div></section>` : ""}`, "page-room"); chosen();
   $$("[data-dk]", view).forEach(b => b.onclick = () => { const x = byId[b.dataset.dk], at = mine(x.id), [a, of] = far(x); meaning(b, { term: P.cardName(x.id), def: `${x.text}. ${at ? `**Yours since ${new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}.**` : of > 1 ? `So far ${count(a)} of ${count(of)}.` : "Not yet."}` }); });
 }
 // a link to the deck, with the cards that came last
-const link = () => { const n = held().length, L = latest(5); return `<a class="courserow wide" href="#deck"><span class="cr-text"><b>Your deck</b><small>${n ? `${n} of 52 cards earned.` : "52 cards to earn: for lessons, hands, the opening charts, odds and good habits."}</small></span>${fan(L.length ? L.reverse() : ["As", "Kh", "Qd", "Jc"], L.length ? "" : "ghost")}</a>`; };
+const link = () => { const n = held().length, L = latest(5); return `<a class="courserow wide" href="#deck"><span class="cr-text"><b>52 goals</b><small>${n ? `${n} of 52 reached.` : "One for every card of a deck: for lessons, hands, the opening charts, odds and good habits."}</small></span>${fan(L.length ? L.reverse() : ["As", "Kh", "Qd", "Jc"], L.length ? "" : "ghost")}</a>`; };
 pages.push({ re: /^deck$/, tab: "you", run: page });
 St.on(what => { if (what !== "board" && what !== "link" && what !== "status") soon(); }); window.addEventListener("hashchange", soon); soon();
 window.Deck = { SUITS, ALL, give, check, link, held };

@@ -4,7 +4,7 @@
 const { $, $$, esc, md, noun, plural, capital, icon, meter, toast, say, twice } = window.UI, St = window.Store, T = window.Tables, G = T.GAMES, signed = T.signed, pg = () => window.Page;
 const pages = window.PAGES = window.PAGES || [], count = n => Math.round(n).toLocaleString("en-US");
 const dateOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }, day = (k, o) => dateOf(k).toLocaleDateString("en-GB", o || { day: "numeric", month: "long" });
-const chips = on => `<nav class="st-chips" aria-label="You">${[["you", "Overview"], ["plan", "This week"], ["deck", "Your deck"], ["my-charts", "Your charts"], ["notebook", "Notebook"], ["nights", "Game nights"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
+const chips = on => `<nav class="st-chips" aria-label="You">${[["you", "Overview"], ["plan", "This week"], ["deck", "52 goals"], ["my-charts", "Your charts"], ["notebook", "Notebook"], ["nights", "Game nights"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
 /* ---------- what a week is made of ---------- */
 const DAYS = [1, 2, 3, 4, 5, 6, 7], MIN = [10, 20, 30, 45, 60], drillOf = id => window.Drills.LIST.find(d => d.id === id);
@@ -18,7 +18,7 @@ const KIND = {
   drill: (id, n) => { const d = drillOf(id); return d && { b: d.title, s: id === "review" ? `${plural(n, "question")} you missed before` : `Drill, ${n} questions`, go: "drill-" + id, m: 4, i: "target" }; },
   table: (id, n) => ({ b: `Play ${n} hands`, s: `${(G[id] || G.home).title}, with the coach`, go: "table-" + (G[id] ? id : "home"), m: Math.round(n * .7), i: "cards" }),
   week: () => ({ b: "Weekly challenge", s: "Ten hands, the same for all your friends", go: "table-week", m: 8, i: "people" }),
-  tour: () => ({ b: "Play a tournament", s: "Win one and the next level opens", go: "circuit", m: 25, i: "cards" }),
+  tour: () => ({ b: "Play a tournament", s: "One table, and only one keeps the chips", go: "circuit", m: 25, i: "cards" }),
   daily: (id, n) => ({ b: "Today's five", s: n > 1 ? `On ${n} days this week` : "Once this week", go: "daily", m: 2, i: "target" })
 };
 const info = t => (KIND[t[0]] || (() => null))(t[1], t[2]);

@@ -39,7 +39,7 @@ function end(T, me, used, o, rng) {
 }
 /* How long somebody thinks, in thousandths of a second. A bet that costs a good part of their chips takes longer, some people are quicker than others, and now and then somebody hesitates */
 function think(T, rng) {
-  const r = rng || Math.random, s = T.seats[T.turn], L = Tb.legal(T), part = Math.min(1, 2 * L.call / Math.max(1, s.stack)), calm = s.own ? .8 + s.own.at % 5 * .1 : 1;
+  const r = rng || Math.random, s = T.seats[T.turn], L = Tb.legal(T), part = Math.min(1, 2 * L.call / Math.max(1, s.stack)), calm = s.own ? .8 + Math.abs(s.own.at) % 5 * .1 : 1;
   const ms = (!T.street ? T.raises || L.call > T.bb ? 620 : 440 : L.call ? 820 : 620) + 1100 * part; return Math.round(ms * calm * (.75 + .6 * r()) + (r() < .08 ? 700 : 0));
 }
 const Talk = { LINES, move, end, think }; if (node) module.exports = Talk; else root.Talk = Talk;
