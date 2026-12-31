@@ -25,7 +25,7 @@ function prose(t, at) {
 }
 function texts() {
   const lessons = new Set(fs.readdirSync(path.join(root, "content")).filter(f => /\.json$/.test(f)).flatMap(f => { const x = JSON.parse(fs.readFileSync(path.join(root, "content", f), "utf8")); return (x.lessons || []).map(l => `${x.id}-${l.id}`).concat((x.lessons || []).map(l => l.id)); })), cards = {}, nos = {}, names = {}; for (const b of Object.values(Nt.BOOK)) if (b.card) { cards[b.card.id] = b.id; nos[b.card.no] = b.id; } Object.values(Pe.CAST).filter(c => !c.place).forEach(c => { names[c.name] = "home"; });
-  const RULES = ["deep", "stack", "mine", "foe", "late", "ante", "btn", "gap", "gone", "come", "hot", "play", "masks", "secret", "hints", "mute", "clock", "bomb", "bonus", "jar", "price", "fix", "deals", "even", "rake", "blinds", "adds", "mate", "pairs", "hush"], marks = new Set(), used = [], ids = {};
+  const RULES = ["deep", "stack", "mine", "foe", "late", "ante", "btn", "gap", "seats", "gone", "come", "hot", "play", "masks", "secret", "hints", "mute", "clock", "bomb", "bonus", "jar", "price", "fix", "deals", "even", "rake", "blinds", "adds", "mate", "pairs", "hush"], marks = new Set(), used = [], ids = {};
   for (const b of Object.values(Nt.BOOK)) b.nights.forEach(x => x.c && x.c.o.forEach(o => o.mk && marks.add(o.mk))); for (const p of Pl.LIST) p.parts.forEach(x => x.c && x.c.o.forEach(o => o.mk && marks.add(o.mk)));
   const uses = (t, w) => { for (const m of String(t).matchAll(/\{!?(\w+)\?/g)) used.push([m[1], w]); }, cards2 = (L, w, odd) => ok((odd ? new Set(L).size < L.length : new Set(L).size === L.length) && L.every(c => /^[2-9TJQKA][shdc]$/.test(c)), w + (odd ? ": one card is there twice" : ": fixed cards that are all different"), L);
   for (const p of Pl.LIST) {
