@@ -88,6 +88,9 @@
   :is(.narrow,.checkbox) .qa.pic > .q{grid-area:2/2}:is(.narrow,.checkbox) .qa.pic > .opts{grid-area:3/2}:is(.narrow,.checkbox) .qa.pic > .after{grid-area:4/2;align-content:start}
   :is(.narrow,.checkbox) .qa.pic .felt{min-height:clamp(320px, 48vh, 640px);border-radius:999px}.checkbox .qa.pic .felt{min-height:clamp(300px, 40vh, 520px)}
   :is(.narrow,.checkbox) .qa.pic > .art :is(.show,.players,.player) .pc{--w:clamp(46px, 3.6vw, 84px)}.narrow #drill > section.round{max-width:980px;margin-inline:0}
+  /* before an exam, a sprint or the test for the starting point: what counts, as tiles beside each other */
+  .narrow #drill > section.round:has(.goals.big){max-width:none}.narrow .round .goals.big{list-style:none;padding:0;grid-template-columns:repeat(3, minmax(0,1fr));gap:16px;max-width:none}
+  .narrow .round .goals.big li{padding:clamp(18px, 1.5vw, 32px);border-radius:var(--radius-lg);background:var(--fill-1);font-size:clamp(17px, 1.05vw, 22px);line-height:1.4;color:var(--fg)}
   :is(.narrow,.checkbox) .qa.pic .felt .pc{--w:clamp(58px, 5vw, 112px)}:is(.narrow,.checkbox) .qa.pic .felt .pc.lg{--w:clamp(72px, 6.6vw, 146px)}
   :is(.narrow,.checkbox) .qa .q{font-size:clamp(20px, 1.35vw, 28px);line-height:1.3}
   :is(.narrow,.checkbox) .qa .opts .st-btn{min-height:62px;font-size:17px}
