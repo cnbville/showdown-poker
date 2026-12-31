@@ -28,7 +28,7 @@ function card(el) {
   $("#app-look", el).onclick = () => tell(now.ready ? "use" : "look"); const get = $("#app-get", el), all = $("#app-files", el); if (get) get.onclick = () => tell("download"); if (all) all.onclick = () => tell("files");
 }
 // next to the name of the school, and in its place where the top bar has no room for both
-const css = document.createElement("style"); css.textContent = "@media (max-width:1140px){.bar:has(#update-now) .st-brand{display:none}}"; document.head.append(css);
+const css = document.createElement("style"); css.textContent = "@media (max-width:1190px){.bar:has(#update-now) .st-brand{display:none}}"; document.head.append(css);
 function button() {
   const old = document.getElementById("update-now"), brand = document.querySelector(".bar .st-brand"); if (!now.ready || !brand) { if (old) old.remove(); return; } if (old) return;
   const b = document.createElement("button"); b.type = "button"; b.id = "update-now"; b.className = "st-btn primary small"; b.textContent = "Update"; b.title = `Version ${now.ready} is ready`; b.onclick = () => tell("use"); brand.after(b);

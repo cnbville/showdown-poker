@@ -149,7 +149,7 @@ const lessonLink = id => { const l = window.Page.byId[id]; if (!l) return null; 
 // text only: paragraphs, red suits, and links to lessons that exist
 function write(el, t, done) {
   el.textContent = ""; const ids = [...new Set([...t.matchAll(/\[\[([a-z0-9-]+)\]\]/g)].map(m => m[1]))]; t = t.replace(/\s*\[\[[^\]]*\]\]/g, "").replace(done ? /$^/ : /\s*\[\[?[^\]]*$/, "").replace(/\*\*|__|^#+ /gm, "");
-  t.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(line => { const p = document.createElement("p"); line.split(/((?:10|[2-9TJQKA])?[♥♦]\uFE0F?)/).forEach((s, k) => { if (k % 2) { const i = document.createElement("span"); i.className = "redsuit"; i.textContent = s; p.append(i); } else p.append(s); }); el.append(p); }); if (done) ids.map(lessonLink).filter(Boolean).slice(0, 3).forEach(a => el.append(a));
+  t.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(line => { const p = document.createElement("p"); line.split(/((?:10|[2-9TJQKA])?[♥♦♣]\uFE0F?)/).forEach((s, k) => { if (k % 2) { const i = document.createElement("span"); i.className = "suit " + (/♥/.test(s) ? "red" : /♦/.test(s) ? "red dia" : "clu"); i.textContent = s; p.append(i); } else p.append(s); }); el.append(p); }); if (done) ids.map(lessonLink).filter(Boolean).slice(0, 3).forEach(a => el.append(a));
 }
 function paint() {
   const log = $(".ask-log", box); if (!talk.length) { log.innerHTML = `<div class="ask-hello"><span class="st-outline" aria-hidden="true">?</span><p>${state === "off" ? "Type a word or a question, and you get the lessons that answer it." : about ? about.hello || "Ask about this, or anything else you wonder about." : "Ask about a hand, a rule, a word, or what to do next time."}</p></div>`; return; }

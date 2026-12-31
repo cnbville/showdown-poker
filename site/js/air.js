@@ -87,6 +87,7 @@ const home = (p, room) => [p.id, p.air, p.of, p.favor && room(p.favor), p.four &
 const QUICK = { home: "kitchen", mixed: "bar", tough: "club", wild: "casino", night: "bar", sng: "casino", week: "club", omaha: "club" };
 function where(hash, X, o) {
   let m; const h = String(hash || ""); if ((m = h.match(/^table-([a-z]+)$/))) return QUICK[m[1]] ? [QUICK[m[1]], 1] : null;
+  if (h === "settings") return ["kitchen", .85]; // to compare how loud it is
   if (h === "night") return [o.room(), 1]; if (h === "career" || h === "people") return [o.room(), .5]; if ((m = h.match(/^room-([a-z]+)$/))) return AIR[m[1]] ? [m[1], .6] : null;
   if (h === "evening") { const p = X && X.kind === "place" && o.place(X.place); return p ? [p, 1] : null; } if ((m = h.match(/^place-([a-z0-9]+)$/))) { const p = o.place(m[1]); return p ? [p, .6] : null; } if ((m = h.match(/^person-([a-z0-9]+)$/))) { const p = o.person(m[1]); return p ? [p, .5] : null; }
   if (h === "stop") return ["train", 1]; if (h === "night-train") return ["train", .6]; if (h === "map") return ["map", .6]; if (h === "sol-game") return ["sol", 1]; if (h === "lake-table") return ["lake", 1]; if (h === "lake" || h === "lake-end") return ["lake", .6];
