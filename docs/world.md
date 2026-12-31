@@ -125,6 +125,10 @@ When a place has given its card, its story is not over: what the student did the
 
 **The last Saturday** is the end of everything. The old station comes down in spring, so it is the last one. The waiting room above platform 1, the table, 7 cups. First the last hand of 23 years ago is played again, from each of the 6 chairs, and the river is dealt. Then everybody who has promised plays exactly one hand with the student, and in the end somebody sits down on the sixth chair. The more people the student has visited a second time, the more come. Nobody needs all of them: the end is the same with 3 guests and with 50, only the room is fuller.
 
+What happens on the second visits to the coasts and the north, and what later places may use:
+
+- **Saltmarsh** (`saltmarsh2`, after 18): since the conductor whistles for Piet, 412 geese think that she means them. They follow the last carriage every night, and in November they are still there. The 5 go along on the train for one night, to a bay with 20,000 others, and there she has to be quiet, so that they turn away. Number 412 has overslept, and Hauke puts it out ("It bites him"). The whistle was never needed: Piet hears the flat wheel of the last carriage, click, click, click, for 22 years now. "I always thought that I was doing it for him." In the end he whistles for her, through 2 fingers, and she cannot whistle back: "You cannot whistle while you are smiling." Marks: `saltgoose`, `saltout`. The flat wheel is a fact from now on.
+
 ## The shapes a place can have
 
 - **Season**: ten nights with a table of standings, as in the home town.
