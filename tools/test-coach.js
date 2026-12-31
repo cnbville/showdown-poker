@@ -1,4 +1,4 @@
-// Does the table coach say what the lessons say, do its words fit its numbers, and does its advice win? node tools/test-coach.js [lessons|words|play|moves|few|bluffs|anything|all] [hands]
+// Does the table coach say what the lessons say, do its words fit its numbers, and does its advice win? node tools/test-coach.js [lessons|words|play|moves|few|some|push|bluffs|anything|all] [hands]
 const fs = require("fs"), path = require("path"), P = require("../site/js/poker.js"), T = require("../site/js/table.js"), B = require("../site/js/bots.js"), C = require("../site/js/coach.js"), Told = require("../site/js/told.js");
 const what = process.argv[2] || "all", N = +process.argv[3] || 6000, show = process.argv.includes("-v"); let bad = 0; const ok = (n, x, m) => { if (!x) { bad++; console.log("FAIL " + n, m == null ? "" : typeof m === "string" ? m : JSON.stringify(m)); } };
 const LV = { best: 2, ok: 1, mistake: 0 };
@@ -68,17 +68,29 @@ function roll(T0, a, to, rng) {
 }
 /* ---------- random stacks, some far below a blind, and random moves: the coach always has a move to recommend ---------- */
 /* ---------- few chips, or only two players, and one raise in front of you: is the best move worth more than the others? The same cards for every move ---------- */
-function few() {
+// some: 3 to 6 players with 16 to 60 big blinds, where the pot is big before anybody is all-in. A fold is not held against a call that is only playable there: such a call pays for those who play well after the flop, and here the coach plays on
+function few(some) {
   const r = P.seeded(33), S = {}, names = ["station", "rock", "lag", "tag"]; let n = 0, t0 = Date.now(); const add = (k, x) => { const q = S[k] = S[k] || [0, 0, 0]; q[0]++; q[1] += x; q[2] += x * x; };
   for (let k = 0; n < N; k++) {
-    const two = k % 3 === 0, size = two ? 2 : 3 + k % 4, t = T.create({ stack: 30, seed: Math.floor(r() * 1e9), btn: k % size, seats: Array.from({ length: size }, (_, i) => i ? { name: "P" + i, style: names[Math.floor(r() * 4)] } : { name: "You", style: "", you: true }) }); t.seats.forEach(x => { x.stack = Math.round((two ? 13 + r() * 60 : 6 + r() * 9) * 2); }); T.deal(t); let g = 0;
+    const two = !some && k % 3 === 0, size = two ? 2 : 3 + k % 4, t = T.create({ stack: 30, seed: Math.floor(r() * 1e9), btn: k % size, seats: Array.from({ length: size }, (_, i) => i ? { name: "P" + i, style: names[Math.floor(r() * 4)] } : { name: "You", style: "", you: true }) }); t.seats.forEach(x => { x.stack = Math.round((two ? 13 + r() * 60 : some ? 16 + r() * 44 : 6 + r() * 9) * 2); }); T.deal(t); let g = 0;
     while (!t.over && !t.street && g++ < 40) {
       if (t.todo) { T.step(t); continue; } if (t.turn) { const m = B.decide(t, t.turn); T.act(t, m.a, m.to); continue; } const q = B.askPre(t, 0), L = T.legal(t); if (!q.raises) { if (L.check || size > 2 || r() < .5) T.act(t, L.check ? "check" : size > 2 ? "fold" : "call"); else T.act(t, "raise", T.fit(t, 5)); continue; } if (q.jam || !L.raise) break;
       const known = n % 2 === 0, o = C.advise(t, 0, known), ev = {}; for (const [a, x] of [["fold", o.fold], ["call", o.call], ["raise", o.raise]]) if (x) { const c = JSON.parse(JSON.stringify(t)); T.act(c, a, a === "raise" ? o.target : 0); let i = 0; while (!c.over && i++ < 200) { if (c.todo) { T.step(c); continue; } const m = c.turn ? B.decide(c, c.turn) : C.advise(c, 0, known).best; T.act(c, m.a, m.to); } ev[a] = c.result.net[0] / 2; }
-      n++; const kind = two ? "two players" : "few chips"; for (const a in ev) for (const b in ev) { const g1 = o[a].grade, g2 = o[b].grade; if (a !== b && LV[g1] > LV[g2]) add(`${kind}, ${g1} against ${g2}`, ev[a] - ev[b]); } add(`${kind}, the best move against a fold`, ev[o.best.a] - ev.fold); break;
+      n++; const kind = two ? "two players" : some ? (q.eff < 30 ? "16 to 30 big blinds" : "30 to 60 big blinds") : "few chips"; for (const a in ev) for (const b in ev) { const g1 = o[a].grade, g2 = o[b].grade; if (a !== b && LV[g1] > LV[g2] && !(some && a === "fold" && b === "call" && g2 === "ok")) add(`${kind}, ${g1} against ${g2}`, ev[a] - ev[b]); } add(`${kind}, the best move against a fold`, ev[o.best.a] - ev.fold); break;
     }
   }
   for (const [k, [m, a, b]] of Object.entries(S).sort()) { const x = a / m, e = 2 * Math.sqrt((b / m - x * x) / m); console.log(`${k}: ${x.toFixed(2)}bb better on average (give or take ${e.toFixed(2)}), ${m} pairs`); ok(k, x > -e / 2, x); } console.log(`${n} raises played out, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+}
+/* ---------- few chips and nobody is in yet: does an all-in earn what the coach says? Any stacks, any seats, any kinds of players, and everybody answers by habit ---------- */
+function push() {
+  const r = P.seeded(35), names = ["station", "rock", "lag", "tag"], S = {}, t0 = Date.now(), add = (k, y, x) => { const q = S[k] = S[k] || [0, 0, 0, 0]; q[0]++; q[1] += y; q[2] += x; q[3] += (y - x) ** 2; }; let n = 0;
+  while (n < N) {
+    const size = 2 + Math.floor(r() * 5), known = r() < .5, mind = r() < .15, unit = 25, bb = 50, t = T.create({ kind: "sng", stack: 1000, bb, sb: 25, seed: Math.floor(r() * 1e9), seats: Array.from({ length: size }, (_, i) => i ? { name: "P" + i, style: names[Math.floor(r() * 4)] } : { name: "You", style: "", you: true }) }); t.prizes = [100]; if (r() < .4) t.ante = bb;
+    if (mind) t.seats.forEach((x, i) => { if (i) x.mind = 1; }); t.seats.forEach((x, i) => { x.stack = unit * Math.round((i && r() < .4 ? 2 + r() * 40 : 1.6 + r() * 11) * bb / unit); }); T.deal(t); let g = 0; while (!t.over && !t.street && !t.todo && t.turn && g++ < 9) T.act(t, "fold");
+    if (t.over || t.todo || t.turn || !T.legal(t).raise) continue; const q = B.askPre(t, 0); if (q.raises || q.limp || q.eff > 12.5) continue; const o = C.advise(t, 0, known), had = t.seats[0].stack, x = o.price.raise; T.act(t, "raise", o.target); let k = 0; while (!t.over && k++ < 99) { if (t.todo) { T.step(t); continue; } const m = B.decide(t, t.turn); T.act(t, m.a, m.to); }
+    const y = (t.seats[0].stack - had) / bb; n++; add("all", y, x); add(`${size} players`, y, x); add(q.pos, y, x); add(`up to ${q.eff <= 4 ? 4 : q.eff <= 8 ? 8 : 12.5} big blinds`, y, x); add(known ? "kinds known" : "kinds hidden", y, x); if (mind) add("everybody thinks", y, x); if (t.ante) add("with an ante", y, x); add("all-in is " + o.raise.grade, y, x); add("fold is " + o.fold.grade, y, x);
+  }
+  for (const [k, [m, a, b, d]] of Object.entries(S)) { const y = a / m, x = b / m, e = 2 * Math.sqrt((d / m - (y - x) ** 2) / m); console.log(`${k}: an all-in earned ${y.toFixed(2)}bb, the coach says ${x.toFixed(2)} (give or take ${e.toFixed(2)}), ${m} hands`); ok(`${k}: what an all-in earns`, Math.abs(y - x) < 1.25 * e + .04, [y, x]); } console.log(`${n} all-ins played out, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 function anything() {
   const rng = P.seeded(21), ST = ["", "station", "rock", "lag", "tag"]; let n = 0, last = 0; for (let h = 0; h < Math.min(N, 1500); h++) {
@@ -149,5 +161,5 @@ function bluffs() {
   for (const [k, s] of Object.entries(sum).sort()) { const m = s.d / s.n, se = Math.sqrt((s.q / s.n - m * m) / s.n), f = s.f / s.n, said = s.said / s.n; console.log(`${k}: a praised bluff wins ${m.toFixed(2)}bb more than giving up (give or take ${(2 * se).toFixed(2)}), ${s.n} spots, everybody folds ${(100 * f).toFixed(0)}% of the time${said ? `, the coach says ${(100 * said).toFixed(0)}%` : ""}`); if (s.n > 15) { ok(k + ": the bluff pays", m > -se, m); if (said) ok(k + ": as many folds as the coach says", Math.abs(f - said) < .08, [f, said]); } } console.log(`${h} hands, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 }
 
-if (what === "lessons" || what === "all") lessons(); if (what === "bluffs" || what === "all") bluffs(); if (what === "words" || what === "all") words(); if (what === "anything" || what === "all") anything(); if (what === "play" || what === "all") play(); if (what === "moves" || what === "all") moves(); if (what === "few" || what === "all") few();
+if (what === "lessons" || what === "all") lessons(); if (what === "bluffs" || what === "all") bluffs(); if (what === "words" || what === "all") words(); if (what === "anything" || what === "all") anything(); if (what === "play" || what === "all") play(); if (what === "moves" || what === "all") moves(); if (what === "few" || what === "all") few(); if (what === "some" || what === "all") few(true); if (what === "push" || what === "all") push();
 console.log(bad ? bad + " problems" : "all good"); process.exit(bad ? 1 : 0);

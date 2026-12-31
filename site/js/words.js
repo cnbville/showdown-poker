@@ -2784,7 +2784,7 @@ wilfred
 + Did I do that right? I looked in the mirror first.
 - I think I was in the wrong gear.
 ~ My feet know all 3 pedals. They only disagree about the order.
-~ My turn signal has been on since Tuesday. I didn't want to be rude and take it back.
+~ First I stop, and then I listen. After that I don't know more, but I have listened.
 melina
 + First look over your shoulder, then take the pot. That is the right order.
 - That is exactly what I tell everybody not to do.
@@ -2799,7 +2799,7 @@ elspeth
 + Put it on the mantelpiece, dear. There is still room.
 - Well. At least it stays in the house.
 ~ Wipe your feet, please. I don't care where the house is standing.
-~ This morning I had a cornfield in the kitchen window. Now I have a truck. One gets to see things.
+~ On Monday I had a hedge in my kitchen window. Now I have a truck. One gets to see things.
 bennet
 + That is 2 bags of dog food. The good one.
 - Take it. He only looks at me like that when I win.

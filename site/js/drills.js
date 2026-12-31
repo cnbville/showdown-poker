@@ -91,6 +91,7 @@ const LIST = [
   { id: "ranks", title: "The ten hands", sub: "Name five cards, and find the stronger of two hands.", art: ["Kd", "Qd", "Jd"], color: "#1f4fbf", n: 10, from: "start-ten-hands" },
   { id: "review", title: "Review mistakes", sub: "Questions you missed come back until they stick.", art: ["Kc", "Ks"], color: "#5b2a86", n: 10 },
   { id: "preflop", title: "Raise or fold", sub: "Your seat, your two cards, one decision.", art: ["Kh", "Jh"], color: "#b45309", n: 10, from: "pre-late-seats" },
+  { id: "replies", title: "After a raise", sub: "Raise, call or fold, by seat, by person and by chips.", art: ["Ac", "Jd"], color: "#1f4fbf", n: 10, from: "pre-facing-a-raise" },
   { id: "outs", title: "Count your outs", sub: "How many cards save you?", art: ["9c", "8c"], color: "#0f766e", n: 10, from: "odds-outs" },
   { id: "odds", title: "Pot odds", sub: "Is the price right to call?", art: ["Th", "9h"], color: "#5b2a86", n: 10, from: "odds-pot-odds" },
   { id: "winner", title: "Who wins?", sub: "Two hands, one board.", art: ["Qh", "Qs"], color: "#7a1f5c", n: 10, from: "start-kickers" },
@@ -147,6 +148,7 @@ const total = m => m.reduce((a, b) => a + b, 0), praise = f => f >= .9 ? "Excell
 function run(root, id, opts) {
   opts = opts || {}; const L = LIST.find(x => x.id === id);
   if (id === "table") return window.Play.draw(root);
+  if (id === "replies") return window.Replies.play(root, "mixed");
   if (id === "review") {
     const items = window.Store.due().map(missedItem).filter(Boolean).slice(0, L.n), wait = window.Store.waiting();
     if (!items.length) { root.innerHTML = `<section class="st-glass st-panel round"><h2>Nothing to review today</h2><p class="note">${wait ? `${plural(wait, "question")} will come back in a few days.` : "When you miss a question in a lesson check, an exam or a decision, it waits for you here."} Get one right three times, a few days apart, and it is gone.</p><div class="st-actions"><a class="st-btn primary" href="#drill-spots">Play decisions</a></div></section>`; return; }
@@ -200,5 +202,5 @@ function daily(root) {
   const gen = kinds.map(k => [k, make[k](r)]), q = k => (el, o) => ask(el, gen[k][0], gen[k][1], { ...o, replay }), d = k => two[k] ? [(el, o) => spotItem(two[k])(el, { ...o, replay })] : [], items = n ? [q(0), ...d(0), q(1), ...d(1), q(2)] : gen.map((g, k) => q(k));
   round(root, "Today's five", items, m => { const t = total(m), counts = window.Store.daily(key, t); result(root, { kicker: "Today's five", score: num(t), sub: `out of ${m.length}`, line: counts ? `${praise(t / m.length)} Your first score of the day counts. New questions tomorrow.` : `Your score for today stays at **${num(window.Store.s.daily[key])}**. New questions tomorrow.`, actions: [["More drills", () => { location.hash = "train"; }], ["Home", () => { location.hash = "home"; }]] }); }, replay ? null : { marks: window.Store.begun(key), mark: p => window.Store.mark(key, p) });
 }
-window.Drills = { LIST, make, run, daily, exam, placement, result, spots, spotById, openWhy, handFor, strip };
+window.Drills = { LIST, make, run, round, daily, exam, placement, result, spots, spotById, openWhy, handFor, strip };
 })();
