@@ -4,6 +4,7 @@
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.4";
 const NEW = [
   ["map", "All 52 cards of the torn deck", "The journey is complete: 46 places, 267 people and 700 evenings, each written by itself. Whoever has every card gets one more letter, and then somebody opens a door above platform 1", "#2f6b57", ["Jc", "Qc"]],
+  ["envelopes", "The envelope", "Now you are the one with a plan. 24 evenings in Wanda's kitchen: win with what stands in your envelope, while the whole table takes notes about you and guesses what it is", "#7a3d12", ["Ts", "5h"]],
   ["map", "They write to you", "38 places ask you to come once more. There is another story, another kind of game, and people who have changed since then: a hotel that sells every room twice, a clock that has to stop for an hour, a balloon with too few seats", "#8a4b1f", ["Kd", "Ad"]],
   ["course-omaha", "Omaha, card by card", "10 lessons for the game with 4 cards: which hands to raise, draws with 20 cards, who bets and how many, and when even the best hand is a fold. Every move in them has a price", "#8a3b12", ["Js", "Td"]],
   ["table-omaha", "Omaha", "A second game: 4 cards for everybody, exactly 2 of them count, and bets up to the size of the pot. With players of its own and a coach who plays every move out before saying anything", "#8a3b12", ["As", "Ks"]],

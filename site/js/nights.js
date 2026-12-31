@@ -194,7 +194,7 @@ const far = (X, b) => { const a = b || X.aim; return a ? a.ok > 0 && !["take", "
 /* ---------- a season out of the book ---------- */
 /* R.wn: by place [the next night that was never played, the ones you did as bits] */
 // is this the first time here? Then the people come in the order of the book
-const fresh = (R, id) => !!BOOK[id] && !(R.wn && R.wn[id] && R.wn[id][0] >= BOOK[id].nights.length);
+const left = (R, id) => BOOK[id] ? Math.max(0, BOOK[id].nights.length - (R.wn && R.wn[id] ? R.wn[id][0] : 0)) : 0, fresh = (R, id) => left(R, id) > 0;
 /* Which night of the book belongs to each night of a season: only one against the same person, and the story goes on in its own order. After a season that broke off it waits until the right person is there.
    In between come the nights whose task you missed, and where there is none either, the night is drawn. who: the order of the season */
 function plan(R, id, who, len) {
@@ -204,6 +204,6 @@ function plan(R, id, who, len) {
 function mark(R, id, k, ok) { const w = R.wn[id] = R.wn[id] || [0, 0]; w[0] = Math.max(w[0], k + 1); if (ok) w[1] |= 1 << k; }
 const done = (R, id) => { const w = R.wn && R.wn[id] || [0, 0], b = BOOK[id]; return { told: b ? Math.min(w[0], b.nights.length) : 0, did: b ? b.nights.filter(n => w[1] >> n.k & 1).length : 0, all: b ? b.nights.length : 0 }; };
 
-const Nights = { aboard, HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, TURNS, add, more, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, fresh, plan, mark, done, had };
+const Nights = { aboard, HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, TURNS, add, more, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, left, fresh, plan, mark, done, had };
 if (node) module.exports = Nights; else root.Nights = Nights;
 })(typeof self !== "undefined" ? self : this);

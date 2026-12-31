@@ -84,7 +84,7 @@
 
 /* ---------- rooms to choose from ---------- */
 .cx-rooms{display:grid;grid-template-columns:repeat(auto-fit, minmax(190px,1fr));gap:10px}
-.st .cx-rooms button{display:grid;gap:3px;text-align:left;padding:14px 16px;border:0;border-radius:var(--radius-lg);background:linear-gradient(150deg, color-mix(in oklab, var(--accent) 80%, transparent), color-mix(in oklab, var(--accent) 34%, transparent));color:#fff}
+.st .cx-rooms button{display:grid;align-content:start;gap:3px;text-align:left;padding:14px 16px;border:0;border-radius:var(--radius-lg);background:linear-gradient(150deg, color-mix(in oklab, var(--accent) 80%, transparent), color-mix(in oklab, var(--accent) 34%, transparent));color:#fff}
 .cx-rooms b{font-size:17px}.cx-rooms small{font-size:12.500px;color:rgba(255,255,255,.82)}.st .cx-rooms button[aria-pressed="true"]{box-shadow:0 0 0 3px #f4f5f7}
 .cx-night{background:linear-gradient(120deg, rgba(35,48,107,.96), rgba(74,38,74,.92) 60%, rgba(124,45,18,.86))}.cx-train{display:grid;gap:18px}
 
