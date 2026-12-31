@@ -5,7 +5,7 @@ const Pl = typeof module !== "undefined" && module.exports ? require("../js/plac
 // an evening of the exam: everybody has their own chair and the same chips in every hand, nobody helps, and the hands are written. After many of them the slate says what the others had
 const exam = (deals, more) => ({ seats: 1, even: 1, hints: 0, mute: 1, ...(more || {}), deals });
 
-Pl.add({ id: "lanternbay", name: "Lantern Bay", at: "at Lantern Bay", color: "#a8543a", color2: "#2b3f6b", shape: "exam", after: 9, mid: 5, hints: 0, f: ["night", 12], lesson: "the-complete-player-pro-review",
+Pl.add({ id: "lanternbay", name: "Lantern Bay", at: "at Lantern Bay", color: "#a8543a", color2: "#2b3f6b", shape: "exam", after: 9, mid: 5, hints: 0, f: ["night", 15], lesson: "the-complete-player-pro-review",
   line: "A fortune teller without a voice. Somebody has to say it for her.", skill: "Say what the others hold",
   how: "Nobody helps you here, and you hear only at the end of an evening how well you have decided. The hands are written beforehand, and everybody gets the same chips again before every hand. Often you take over when most of it has already happened. So look back first. Who came in, and from where? When did they bet, and how much? Then ask yourself what they would do that with. When only one person is left after the flop, you can say it out loud. And after many hands Rosalind's slate tells you what it was. It is never wrong.",
   card: ["3h", 36, "When the lanterns burn", `Rosalind pulls out the drawer under the table. In it lie 26 years of lost gloves, and the 3 of hearts.
@@ -14,7 +14,7 @@ Pl.add({ id: "lanternbay", name: "Lantern Bay", at: "at Lantern Bay", color: "#a
 “What I say to everybody. Yes. When the lanterns burn.” She lays the card in your hand. “Since then she gets off on the last evening of every season. She looks along the quay, and she says: not yet. It is the only one of my fortunes that I would like to come true.”`],
   who: ["basil", "undine", "lorenz", "adele", "rosalind"],
   people: {
-    basil: { name: "Basil", he: "he", style: "station", own: { glue: 1.25, big: .95 }, ploys: { scale: .85 }, next: ["lead", "revenge", "price"], temper: .2, who: "47, sells ice cream on the quay. The season is nearly over, and for 2 weeks he has been his own best customer.",
+    basil: { name: "Basil", he: "he", style: "station", own: { glue: 1.25, big: .95 }, ploys: { scale: .85 }, next: ["lead", "revenge", "block"], temper: .2, who: "47, sells ice cream on the quay. The season is nearly over, and for 2 weeks he has been his own best customer.",
       habit: "Basil calls because he would like to know how it ends. He hardly ever raises.", beat: "Bet your good hands on every street. Do not bluff him. He pays just to look.", first: "Vanilla, hazelnut or something new? The something new is cucumber.", up: "Today you get the big scoop.", down: "Do not be sad. I still have some cucumber.", seen: "That was all foam and no ice cream!", ok: "You can come into the van when it rains. There is one chair, and there are 2 spoons.",
       face: { skin: "#e3b08c", hair: ["#5a3b28", "curls"], top: ["#d98a94", "check"], mouth: "smile", jaw: "round", cheeks: 1, back: "#22304a" } },
     undine: { name: "Undine", he: "she", style: "lag", mind: 1, own: { bold: 1.15 }, ploys: { barrel: .85 }, next: ["float", "squeeze", "trap"], temper: .1, who: "28, swims across the bay and back every morning. On the other side she rests for as long as it takes to eat an apple.",
@@ -61,10 +61,13 @@ Outside somebody takes 30 lanterns off the line. That leaves 270. At 8 they sit 
         8: { pos: "HJ", me: "7h7d", run: "9dKdQcAc3d", with: { basil: "Ts8h" }, so: "f r6 c f f f x x x x x b5" },
         9: { pos: "BTN", me: "8cAd", run: "JdKdQd7s3h", with: { undine: "8dTd" }, so: "f f f r6 c c x x b14 f r45 c b149", t: "“Undine bets 149,” says the slate. “3 diamonds lie on the table, and you have one. She is either very sure or very lonely.”", x: "“2 diamonds,” says the slate. “Sure.”" },
         10: { pos: "BTN", me: "QdJc", run: "AsQs6c2cAd", with: { basil: "QcKc" }, so: "f f f r6 c f b4 c b8 c b45" },
-        11: { pos: "SB", me: "5hAh", run: "5d4sQsKh3s", with: { basil: "2c9c" }, so: "f f f f r6 c b4 c b10 c x b13", x: "“A 9 and a 2,” says the slate. “They have the same color. He does not ask for more.”" },
-        12: { pos: "SB", me: "9sAd", run: "7s7cQhQc3d", with: { basil: "2c2h" }, so: "f f f f r6 c b4 c x x x b6", t: "“The last card is an ace,” says the slate. “Look how he sits up.”", x: "“An ace,” says the slate. “It came last, and he was so happy about it that he forgot to hide it.”" }
+        11: { pos: "UTG", me: "7h7s", run: "7cKc2s8d6c", with: { basil: "QcKh" }, so: "r6 c f f f f b11 c", t: "“He has paid 6 and then 11 without a word,” says the slate. “People who pay like that have a reason.”", x: "“A pair of kings,” says the slate. “With that he pays for everything, and he even smiles.”" },
+        12: { pos: "CO", me: "QsQh", run: "4cAh4h5s7s", with: { basil: "Kd7c" }, so: "f f r6 c f f b5 c x x x b7" },
+        13: { pos: "BTN", me: "Ah6c", run: "9c7dTc4dQs", with: { basil: "9dQc" }, so: "f f f r6 c f b4 c b7 c b36" },
+        14: { pos: "SB", me: "5hAh", run: "5d4sQsKh3s", with: { basil: "2c9c" }, so: "f f f f r6 c b4 c b10 c x b13", x: "“A 9 and a 2,” says the slate. “They have the same color. He does not ask for more.”" },
+        15: { pos: "SB", me: "9sAd", run: "7s7cQhQc3d", with: { basil: "2c2h" }, so: "f f f f r6 c b4 c x x x b6", t: "“The last card is an ace,” says the slate. “Look how he sits up.”", x: "“An ace,” says the slate. “It came last, and he was so happy about it that he forgot to hide it.”" }
       }),
-      must: { k: "clean", n: 78, t: "Decide at least 78% like the coach." }, aim: { k: "quiz", n: 2, t: "Answer both questions right." },
+      must: { k: "clean", n: 80, t: "Decide at least 80% like the coach." }, aim: { k: "quiz", n: 2, t: "Answer both questions right." },
       quiz: [
         { h: 5, who: "rosalind", t: "“On the flop he paid 6, then he bet 5 and 9,” says the slate. “Now it is 50. What does Basil have?”", o: [["Something very good", 1, "“A 10 and a 7,” writes Rosalind. “A straight. Basil does not hand out the big scoop for nothing.”"], ["Nothing. He wants to scare you", 0, "“Basil could not scare a sparrow,” writes Rosalind. “A 10 and a 7. A straight.”"], ["A middling pair", 0, "“Then he would have bet 9 again,” writes Rosalind. “A 10 and a 7. A straight.”"]] },
         { h: 10, who: "rosalind", t: "“He bets 45,” says the slate. “Which hand does Basil hope that you have?”", o: [["One that is worse than his and still pays", 1, "“Exactly,” writes Rosalind. “He had a queen like you, and a king next to it. Nobody carries a big scoop to somebody who is not hungry.”"], ["An ace", 0, "“Then he would lose 45 chips,” writes Rosalind. “He had a queen like you, and a king next to it.”"], ["Nothing at all", 0, "“Somebody with nothing folds, and then he wins nothing,” writes Rosalind. “He wants a customer.”"]] }
@@ -87,9 +90,12 @@ Basil takes his foot down again. “I only wanted to know if I should drive sout
         7: { pos: "HJ", me: "8c8d", run: "Kd9s4h2cJh", with: { rosalind: "AhKs" }, so: "r6", x: "“An ace and a king,” says the slate, and Rosalind points at herself. “From the first seat I do not do it with less.”" },
         8: { pos: "SB", me: "Kh7d", run: "Ks9d6c3h2c", with: { rosalind: "KcJd" }, so: "f f f r5" },
         9: { pos: "BB", me: "AsKd", run: "9c7h3dTs2s", with: { adele: "QhQc", undine: "Jh8h" }, so: "c r8 f r24 f" },
-        10: { pos: "CO", me: "5c5d", run: "5hKc8d2sQd", with: { adele: "AcKh" }, so: "r6 c", t: "“A small pair,” says the slate. “It wants to see the flop, and it does not want to pay much for that.”" },
-        11: { pos: "BTN", me: "AhQs", run: "Qd7s3c9h4d", with: { undine: "6s5s" }, so: "f f f" },
-        12: { pos: "UTG", me: "AcAd", run: "Kd8h4s7c2h", x: "“Those were 12,” says the slate. “And you have not looked at a single shoe.”" }
+        10: { pos: "BB", me: "7s7d", run: "Kc8h4s9c2h", with: { lorenz: "KhTh" }, so: "f f r6 f f", x: "“A king and a 10,” says the slate. “Lorenz raises by the book. It is a thin book.”" },
+        11: { pos: "HJ", me: "KcQc", run: "Kd7h4s7c2h", so: "f" },
+        12: { pos: "CO", me: "5c5d", run: "5hKc8d2sQd", with: { adele: "AcKh" }, so: "r6 c", t: "“A small pair,” says the slate. “It wants to see the flop, and it does not want to pay much for that.”" },
+        13: { pos: "BTN", me: "QcQh", run: "9d8h4s7c2h", with: { adele: "9c9s", rosalind: "AdKd" }, so: "f r6 r18", t: "“Adele has raised, and I have raised again,” says the slate. “One of us means it.”", x: "“An ace and a king,” says the slate. “And Adele had a pair of 9s. We both meant it a little.”" },
+        14: { pos: "BTN", me: "AhQs", run: "Qd7s3c9h4d", with: { undine: "6s5s" }, so: "f f f" },
+        15: { pos: "UTG", me: "AcAd", run: "Kd8h4s7c2h", x: "“Those were 15 hands,” says the slate. “And you have not looked at a single shoe.”" }
       }),
       must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "quiz", n: 3, t: "Answer all 3 questions right." },
       quiz: [
@@ -113,12 +119,15 @@ Rosalind watches their hands for a while. Then she writes again. “Do not ask w
         6: { pos: "BB", me: "7sAs", run: "2sAh8dTs5c", with: { HJ: "TdKh" }, so: "f r6 f f c r30 c f x b25 c b60 r145", t: "“First they bet, then they raised, and since the flop they have been talking louder,” says the slate. “What is all that noise for?”", x: "“A pair of 10s,” says the slate. “The noise was the biggest part of it.”" },
         7: { pos: "CO", me: "KhJc", run: "2cQhThQdJs", with: { BTN: "QsAs" }, so: "f c r7 c f f c x b24 c f x b80", t: "“80,” says the slate. “8 cards help you, and only one is still to come. Is that a good price?”", x: "“3 queens,” says the slate. “And they were not even surprised.”" },
         8: { pos: "BB", me: "Kc7c", run: "Js7h2s8c5c", with: { HJ: "7s9s" }, so: "c c f f c r13 c c f b14 f r80 c x x x b105" },
-        9: { pos: "BTN", me: "6sAh", run: "AdTh9sQd3d", with: { SB: "Qh9d" }, so: "f f f r6 c f b5 c x b12 r50 c b139", t: "“5, then 50, then 139,” says the slate. “When did that begin? Look at the 4th card.”", x: "“2 pair,” says the slate. “The queen was the 4th card.”" },
-        10: { pos: "SB", me: "AdKh", run: "2c4dAh7hKs", with: { UTG: "JdQd" }, so: "r10 f f f r40 f c x x x b90" },
-        11: { pos: "SB", me: "JhAc", run: "6dAd7dAh6s", with: { HJ: "QsQd" }, so: "f r6 f f r24 f c x b35 c x b80" },
-        12: { pos: "UTG", me: "8s8d", run: "Th6sJh9s2c", with: { CO: "JsQc" }, so: "r7 f c f c c x x x b14 f f c x b32 c x b145", x: "“A pair of jacks,” says the slate. “It would have been a pity about your 8s.”" }
+        9: { pos: "BTN", me: "JhQd", run: "2s3hJcTs2c", with: { SB: "6dJd" }, so: "f f f r6 c c x b19 c c b32 f" },
+        10: { pos: "BTN", me: "8sAd", run: "4d6d9s9cAs", with: { BB: "2sKd" }, so: "f f f r6 f c x x b3", t: "“3 chips into a pot of 13,” says the slate. “That is how people knock when they hope that nobody is at home.”" },
+        11: { pos: "CO", me: "KsJs", run: "Tc3h7cAh6s", with: { BTN: "Ts7s" }, so: "f f r6 c f f b5 c x b18" },
+        12: { pos: "BTN", me: "6sAh", run: "AdTh9sQd3d", with: { SB: "Qh9d" }, so: "f f f r6 c f b5 c x b12 r50 c b139", t: "“5, then 50, then 139,” says the slate. “When did that begin? Look at the 4th card.”", x: "“2 pair,” says the slate. “The queen was the 4th card.”" },
+        13: { pos: "SB", me: "AdKh", run: "2c4dAh7hKs", with: { UTG: "JdQd" }, so: "r10 f f f r40 f c x x x b90" },
+        14: { pos: "SB", me: "JhAc", run: "6dAd7dAh6s", with: { HJ: "QsQd" }, so: "f r6 f f r24 f c x b35 c x b80" },
+        15: { pos: "UTG", me: "8s8d", run: "Th6sJh9s2c", with: { CO: "JsQc" }, so: "r7 f c f c c x x x b14 f f c x b32 c x b145", x: "“A pair of jacks,” says the slate. “It would have been a pity about your 8s.”" }
       }),
-      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "read", n: 7, t: "Say what somebody holds after the flop, and be right. 7 times." },
+      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "read", n: 9, t: "Say what somebody holds after the flop, and be right. 9 times." },
       ev: [{ h: 4, who: "basil", t: "Basil has sold 3 cones, to 3 people, one after the other. He tells everybody about it. “There was a line,” he says." }, { h: 8, who: "adele", t: "“And where are you from, dear?” Adele asks one of the strangers. “From the mountains.” “Oh,” says Adele. “Then you have come down.” She thinks that is very funny, and nobody knows why." }],
       w: "When the bus honks, all 3 jump up. One of them stops at the door. “How did you know that?” “You looked at your chips before you looked at your cards,” you say. It sounds like magic. Adele nods. “Very good, dear,” she says. “I would have believed it.”",
       l: "When the bus honks, all 3 jump up. “That was great,” says one of them at the door. “Everything you said was wrong, but you said it so nicely.” Then it is quiet. “That was the moon,” says the slate. Adele puts a peppermint in front of you." },
@@ -134,12 +143,15 @@ Rosalind looks at the bag under Undine's chair. It is made of rubber, and it is 
         4: { pos: "UTG", me: "AsQs", run: "8c7hTd2s7d", with: { undine: "AcKc" }, so: "r6 f r16 f f f c x b25 c x b60" },
         5: { pos: "HJ", me: "JdJc", run: "Qc6s5sQh8d", with: { undine: "5h8h" }, so: "r5 r15 f c f f f b19 c x b95", t: "“2 queens lie on the table,” says the slate. “How many are left for her?”", x: "“An 8 and a 5,” says the slate. “No queen. She only wanted you to think of one.”" },
         6: { pos: "BB", me: "9s6c", run: "KsTh9d2hJd", with: { undine: "8dQs" }, so: "c c f f f x x x x b4 f c x b25" },
-        7: { pos: "BB", me: "Ad9s", run: "4d9d3d7s6s", with: { undine: "KcAs" }, so: "f r6 f f c r30 c f x x", t: "“Now she is quiet,” says the slate. “When was Undine ever quiet with a good hand?”", x: "“An ace and a king,” says the slate. “Very pretty, and not a pair.”" },
-        8: { pos: "BTN", me: "AhTs", run: "6hJs5h7cQh", with: { undine: "Qd5d" }, so: "f f f r6 f c x b4 r19 c b38", x: "“A pair of 5s,” says the slate. “She does not need more than that to be loud.”" },
-        9: { pos: "BTN", me: "JdJs", run: "Ac2s4c2hQc", with: { undine: "Kd9c" }, so: "f f f r6 c r25 c f b19 c b156", t: "“All of it,” says the slate. “With wet hair and a straight back. What did she do when the ace came?”", x: "“A king and a 9,” says the slate. “She was past the middle. From there it is the same way to both sides.”" },
-        10: { pos: "BB", me: "KcQs", run: "Ts9h2h2c3d", with: { undine: "6cAc" }, so: "f r6 f f c r30 c f" },
-        11: { pos: "BB", me: "AsQd", run: "Ah4d6d5d9d", with: { undine: "TdAc" }, so: "f r5 f f c r25 c f x b36 c x b139" },
-        12: { pos: "BB", me: "TsKs", run: "5hKd2sAdKh", with: { undine: "8d6d" }, so: "c r8 f c f r40 f c f b45 c", x: "“2 diamonds,” says the slate. “She was waiting for one more. That can take a long time.”" }
+        7: { pos: "BTN", me: "QdTs", run: "3cQs8d4hQh", with: { undine: "8sAs" }, so: "f f f r6 f c x b7 c b12" },
+        8: { pos: "BB", me: "2c2s", run: "Ks2h3s9h6s", with: { undine: "9dKh" }, so: "c c f f f x b5 c c b22 f r70", x: "“A king and a 9,” says the slate. “2 pair. She was so happy with them that she did not look at your side of the table.”" },
+        9: { pos: "BB", me: "Ad9s", run: "4d9d3d7s6s", with: { undine: "KcAs" }, so: "f r6 f f c r30 c f x x", t: "“Now she is quiet,” says the slate. “When was Undine ever quiet with a good hand?”", x: "“An ace and a king,” says the slate. “Very pretty, and not a pair.”" },
+        10: { pos: "BTN", me: "AhTs", run: "6hJs5h7cQh", with: { undine: "Qd5d" }, so: "f f f r6 f c x b4 r19 c b38", x: "“A pair of 5s,” says the slate. “She does not need more than that to be loud.”" },
+        11: { pos: "BTN", me: "JdJs", run: "Ac2s4c2hQc", with: { undine: "Kd9c" }, so: "f f f r6 c r25 c f b19 c b156", t: "“All of it,” says the slate. “With wet hair and a straight back. What did she do when the ace came?”", x: "“A king and a 9,” says the slate. “She was past the middle. From there it is the same way to both sides.”" },
+        12: { pos: "BB", me: "KcQs", run: "Ts9h2h2c3d", with: { undine: "6cAc" }, so: "f r6 f f c r30 c f" },
+        13: { pos: "BB", me: "AcKh", run: "6hTh7dQd7c", with: { undine: "JsKs" }, so: "f r6 f f f r24 c x b35 c x b55", x: "“A king and a jack,” says the slate. “She needed one more card, and so did you. But you had the ace.”" },
+        14: { pos: "BB", me: "AsQd", run: "Ah4d6d5d9d", with: { undine: "TdAc" }, so: "f r5 f f c r25 c f x b36 c x b139" },
+        15: { pos: "BB", me: "TsKs", run: "5hKd2sAdKh", with: { undine: "8d6d" }, so: "c r8 f c f r40 f c f b45 c", x: "“2 diamonds,” says the slate. “She was waiting for one more. That can take a long time.”" }
       }),
       must: { k: "clean", n: 75, t: "Decide at least 75% like the coach." }, aim: { k: "win", n: 3, catch: 1, t: "Call or raise a bet that has nothing behind it, and win the hand. 3 times." },
       quiz: [{ h: 6, who: "rosalind", t: "“On the 4th card she bet 4. On the last one she bets 25,” says the slate. “What has the jack done for Undine?”", o: [["It has finished something", 1, "“A queen and an 8,” writes Rosalind. “With the jack it was a straight. She did not even hold her breath.”"], ["It has scared her", 0, "“Then it would not have been worth 25 chips to her,” writes Rosalind. “A queen and an 8. With the jack it was a straight.”"], ["Nothing. She bets on every card", 0, "“Mostly you would be right,” writes Rosalind. “But then she bets more on the 4th card, too. A queen and an 8. A straight.”"]] }],
@@ -160,13 +172,16 @@ He is very polite, and he smooths the edge of the table with his thumb, again an
         5: { pos: "BB", me: "Ts9d", run: "8sAhQsJh6h", with: { hart: "As7c" }, so: "c c f f f x x x x b7 c f b16 r50", x: "“An ace and a 7,” says the slate. “He never lets go of an ace.”" },
         6: { pos: "HJ", me: "KcKs", run: "5hAc9s7c4h", with: { hart: "5c7s" }, so: "f r7 c f f f b6 c x b10 c x b35", t: "“You have a pair of kings,” says the slate. “You have checked 2 times, and he has bet 2 times. He is not angry with you. So why does he do it?”", x: "“A 7 and a 5,” says the slate. “2 pair. Kings are only big when they come with others.”" },
         7: { pos: "HJ", me: "6s6h", run: "JhJcAs8h5c", with: { hart: "2sJs" }, so: "f r7 c f f f b6 c x b21" },
-        8: { pos: "BTN", me: "8s8d", run: "3dAh8h5h6c", with: { hart: "Ad3s" }, so: "f f f r7 c f x b12 c x b30 r100" },
-        9: { pos: "CO", me: "QdAs", run: "5s4d3h9c9d", with: { hart: "Kc9h" }, so: "f f r7 c f f x b10 c x x x b35", x: "“A king and a 9,” says the slate. “The last card was a 9.”" },
-        10: { pos: "BB", me: "8hAs", run: "Jh3c2hQsAc", with: { hart: "AdJs" }, so: "c f f f f r9 c b6 c x x b16 r60", t: "“The ace came last,” says the slate, “and it came for both of you.”", x: "“An ace, too,” says the slate. “And a jack. He already had the jack.”" },
-        11: { pos: "BTN", me: "Ac4h", run: "JdAs3d4cAh", with: { hart: "KhQs" }, so: "f f f r7 c c x x b16 c f x b40 c b50", x: "“A king and a queen,” says the slate. “Nothing. He wanted to know if you believe everything that is said politely.”" },
-        12: { pos: "BB", me: "6dAs", run: "Js2s9s6hTd", with: { hart: "Jd4d" }, so: "c f f f c x x b5 c f b8 r33 c x b45" }
+        8: { pos: "BB", me: "9dQh", run: "QdKh2s5h6s", with: { hart: "TcKs" }, so: "c f f f f x b2 c b3 c x b14", x: "“A king,” says the slate. “He always says thank you when he gets one.”" },
+        9: { pos: "CO", me: "AhJc", run: "5d6hJdAcQh", with: { hart: "4dQd" }, so: "f f r7 c c f x b17 c f" },
+        10: { pos: "BTN", me: "8s8d", run: "3dAh8h5h6c", with: { hart: "Ad3s" }, so: "f f f r7 c f x b12 c x b30 r100" },
+        11: { pos: "CO", me: "QdAs", run: "5s4d3h9c9d", with: { hart: "Kc9h" }, so: "f f r7 c f f x b10 c x x x b35", x: "“A king and a 9,” says the slate. “The last card was a 9.”" },
+        12: { pos: "BB", me: "8hAs", run: "Jh3c2hQsAc", with: { hart: "AdJs" }, so: "c f f f f r9 c b6 c x x b16 r60", t: "“The ace came last,” says the slate, “and it came for both of you.”", x: "“An ace, too,” says the slate. “And a jack. He already had the jack.”" },
+        13: { pos: "BTN", me: "Ac4h", run: "JdAs3d4cAh", with: { hart: "KhQs" }, so: "f f f r7 c c x x b16 c f x b40 c b50", x: "“A king and a queen,” says the slate. “Nothing. He wanted to know if you believe everything that is said politely.”" },
+        14: { pos: "CO", me: "KsQs", run: "4dJs5dAhQd", with: { hart: "3hAd" }, so: "f c r7 c f c c x x x x x x x x x x x b17 f f" },
+        15: { pos: "BB", me: "6dAs", run: "Js2s9s6hTd", with: { hart: "Jd4d" }, so: "c f f f c x x b5 c f b8 r33 c x b45" }
       }),
-      must: { k: "clean", n: 78, t: "Decide at least 78% like the coach." }, aim: { k: "lay", n: 5, t: "Fold a pair or better that is beaten. 5 times." },
+      must: { k: "clean", n: 78, t: "Decide at least 78% like the coach." }, aim: { k: "lay", n: 7, t: "Fold a pair or better that is beaten. 7 times." },
       ev: [{ h: 5, who: "adele", t: "“Is she pretty?” asks Adele. “I was 15,” says the man in the suit. “I only remember that it smelled of vanilla.”" }, { h: 9, who: "basil", t: "Basil puts an ice cream in front of him, vanilla, on the house. The man in the suit looks at it until it has melted. He says thank you 2 times." }],
       w: "The man in the suit buttons his jacket. “You did not tell me what I wanted to hear,” he says. “Thank you.” The money stays on the table. When he has gone, Rosalind comes out from behind the curtain. “I am not going to spend that,” says the slate.",
       l: "The man in the suit buttons his jacket. “Sometimes you believed me when I had nothing,” he says. “People do. It is the suit.” The money stays on the table. When he has gone, Rosalind comes out from behind the curtain. “I am not going to spend that,” says the slate." },
@@ -183,12 +198,15 @@ In his open bag lie swimming trunks. They have been in there for 12 years, and t
         6: { pos: "BB", me: "AcKs", run: "AhTc3c3hTs", with: { lorenz: "QhAs" }, so: "f r5 f f c r25 c f" },
         7: { pos: "BTN", me: "QcAh", run: "Jh6s5s9s3d", with: { lorenz: "2sKs" }, so: "f f c r7 f c c b14 f c b35", x: "“2 spades,” says the slate. “The 4th one on the table was not needed. He had been swimming since the turn.”" },
         8: { pos: "BTN", me: "6s8s", run: "Jh7d8c3h9c", with: { lorenz: "7c6c" }, so: "f f f r5 f c x x x" },
-        9: { pos: "BTN", me: "AhJd", run: "7c8c2cAs9s", with: { lorenz: "Qd9c" }, so: "f f c r7 f c f x x b10", x: "“A 9 and one club,” says the slate. “He was hoping that somebody would throw him a second one.”" },
-        10: { pos: "CO", me: "KcJs", run: "7c8d2c9dTc", with: { lorenz: "3c3s" }, so: "f f r5 f c f x" },
-        11: { pos: "BTN", me: "KsTc", run: "3d4h5cTd8h", with: { undine: "AdTs", lorenz: "9sAh" }, so: "f f f r5 c c x x", t: "“2 people check,” says the slate. “One of them because she is bored, and one of them because he is afraid. You do not have to know which is which.”" },
-        12: { pos: "BTN", me: "KsJd", run: "QdKh7c7sKd", with: { lorenz: "Th7h" }, so: "f f c r7 f c c x x b17 c f b40 c b135", x: "“3 of a kind and 2 kings,” says the slate. “This time he really jumped. And then he landed on you.”" }
+        9: { pos: "BB", me: "Ad2d", run: "TcAs7d6c5d", with: { lorenz: "JcJh" }, so: "f r5 f c c r30 c f f", x: "“A pair of jacks,” says the slate. “He put them away as soon as he saw the ace.”" },
+        10: { pos: "BTN", me: "Qh9s", run: "9hQsAc2h4c", with: { lorenz: "5cAs" }, so: "f f f r5 f c x" },
+        11: { pos: "BTN", me: "AhJd", run: "7c8c2cAs9s", with: { lorenz: "Qd9c" }, so: "f f c r7 f c f x x b10", x: "“A 9 and one club,” says the slate. “He was hoping that somebody would throw him a second one.”" },
+        12: { pos: "CO", me: "KcJs", run: "7c8d2c9dTc", with: { lorenz: "3c3s" }, so: "f f r5 f c f x" },
+        13: { pos: "BTN", me: "KsTc", run: "3d4h5cTd8h", with: { undine: "AdTs", lorenz: "9sAh" }, so: "f f f r5 c c x x", t: "“2 people check,” says the slate. “One of them because she is bored, and one of them because he is afraid. You do not have to know which is which.”" },
+        14: { pos: "BTN", me: "5d6d", run: "QdQs9s6sQc", with: { lorenz: "ThJh" }, so: "f f c r7 f c c x x x b9 f", x: "“A jack and a 10,” says the slate. “He was only making a little noise, so that nobody asks him anything.”" },
+        15: { pos: "BTN", me: "KsJd", run: "QdKh7c7sKd", with: { lorenz: "Th7h" }, so: "f f c r7 f c c x x b17 c f b40 c b135", x: "“3 of a kind and 2 kings,” says the slate. “This time he really jumped. And then he landed on you.”" }
       }),
-      must: { k: "clean", n: 75, t: "Decide at least 75% like the coach." }, aim: { k: "win", n: 7, quiet: 1, t: "Win 7 hands because everybody folds to your bet." },
+      must: { k: "clean", n: 75, t: "Decide at least 75% like the coach." }, aim: { k: "win", n: 8, quiet: 1, t: "Win 8 hands because everybody folds to your bet." },
       ev: [{ h: 3, who: "undine", t: "Undine has seen the price tag, too. She looks at it, then at the life jacket, then at Lorenz. She does not say anything. With Undine you can hear that." }, { h: 8, who: "lorenz", t: "“If you are the first one in the jacket, you hold the rope,” says Lorenz to his cards. “It is always the second one who has to jump.” He has never said that out loud before." }],
       w: "120 lanterns are left. You walk home under them, and behind you 2 people are talking. “At 5,” you hear Undine say. “At the steps. Nobody is awake then.” “I am not awake then, either,” says Lorenz. After a while he asks: “Which steps?”",
       l: "“You let him off too easily,” says the slate. “Not everybody does.” 120 lanterns are left, and behind you 2 people are talking. “At 5, at the steps,” you hear Undine say. “Nobody is awake then.” Lorenz does not answer. After a while he asks: “Which steps?”" },
@@ -206,11 +224,14 @@ He plugs in the ball. It glows for 20 seconds, and then it goes dark. “That is
         7: { pos: "BTN", me: "KhQd", run: "4d7c9sJh5s", with: { silvan: "8hTc" }, so: "f f c r7 c c c x x x x b24 f f c b45", x: "“A 10 and an 8,” says the slate. “A straight. Now and then somebody really does get married.”" },
         8: { pos: "CO", me: "Ac8c", run: "Ah8h7d4h5d", with: { silvan: "7c8s" }, so: "f f r5 c f f x b8 r30 c x b39" },
         9: { pos: "SB", me: "Qc8c", run: "9c8s5sAhJd", with: { silvan: "Qd2d" }, so: "f f f c r9 c f x b12 c x b31" },
-        10: { pos: "HJ", me: "AsQc", run: "JdTs7d4cKs", with: { silvan: "8h9d" }, so: "f r5 c f f f x x b13 r50", t: "“He raised on the flop, and now he bets,” says the slate. “And you do not even have a pair. It is a nice hand, but for whom?”", x: "“A 9 and an 8,” says the slate. “A straight since the flop.”" },
-        11: { pos: "SB", me: "KhAh", run: "9cKdQs3sJd", with: { silvan: "7dKc" }, so: "f f f f r5 c b8 c b20 c x b50" },
-        12: { pos: "SB", me: "9hKd", run: "5s4cAcJc2s", with: { silvan: "8c5c" }, so: "f f f c r9 c c x b9 f c x b45", x: "“2 clubs,” says the slate. “The ball was glowing the whole time. He forgot to look at it.”" }
+        10: { pos: "SB", me: "AdTh", run: "TdTc8s2hQs", with: { silvan: "Jd8h" }, so: "f f f c r9 c c b20 c f x b34" },
+        11: { pos: "SB", me: "6sAh", run: "6dQd5h2cQs", with: { silvan: "2sKs" }, so: "f f f c r9 c c x b30 f c x x x b65", x: "“A king and a 2,” says the slate. “He looked at the ball first and at his cards later.”" },
+        12: { pos: "HJ", me: "AsQc", run: "JdTs7d4cKs", with: { silvan: "8h9d" }, so: "f r5 c f f f x x b13 r50", t: "“He raised on the flop, and now he bets,” says the slate. “And you do not even have a pair. It is a nice hand, but for whom?”", x: "“A 9 and an 8,” says the slate. “A straight since the flop.”" },
+        13: { pos: "SB", me: "KhAh", run: "9cKdQs3sJd", with: { silvan: "7dKc" }, so: "f f f f r5 c b8 c b20 c x b50" },
+        14: { pos: "SB", me: "9d7d", run: "AsQc7s8s6c", with: { silvan: "3cAh" }, so: "f f f f r5 c x b7 c x b17 c x b31" },
+        15: { pos: "SB", me: "9hKd", run: "5s4cAcJc2s", with: { silvan: "8c5c" }, so: "f f f c r9 c c x b9 f c x b45", x: "“2 clubs,” says the slate. “The ball was glowing the whole time. He forgot to look at it.”" }
       }, { clock: 20 }),
-      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "take", who: "silvan", n: 250, t: "Win 250 chips or more from Silvan, all hands together." },
+      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "take", who: "silvan", n: 600, t: "Win 600 chips or more from Silvan, all hands together." },
       ev: [{ h: 4, who: "silvan", t: "“I see a journey,” says Silvan with closed eyes. “I see a train!” Your ticket is sticking out of your jacket. Basil pushes it back in with one finger." }, { h: 9, who: "adele", t: "“Will he call?” asks Adele. “On Sunday!” calls Silvan at once. “With flowers!” Adele looks at him for a long time. “You cannot call with flowers, dear,” she says." }],
       w: "Silvan winds up his cord. “Your voice is good,” he says to the slate, and he means you. He leaves the contract there, just in case. Rosalind reads all of it. Then she folds it until it is very small and pushes it under the short leg of the table. Now nothing wobbles any more.",
       l: "“You believed me 3 times,” says Silvan while he winds up his cord. “That is a good start.” He leaves the contract there, just in case. Rosalind reads all of it. Then she folds it until it is very small and pushes it under the short leg of the table. Now nothing wobbles any more." },
@@ -230,7 +251,10 @@ In the evening she sits there with her slate as if nothing had happened. “Toda
         9: { pos: "HJ", me: "TcTh", run: "AhJc3h4hTs", with: { undine: "3d3s" }, so: "f r6 f c f c x b19 r60 f" },
         10: { pos: "CO", me: "8c8h", run: "As9d7h8dAc", with: { basil: "7d9c" }, so: "f f r6 c f c x b6 c f b31 r95" },
         11: { pos: "HJ", me: "AhTh", run: "Jh3hAc8sJd", with: { basil: "QdJs", adele: "JcQc" }, so: "f r6 c f f c x b14 c c x b20 c c b135" },
-        12: { pos: "BB", me: "AcJs", run: "2sJd5dKh9s", with: { rosalind: "Kc5h" }, so: "c f f f c r11 c c x b17 c c x b40 f r172", t: "“This is me,” says the slate. “And I have some bad news.”", x: "“2 pair,” says the slate. “You see? I can say it. It only has to be true.”" }
+        12: { pos: "SB", me: "7sAd", run: "5cQc6c7d8d", with: { basil: "9hKs" }, so: "f f f f r6 c x x b4 c x b23", x: "“A 9,” says the slate. “Then it is a straight. It was lying there like an open door.”" },
+        13: { pos: "BTN", me: "9cJd", run: "Ad9h4c2d5h", with: { basil: "TsAh" }, so: "f f f r6 c f x b5 c b20" },
+        14: { pos: "BB", me: "AdAh", run: "ThAc8sKsTs", with: { undine: "TcQc" }, so: "c c f f c r13 f c f b15 c x x x b50", t: "“A pair of aces, and a 3rd one on the table,” says the slate. “I have nothing sad to say about that.”" },
+        15: { pos: "BB", me: "AcJs", run: "2sJd5dKh9s", with: { rosalind: "Kc5h" }, so: "c f f f c r11 c c x b17 c c x b40 f r172", t: "“This is me,” says the slate. “And I have some bad news.”", x: "“2 pair,” says the slate. “You see? I can say it. It only has to be true.”" }
       }),
       must: { k: "clean", n: 78, t: "Decide at least 78% like the coach." }, aim: { k: "cost", n: 30, t: "Give away no more than 30 chips by mistakes after the flop." },
       quiz: [{ h: 11, who: "rosalind", t: "“Adele bets 135,” says the slate. “She has only called until now. What did the last card do?”", o: [["It gave somebody 3 jacks", 1, "“It gave both of them 3 jacks,” writes Rosalind, “Adele and Basil. That hardly ever happens. You only have to be sad about it once.”"], ["Nothing. A jack was already there", 0, "“That is the point,” writes Rosalind. “Whoever had one before has 3 now. It was both of them.”"], ["It made your aces better", 0, "“They are as good as before,” writes Rosalind. “Only the others are better. Both of them had a jack.”"]] }],
@@ -251,16 +275,19 @@ The slate lies on the table, and it is empty. Rosalind looks at her hands. This 
         6: { pos: "BTN", me: "Th9h", run: "4h5dTcAs9d", with: { undine: "JdJc", adele: "KcKd" }, so: "f r6 f c f c x b18" },
         7: { pos: "BTN", me: "QsQc", run: "5hJs4sJc4d", with: { adele: "KcKd" }, so: "f r6 c r24 f f c f x x b40 c x", t: "“She has called 40, and now she checks,” says the slate. “What is she waiting for?”", x: "“A pair of kings,” says the slate. “She was waiting for you.”" },
         8: { pos: "BTN", me: "QdQh", run: "4c7h3sQs8d", with: { adele: "AhKh" }, so: "f r6 c r24 f f c f x" },
-        9: { pos: "CO", me: "TsTh", run: "Jd7h5cAs7d", with: { adele: "KdTd" }, so: "c f r7 f f f c x" },
-        10: { pos: "CO", me: "3c3s", run: "6d9h7hTsQh", with: { basil: "4c5d", adele: "JsJd", rosalind: "9sJc" }, so: "r6 c c c f f x b20" },
-        11: { pos: "HJ", me: "QsKh", run: "9s4sQhQcJd", with: { adele: "9d9h" }, so: "f r6 f f f c x b7 r29", x: "“3 of a kind,” says the slate. “She raised once, very quietly. Did you hear it?”" },
-        12: { pos: "BB", me: "AhAc", run: "8s6hTs2h5s", with: { undine: "Ad3d", adele: "QcQd" }, so: "f r8 f r23 f r55 c c", x: "“A pair of queens,” says the slate. “For once she was the one who did not want to let go.”" }
+        9: { pos: "BTN", me: "JhTs", run: "5c2c9h9c3h", with: { adele: "AsQd" }, so: "f c f r7 f f c x" },
+        10: { pos: "UTG", me: "8s8h", run: "Kd2cQh8c6s", with: { basil: "4s6d", rosalind: "Kc3d" }, so: "r6 c f f f c x b10 c r45", x: "“That was me,” says the slate. “A pair of kings. Adele only watched.”" },
+        11: { pos: "CO", me: "TsTh", run: "Jd7h5cAs7d", with: { adele: "KdTd" }, so: "c f r7 f f f c x" },
+        12: { pos: "HJ", me: "7c7d", run: "4c9h8s4s3s", with: { adele: "KcTs" }, so: "f r6 f f f c x" },
+        13: { pos: "CO", me: "3c3s", run: "6d9h7hTsQh", with: { basil: "4c5d", adele: "JsJd", rosalind: "9sJc" }, so: "r6 c c c f f x b20" },
+        14: { pos: "HJ", me: "QsKh", run: "9s4sQhQcJd", with: { adele: "9d9h" }, so: "f r6 f f f c x b7 r29", x: "“3 of a kind,” says the slate. “She raised once, very quietly. Did you hear it?”" },
+        15: { pos: "BB", me: "AhAc", run: "8s6hTs2h5s", with: { undine: "Ad3d", adele: "QcQd" }, so: "f r8 f r23 f r55 c c", x: "“A pair of queens,” says the slate. “For once she was the one who did not want to let go.”" }
       }),
       must: { k: "clean", n: 78, t: "Decide at least 78% like the coach." }, aim: { k: "wrong", n: 1, t: "Make no more than one mistake." },
       ev: [{ h: 4, who: "adele", t: "“Do you know why I come?” asks Adele. “For 10 minutes somebody holds my hand and looks at me. At the doctor's that costs more, and he looks at his computer.”" }, { h: 9, who: "basil", t: "Basil has brought her a cup of cucumber. Adele eats it all up. “Terrible,” she says. “Is there more?” It is the first time that anybody has asked him that." }],
       w: "“With Rosalind I always got flowers, too,” says Adele at the door. “But I like you, dear. You leave something out.” Rosalind holds the door open for her. She opens her mouth, and then she closes it again. “I know,” says Adele. “Tomorrow is the last evening.”",
       l: "“Today I won too much,” says Adele at the door. “That is what happens when one stops waiting.” Rosalind holds the door open for her. She opens her mouth, and then she closes it again. “I know,” says Adele. “Tomorrow is the last evening.”" },
-    { t: "One lantern", by: "rosalind", f: ["night", 14], a: `The wind has come. The line above the water is empty, and only the lantern above the booth is still burning. They are all there, in wet coats, close together. Basil has brought what is left: 2 buckets of cucumber.
+    { t: "One lantern", by: "rosalind", f: ["night", 16], a: `The wind has come. The line above the water is empty, and only the lantern above the booth is still burning. They are all there, in wet coats, close together. Basil has brought what is left: 2 buckets of cucumber.
 “It is the last evening,” says Undine. “Tell us something true.”
 Rosalind takes the slate, wipes it clean and puts it under her chair. Then she clears her throat. Lorenz drops his cards.
 “Good evening,” says Madame Rosalind. “First we play. Then I am going to tell each of you one thing. It is going to be true, and nobody gets their money back.”`,
@@ -272,13 +299,15 @@ Rosalind takes the slate, wipes it clean and puts it under her chair. Then she c
         5: { pos: "BB", me: "QhJc", run: "3cQd5sKc9d", with: { rosalind: "6h5h" }, so: "c f f f c r11 c c x b17 f c x", t: "“This is me,” says Rosalind. “I have called 2 times. What do I do that with?”", x: "“A pair of 5s,” says Rosalind. “I only wanted to have a look at you.”" },
         6: { pos: "CO", me: "AhJh", run: "8dKsTcAs2h", with: { undine: "7d7s" }, so: "f f r6 c r30 f c f b45", x: "“A pair of 7s,” says Rosalind. “She had already packed.”" },
         7: { pos: "BTN", me: "ThJh", run: "5sJcAdJdKc", with: { basil: "Qd5d", undine: "As8s" }, so: "r5 f c c c c b9 r45 f f" },
-        8: { pos: "SB", me: "AhQc", run: "Kd5cTcJdJs", with: { basil: "4d8d" }, so: "f f f f r6 c x x b9 r33", x: "“2 diamonds,” says Rosalind. “He was still waiting for one. He always waits for one.”" },
-        9: { pos: "CO", me: "JhKc", run: "2sJcTc6s5h", with: { lorenz: "8c6c" }, so: "f f r6 f f c x b7 c b10 c x" },
-        10: { pos: "SB", me: "TdAh", run: "7h2sKhTsQs", with: { basil: "AcKs" }, so: "f f f f r6 c b4 c b7 c x b33", t: "“The small scoop, the small scoop,” says Rosalind, “and now the big one.”", x: "“An ace and a king,” says Rosalind. “A pair of kings. I hope that he never learns to hide it.”" },
-        11: { pos: "CO", me: "QhQs", run: "Th7sJhAh7h", with: { basil: "4cAs" }, so: "f f r5 c f f x b3 c x b19" },
-        12: { pos: "SB", me: "QhQs", run: "6sAs5h7h5d", with: { lorenz: "4c4h" }, so: "f r5 f c r25 f c f x b21 c x x" },
-        13: { pos: "BB", me: "6h4c", run: "Js6d5s3hJd", with: { basil: "5d3d" }, so: "c c f f f x x x x b7 r24 f" },
-        14: { pos: "SB", me: "7c7d", run: "4h7hKdQsTc", with: { basil: "Kh3h" }, so: "r5 f f c c c x b20 f f r65 c b115 c x b15", t: "“This is the last hand of the season,” says Rosalind. “Look at it for as long as you like.”" }
+        8: { pos: "BB", me: "3cJs", run: "3h3s8cJdQc", with: { undine: "3dKc" }, so: "c c f f f x b5 f r17 c x b55", x: "“A king and a 3,” says Rosalind. “She had the same 3 of a kind as you. She will swim it off.”" },
+        9: { pos: "SB", me: "AhQc", run: "Kd5cTcJdJs", with: { basil: "4d8d" }, so: "f f f f r6 c x x b9 r33", x: "“2 diamonds,” says Rosalind. “He was still waiting for one. He always waits for one.”" },
+        10: { pos: "CO", me: "JhKc", run: "2sJcTc6s5h", with: { lorenz: "8c6c" }, so: "f f r6 f f c x b7 c b10 c x" },
+        11: { pos: "SB", me: "TdAh", run: "7h2sKhTsQs", with: { basil: "AcKs" }, so: "f f f f r6 c b4 c b7 c x b33", t: "“The small scoop, the small scoop,” says Rosalind, “and now the big one.”", x: "“An ace and a king,” says Rosalind. “A pair of kings. I hope that he never learns to hide it.”" },
+        12: { pos: "CO", me: "QhQs", run: "Th7sJhAh7h", with: { basil: "4cAs" }, so: "f f r5 c f f x b3 c x b19" },
+        13: { pos: "SB", me: "QhQs", run: "6sAs5h7h5d", with: { lorenz: "4c4h" }, so: "f r5 f c r25 f c f x b21 c x x" },
+        14: { pos: "BB", me: "6h4c", run: "Js6d5s3hJd", with: { basil: "5d3d" }, so: "c c f f f x x x x b7 r24 f" },
+        15: { pos: "BB", me: "9h6h", run: "3hTs9d5s8d", with: { rosalind: "AcTc" }, so: "f f f f r5 c b3 c b20" },
+        16: { pos: "SB", me: "7c7d", run: "4h7hKdQsTc", with: { basil: "Kh3h" }, so: "r5 f f c c c x b20 f f r65 c b115 c x b15", t: "“This is the last hand of the season,” says Rosalind. “Look at it for as long as you like.”" }
       }),
       must: { k: "clean", n: 83, t: "Decide at least 83% like the coach." }, aim: { k: "read", n: 9, t: "Say what somebody holds after the flop, and be right. 9 times." },
       ev: [{ h: 3, who: "rosalind", t: "“You do not want to go south,” says Rosalind to Basil. “You want somebody to ask you to stay.” It is very quiet. “Stay,” says Adele. “Who else is going to eat all that?”" }, { h: 7, who: "undine", t: "“The letter,” says Rosalind. “It is gone,” says Undine. “Yesterday I laid it on the wall, under a stone. And this morning there were 2 apples.” She has one of them with her. She does not eat it." }, { h: 11, who: "lorenz", t: "“And I cannot swim,” says Lorenz, before Rosalind can say it. He is not wearing the jacket. “But from the steps to the boat I can. Since this morning. It is not pretty.”" }],
