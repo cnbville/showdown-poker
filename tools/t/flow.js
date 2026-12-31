@@ -3,7 +3,8 @@
 const { chromium } = require("playwright"), path = require("path"); const dir = path.resolve(process.argv[2]), only = process.argv[3]; const URL0 = "file://" + dir + "/index.html";
 let bad = 0; const parts = {};
 const part = (n, f) => parts[n] = f;
-const open = async (b, state, vp, extra) => { const cx = await b.newContext({ viewport: vp || { width: 1280, height: 900 }, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] }); const p = await cx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); p.on("console", m => m.type() === "error" && !/ERR_|Failed to load/.test(m.text()) && p.errs.push(m.text()));
+// A computer without speakers can lose its sound when it is busy, and the browser says so. The school goes on without a sound then, so that is no error of a page
+const open = async (b, state, vp, extra) => { const cx = await b.newContext({ viewport: vp || { width: 1280, height: 900 }, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] }); const p = await cx.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); p.on("console", m => m.type() === "error" && !/ERR_|Failed to load|error from the audio device/.test(m.text()) && p.errs.push(m.text()));
   if (state) await cx.addInitScript(s => { try { for (const k in s) if (!localStorage.getItem(k)) localStorage.setItem(k, s[k]); } catch (e) {} }, state); if (extra) await cx.addInitScript(extra); await p.goto(URL0); await p.waitForSelector("h1");
   // the site ignores a second click within 400 ms, as a person's double click; so real clicks here are spaced like a person's
   const click = p.click.bind(p); let last = 0; p.click = async (...a) => { const w = 430 - (Date.now() - last); if (w > 0) await p.waitForTimeout(w); await click(...a); last = Date.now(); }; return p; };

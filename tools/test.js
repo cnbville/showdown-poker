@@ -20,9 +20,9 @@ const JOBS = [
 const { PART, ONLY } = process.env, [k, n] = (PART || "1/1").split("/").map(Number), chosen = JOBS.filter((j, i) => i % n === k - 1 && (!ONLY || new RegExp(ONLY).test(j.join(" ")))); JOBS.length = 0; JOBS.push(...chosen);
 let next = 0, bad = 0; const again = [];
 /* GitHub's machines are so slow on some days that a page is not there within 30 seconds. So there, and only there, a job that fails gets a second try at the end, alone, with nothing running beside it.
-   What is really broken fails both times, and what the first try has said stands in the log */
+   What is really broken fails both times, and what the first try has said stands in the log. A pause of half a minute stops everything that runs side by side, once or twice in one test: so up to 8 */
 const one = async ([name, ...command], last) => { const from = Date.now(); let said = "";
   const code = await new Promise(done => { const p = spawn(process.execPath, ["-r", "./tools/seed.js", ...command], { cwd: root }); for (const s of [p.stdout, p.stderr]) s.on("data", d => { said += d; }); p.on("close", done); });
   if (code && !last && process.env.CI) again.push([name, ...command]); else if (code) bad++; console.log(`${code ? "FAILED" : "ok    "}  ${name}  ${((Date.now() - from) / 1000).toFixed(1)} s${last ? ", the second try" : ""}`); if (code) console.log(said.split("\n").slice(-40).join("\n")); };
 const work = async () => { while (next < JOBS.length) await one(JOBS[next++]); };
-Promise.all(Array.from({ length: W }, work)).then(async () => { if (again.length > 4) bad += again.length; else for (const j of again) await one(j, true); console.log(bad ? `${bad} of ${JOBS.length} failed` : `all ${JOBS.length} good`); process.exit(bad ? 1 : 0); });
+Promise.all(Array.from({ length: W }, work)).then(async () => { if (again.length > 8) bad += again.length; else for (const j of again) await one(j, true); console.log(bad ? `${bad} of ${JOBS.length} failed` : `all ${JOBS.length} good`); process.exit(bad ? 1 : 0); });
