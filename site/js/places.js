@@ -297,13 +297,16 @@ function ended(X, R) {
   const was = [X.aim, X.must].map(a => a ? [a.ok, a.q] : null); if (E.read) Nt.said(X, E.read); Nt.hand(X, H, f); const how = (a, w) => !a ? 0 : a.ok > 0 && !w[0] ? 1 : a.ok < 0 && !w[0] ? -1 : a.q > w[1] && a.n > 1 && ["win", "read", "lay", "guess"].includes(a.k) ? 2 : 0; E.aim = how(X.aim, was[0]); E.must = how(X.must, was[1]);
   const d = H.dealt && written(X); E.tell = [...(d && d.x ? [{ who: d.who || speaker(X), t: d.x }] : []), ...(part(X).ev || []).filter(e => e.h === X.hand)].map(e => ({ who: e.who, t: Nt.tell(e.t, R, X) })).filter(e => e.t);
   if (X.rule.recall && !T.result.dark) note(X); if (BOOK[X.place].echo) listen(X);
-  if (!X.done) { const z = (part(X).quiz || []).findIndex(z => z.h === X.hand); if (z >= 0) X.quiz = { z, a: -1 }; else if (!ring(X, E)) wonder(X); } delete X.so; X.ev = E; return E;
+  if (!X.done) { const z = (part(X).quiz || []).findIndex(z => z.h === X.hand); if (z >= 0) X.quiz = { z, a: -1 }; else if (!bus(X) && !ring(X, E)) wonder(X); } delete X.so; X.ev = E; return E;
 }
 /* You are the host, and in the middle of the evening you have to decide something (calls in a part): from hand h on, or as soon as somebody has lost everything (out: 1, no more than n times). Every call comes once, and whoever is out comes first */
 function ring(X, E) {
   const L = part(X).calls || [], T = X.T, was = X.rang = X.rang || [], i = E.left.find(i => i && !T.seats[i].stack && !(X.asked || []).includes(`${X.hand}:${i}`)), c = L.findIndex((c, k) => c.out ? i && was.filter(x => x === k).length < (c.n || 9) : false), k = c >= 0 ? c : L.findIndex((c, k) => !c.out && X.hand >= c.h && !was.includes(k)); if (k < 0) return false;
   was.push(k); if (L[k].out) (X.asked = X.asked || []).push(`${X.hand}:${i}`); X.quiz = { q: "call", c: k, who: L[k].out ? X.ids[i] : L[k].who, h: X.hand, a: -1, on: L[k].o.map((_, j) => j).filter(j => !L[k].o[j].give || T.seats[me].stack >= L[k].o[j].give + 20) }; return true;
 }
+/* The bus is here (nights.js, bus). Do you go home with it? There is no right answer that somebody tells you now, only what the rest of the evening is worth (homes) */
+function bus(X) { const b = X.rule.bus, k = b ? b.at.indexOf(X.hand) : -1; if (k < 0 || !X.T.seats[me].stack) return false; X.quiz = { q: "bus", k, h: X.hand, a: -1 }; return true; }
+const stopped = (r, q) => { const z = r.stops[q.k]; return { who: z.who, t: z.t, free: 1, o: [[z.go[0], 1, z.go[1]], [z.stay[0], 1, z.stay[1]]] }; };
 // 2 people can be out after the same hand: then the next one is asked about as soon as the first question is answered
 const more = X => !!(X.quiz && X.quiz.q === "call" && X.quiz.a >= 0 && !X.done && X.ev && ring(X, X.ev));
 const HIS = { he: ["he", "him", "his"], she: ["she", "her", "her"], they: ["they", "them", "their"] };
@@ -320,8 +323,8 @@ function host(X, o) {
   if (o.calm) { const c = T.seats[X.ids.indexOf(o.calm)]; if (c && c.mood) { c.style = c.base; c.mood = null; } }
 }
 // a question about the hand that is just over. The next hand waits for the answer
-const ASK = { why, odds, lineup: guess, saw, recall }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
-function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; if (X.quiz.q === "call") host(X, part(X).calls[X.quiz.c].o[X.quiz.on[k]]); else Nt.answered(X, !!o[1], X.quiz.r, X.quiz.q); if (X.quiz.q === "recall") { (X.book = X.book || []).push(z.line[k]); const w = X.rule.recall.pay, i = w && X.quiz.x[k] === w[0] ? X.ids.indexOf(w[0]) : -1, n = i > 0 ? Math.min(w[1], X.T.seats[i].stack) : 0; if (n) { X.T.seats[i].stack -= n; X.T.seats[me].stack += n; } } return { ok: !!o[1], t: o[2] }; }
+const ASK = { why, odds, lineup: guess, saw, recall, bus: stopped }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
+function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; if (X.quiz.q === "call") host(X, part(X).calls[X.quiz.c].o[X.quiz.on[k]]); else if (X.quiz.q === "bus") { if (!k) { X.home = X.quiz.k; X.done = X.full = true; } } else Nt.answered(X, !!o[1], X.quiz.r, X.quiz.q); if (X.quiz.q === "recall") { (X.book = X.book || []).push(z.line[k]); const w = X.rule.recall.pay, i = w && X.quiz.x[k] === w[0] ? X.ids.indexOf(w[0]) : -1, n = i > 0 ? Math.min(w[1], X.T.seats[i].stack) : 0; if (n) { X.T.seats[i].stack -= n; X.T.seats[me].stack += n; } } return { ok: !!o[1], t: o[2] }; }
 // you say out loud that something is not right (nights.js, stop)
 function stop(X) { const k = Nt.stop(X), a = [X.aim, X.must].find(a => a && a.k === "stop"); if (k) X.slip = { who: a.who || speaker(X), t: k > 0 ? a.r : a.x, said: k }; return k; }
 const part = X => X.match ? BOOK[X.place].match : BOOK[X.place].parts[X.part];
