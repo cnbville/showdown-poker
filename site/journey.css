@@ -23,6 +23,8 @@
 .jo-coins .gone,.jo-coin.gone{background:transparent;box-shadow:inset 0 0 0 2px var(--edge)}.tl-flag .jo-coin{width:40px;height:40px}.tl-task.coin .tl-flag{background:none}
 .jo-shop{display:grid;gap:10px;justify-items:start;border-top:1px solid var(--hair);padding-top:14px}.jo-shop .st-chips > span{font-size:13.500px;color:var(--fg2);align-self:center}
 .jo-people.cx-people{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.jo-people .cx-face.lg{--s:54px}.jo-people .tl-hole{flex:none;width:40px;height:54px;margin:0 7px;aspect-ratio:auto}
+/* a night in the dining car that is open: a line about it where there is room, else one word like the stops above (wide.css) */
+.jo-new{display:none}
 .jo-clues{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:15px;line-height:1.45}.jo-clues li{padding-left:14px;border-left:3px solid var(--edge)}.jo-clues li.ok{border-left-color:#53dd77}.jo-clues small{display:block;color:var(--fg2);font-size:12.500px}
 .jo-how .stack{padding:0 20px 20px}
 .jo-who{display:grid;grid-template-columns:repeat(auto-fit, minmax(112px,1fr));gap:10px}.st .jo-who button{display:grid;justify-items:center;gap:8px;padding:14px 8px;border:0;border-radius:var(--radius-lg);background:var(--fill-1);color:var(--fg);font-size:15px}.st .jo-who button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--gold)}
