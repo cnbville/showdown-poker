@@ -47,3 +47,7 @@
 @media (max-width:640px){.jo-letter{padding:18px}.jo-promise{grid-template-columns:minmax(0,1fr);justify-items:start}}
 /* an evening without red ink: hearts and diamonds as black as the rest */
 .st .jo-black .pc.red,.jo-black .combo .red{color:var(--ink)}
+/* the light goes out in the middle of a hand (table.js, dark), and it comes back */
+.jo-out #tb-table{animation:jo-out 5.5s ease-in-out both}
+@keyframes jo-out{0%{opacity:1}5%{opacity:.03}72%{opacity:.03}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.jo-out #tb-table{animation:none;opacity:.45}}

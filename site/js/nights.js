@@ -24,7 +24,7 @@ const tell = (t, R, X) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([
    masks: nobody has a name. secret: nobody tells you how they play, or only the ones in the list. hints: how often you can ask the coach. mute: no coach at all. clock: seconds for each move. bomb: [every so many hands, chips]:
    everybody pays before the deal, and the betting begins on the flop. bonus: { card: "72", pay }: whoever wins with these two ranks gets so much from everybody. jar: 1 chip of every pot goes into a jar for the winner of the last hand.
    price: [id, chips]: so much for whoever takes somebody's last chips. fix: { h, me, run, with: { id: cards } }: your cards, the first shared cards and what the others hold in that hand, by id or, with pos, by their place at the table (UTG, HJ, CO, BTN, SB, BB).
-   deals: { 3: { pos, me, run, with }, ... }: the same for any number of hands, with your place at the table. so: moves that are played by themselves before you take over, t and x: what is said before and after the hand, by who, odd: one card is there twice on purpose (places.js). even: everybody has the same chips again before every hand. rake: so many chips of every bigger pot are gone. blinds: [small, big] (places.js)
+   deals: { 3: { pos, me, run, with }, ... }: the same for any number of hands, with your place at the table. so: moves that are played by themselves before you take over, t and x: what is said before and after the hand, by who, odd: one card is there twice on purpose, lamp: so many cards lie on the table when the light goes out, and then the hand is over and everybody takes back what they have put in (places.js, table.js). even: everybody has the same chips again before every hand. rake: so many chips of every bigger pot are gone. blinds: [small, big] (places.js)
    ink: the red ink has run out, all cards are black, and hearts and diamonds can only be told apart by their shape (journey.js).
    adds: { id: chips } on top of what somebody has, where chips are carried along (places.js). mate: you play together with this person. pairs: [[id, id], ...]: these two belong together, hush: and nobody tells you who (schemes.js, pair) */
 const MASKS = ["The fox", "The owl", "The bear", "The cat", "The hare"], ord = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
@@ -69,7 +69,7 @@ function stage(X, rng) {
   if (r.btn) { const b = seatOf(X, r.btn); if (T.seats[b] && T.seats[b].stack) fixed = { btn: b, shuffle: true }; } if (r.bomb && h % r.bomb[0] === 0) fixed = { ...(fixed || {}), shuffle: true, bomb: r.bomb[1] };
   const fx = r.fix && h === r.fix.h ? r.fix : r.deals && r.deals[h], n = T.seats.filter(s => s.stack).length;
   if (fx && T.seats[me].stack) { const two = x => x ? x.match(/../g) : [], run = two(fx.run), b = fx.pos && n === T.seats.length ? AT[n].indexOf(fx.pos) : -1, w = fx.with || {}, at = T.seats.map((s, i) => { const c = i === me ? fx.me : w[X.ids[i]] || b >= 0 && w[AT[n][(i + b) % n]]; return c ? two(c) : null; }); if (b >= 0) fixed = { ...(fixed || {}), btn: (n - b) % n };
-    const out = [...run, ...at.flat()], L = P.shuffle(P.fullDeck().filter(c => !out.includes(c)), rng || Math.random); fixed = { ...(fixed || {}), shuffle: false, cards: at.map(c => c || [L.pop(), L.pop()]), run: [...run, ...L].slice(0, 5) }; } return fixed;
+    const out = [...run, ...at.flat()], L = P.shuffle(P.fullDeck().filter(c => !out.includes(c)), rng || Math.random); fixed = { ...(fixed || {}), shuffle: false, cards: at.map(c => c || [L.pop(), L.pop()]), run: [...run, ...L].slice(0, 5), ...(fx.lamp ? { lamp: fx.lamp } : {}) }; } return fixed;
 }
 /* After a hand: what the rules of the night move besides the pot. Gives back lines to tell */
 function settle(X) {
@@ -116,6 +116,8 @@ const KINDS = {
   net: { end: (X, a, N) => N.net >= a.n, far: (X, a) => `${sg(mineNow(X))}, ${a.n > 0 ? `${sg(a.n)} is the goal` : a.n < 0 ? `${sg(a.n)} is the limit` : "0 is enough"}` },
   top: { end: (X, a) => place(X) <= a.n, far: X => `you are ${ord(place(X))}` },
   ahead: { end: (X, a, N) => a.of.filter(id => N.net > net(X, seatOf(X, id))).length >= (a.n || a.of.length), far: (X, a) => { const n = a.of.filter(id => mineNow(X) > net(X, seatOf(X, id))).length; return `ahead of ${n} of ${a.of.length}`; } },
+  // nobody at the table loses everything, you included
+  all: { end: X => X.T.seats.every((s, i) => i === me ? !X.broke : had(s) > 0), far: X => { const n = X.T.seats.filter((s, i) => had(s) + (X.T.over ? 0 : s.all) > 0).length; return `${n} of ${X.T.seats.length} still have chips`; } },
   keep: { end: (X, a) => had(X.T.seats[seatOf(X, a.who)]) >= a.n, far: (X, a) => { const s = X.T.seats[seatOf(X, a.who)]; return `${s.name} has ${had(s) + (X.T.over ? 0 : s.all)}`; } },
   team: { end: (X, a, N) => N.net + net(X, seatOf(X, a.who)) >= a.n, far: (X, a) => `${sg(mineNow(X) + net(X, seatOf(X, a.who)))} together, ${a.n > 0 ? `${sg(a.n)} is the goal` : a.n < 0 ? `${sg(a.n)} is the limit` : "0 is enough"}` },
   clean: { end: (X, a, N) => N.made >= 6 && N.score >= a.n, far: (X, a) => X.moves && !X.mute ? `${Math.round(X.n / X.moves * 100)}% so far` : "counted at the end" },
