@@ -3,6 +3,10 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.4";
 const NEW = [
+  ["table-home", "Somebody behind your chair", "The coach is a person now, with 30 years at the cards. Play a few hands and wait for a hello. From then on you talk between hands, about this one and about older ones", "#3b2f6b", ["Ah", "8h"]],
+  ["table-mixed", "Everybody has a voice", "290 people speak when you sit down with them, when they win and when they lose. The coach speaks, too, and Vera is easier to understand. How loud they are, you choose in the table settings", "#7a1f5c", ["Qc", "Kc"], "app"],
+  ["map", "Every place can be heard", "Wind around the hut, a fire at the inn, the sea under the pier: each place of the journey and each room has its own sound. It steps back when somebody speaks", "#155e75", ["Tc", "9d"], "app"],
+  ["table-home", "Music for the table", "The 9 beats of the back room play at every table, if you want them. Switch on Music in the table settings. When everybody is all in, they go behind a door", "#5a2a12", ["Jd", "Jh"], "app"],
   ["map", "All 52 cards of the torn deck", "The journey is complete: 46 places, 267 people and 700 evenings, each written by itself. Whoever has every card gets one more letter, and then somebody opens a door above platform 1", "#2f6b57", ["Jc", "Qc"]],
   ["map", "They write to you", "38 places ask you to come once more. There is another story, another kind of game, and people who have changed since then: a hotel that sells every room twice, a clock that has to stop for an hour, a balloon with too few seats", "#8a4b1f", ["Kd", "Ad"]],
   ["course-omaha", "Omaha, card by card", "10 lessons for the game with 4 cards: which hands to raise, draws with 20 cards, who bets and how many, and when even the best hand is a fold. Every move in them has a price", "#8a3b12", ["Js", "Td"]],
@@ -44,12 +48,12 @@ const NEW = [
   ["climb", "The climb", "A year as a poker player: from the kitchen table to the big game", "#8a3b12", ["Kh", "Qh"]],
 ];
 const off = () => { try { return localStorage.getItem(KEY) === ID; } catch (e) { return false; } };
-// a card only leads to something that is there. The back room is only in the Mac app
+// a card only leads to something that is there. The back room is only in the Mac app, and so are the cards with "app" at the end
 const there = h => { const m = h.match(/^(course|drill)-(.+)$/); return h.startsWith("lesson-") ? true : h === "backroom" ? !!window.Update : !m ? (window.PAGES || []).some(p => p.re.test(h)) : m[1] === "course" ? window.School.courses.some(c => c.id === m[2]) : window.Drills.LIST.some(d => d.id === m[2]); };
 // the lesson that comes next, if there is a voice to read it
 const nextLesson = () => { const L = window.Page.LESSONS; return window.Voice.kind ? "lesson-" + (L.find(l => !window.Store.passed(l.id)) || L[0]).id : ""; };
 const shelf = () => {
-  const L = off() ? [] : NEW.map(x => x[0] === "listen" ? [nextLesson(), ...x.slice(1)] : x).filter(x => x[0] && there(x[0])); if (!L.length) return "";
+  const L = off() ? [] : NEW.map(x => x[0] === "listen" ? [nextLesson(), ...x.slice(1)] : x).filter(x => x[0] && (!x[5] || window.Update) && there(x[0])); if (!L.length) return "";
   return window.Page.shelf("New in the school", '<button type="button" class="linkish" id="news-off">Put away</button>', L.map(([h, t, s, color, art]) => `<a class="drillcard" style="--accent:${color}" href="#${h}">${fan(art)}<span class="dc-text"><b>${esc(t)}</b><small>${esc(s)}</small></span><span class="st-pill">New</span></a>`).join(""), "rail-news");
 };
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#news-off"); if (!b) return; try { localStorage.setItem(KEY, ID); } catch (x) {} const s = b.closest(".st-shelf"); if (s) s.remove(); });
