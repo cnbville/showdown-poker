@@ -121,9 +121,11 @@ def key(code):
     if r.returncode: print('  the key could not be pressed:', r.stderr.strip())
 
 def visit(app, name):
-    """In the room: sits down and waits until it runs."""
-    app.hears('back room: ready after', 60); app.hears('at the table', 30); time.sleep(1); key(36); said = app.hears(r'back room: (\d+) pictures a second.*', 60); picture(name)
-    if 'sound running, music' not in said[0] or int(said[1]) < 5: raise SystemExit('The room does not run as it should.')
+    """In the room: sits down and waits until it runs. GitHub's Macs with an Intel processor have no graphics chip, so it may be slow there, or say that it cannot be drawn."""
+    chip = os.uname().machine == 'arm64'; patience = 60 if chip else 240; came = app.hears('back room: (ready after|no 3D).*', patience)
+    if came[1] == 'no 3D' and not chip: time.sleep(1); picture(name); return
+    app.hears('at the table', 30); time.sleep(1); key(36); said = app.hears(r'back room: (\d+) pictures a second.*', patience); picture(name)
+    if 'sound running, music' not in said[0] or chip and int(said[1]) < 5: raise SystemExit('The room does not run as it should.')
 
 def tidy():
     subprocess.run(['defaults', 'delete', ID], stderr=subprocess.DEVNULL)

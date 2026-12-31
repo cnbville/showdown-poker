@@ -48,6 +48,8 @@ jobs:
       - run: npm run build
       - run: python3 mac/build.py
       - run: python3 mac/test.py
+      # the app that people have installed has to get this version by itself, or nobody does
+      - run: python3 mac/ahead.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:

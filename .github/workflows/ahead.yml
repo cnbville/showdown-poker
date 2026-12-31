@@ -1,24 +1,29 @@
 name: Ahead
 
-# Before a release: does the app that people have installed get this version by itself, and does everything in it work without internet? For changes of the app and of the rooms.
+# Before a release, on every branch but main: does the app that people have installed get this version by itself, and do the school and its rooms work without internet then?
+# Only for changes of the app and of the door to the rooms. For anything else it can be started by hand.
 on:
   push:
-    branches: [claude/project-thread-y6swv8]
-    paths: ['mac/**', 'site/js/backroom.js', 'site/js/update.js', '.github/workflows/ahead.yml']
+    branches-ignore: [main]
+    paths: ['mac/**', '!**.md', 'site/js/backroom.js', 'site/js/update.js', '.github/workflows/ahead.yml']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ahead-${{ github.ref }}
+  group: before-release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   mac:
-    name: The newest release gets this version
-    runs-on: macos-15
-    timeout-minutes: 25
+    name: The newest release gets this version (${{ matrix.on }})
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-15, macos-26, macos-15-intel, macos-26-intel]
     steps:
       - uses: actions/checkout@v6
       - run: npm run build

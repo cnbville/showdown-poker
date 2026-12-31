@@ -525,6 +525,7 @@ static void line(NSMenu *m) { [m addItem:NSMenuItem.separatorItem]; }
 
   WKWebViewConfiguration *setup = [WKWebViewConfiguration new]; [setup setURLSchemeHandler:self forURLScheme:_address.scheme];
   [setup.userContentController addScriptMessageHandler:self name:@"keep"]; [setup.userContentController addScriptMessageHandler:self name:@"update"];
+  setup.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;   // its own pages may make a sound without a click before it
   _web = [[WKWebView alloc] initWithFrame:r configuration:setup]; _web.navigationDelegate = self; _web.allowsBackForwardNavigationGestures = YES;
   // no white flash before the first page is drawn, and none when the page is pulled past its end
   @try { [_web setValue:@NO forKey:@"drawsBackground"]; } @catch (NSException *e) { }

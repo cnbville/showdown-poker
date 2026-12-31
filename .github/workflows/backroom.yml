@@ -1,10 +1,11 @@
 name: Back room
 
-# The 3D room (backroom/) on real Macs, in the engine of Safari and in that of Chrome. Only for its own branch: the school and its app know nothing about the room yet.
+# The 3D room (backroom/) on real Macs, in the engine of Safari and in that of Chrome: pictures of it, and how fast it runs. On every branch but main.
 on:
   push:
-    branches: [claude/project-thread-y6swv8]
-    paths: ['backroom/**', '.github/workflows/backroom.yml']
+    branches-ignore: [main]
+    paths: ['backroom/**', '!**.md', '.github/workflows/backroom.yml']
+  workflow_dispatch:
 
 permissions:
   contents: read

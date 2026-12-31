@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 3.7.0 is the first app that updates itself and has to replace itself, 3.7.3 the last one with an older main.m that stays
+        # 3.7.0 is the first app that updates itself, 3.7.3 the one that then stayed as it was for a long time. Both have to replace themselves when "level" goes up
         from: ['', '3.7.0', '3.7.3']
     env:
       GH_TOKEN: ${{ github.token }}

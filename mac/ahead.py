@@ -46,7 +46,7 @@ class Cut:
 if __name__ == '__main__':
     if not os.environ.get('CI'): sys.exit("This is for GitHub's Macs. It would use the school that is installed here.")
     cut, older = '--cut' in sys.argv, [a for a in sys.argv[1:] if not a.startswith('-')]; new = json.loads(build.read(build.OUT, 'update.json')); v, last = new['version'], new['app']['level']; old = older[0] if older else build.newest()['version']
-    arrive.install(old); whole = arrive.level() < last; print(f'{old} is installed, {v} was built here{", and the app has to replace itself" if whole else ""}', flush=True); served(new); room = ['back room: ready after', 'pictures a second'] if cut and build.ROOMS else []
+    arrive.install(old); whole = arrive.level() < last; print(f'{old} is installed, {v} was built here{", and the app has to replace itself" if whole else ""}', flush=True); served(new); room = ['back room: ready after', 'pictures a second'] if cut and build.ROOMS and os.uname().machine == 'arm64' else []
     with test.Server():
         feed = f'http://localhost:{test.Server.port}/releases/latest/download/update.json'
         arrive.start('first start', f'shows {old}', f'newest {v}', f'kept {v}', f'started {v}', *([f'app {last} is in its place'] if whole else []), feed=feed)
