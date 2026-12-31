@@ -20,6 +20,7 @@ const SHAPES = {
   run: { name: "A run", carry: "me", how: "You keep your chips from one evening to the next, and every evening says how many you need by the end of it." },
   long: { name: "One long night", carry: "all", unit: "hour", how: "One table and one night, hour by hour. Everybody keeps their chips from one hour to the next, and every hour asks something else of you. Whoever has less than 40 chips left at the end of an hour gets 100 on credit. For you that costs a coin." },
   festival: { name: "A tournament over several days", carry: "me", unit: "day", how: "A big field that gets smaller every day. You keep your chips, and every day says how many you need to stay in." },
+  hunt: { name: "A hunt", carry: "me", unit: "day", how: "You keep your chips from day to day, but nobody here counts them. What counts is how many hands you win, and every day asks for other ones." },
   ladder: { name: "A ladder", how: "One opponent after the other, each with rules of their own." },
   boats: { name: "A seat on the boat", how: "Every evening 6 people play for the seats on the boat. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   evenings: { name: "Evening by evening", how: "Every evening stands for itself: you sit down with new chips, and each time you are asked for something else." },
