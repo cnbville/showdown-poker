@@ -3,6 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.5";
 const NEW = [
+  ["play", "The whole screen", "On a computer every page now lies on its side, like the screen does: its name and its menu on the left, everything else beside it. A lesson opens like a book, the tables are much bigger, and the cards of a question lie next to its answers", "#1f3a5f", ["Kh", "Ac"]],
   ["map", "New stops on the night train", "A police station that the railway takes for a train station, a flea market that is 8 miles long, a toll booth in front of a bridge that was never built: 14 stops that have no card for you, only a story and a game of their own", "#2d5a8a", ["6c", "9d"]],
   ["place-roomseven", "They ask you why", "When a hand is over, somebody wants to know it now: why have you bet? How often does a call have to work? Which of 3 hands was it? Only the right reason counts, and nobody looks at the pot", "#1f4739", ["7s", "7h"]],
   ["career", "They ask you for a favor", "Whoever trusts you at home needs your help now: with a van that is lost, a page that is missing, one single night of sleep. 16 small chapters, each with 3 evenings and a match", "#0e6b45", ["Js", "Jd"]],
