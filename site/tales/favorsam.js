@@ -1,0 +1,53 @@
+/* A favor for Sam: a van, a loading ramp, and a man who weighs everything. What the parts of a favor mean is written in js/places.js. Whoever wants to play the story should not read on. */
+(function (root) {
+"use strict";
+const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
+
+Pl.add({ id: "favorsam", favor: "sam", name: "The yellow van", shape: "evenings", hints: 4, f: ["night", 16], lesson: "read-bet-sizes",
+  line: "Sam comes on foot. In 20 years nobody has seen that.", skill: "Look at the size of the bet",
+  how: "Ronnie has weighed parcels for 30 years, and he bets the way he weighs: a small bet has little in it, and a big one is full. Many people in small games do that without knowing it. So do not only look at your own cards, look at how much is asked of you. Against a small bet your pair is often good. Against a big one it is mostly not, even when it is 2 pair.",
+  who: ["edda", "nico", "gus", "sam", "ronnie"],
+  people: {
+    ronnie: { name: "Ronnie", he: "he", style: "tag", own: { bold: .75, big: 1.1 }, ploys: { scale: .95 }, next: ["price", "shows", "small"], temper: .1, who: "58. He runs the depot, he runs the Sunday game on the loading ramp, and he has a scale for everything. Even his lunch is weighed.",
+      habit: "Ronnie bets the way he weighs. A small bet has little in it, and a big one is full.", beat: "Raise his small bets, or call them. Let go of the big ones, even with a good hand.", first: "Name on the list, shoes off the pallet. Then you can sit down.", up: "I have weighed it again. It was still my money.", down: "Signed for and delivered.", seen: "An empty parcel! And with such a big label on it.", ok: "You can park on the ramp. Nobody else can.",
+      face: { skin: "#d9a184", hair: ["#8d8f96", "crop"], top: ["#e0a030", "check"], beard: "tash", age: 1, jaw: "wide", brow: "down", mouth: "flat", back: "#2c3440" } }
+  },
+  a: `Sam is standing at your front door. He has his delivery cap on, and there is no van anywhere. “I walked,” he says. In 20 years you have never seen Sam walk.
+It takes 2 cups of coffee until it is out. On Sundays they play in the depot, on the loading ramp. Sam had 2 pair, and Ronnie, who runs the place, made the biggest bet that Sam had ever seen. “I thought that he wanted to scare me,” says Sam. “And I had no chips left. So I put down the keys.”
+On Monday at 6 he has to drive, and today is Friday. “I can't tell them at work,” says Sam. “Ronnie IS work.”`,
+  b: `On Monday at 5 to 6 somebody honks under your window. It is yellow, it smells of fish, and Sam sits in it as if somebody had crowned him.
+“What did you do with him?” he calls up. “He said good morning to me. He has never said good morning to me!” Then he drives off, and at the corner the van pulls to the left, and he pulls it back again.
+In the kitchen they talk about it for weeks. Sam tells it a little differently every time. In the newest version he was not even worried.`,
+  gift: ["The second key", `Sam puts a key on the table, with a small yellow tag on it. “For the van,” he says. “It is yours, too, from now on. Whenever you need it.”
+He thinks about it. “Except from Monday to Saturday. And on Sundays I have to wash it.”
+You hang the key on the hook next to your door. It is the first key that somebody has given you just like that.`],
+  parts: [
+    { t: "Gus plays Ronnie", by: "sam", who: ["edda", "nico", "sam", "gus", "joy"], a: `“How does he play?” asks Edda. She has already sharpened her pencil. “Like a scale,” says Sam. “Small, when there is not much in it. Big, when there is.” Edda puts down the pencil. “And you knew that?” “I know it NOW,” says Sam.
+So tonight you practice, in Joy's kitchen. Gus plays Ronnie, because he is the only one who can keep a straight face. He puts Sam's cap on, and he looks at every chip before he bets it, as if there were a price on it.`,
+      rule: { gap: "after:gus", play: { gus: { style: "tag", own: { bold: .75, big: 1.1 }, ploys: { scale: .95 } } } }, must: { k: "guard", who: "gus", n: 15, t: "Do not lose more than 15 chips to Gus, all hands together." }, aim: { k: "lay", n: 1, t: "Fold a pair or better after the flop when the other one really has the better hand." },
+      ev: [{ h: 5, who: "joy", t: "“When Sam was a boy, he put his bicycle on the table once,” says Joy. “Against his cousin. For a comic book.” “I won the comic book,” says Sam. “You won half of it,” says Joy." }, { h: 11, who: "gus", t: "“I am beginning to like him,” says Gus from under the cap, and he means Ronnie. “He works with his hands. He gets up early. He is only a little too honest with his chips.”" }],
+      quiz: [{ h: 8, who: "edda", t: "“A small question,” says Edda. “There are 40 chips in the middle, and Ronnie bets 8. What does that tell you?”", o: [["That there is not much in the parcel", 1, "“Correct,” says Edda. “Somebody who has something wants more than 8 for it.”"], ["That he wants to trap me", 0, "“That is what a clever man would do,” says Edda. “We are talking about somebody who weighs his lunch.”"], ["Nothing at all", 0, "“There are 40 in the middle, and he asks for 8,” says Edda. “That is not nothing. That is a sentence.”"]] }],
+      w: "“You looked at the chips first, and only then at your cards,” says Edda. “That is the right order.” Gus gives Sam his cap back. There is flour in it. “If he is like that,” says Gus, “then you only have to listen to him.”",
+      l: "“You looked at your own cards the whole evening,” says Edda. “They always look nice. Look at what it costs.” Gus gives Sam his cap back. There is flour in it. “If he is like that,” says Gus, “then you only have to listen to him.”" },
+    { t: "The loading ramp", by: "sam", who: ["sam", "+callers", "+callers", "+wild", "+solid"], f: ["cup", 600, 6], a: `On Saturday evening the drivers play on the ramp, between the pallets, under a lamp that hums. There is a rule: only 2 of them get a chair at Ronnie's table on Sunday. “It has always been like that,” says somebody in a yellow vest. “Otherwise the whole city would come.”
+Sam wants to play, too. “That's 2 chances instead of one,” he says. “I'll go easy on you.” He has never gone easy on anybody. He just loses.`,
+      must: { k: "spot", n: 3, t: "Be one of the last 3. Then the drivers take your name to Ronnie." }, aim: { k: "spot", n: 1, t: "Win the whole game." },
+      ev: [{ h: 6, who: "sam", t: "A truck backs up to the ramp, and everybody lifts their feet without looking. “That's the fish,” says Sam. “Mine comes after the fish. That's why it smells like that.”" }, { h: 14, who: "sam", t: "“Is that the yellow one's friend?” somebody asks behind you. “The yellow one still stands behind the hall. Nobody wants to drive it.” Sam pretends that he has not heard it." }],
+      w: "Somebody writes your name on a delivery note. RAMP, SUNDAY, 4 O'CLOCK, it says on it, and next to it: FRAGILE. “That's you,” says Sam. You drive home with the night bus, and Sam looks out of the window at every yellow car.",
+      l: "Somebody writes a name on a delivery note, and it is not yours. Sam talks to the man in the yellow vest for a long time, and in the end the man sighs and writes yours under it, too. “I told him that you bring cake,” says Sam in the night bus. “So now you have to bring cake.”" },
+    { t: "Sunday, 4 o'clock", by: "ronnie", who: ["+callers", "ronnie", "+wild", "+callers", "+solid"], f: ["night", 20], a: `Ronnie sits at the end of the ramp, on the only chair with a back. In front of him stand a scale and a sandwich. He looks at the delivery note, then at you, then at the note again.
+“And what do you want here?” he asks. From behind the hall you can see a piece of something yellow.`,
+      c: { t: "Sam is standing next to the fish truck and looks as if he belonged to it.", o: [
+        { l: "“I have come for the yellow van”", mk: "vanopen", r: "It gets quiet on the ramp. Ronnie puts down his sandwich. Something moves in his face, and for a moment you think that he is glad. “Later,” he says quickly. “First the others have to go home.”" },
+        { l: "“I have heard that people play cards here”", mk: "vanquiet", r: "“You have heard right,” says Ronnie. He puts your buy-in on the scale, and the scale is satisfied. “Sit down. And if you see somebody who is looking for a van, tell me.”" }] },
+      must: { k: "win", n: 3, t: "Win 3 hands, so that he takes you seriously." }, aim: { k: "win", n: 1, over: "ronnie", t: "Win a hand in which Ronnie has bet or raised." },
+      ev: [{ h: 6, who: "ronnie", t: "Ronnie weighs his chips. He really does. “812 grams,” he says. “At noon it was 790.” He writes it down." }, { h: 13, who: "ronnie", t: "{vanopen?“Does he still have that hole in the driver's seat?” Ronnie asks you quietly. “I sat in it on Tuesday. I have not been able to walk properly since.”|“There is a van behind the hall,” says Ronnie, to nobody in particular. “Yellow. Drives well. Somebody could have it for very little.” Nobody lifts their head.}" }],
+      w: "“You looked at my chips before you looked at your own,” says Ronnie when the others are putting on their jackets. “In 30 years nobody has done that.” He wipes the scale clean, and then he takes a key out of his shirt pocket. There is a small yellow tag on it.",
+      l: "“You play like my drivers,” says Ronnie when the others are putting on their jackets. “You see the parcel, and you don't look at the label.” He wipes the scale clean, and then he takes a key out of his shirt pocket. There is a small yellow tag on it." }
+  ],
+  match: { t: "For a van", f: ["duel", 1000, 7], hints: 3, a: `The ramp is empty. Only the lamp hums, and behind the fish truck somebody holds his breath. Ronnie puts the key between the 2 of you.
+“I'll tell you something,” he says. “It pulls to the left. It smells. The heater only works in summer. On Monday I wanted to give it back to him, but he didn't come, he sent a card with ‘ill’ on it.” He sighs. “And I can't just give it to him. Then all of them come and want something back.” He shuffles. “So play properly. I am not allowed to lose on purpose. But I may hope.”`,
+    w: "“Thank God,” says Ronnie and pushes the key over to you. He shakes your hand for a long time. “Don't tell anybody that I said that.” Behind the fish truck somebody drops a whole crate. “And tell him that he starts at 6,” says Ronnie. “With the fish.”",
+    l: "Ronnie looks at the chips in front of him, and then at the key, and he does not look like somebody who has won. “That can't be true,” he says. He puts it back between the 2 of you. “Next Sunday? Or in 5 minutes? I have time.”" }
+});
+})(typeof self !== "undefined" ? self : this);
