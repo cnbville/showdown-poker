@@ -49,7 +49,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
 | `mind.js`, `pairs.js` | Players who think: what everybody can hold after all the moves, and what follows from it; how often each starting hand beats each other one (made by `tools/pairs.js`) |
 | `omaha.js`, `omaha-bots.js`, `omaha-coach.js` | The table with 4 cards: what a hand is worth on a board and in words; the players there; the coach, who plays every move out before saying anything |
-| `hard.js`, `trainer.js` | Difficult hands: the 11 situations, the search for a hand and the price of every move; the page around them |
+| `hard.js`, `trainer.js` | Difficult hands: the 11 situations and the 7 of the Omaha table, the search for a hand and the price of every move; the page around them |
 | `habits.js`, `dossier.js` | The file about the player: 24 habits, the facts of a decision and the sums over days; the hands on the device, the pages, the word at the table and "Your hands again" |
 | `told.js`, `widgets-read.js` | A hand that a lesson tells: its table, every move so far and what everybody can hold after it. The tools of the Expert courses that show it: what they hold, every next card, every size of a bet, your answer to a raise, a plan for the chips |
 | `holds.js` | The same beside a hand of your own that is played back: what each of the others could hold, move by move, and what you could hold for the ones who think |
@@ -176,6 +176,8 @@ The page of a hand that is over (`replay` in `tables.js`) shows every decision w
 
 Beside the student's own number stands `basics`: what somebody gives away per decision there who plays only the basics. It is measured with `node tools/test-hard.js basics`. Measure it again after a change to the coach or to the players. The names in `id` are what the progress hangs on, so they never change.
 
+The Omaha table has 7 situations of its own (`OMAHA` in the same file) and a mix of its own. There the coach plays every move out and needs a moment. So a steady player brings the student into the situation, and the coach only looks at the decision itself, in small pieces, so that the page stays awake (`prepare` in `omaha-coach.js`). `go` stands where the question is whether to go on at all: then the fold has to be close. `skip` leaves out a part of the hands in which one move is nearly always the best, or the student would learn the move and not the question. The `basics` here are the three lessons about Omaha in the course before (`four` in `tools/basics.js`).
+
 ### The file about the player
 
 "Your file" keeps what the decisions of the student give away, and says what to work on next. Every hand from the tables goes in, also from the career, the journey and a table with friends. Difficult hands are practice and stay out, and so do moves with a hint.
@@ -199,6 +201,8 @@ A second game with its own table on the Play page: 4 cards for everybody, exactl
 The players have the same four styles, with numbers of their own (`PRE`, `POST` in `omaha-bots.js`). What a bet says depends on who makes it, on the street and on how many people are in the pot (`READ`, `MANY`). Both are counted on real bets: `node tools/omaha-check.js reads` compares what they believe with what comes.
 
 After the flop the coach has no charts. It gives everybody hands that fit what they did, lets the other cards fall, and plays each of your moves on to the end about 2,000 times with the same cards. It starts while you still think (`think`), so nothing waits for it. Before the flop there are tables (`BEFORE` in `omaha-coach.js`): what a call and a raise earn, by situation, by the place of your hand among all hands and by the chips behind it. They come from `tools/omaha-rates.js` and `tools/omaha-fit.js`.
+
+The course "Omaha, card by card" (`content/omaha.json`, 10 lessons) teaches how to play it. Its 6 tools are in `widgets-omaha.js`. Every decision in it is one of the coach's: `node tools/validate.js content/omaha.json` says when they no longer agree, and `node tools/omaha-facts.js` counts the other numbers in the texts again.
 
 After any change to one of the three files: `node tools/test-omaha.js` (parts: rules, words, play), then `node tools/omaha-check.js` (does the coach promise what comes?) and `PRE=1 node tools/omaha-check.js`. After a change to the players the tables have to be counted again, about an hour. `node tools/omaha-games.js` plays whole games.
 
@@ -229,6 +233,8 @@ node tools/test-week.js               # the last week: the words, every hand, ev
 node tools/t/week.js site             # the same on the page: every tape with wrong and right answers, the wall, the report and the table by the lake (also with: phone, story, part=1/3)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
+node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)
+node tools/t/omaha-lessons.js site    # every tool of that course, used the right and the wrong way, on a phone and a computer
 node tools/omaha-games.js 200 coach   # Omaha: whole games. How often somebody who follows the coach wins (also: new, tag, lag, rock, station)
 node tools/t/omaha.js site 30         # the Omaha table on 4 screens: every card can be read, the hint, the walk, the review, the notebook, a reload, the report
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
@@ -238,8 +244,8 @@ node tools/t/file.js site             # the file about the player: its pages, 45
 node tools/told-facts.js              # the numbers in the Expert lessons, counted again (also with the name of a course or a lesson, and all: shows every number)
 node tools/count-moves.js answer      # is the price right that the coach gives a call and a raise before the flop? Played out on every seat. By hand, with first instead of answer: the first raise of a hand
 node tools/many-hands.js bets         # the tables in the Expert lessons that need 72,000 hands. By hand after a change to the players, 5 minutes. With last instead of bets: what acting last is worth
-node tools/test-hard.js 200           # hands for the 11 difficult situations. With basics in front: what the basics give away there
-node tools/t/hard.js site             # the trainer on the page (also with: phone)
+node tools/test-hard.js 200           # hands for the 11 difficult situations, with 7 omaha behind it for the 7 with 4 cards. With basics in front: what the basics give away there
+node tools/t/hard.js site             # the trainer on the page (also with: phone, omaha)
 node tools/t/reading.js site          # the tools of the Expert lessons: every button in every lesson, on a phone and on a computer
 node tools/t/holds.js site 30         # what the others could hold, beside a hand that is played back: every move for every player
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, bluffs 20: does every bluff it praises win more than a check or a fold, and as many folds as it says, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
