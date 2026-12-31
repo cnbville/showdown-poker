@@ -35,9 +35,9 @@ const txt = x => x == null ? "" : typeof x === "string" ? x : x.textContent, dot
 const names = a => list(a.map(c => `${RANK[c.slice(0, -1)]} of ${{ s: "spades", h: "hearts", d: "diamonds", c: "clubs" }[c.slice(-1)]}`)), answered = el => $(".feedback", el);
 const holds = (own, board) => (own && own.length ? `You hold ${names(own)}` : "") + (board && board.length ? `${own && own.length ? ". On" : "On"} the table: ${names(board)}` : "");
 function passages(article, blocks) {
-  const L = [], add = (el, ...t) => { const text = join(...t); if (text) L.push({ el, text }); }, opts = el => $$(".opts [data-i]", el).map(txt);
+  const parts = $$(".sp-text > *, .sp-art > *", article), L = [], add = (el, ...t) => { const text = join(...t); if (text) L.push({ el, text }); }, opts = el => $$(".opts [data-i]", el).map(txt);
   blocks.forEach((b, i) => {
-    const el = article.children[i]; if (!el) return; const note = $$(".note", el).map(x => dot(txt(x))).join(" ");
+    const el = parts[i]; if (!el) return; const note = $$(".note", el).map(x => dot(txt(x))).join(" ");
     if (b.t === "list") [...el.children].forEach(x => add(x, x));
     else if (b.t === "steps") [...el.children].forEach((x, k) => add(x, NUM[k], $("h3", x), $("p", x)));
     else if (b.t === "callout") add(el, $(".st-pill", el), $("h3", el), $("p", el));

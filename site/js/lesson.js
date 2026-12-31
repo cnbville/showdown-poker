@@ -39,6 +39,12 @@ function block(b, i) {
   }
   return "";
 }
+// On a wide window a passage lies beside what it talks about (its cards, its table, its question), like the two pages of a book. On a small one these boxes do nothing (wide.css)
+const WORDS = ["lead", "p", "h", "list", "steps", "callout"];
+function spreads(blocks) {
+  const S = []; blocks.forEach((b, i) => { const words = WORDS.includes(b.t); if (!S.length || words && S[S.length - 1][1].length) S.push([[], []]); S[S.length - 1][words ? 0 : 1].push(block(b, i)); });
+  return S.map(([a, b]) => `<div class="spread${!b.length ? " only-text" : a.length ? "" : " only-art"}">${a.length ? `<div class="sp-text">${a.join("")}</div>` : ""}${b.length ? `<div class="sp-art">${b.join("")}</div>` : ""}</div>`).join("");
+}
 // Words that the glossary knows open their meaning when tapped: bold ones always, others the first time a lesson uses them.
 // Words with an everyday meaning ("your turn", "set a limit") only count when they are bold.
 const EVERYDAY = new Set("aggressive balanced banker baseline bet blank board call check chips commit cowboys deal dealer deck dominated draw dry entry exploit favorite fold hand initiative isolate ladies level loose nut open out passive position push raise rank set stack steal street suit tell tight turn wet".split(" "));
@@ -148,5 +154,5 @@ function check(el, lesson, onDone) {
   const show = () => quiz(el, Q[i], { head: `<h2>Lesson check <small>Question ${i + 1} of ${Q.length}</small></h2>${dots()}`, nextLabel: i + 1 < Q.length ? "Next question" : "See my result", done: ok => { marks.push(ok); if (ok) right++; else { missed.push(`Question ${i + 1}: ${Q[i].q}`); window.Store.missed(lesson.id + ":" + i); } const m = $(".marks", el); if (m) m.outerHTML = dots(); }, next: () => { i++; if (i < Q.length) { show(); const f = $("[data-i]", el); if (f) f.focus({ preventScroll: true }); toQuestion(el.parentNode); } else onDone(Math.round(right / Q.length * 100), right, Q.length, missed); } });
   show();
 }
-window.Lesson = { block, mountBlocks, quiz, spot, check, isNew, STREET };
+window.Lesson = { block, spreads, mountBlocks, quiz, spot, check, isNew, STREET };
 })();
