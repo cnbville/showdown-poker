@@ -2820,6 +2820,91 @@ aziza!
 ~ The wind. The wind.
 ~ Late. Late.
 ~ Did somebody say something? Something.
+marius
++ That pays for 3 boxes. The ones at the bottom.
+- Everything I have gets soft today.
+~ Can you smell that? That is June, and it is leaving.
+~ If anybody would like strawberries, now is a good time. In an hour it is a bad one.
+wilfred
++ Did I do that right? I looked in the mirror first.
+- I think I was in the wrong gear.
+~ My feet know all 3 pedals. They only disagree about the order.
+~ First I stop, and then I listen. After that I don't know more, but I have listened.
+melina
++ First look over your shoulder, then take the pot. That is the right order.
+- That is exactly what I tell everybody not to do.
+~ In my car I have a brake on my side, too. I keep looking for it under this table.
+~ In the book it says that a lesson lasts 45 minutes. The book has never been here.
+rodrigo
++ Slowly, and nothing falls over. That goes for chips, too.
+- I have lost whole chimneys. I can take that.
+~ People ask me what is the heaviest thing in a house. It is the piano that nobody plays.
+~ I never say out loud how long it takes. A house hears that, and then it gets stuck.
+elspeth
++ Put it on the mantelpiece, dear. There is still room.
+- Well. At least it stays in the house.
+~ Wipe your feet, please. I don't care where the house is standing.
+~ On Monday I had a hedge in my kitchen window. Now I have a truck. One gets to see things.
+bennet
++ That is 2 bags of dog food. The good one.
+- Take it. He only looks at me like that when I win.
+~ He can tell the time. I can't explain it either. He does not even have a clock.
+~ When it snows, I get up at 4. So it is not even worth going to bed. That is what I tell myself.
+gerlind
++ That is 40 rolls. In real life I have to get up for that.
+- That did not rise at all.
+~ I can sleep with my eyes open. I am not saying when.
+~ My dough gets more rest than I do. It is covered with a cloth and nobody talks to it.
+sibo
++ At last something that I knew.
+- That was a trick question!
+~ I have highlighted the whole book in yellow. Now nothing in it stands out.
+~ If I pass, I have to know what I want to do next. So there is no hurry.
+ortrud
++ The appeal is rejected.
+- I take note of that. In writing.
+~ In 35 years nobody ever told me that I was right. They all said: Your Honor.
+~ I have a hammer at home. I only use it for nails now. It is not the same.
+hajo
++ That goes into the stove. I mean into the wood for the stove.
+- You are allowed to do that. You are the guest.
+~ This table has been wiped so often that it is thinner in the middle.
+~ When it is quiet up here, one can hear the refrigerator. It has a very calming sound.
+marlen
++ That is 2 pillows and a slatted frame.
+- You can keep it. We do not take back anything that has been slept on.
+~ People ask me which side is the right one to sleep on. I say: the one that is free.
+~ At work I am not allowed to lie down. It would look as if I needed it.
+wenke
++ Please have your ticket ready. Thank you.
+- That is where you get off.
+~ In the middle of the mountain the 2 cars meet. For 3 seconds one is not alone.
+~ I know every tree up there. One of them waves, but only in the wind.
+waldo
++ I will shine my flashlight on that once more. Yes. It is really mine.
+- There it goes. I know that step. It is not coming back.
+~ At 3 in the morning every house makes a noise. This one says sorry afterwards.
+~ The piano in corridor 2 is out of tune. I have told it that nobody minds.
+perdita
++ I will wrap them one by one. Then I have something from it for longer.
+- Here you are, with a ribbon. Nothing leaves my table without a ribbon.
+~ Somebody once dropped off an empty box. It was wrapped so well that I never said a word.
+~ A knot tells you whether somebody was in a hurry. Most of them were.
+orlando
++ A dragon was guarding that. I asked it nicely.
+- When I tell this tomorrow, I win that one.
+~ This chair once belonged to an admiral. Or to a dentist. It depends on who is asking.
+~ Yesterday I told somebody the truth by accident. They did not rent a door.
+tilly
++ Won, 1 hand. More did not fit on the label.
+- Lost, 1 hand. I write small, then it looks like less.
+~ On door 12 it says: 1 shoe. I have never thought about a label for so long.
+~ Somebody wanted me to write: valuable. I wrote: heavy. That I could weigh.
+melchor
++ Thank you. I will put it next to the teapot, then it has company.
+- That goes quickly with you. I usually need a few years for it.
+~ I always make tea for 2. It is no trouble, the teapot is too big for one.
+~ People think a door is there for closing. I have 71 of them, and I like them best when somebody comes in.
 `;
 let p = null, n = 0; for (const l of TEXT.trim().split("\n")) { const k = KIND[l[0]]; if (k) p[k].push({ t: l.slice(2), id: `${p.id}.${n++}` }); else { const id = l.replace("!", ""); n = 0; p = WORDS[id] = { id, only: l !== id, won: [], lost: [], talk: [] }; } }
 // the words of a seat. The big tournament has several people with one name, and a letter behind it
