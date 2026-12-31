@@ -1,9 +1,9 @@
 """Reads aloud what Sol and the people at the tables say. Kokoro-82M (Apache License 2.0) speaks, in the version of the model that also tells how long each sound lasts. The model is not in this repository.
 
   node voices/lines.js > sol.json          (or: node voices/people.js > people.json. The list of the tapes gets the same name)
-  python3 -I voices/make.py sol.json <folder with model.onnx, tokenizer.json and the voices> [out=voices/data] [voice=am_michael:.65,af_heart:.35] [speed=.78] [low=0] [rate=40] [only=<regular expression>] [jobs=4] [cache=<folder>] [keep=voices/data]
+  python3 -I voices/make.py sol.json <folder with model.onnx, tokenizer.json and the voices> [out=voices/data] [voice=am_michael:.65,af_heart:.35] [speed=.78] [low=0] [rate=40] [only=<regular expression>] [jobs=4] [cache=<folder>] [keep=voices/data] [again=<regular expression>]
 
-With keep every sentence that can be heard already stays where it is, and the new ones go on one tape more. Without it all tapes are put together again.
+With keep every sentence that can be heard already stays where it is, and the new ones go on one tape more. again names those that have to be read once more, by their ids. Without it all tapes are put together again.
 A line can bring its own voice and speed. Every sentence is spoken by itself and put together with a breath between them, because a long text in one go gets faster and flatter. Writes one .mp3 for every tape (lines.js), in frames of the same
 length that can be cut anywhere, and the list: { frame: bytes, step: seconds, tapes: [names], lines: { mark or key: [tape, first frame, how many frames, how high it is played if the line says so] } }. A sentence that is in the cache already is not spoken again.
 Needs onnxruntime, numpy, misaki 0.7.4 with spacy, num2words, regex and en_core_web_sm, phonemizer, espeakng_loader, and ffmpeg."""
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = arg.get('out', HERE + '
 # ---------- from letters to sounds ----------
 # what the rules would get wrong. A word can bring its own sounds along: [Ilse](/ˈɪlzə/)
 WORDS = [(r'\bMr\.', 'Mister'), (r'\bMrs\.', '[Mrs](/mˈɪsɪz/)'), (r'(\d),(\d{3})\b', r'\1\2'), (r'[“”"]', ''), (r'’', "'"), (r'\s+', ' '),
-         (r'\bIlse\b', '[Ilse](/ˈɪlzə/)'), (r'\bEmil\b', '[Emil](/ˈɛmil/)'), (r'\bTeo\b', '[Teo](/tˈAO/)'), (r'\bShh\b', '[Shh](/ʃːː/)'), (r'\bHm\b', '[Hm](/hˈəm/)'), (r'\bAaah\b', '[Aaah](/ˈɑːː/)'), (r'\bMiramar\b', '[Miramar](/mˌɪɹəmˈɑɹ/)'), (r'(?i)\b(took|take|takes|taking) a bow\b', r'\1 a [bow](/bˈW/)')]
+         (r'\bIlse\b', '[Ilse](/ˈɪlzə/)'), (r'\bEmil\b', '[Emil](/ˈɛmil/)'), (r'\bTeo\b', '[Teo](/tˈAO/)'), (r'\bShh\b', '[Shh](/ʃːː/)'), (r'\b[Pp]s+t\b', '[Psst](/psːt/)'), (r'\b[Pp]ff\b', '[Pff](/pfː/)'), (r'\btss\b', '[tss](/tsː/)'), (r'\bMhm\b', '[Mhm](/əmhˈəm/)'), (r'\b[Hh]m\b', '[Hm](/hˈəm/)'), (r'\bAaah\b', '[Aaah](/ˈɑːː/)'), (r'\bMiramar\b', '[Miramar](/mˌɪɹəmˈɑɹ/)'), (r'(?i)\b(took|take|takes|taking) a bow\b', r'\1 a [bow](/bˈW/)')]
 rules = {}
 def phonemes(text, voice=''):
     """The sounds of one sentence, in the letters that this voice has learned, by the rules it has learned them with (misaki, Apache License 2.0). A voice from Britain speaks like people there"""
@@ -28,6 +28,7 @@ def phonemes(text, voice=''):
 
 def parts(text):
     """The sentences of a text, short ones joined with their neighbour. Gives back [(sentence, the breath after it in seconds)]"""
+    text = re.sub(r"\b[A-Z]{2,}\b", lambda m: m[0].lower(), text)      # what somebody shouts stands in capitals, and the rules would spell half of it letter by letter
     for a, b in WORDS: text = re.sub(a, b, text)
     L = [s.strip() for s in re.findall(r'[^.!?]+[.!?]+|[^.!?]+$', text) if s.strip()]; out = []
     for s in L:
@@ -74,7 +75,7 @@ def main():
         old = json.load(open(f"{arg['keep']}/{os.path.basename(sys.argv[1])}", encoding='utf-8')); assert old['frame'] == FRAME; new = []; now, was = more.get('who', {}), old.get('who', {}); book['tapes'] = old['tapes'][:]
         for x in lines:
             key = x.get('key') or x['mark']; l = old['lines'].get(key); i = x['id'].split(' ')[0]
-            if l and (i not in now or now[i][0] == was.get(i, now[i])[0]): book['lines'][key] = l[:3] + ([x['rate']] if 'rate' in x else [])
+            if l and not ('again' in arg and re.search(arg['again'], x['id'])) and (i not in now or now[i][0] == was.get(i, now[i])[0]): book['lines'][key] = l[:3] + ([x['rate']] if 'rate' in x else [])
             else: new.append({**x, 'tape': f"more{1 + sum(t.startswith('more') for t in old['tapes'])}"})
         print(len(lines) - len(new), 'stay where they are,', len(new), 'are new'); lines = new
         for t in old['tapes']:
