@@ -152,17 +152,32 @@ function icm(stacks, prizes) {
   const n = stacks.length, out = new Array(n).fill(0), go = (left, sum, k, p) => { if (k >= prizes.length || !left.length || p < 1e-9) return; left.forEach(i => { const q = p * stacks[i] / sum; if (!q) return; out[i] += q * prizes[k]; go(left.filter(x => x !== i), sum - stacks[i], k + 1, q); }); };
   const live = stacks.map((s, i) => i).filter(i => stacks[i] > 0); go(live, live.reduce((a, i) => a + stacks[i], 0), 0, 1); return out;
 }
+/* The same with many tables (field.js), for one person, stacks[me]. rest: the chips of everybody at the other tables. With so many people the sum above never ends, so it is counted in another way:
+   everybody has a clock that rings by chance, the sooner the more chips they have, and whoever rings first is first. That gives the same places. At 64 moments, close together at first and then further apart:
+   how likely is it that so many others have rung before you? */
+const CLOCKS = new WeakMap(), TIMES = 64;
+function share(stacks, rest, prizes, me) {
+  const mine = stacks[me], R = rest.filter(x => x > 0), L = stacks.filter((x, i) => i !== me && x > 0), n = L.length + R.length + 1; if (!(mine > 0)) return 0; if (n < 2) return prizes[0];
+  const top = prizes.slice(0, n), K = top.length, base = n <= prizes.length ? top[n - 1] : 0, sum = stacks.reduce((a, x) => a + x, 0) + R.reduce((a, x) => a + x, 0), ring = (c, x, at) => { for (let k = K - 1; k >= 0; k--) c[at + k] = c[at + k] * (1 - x) + (k ? c[at + k - 1] * x : 0); };
+  const from = Math.log(.002 / sum), step = (Math.log(1200 * n / sum) - from) / TIMES, at = m => Math.exp(from + (m + .5) * step);
+  let far = CLOCKS.get(rest); if (!far || far.sum !== sum || far.n !== n) { const c = new Float64Array(TIMES * K); for (let m = 0; m < TIMES; m++) { const t = at(m); c[m * K] = 1; R.forEach(x => ring(c, 1 - Math.exp(-x * t), m * K)); } CLOCKS.set(rest, far = { sum, n, c }); }
+  let all = 0; const c = new Float64Array(K);
+  for (let m = 0; m < TIMES; m++) { const t = at(m); for (let k = 0; k < K; k++) c[k] = far.c[m * K + k]; L.forEach(x => ring(c, 1 - Math.exp(-x * t), 0)); let v = 0; for (let k = 0; k < K; k++) v += c[k] * (top[k] - base); all += v * mine * t * Math.exp(-mine * t); }
+  return base + all * step;
+}
+// the prize money that seat me can expect when the people in live have the chips in L
+const hope = (T, live, L, me) => T.rest && T.rest.length ? share(L, T.rest, T.prizes, live.indexOf(me)) : icm(L, T.prizes || [40, 20])[live.indexOf(me)], alive = (T, live) => live.length + (T.rest ? T.rest.length : 0);
 // how often a call for this much must win: in chips, and in prize money when that is more
 function needed(T, me, call) {
-  const pot = Tb.pot(T), chip = call / (Tb.reach(T, me, call) + call); if (!paid(T)) return { chip, need: chip }; const live = T.seats.map((s, i) => i).filter(i => !T.seats[i].place), inHand = T.seats.map((s, i) => i).filter(i => i !== me && !T.seats[i].fold); if (live.length < 3 || inHand.length !== 1) return { chip, need: chip };
-  const foe = inHand[0], prizes = T.prizes || [40, 20], base = T.seats.map(s => s.stack), val = d => icm(live.map(i => base[i] + (d[i] || 0)), prizes)[live.indexOf(me)], over = Math.max(0, T.seats[foe].in - T.seats[me].in - call);
+  const pot = Tb.pot(T), chip = call / (Tb.reach(T, me, call) + call); if (!paid(T)) return { chip, need: chip }; const live = T.seats.map((s, i) => i).filter(i => !T.seats[i].place), inHand = T.seats.map((s, i) => i).filter(i => i !== me && !T.seats[i].fold); if (alive(T, live) < 3 || inHand.length !== 1) return { chip, need: chip };
+  const foe = inHand[0], base = T.seats.map(s => s.stack), val = d => hope(T, live, live.map(i => base[i] + (d[i] || 0)), me), over = Math.max(0, T.seats[foe].in - T.seats[me].in - call);
   const fold = val({ [foe]: pot }), win = val({ [me]: pot - over, [foe]: over }), lose = val({ [me]: -call, [foe]: pot + call }); const need = (fold - lose) / Math.max(1e-6, win - lose); return { chip, need: Math.max(chip, Math.min(.98, need)), prize: need > chip + .02 };
 }
 
 // how much more often than for the chips alone an all-in against this player has to win, because places are paid
 function risk(T, me, foe) {
-  if (!paid(T)) return 0; const s = T.seats[me], f = T.seats[foe], live = T.seats.map((x, i) => i).filter(i => !T.seats[i].place), pot = Tb.pot(T), a = Math.min(s.stack, f.stack + f.in - s.in), b = Math.max(0, a + s.in - f.in); if (live.length < 3 || a <= 0) return 0;
-  const val = d => icm(live.map(i => T.seats[i].stack + (d[i] || 0)), T.prizes || [40, 20])[live.indexOf(me)], fold = val({ [foe]: pot }), win = val({ [me]: pot + b, [foe]: -b }), lose = val({ [me]: -a, [foe]: pot + a }); return Math.max(0, (fold - lose) / Math.max(1e-6, win - lose) - a / (pot + a + b));
+  if (!paid(T)) return 0; const s = T.seats[me], f = T.seats[foe], live = T.seats.map((x, i) => i).filter(i => !T.seats[i].place), pot = Tb.pot(T), a = Math.min(s.stack, f.stack + f.in - s.in), b = Math.max(0, a + s.in - f.in); if (alive(T, live) < 3 || a <= 0) return 0;
+  const val = d => hope(T, live, live.map(i => T.seats[i].stack + (d[i] || 0)), me), fold = val({ [foe]: pot }), win = val({ [me]: pot + b, [foe]: -b }), lose = val({ [me]: -a, [foe]: pot + a }); return Math.max(0, (fold - lose) / Math.max(1e-6, win - lose) - a / (pot + a + b));
 }
 
 /* ---------- before the flop ---------- */
@@ -300,7 +315,7 @@ function before(T, me, known) {
     else { F("best", w + "Let this one go." + tail); C(m > -.045 ? "ok" : "mistake", w + (m > -.045 ? "It is close, but folding is a little better." : "That is too rarely for this price.") + tail); if (L.raise) U(m > -.045 ? "ok" : "mistake", w + "Putting in even more does not make the hand better."); } return out;
   }
   if (!st.raises) {
-    const chart = B.openChart(q.pos, q.n), alive = T.seats.filter(x => !x.place), boss = paid(T) && alive.length === (T.prizes || [40, 20]).filter(x => x > 0).length + 1 && alive.every(x => x === s || x.from < s.from), loose = NEXT[q.pos] && P.RFI[NEXT[q.pos]].has(code), inn = chart.has(code) || boss && !hu && loose, seats = P.seatsFor(code), from = SEAT[q.pos], sb = q.pos === "SB" && !hu, callers = known ? T.seats.filter((x, i) => i !== me && !x.fold && x.style === "station").length : 0;
+    const chart = B.openChart(q.pos, q.n), here = T.seats.filter(x => !x.place), places = (T.prizes || [40, 20]).filter(x => x > 0).length, gap = here.length + (T.rest ? T.rest.length : 0) - places, boss = paid(T) && gap > 0 && gap <= (T.rest ? 1 + .35 * places : 1) && here.every(x => x === s || x.from < s.from), loose = NEXT[q.pos] && P.RFI[NEXT[q.pos]].has(code), inn = chart.has(code) || boss && !hu && loose, seats = P.seatsFor(code), from = SEAT[q.pos], sb = q.pos === "SB" && !hu, callers = known ? T.seats.filter((x, i) => i !== me && !x.fold && x.style === "station").length : 0;
     if (st.limp.length) { // others only called
       const nl = st.limp.length, one = nl === 1, who = one ? T.seats[st.limp[0]].name : `${nl} players`, blind = q.pos === "SB" || q.pos === "BB", tx = 2.5 + nl + (blind ? 1 : 0), late = q.late || q.pos === "BB"; out.topic = "limp"; target(q.eff <= 12.5 ? 1e6 : tx); out.push = q.eff <= 12.5;
       if (CHART.iso.has(code)) { U("best", "You are likely ahead, and one opponent is easier to beat than several.", `${much().slice(0, -1)} and make ${one ? who : "the callers"} pay.`); C("mistake", `${free ? "Checking" : "Calling"} lets everyone see the flop cheaply against one of your best hands. Raise while you are ahead.`); F("mistake", "This is one of the better hands you can get. Do not throw it away."); }
@@ -330,7 +345,7 @@ function before(T, me, known) {
     const earns = !hu && q.eff >= 40 && !T.seats.some((x, i) => i !== me && x.pos && !x.fold && risk(T, me, i) > .06) ? opened(T, me, known, code, q.pos, away) : null; if (earns != null) out.price = { fold: 0, call: null, raise: earns };
     if (hu) { if (!inn && bluff) { U("best", `This hand is weak, but ${gone}. So a raise as a bluff wins the blinds often enough, whatever you hold.`, much()); C("ok", "It is cheap, and you act last. But a raise can win the blinds at once."); F("ok", `This hand is weak, so a fold is safe. But ${gone}, so a raise as a bluff pays.`); return out; }
       if (inn) { U("best", "Against only one opponent most hands are worth a raise on the button.", much()); C("ok", "You may call and act last after the flop, but then you give up the chance to win the blinds at once."); F(t < .7 ? "mistake" : "ok", "With one opponent you pay a blind every hand. Fold only your very worst cards."); } else { F("best", "Too weak, even against only one opponent."); C("ok", "It is cheap, and you act last. But it loses a little in the long run."); U("ok", "Your opponent may fold, but you have little when called."); } return out; }
-    if (inn) { U("best", prem ? "It is one of the best starting hands, and a raise builds the pot right away." : chart.has(code) ? `It is good enough to raise from ${from}. A raise can win the blinds now, or gives you the lead on the flop.` : `You have the most chips, and nobody wants to go out right before the ${seatOnly(T) ? "places are given away" : "prizes"}. So you can raise with more hands than usual.`, much()); C(sb ? "ok" : "mistake", sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP); const most = seats.length >= 4 || prem, big = earns == null ? most : earns >= 1; F(big ? "mistake" : "ok", !big ? "Folding is safe, but the hand is a small winner from this seat." : most ? "This hand is good enough to raise from most seats." : `From ${from} a raise with this hand earns roughly ${halves(earns)} on average, and a fold gives that away.`); }
+    if (inn) { U("best", prem ? "It is one of the best starting hands, and a raise builds the pot right away." : chart.has(code) ? `It is good enough to raise from ${from}. A raise can win the blinds now, or gives you the lead on the flop.` : `You have the most chips${T.rest ? " at this table" : ""}, and nobody wants to go out right before the ${seatOnly(T) ? "places are given away" : "prizes"}. So you can raise with more hands than usual.`, much()); C(sb ? "ok" : "mistake", sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP); const most = seats.length >= 4 || prem, big = earns == null ? most : earns >= 1; F(big ? "mistake" : "ok", !big ? "Folding is safe, but the hand is a small winner from this seat." : most ? "This hand is good enough to raise from most seats." : `From ${from} a raise with this hand earns roughly ${halves(earns)} on average, and a fold gives that away.`); }
     else {
       const w = weak(q.pos, seats, behind.length, loose), pays = !loose && win <= .1 && earns >= .5, fine = loose || win > .1 || pays;
       if (bluff) { U("best", `This hand is weak, but ${gone}. So a raise as a bluff wins the blinds often enough, whatever you hold.`, much()); F(win > .9 ? "ok" : "best", `This hand is weak, so a fold is ${win > .9 ? "safe" : "fine"}. But ${gone}, so a raise as a bluff ${win > .9 ? "pays" : "is just as good"}.`); }
@@ -671,6 +686,6 @@ const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ?
 // what the coach would have done, when that is another move. Another size of the same move is in the reason already
 const better = (m, bb) => m.g === "best" || !m.b || m.b === m.a ? "" : ` The coach would ${!m.bt ? m.b : m.bx ? "go all-in" : `${m.b === "bet" ? "bet" : "raise to"} ${chips(m.bt, bb)}`}.`;
 // V: the edition of the grades and prices. Raise it whenever a move gets another one: hands that were kept are then judged again (the file about the player)
-const Coach = { V: 3, value, cost, pushed, trap, giveUp, worth, again, often, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, aims, describe, plus, chips };
+const Coach = { V: 3, value, cost, pushed, trap, giveUp, worth, again, often, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, share, needed, aims, describe, plus, chips };
 if (node) module.exports = Coach; else root.Coach = Coach;
 })(typeof self !== "undefined" ? self : this);

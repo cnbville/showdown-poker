@@ -1,0 +1,40 @@
+/* The big tournament (js/big.js): the page where you choose one, what stands beside your table, and the end */
+/* ---------- beside the table ---------- */
+.big-now .st-tiles b{font-size:26px}
+.big-map{display:grid;grid-template-columns:repeat(5, minmax(0,1fr));gap:8px 6px}.big-map.few{grid-template-columns:repeat(3, minmax(0,1fr))}
+.big-map svg{display:block;width:100%;height:auto;overflow:visible}.big-map rect{fill:var(--fill-2)}.big-map circle{fill:var(--fg2)}.big-map text{font-size:11px;font-weight:700;fill:var(--fg3)}
+.big-map .me rect{fill:color-mix(in oklab, var(--gold) 34%, transparent)}.big-map .me text{fill:var(--fg)}.big-map circle.me{fill:var(--gold)}
+.big-just{list-style:none;margin:0;padding:12px 0 0;border-top:1px solid var(--fill-2);display:grid;gap:7px;font-size:14px;line-height:1.4;color:var(--fg2)}
+/* a task: what to do, why, and how far it is */
+.big-ask{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 12px;align-items:start}.big-ask b{display:block;font-size:16px;line-height:1.35}.big-ask p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--fg2)}
+.big-ask .st-pill{white-space:nowrap}.big-todo .big-ask{grid-template-columns:30px minmax(0,1fr)}.big-todo .big-ask .st-pill{grid-column:2;justify-self:start;margin-top:6px}
+.big-head{display:block;margin-bottom:3px;font-size:13px;color:var(--fg2)}
+.big-tick{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--fg3)}.big-tick svg{width:16px;height:16px}
+.got > .big-tick{background:var(--good);box-shadow:none;color:#0b2413}
+.big-todo > .note{margin-bottom:2px}.big-todo .big-ask{padding-top:14px;border-top:1px solid var(--fill-2)}.big-top{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--fg2)}.big-top b{color:var(--fg)}
+/* what is told between two hands */
+.big-told{display:grid;gap:10px;margin-top:12px;scroll-margin:84px 0 16px}.big-news{display:grid;gap:14px;padding:16px 18px;border-radius:var(--radius-lg);background:var(--fill-1);text-align:left}.big-news + .sizer{margin-top:14px}
+.big-part b{font-size:19px;font-weight:800;line-height:1.15}.big-part p{margin:5px 0 0;font-size:15px;line-height:1.5;color:var(--fg2)}.big-news .big-ask{padding-top:14px;border-top:1px solid var(--fill-2)}
+.big-line{padding:12px 18px;border-radius:var(--radius-lg);background:var(--fill-1);text-align:left}.big-line b{font-size:16px}.big-line p{margin:3px 0 0;font-size:14.500px;line-height:1.45;color:var(--fg2)}
+.big-line.money{box-shadow:inset 0 0 0 2px var(--gold)}.big-line.done{box-shadow:inset 0 0 0 2px var(--good)}
+@media (max-width:520px){.big-ask{grid-template-columns:30px minmax(0,1fr)}.big-ask .st-pill{grid-column:2;justify-self:start;margin-top:6px}}
+/* ---------- the end ---------- */
+.big-wait{display:grid;justify-items:center;gap:6px;padding:clamp(60px, 16vh, 180px) 20px;text-align:center}.big-wait .st-label{color:var(--fg2)}.big-wait p{margin:0;color:var(--fg2)}
+.big-count{font-stretch:68%;font-weight:800;font-size:clamp(96px, 15vw, 220px);line-height:.9;font-variant-numeric:tabular-nums}
+.big-end{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:var(--space-5);margin-top:var(--space-5);align-items:start}.big-end > :is(.big-worth,.last){grid-column:1/-1}.big-col{display:grid;gap:var(--space-5);align-content:start;min-width:0}.big-col.last{grid-template-columns:repeat(2, minmax(0,1fr));align-items:start}
+.big-curve{display:grid;gap:8px}.big-curve svg{display:block;max-width:100%;height:auto;touch-action:pan-y}.big-curve path{fill:none;stroke:var(--gold);stroke-width:2.500;stroke-linejoin:round;stroke-linecap:round}.big-curve circle{fill:var(--gold)}
+.big-curve text{font-size:12.500px;fill:var(--fg2)}.big-curve text.end{font-size:18px;font-weight:800;fill:var(--fg)}.big-curve .base{stroke:var(--fg3);stroke-width:1.500;stroke-dasharray:2 5}.big-curve .cut{stroke:var(--fill-2);stroke-width:1.500}.big-curve .at{stroke:var(--fg2);stroke-width:1}
+.big-asked{list-style:none;margin:0;padding:0;display:grid;gap:13px}.big-asked li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center}.big-asked small{display:block;font-size:13px;color:var(--fg2)}.big-asked b{font-size:15px;line-height:1.35}
+.big-sub{margin:20px 0 10px;font-size:15px;font-weight:700}
+@media (max-width:900px){.big-end,.big-col.last{grid-template-columns:minmax(0,1fr)}}
+/* a list of people or tournaments with their points */
+.big-rank{list-style:none;margin:0;padding:0;display:grid;gap:2px;align-content:start}.big-rank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(52px,auto);gap:12px;align-items:baseline;padding:8px 12px;border-radius:var(--radius-md)}.big-rank i{font-style:normal;font-weight:700;color:var(--fg2);font-variant-numeric:tabular-nums}.big-rank b{font-size:15.500px}.big-rank small{font-size:13px;color:var(--fg2)}
+.big-rank span{font-stretch:72%;font-weight:800;font-size:22px;line-height:1;text-align:right;font-variant-numeric:tabular-nums}.big-rank li.me{background:var(--fill-2)}.big-rank.two li{grid-template-columns:30px minmax(0,1fr) auto}.big-rank.tall li{grid-template-columns:52px minmax(0,1fr) auto}.big-rank.tall div{display:grid;gap:2px}
+/* ---------- the page ---------- */
+:is(.big-table,.big-people,.big-past){align-content:start}
+.big-size{display:grid;align-content:start;gap:14px}.big-size > header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px}.big-size > header h2{margin:0}.big-size.here{box-shadow:inset 0 0 0 2px var(--gold)}
+.big-halls{display:flex;flex-wrap:wrap;gap:6px;align-content:start;min-height:38px}.big-halls i{width:27px;height:16px;border-radius:9px;background:color-mix(in oklab, var(--accent) 62%, var(--fg3))}
+.big-prizes{display:flex;align-items:flex-end;gap:5px;height:104px}.big-prizes span{flex:1 1 0;display:grid;align-content:end;gap:4px;height:100%;max-width:64px;text-align:center}.big-prizes b{font-size:13px;font-variant-numeric:tabular-nums}.big-prizes i{display:block;height:calc(var(--h) * .78px);border-radius:6px 6px 0 0;background:color-mix(in oklab, var(--gold) 82%, #46391b)}
+.big-size .st-actions{align-items:center;gap:14px;margin-top:auto}.big-size .st-actions small{font-size:13.500px;color:var(--fg2)}
+.big-six ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:14px}.big-six li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:start}.big-six li > i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--fill-2);font-style:normal;font-weight:800}
+.big-six li b{font-size:16px}.big-six li p{margin:3px 0 0;font-size:14px;line-height:1.45;color:var(--fg2)}.big-six li > span{display:grid;justify-items:end;font-stretch:72%;font-weight:800;font-size:22px;line-height:1.1}.big-six li > span small{font-stretch:100%;font-weight:500;font-size:12.500px;color:var(--fg2)}

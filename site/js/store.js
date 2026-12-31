@@ -14,6 +14,9 @@ const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: 
   climb: { n: 0, best: 0, top: 0, run: null, at: 0 },
   // the tournaments (circuit.js): how many were open beyond the first when they still had to be opened one by one, the best place and the wins at each, by its id
   circuit: { top: 0, best: {}, won: {}, today: { day: "", best: 0 } },
+  /* the big tournament (big.js). n: by size [how many you have played, prizes, wins, best place]. list: the last 10, each { at, z: its size, p: your place, h: your hands, c: decisions like the coach in percent, l: who got a prize [person, points], you are -1 }.
+     had: its tasks [how often you had it, how often it was done]. met: what you have seen of its people [hands, entered, raised, bets, calls, showdowns] */
+  big: { n: {}, list: [], had: {}, met: {} },
   // difficult hands (trainer.js), by situation: hands, decisions, the best ones among them, big blinds given away, and what the last 20 decisions gave away
   hard: {},
   // the career (career.js): the one that is being played and when it was changed, how many were played to the end, the fewest nights that took, free trips on the night train (train.js): the one that is running, how many there were, the most stops, the whole trips and the most miles, and what the conductor has told so far, each with your answer (tales/train.js)
@@ -53,6 +56,11 @@ function clean(raw) {
   if (isObj(raw.sprint)) for (const k in s.sprint) s.sprint[k] = n(raw.sprint[k]);
   if (isObj(raw.cards)) for (const k in raw.cards) if (/^[A2-9TJQK][shdc]$/.test(k) && n(raw.cards[k])) s.cards[k] = n(raw.cards[k]);
   if (isObj(raw.circuit)) { const c = raw.circuit, id = k => /^[a-z]{2,12}$/.test(k); s.circuit.top = Math.max(0, Math.min(20, Math.round(n(c.top)))); for (const f of ["best", "won"]) if (isObj(c[f])) for (const k in c[f]) if (id(k) && n(c[f][k]) > 0) s.circuit[f][k] = Math.round(n(c[f][k])); if (isObj(c.today) && isDay(c.today.day)) s.circuit.today = { day: c.today.day, best: Math.max(0, Math.round(n(c.today.best))) }; }
+  if (isObj(raw.big)) { const g = raw.big, o = s.big, c = (v, hi) => Math.max(0, Math.min(hi, Math.round(n(v)))), Z = ["small", "middle", "large"];
+    if (isObj(g.n)) for (const z of Z) if (Array.isArray(g.n[z])) o.n[z] = [0, 1, 2, 3].map(k => c(g.n[z][k], 1e6));
+    if (Array.isArray(g.list)) o.list = g.list.filter(x => isObj(x) && n(x.at) > 0 && Z.includes(x.z)).sort((x, y) => x.at - y.at).slice(-10).map(x => ({ at: x.at, z: x.z, p: c(x.p, 999), h: c(x.h, 1e5), c: c(x.c, 100), l: (Array.isArray(x.l) ? x.l : []).filter(Array.isArray).slice(0, 15).map(y => [Math.max(-1, Math.min(179, Math.round(n(y[0])))), c(y[1], 1e5)]) }));
+    if (isObj(g.had)) for (const k in g.had) if (/^[a-z]-[a-z]{2,8}$/.test(k) && Array.isArray(g.had[k])) o.had[k] = [c(g.had[k][0], 1e6), c(g.had[k][1], 1e6)];
+    if (isObj(g.met)) for (const k in g.met) if (/^\d{1,3}$/.test(k) && +k < 180 && Array.isArray(g.met[k])) o.met[k] = [0, 1, 2, 3, 4, 5].map(j => c(g.met[k][j], 1e6)); }
   if (isObj(raw.hard)) for (const k in raw.hard) { const x = raw.hard[k], c = v => Math.max(0, n(v)); if (/^[a-z]{2,12}$/.test(k) && isObj(x)) s.hard[k] = { h: c(x.h), n: c(x.n), b: c(x.b), c: c(x.c), r: Array.isArray(x.r) ? x.r.slice(-20).map(c) : [] }; }
   if (isObj(raw.climb)) { for (const k of ["n", "best", "top", "at"]) s.climb[k] = n(raw.climb[k]); if (isObj(raw.climb.run) && JSON.stringify(raw.climb.run).length < 9000) s.climb.run = JSON.parse(JSON.stringify(raw.climb.run)); }
   if (isObj(raw.career)) { const c = raw.career, o = s.career; for (const k of ["at", "n", "best", "trips", "far", "whole", "miles"]) o[k] = Math.max(0, n(c[k])); for (const k of ["run", "trip"]) if (isObj(c[k]) && JSON.stringify(c[k]).length < 200000) o[k] = JSON.parse(JSON.stringify(c[k])); if (Array.isArray(c.said)) o.said = c.said.filter(t => typeof t === "string" && /^[a-z]{2,12}:\d$/.test(t)).slice(0, 300); }
@@ -85,6 +93,8 @@ function merge(a, b) {
   for (const k in b.certs) m.certs[k] = m.certs[k] ? Math.min(m.certs[k], b.certs[k]) : b.certs[k];
   { const x = m.table, y = b.table, big = y.hands > x.hands ? y : x; m.table = { ...big, topics: { ...big.topics } }; for (const k of ["sng", "won", "paid", "guess", "right", "home", "mixed", "tough", "wild", "night", "omaha"]) m.table[k] = Math.max(x[k] || 0, y[k] || 0); }
   { const x = m.circuit, y = b.circuit; x.top = Math.max(x.top, y.top); for (const k in y.best) x.best[k] = x.best[k] ? Math.min(x.best[k], y.best[k]) : y.best[k]; for (const k in y.won) x.won[k] = Math.max(x.won[k] || 0, y.won[k]); const t = y.today || { day: "", best: 0 }; if (t.day > x.today.day) x.today = { ...t }; else if (t.day === x.today.day && t.best && (!x.today.best || t.best < x.today.best)) x.today.best = t.best; }
+  { const x = m.big, y = b.big, most = (f, g) => { for (const k in y[f]) x[f][k] = x[f][k] ? g(x[f][k], y[f][k]) : y[f][k].slice(); }, at = new Set(x.list.map(t => t.at)); most("n", (p, q) => [0, 1, 2].map(j => Math.max(p[j], q[j])).concat(Math.min(p[3] || 999, q[3] || 999) % 999)); most("had", (p, q) => p.map((v, j) => Math.max(v, q[j]))); most("met", (p, q) => q[0] > p[0] ? q.slice() : p);
+    x.list = [...x.list, ...y.list.filter(t => !at.has(t.at)).map(t => ({ ...t, l: t.l.map(z => z.slice()) }))].sort((p, q) => p.at - q.at).slice(-10); }
   for (const k in b.week) { const x = m.week[k], y = b.week[k]; if (!x || y.at < x.at) m.week[k] = { ...y }; } // the first try is the one that counts
   for (const k in b.watch) m.watch[k] = m.watch[k] ? Math.min(m.watch[k], b.watch[k]) : b.watch[k];
   for (const k in b.cells) { const x = m.cells[k], y = b.cells[k]; if (!x || (y[0] - x[0] || y[3] - x[3] || y[1] - x[1] || y[2] - x[2]) > 0) m.cells[k] = y.slice(); } // the copy with more answers
@@ -218,6 +228,11 @@ const api = {
   circuit(i, id, place, last) { const c = S.circuit, extra = place === 1 ? 10 * i : 0; c.best[id] = c.best[id] ? Math.min(c.best[id], place) : place; if (place === 1) { c.won[id] = (c.won[id] || 0) + 1; c.top = Math.max(c.top, Math.min(last, i + 1)); } if (extra) addXp(extra); changed(); return extra; },
   // Today's special played to its end: the best place of that day
   special(day, place) { const t = S.circuit.today; if (t.day !== day) { t.day = day; t.best = 0; } if (!t.best || place < t.best) t.best = place; changed(); },
+  /* The big tournament (big.js). task: a task was given, or done. place: it is over for you, met: what you have seen of whom by now, points: the prize. list: all the prizes are given away */
+  bigTask(id, done) { const x = S.big.had[id] || (S.big.had[id] = [0, 0]); x[done ? 1 : 0]++; if (done) addXp(10); changed(true); },
+  bigMet(met) { for (const k in met) { const x = S.big.met[k]; if (!x || met[k][0] > x[0]) S.big.met[k] = met[k]; } changed(true); },
+  bigPlace(z, place, paid, points) { const x = S.big.n[z] || (S.big.n[z] = [0, 0, 0, 0]); x[0]++; if (paid) x[1]++; if (place === 1) x[2]++; x[3] = x[3] ? Math.min(x[3], place) : place; addXp(points); changed(); },
+  bigList(e) { S.big.list = [...S.big.list, e].slice(-10); changed(true); },
   // a table played to its end. kind: home, mixed, tough or wild
   played(kind, place) { if (place === 1) S.table[kind]++; addXp(place === 1 ? 40 : 10); changed(); },
   guess(ok) { S.table.guess++; if (ok) { S.table.right++; addXp(5); } changed(true); },
