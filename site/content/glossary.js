@@ -1278,5 +1278,10 @@
   "term": "Wheel",
   "def": "The lowest straight, A-2-3-4-5, where the ace counts as 1.",
   "tag": "cards"
+ },
+ {
+  "term": "Wrap",
+  "def": "A straight draw in Omaha with more than 8 cards that help. 3 or 4 of your cards lie around 2 cards of the flop.",
+  "lesson": "om-big-draws"
  }
 ];

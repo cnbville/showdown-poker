@@ -17,3 +17,20 @@
 /* the way to the table on the Play page */
 .om-banner .fan{--fw:58px;padding:12px 38px 0 30px;margin-bottom:-10px}.om-lessons{margin-top:-4px}
 @media (max-width:760px){.st a.om-banner{grid-template-columns:minmax(0,1fr) auto}.om-banner .fan{grid-column:1/-1;justify-content:flex-start;margin-bottom:-2px}}
+/* the tools in the lessons (widgets-omaha.js) */
+.om-ask{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:8px}@container (max-width:520px){.om-ask{grid-template-columns:repeat(2, minmax(0,1fr))}}
+.st .st-btn.om-yes,.st .st-btn.om-yes:disabled{opacity:1;background:var(--fill-2);color:var(--fg);box-shadow:inset 0 0 0 2px var(--good)}.st .st-btn.om-no,.st .st-btn.om-no:disabled{opacity:1;background:var(--fill-1);color:var(--fg);box-shadow:inset 0 0 0 2px var(--live)}
+.om-pairs,.om-bars,.om-first{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.om-pairs li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:4px 12px;align-items:baseline}.om-pairs span{font-stretch:78%;font-weight:800;font-size:18px}.om-pairs b{font-size:15px;font-weight:600;color:var(--fg2)}
+.om-pairs li > i,.om-bars i{grid-column:1/-1;height:6px;border-radius:6px;background:var(--fill-2);overflow:hidden}.om-pairs li > i::before,.om-bars i::before{content:"";display:block;height:100%;width:calc(var(--p)*1%);border-radius:6px;background:var(--fg3);transition:width .45s var(--ease)}
+.om-pairs .red{color:#ff8ba0}:root[data-theme="light"] .om-pairs .red{color:var(--pip)}
+@container (min-width:560px){.om-pairs{grid-template-columns:repeat(2, minmax(0,1fr));gap:14px 26px}}
+.dk.om-top{position:relative}.dk.om-top::after{content:"\2605";position:absolute;top:1px;right:2px;font-size:10px;line-height:1;color:#7a5c00}
+.om-bars[hidden]{display:none}.om-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:end}.om-bars b{font-size:15px;font-weight:600;color:var(--fg2)}.om-bars span{font-stretch:70%;font-weight:800;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.om-bars i{height:12px}.om-bars .on b{color:var(--fg);font-weight:700}.om-bars .on i::before{background:var(--gold)}
+.om-first li{display:grid;grid-template-columns:minmax(0,1fr) auto 118px;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--hair)}.om-first li:last-child{border-bottom:0;padding-bottom:0}
+.om-first li > span:first-child{font-stretch:78%;font-weight:800;font-size:20px}.om-first .red{color:#ff8ba0}:root[data-theme="light"] .om-first .red{color:var(--pip)}
+.om-two{display:flex;gap:6px}.om-first small{font-size:14px;color:var(--fg2);font-variant-numeric:tabular-nums}.om-first small b{color:var(--fg)}.om-first .ok small b::before{content:"\2713  "}.om-first .off small b::before{content:"\2717  "}
+@container (max-width:520px){.om-first li{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}.om-first small{grid-column:1/-1;min-height:20px}}
+.om-worth{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.om-worth :is(th,td){padding:9px 8px;border-bottom:1px solid var(--hair);text-align:right;font-size:15px;font-weight:500;color:var(--fg2)}.om-worth :is(th,td):first-child{text-align:left;padding-left:0}.om-worth thead th{font-size:13px;vertical-align:bottom}.om-worth tbody tr:last-child :is(th,td){border-bottom:0}
+.om-worth .best :is(th,td),.om-worth td b{color:var(--fg)}.om-worth .best :is(th,b){font-weight:800}
