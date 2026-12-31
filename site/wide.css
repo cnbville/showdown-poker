@@ -112,7 +112,7 @@
   /* the map: up to 3 tickets in a row, and the dining car as one more line, each night under the 4 cards that it needs */
   .jo-tickets:has(> :nth-child(6)){grid-template-columns:repeat(3, minmax(0,1fr))}
   .st .jo-suit > .jo-four{grid-template-columns:repeat(13, minmax(0,1fr));gap:0}.st .jo-four a.cx-person{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:8px;padding:8px 4px 10px;border-radius:14px;text-align:center}.st .jo-four a.cx-person:not(:hover){background:none;box-shadow:none}
-  .jo-four .tl-hole{width:58px;height:81px;margin:0}.jo-four .cx-face.lg{--s:58px;margin-block:11px 12px}.jo-four .cx-person b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}.jo-four .cx-person small{margin-top:3px;font-size:11.5px;line-height:1.25}
+  .jo-four .tl-hole{width:58px;height:81px;margin:0}.jo-four .cx-face.lg{--s:58px;margin-block:11px 12px}.jo-four .cx-person b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}.jo-four .cx-person small{margin-top:3px;font-size:11.5px;line-height:1.25}.jo-four .jo-tell{display:none}.jo-four .jo-new{display:inline}
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(2, minmax(0,1fr));gap:18px var(--lane)}.stage .terms:has(> :nth-child(9)) > div{grid-template-columns:minmax(0,1fr);align-content:start}
   .stage:has(> .wt-intro){grid-template-columns:repeat(2, minmax(0,1fr))}.stage:has(> .wt-intro) > *{grid-column:1/-1}.stage:has(> .wt-intro) > .wt-row1{grid-column:auto}
 

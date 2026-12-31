@@ -60,8 +60,8 @@ function walk(d, way, again) {
   // the bar and what stands beside the page stay where they are while the page moves. So up and down keep to one of them, and from the page the bar is reached only at its top
   const at = part(a, S), far = d.defaultView.scrollY > 12, mid = e => { const r = e.getBoundingClientRect(); return r.top + r.bottom; };
   let b = next(a, way, all.filter(e => { const p = part(e, S); return flat ? !p === !at : !at ? inside(e, v) : p === at || !p && (at === 1 || !far); }));
-  // going left leads to what stands beside the page from everywhere, going right leads back
-  if (!b && flat && at === (way === "left" ? 2 : 1)) b = all.filter(e => part(e, S) === 3 - at && inside(e, v)).sort((x, y) => Math.abs(mid(x) - mid(a)) - Math.abs(mid(y) - mid(a)))[0] || null;
+  // going left leads to what stands beside the page from everywhere, going right leads back: to what can be seen, or to the nearest one if there is nothing to press in sight
+  if (!b && flat && at === (way === "left" ? 2 : 1)) { const L = all.filter(e => part(e, S) === 3 - at).sort((x, y) => Math.abs(mid(x) - mid(a)) - Math.abs(mid(y) - mid(a))); b = L.find(e => inside(e, v)) || L[0] || null; }
   if (b && !flat) { const r = b.getBoundingClientRect(), out = way === "down" ? r.top - lo : hi - r.bottom; if (out > (lo - hi) * .45) return glide(d, (way === "up" ? -.5 : .5) * (lo - hi), again); }
   if (b) take(b, d, again); else if (!flat) glide(d, (way === "up" ? -.5 : .5) * (lo - hi), again);
 }
