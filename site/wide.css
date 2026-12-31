@@ -1,6 +1,6 @@
 /* A wide window, 1200 px and more: the Mac app on a MacBook and on a big screen. A page lies on its side like the screen does: its name and its menu on the left, everything else beside it over the
    whole width. Below 1200 px nothing in this file counts, there a page is one column. The boxes .side and .stage come from js/app.js, .home-top too, the .spread of a lesson from js/lesson.js */
-.side,.stage,.home-top,.spread,.sp-text,.sp-art,.sp-cards,.wing,.se-lot{display:contents}
+.side,.stage,.home-top,.spread,.sp-text,.sp-art,.sp-cards,.wing,.se-lot,.hero-lot{display:contents}
 .home-rest{padding-top:var(--space-7)}
 @media (min-width:1200px){
   :root{--gutter:clamp(28px, 2.4vw, 64px);--menu:clamp(212px, 15.6vw, 350px);--lane:clamp(28px, 2.5vw, 60px);--under:calc(66px + var(--strip, 0px))}
@@ -10,7 +10,7 @@
   .split{display:grid;grid-template-columns:var(--menu) minmax(0,1fr);gap:0 var(--lane);align-items:start}
   .side{display:flex;flex-direction:column;gap:20px;min-width:0;position:sticky;top:calc(var(--under) + 28px);max-height:calc(100vh - var(--under) - 40px);overflow-y:auto;scrollbar-width:none;padding-bottom:26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px), transparent);mask-image:linear-gradient(#000 calc(100% - 26px), transparent)}
   .stage{display:grid}
-  .plain-page{padding-block:28px 40px}.page-room{padding-block:28px 72px}.cx-room .st-wrap{padding-block:0 30px}
+  .plain-page{padding-block:28px 40px}.page-room{padding-block:28px 72px;min-height:calc(100vh - var(--under))}#say{top:0}.cx-room .st-wrap{padding-block:0 30px}
   /* the head of a page, one below the other */
   .side :is(.page-head,.you-head,.cx-title,.lesson-head) h1{font-size:clamp(30px, 2.42vw, 50px);line-height:.98;overflow-wrap:break-word}
   .side :is(.page-head,.you-head,.cx-title,.lesson-head) p{font-size:15.5px;line-height:1.45}
@@ -60,13 +60,16 @@
   .big-six ol{grid-template-columns:repeat(3, minmax(0,1fr));gap:22px clamp(20px, 2vw, 44px)}
   /* ---------- a course: its picture stays on the left, the lessons run on the right ---------- */
   #view:has(> .course-hero){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
-  .course-hero{position:sticky;top:var(--under);min-height:calc(100vh - var(--under))}
-  .course-hero .hero-fan{right:auto;left:50%;top:34%;translate:-50% -50%;--fw:calc(clamp(240px, 24vw, 520px) / var(--wide))}
+  .course-hero{position:sticky;top:var(--under);min-height:calc(100vh - var(--under));display:grid;grid-template-rows:minmax(120px,1fr) auto;align-items:stretch}
+  /* the cards take the room that the words below them leave, so they never lie under the title */
+  .hero-lot{display:grid;place-items:center;container-type:size;min-width:0}.course-hero .hero-fan{position:static;translate:none;--fw:min(calc(clamp(240px, 24vw, 520px) / var(--wide)), 56cqh)}.course-hero .st-hero-copy{padding-top:0}
   .course-hero h1{font-size:clamp(46px, 5.2vw, 118px)}
   .course-hero + .st-wrap{padding-block:34px 60px}
 
   /* ---------- a lesson: its name and the way through the course on the left, passage and picture beside each other ---------- */
   .lesson-room .split{grid-template-rows:auto minmax(0,1fr)}
+  /* the small headings lie on the brightest part of the colors behind the page there, so they are a little lighter */
+  .lesson-room .stage :is(.st-label,th){color:var(--fg2)}
   .lesson-room .side{position:static;max-height:none;overflow:visible;padding-bottom:22px;-webkit-mask-image:none;mask-image:none}
   .lesson-room :is(.stage,.lesson-grid){display:contents}
   .lesson-room .blocks{grid-area:1/2/3/3;gap:clamp(34px, 3vw, 60px)}
@@ -116,6 +119,17 @@
   .jo-tickets:has(> :nth-child(6)){grid-template-columns:repeat(3, minmax(0,1fr))}
   .st .jo-suit > .jo-four{grid-template-columns:repeat(13, minmax(0,1fr));gap:0}.st .jo-four a.cx-person{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:8px;padding:8px 4px 10px;border-radius:14px;text-align:center}.st .jo-four a.cx-person:not(:hover){background:none;box-shadow:none}
   .jo-four .tl-hole{width:58px;height:81px;margin:0}.jo-four .cx-face.lg{--s:58px;margin-block:11px 12px}.jo-four .cx-person b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}.jo-four .cx-person small{margin-top:3px;font-size:11.5px;line-height:1.25}.jo-four .jo-tell{display:none}.jo-four .jo-new{display:inline}
+  /* a place that is still closed: the people in the dark across the whole stage, and below them every way in */
+  .side .jo-shut .cx-title{justify-items:start;text-align:left;gap:8px;padding-top:0}.side .jo-shut .cx-title h1{letter-spacing:-.03em}.side .jo-shut .cx-title p{color:var(--fg2)}
+  .jo-dark{display:grid;justify-items:center;align-content:center;gap:22px;padding:clamp(26px, 2.6vw, 56px);border-radius:var(--radius-2xl);background:radial-gradient(70% 120% at 50% 110%, color-mix(in oklab, var(--accent) 88%, #101218), color-mix(in oklab, var(--accent-2) 40%, #0b0c10) 74%);box-shadow:var(--shadow-card);color:#fff}
+  .jo-dark .cx-face{--s:clamp(140px, 11vw, 250px)}.jo-dark .cx-crowd .cx-face{margin-inline:-1.1vw}
+  /* a face in the dark: the light behind it stays, everything in front of it is black */
+  .jo-dark .cx-face.dark svg{filter:none}.jo-dark .cx-face.dark svg > :nth-child(n+5),.jo-dark .cx-face.dark svg > :nth-child(n+5) *{fill:#0b0c10;stroke:#0b0c10}.jo-dark > span{font-size:16px;font-weight:700;color:rgba(255,255,255,.86)}
+  .jo-ways{grid-template-columns:repeat(auto-fit, minmax(420px,1fr));justify-items:stretch;align-items:stretch;text-align:left;gap:16px}.jo-way{display:grid;align-content:start;gap:14px;padding:clamp(20px, 1.5vw, 32px)}.jo-way h2{display:flex}.jo-until{display:grid}.jo-way p{font-size:16px;line-height:1.45;max-width:62ch}
+  .jo-need{display:block;margin-top:4px}.jo-hand{display:grid;grid-template-columns:repeat(var(--n), minmax(0,clamp(76px, 6vw, 132px)));gap:clamp(6px, .5vw, 12px)}
+  .jo-need > .courserow{background:rgba(7,8,11,.74)}
+  .jo-quad{grid-template-columns:repeat(4, minmax(0,1fr));margin-top:10px}.jo-quad :is(.pc,.tl-hole){width:clamp(96px, 8vw, 176px);height:auto}.jo-quad .jo-stop b{font-size:17px}.jo-quad .jo-stop small{font-size:14px}
+  .jo-hand .pc{--w:100%;width:100%;height:auto;aspect-ratio:1/1.4;font-size:0;container-type:inline-size}.jo-hand .pc .pc-i b{font-size:38cqw}.jo-hand .pc .pc-i i{font-size:24cqw}.jo-hand .pc .pc-c{font-size:56cqw}
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(2, minmax(0,1fr));gap:18px var(--lane)}.stage .terms:has(> :nth-child(9)) > div{grid-template-columns:minmax(0,1fr);align-content:start}
   .stage:has(> .wt-intro){grid-template-columns:repeat(2, minmax(0,1fr))}.stage:has(> .wt-intro) > *{grid-column:1/-1}.stage:has(> .wt-intro) > .wt-row1{grid-column:auto}
 
@@ -188,8 +202,10 @@
   .duel .felt{min-height:clamp(420px, calc(100vh - 430px - var(--strip, 0px)), 760px);align-content:space-evenly}.duel .felt .pc{--w:clamp(56px, 7.6vh, 104px)}.duel .felt .pc.lg{--w:clamp(70px, 9.6vh, 132px)}
   .tbl .plate{min-width:clamp(124px, 12.6cqw, 196px);max-width:clamp(150px, 15.6cqw, 240px);padding:clamp(7px, .8cqw, 12px) clamp(12px, 1.2cqw, 18px);border-radius:clamp(16px, 1.7cqw, 24px)}
   .tbl .pl-top b{font-size:clamp(14px, 1.45cqw, 20px)}.tbl .pl-top i{font-size:clamp(10.5px, 1.05cqw, 14px)}.tbl .stk{font-size:clamp(21px, 2.3cqw, 34px)}.tbl .plate small{font-size:clamp(12px, 1.2cqw, 16px);max-width:clamp(132px, 13.6cqw, 210px)}
-  .tbl .mid{gap:clamp(9px, 1cqw, 16px)}.tbl .mid .pc{--w:clamp(60px, 7.2cqw, 112px)}.tbl .mid .made{font-size:clamp(14px, 1.5cqw, 21px)}.tbl .pot{font-size:clamp(14px, 1.5cqw, 21px)}
+  .tbl .mid{gap:clamp(9px, 1cqw, 16px)}.tbl .mid .pc{--w:clamp(56px, min(7.2cqw, 11.6cqh), 112px)}.tbl .mid .made{font-size:clamp(14px, 1.5cqw, 21px)}.tbl .pot{font-size:clamp(14px, 1.5cqw, 21px)}
   .tbl .sp.me .open .pc.lg{--w:clamp(78px, 8.6cqw, 134px)}.tbl .sp.me .plate{min-width:clamp(200px, 20cqw, 300px);max-width:none}
   .tbl .sp.shown:not(.me) .open .pc{--w:clamp(44px, 5cqw, 76px)}
-  .tbl .bt{font-size:clamp(15px, 1.6cqw, 23px)}.tbl .bt .chip{width:clamp(19px, 2cqw, 29px);height:clamp(19px, 2cqw, 29px)}.tbl .b0{left:calc(50% + 41px + clamp(78px, 8.6cqw, 134px))}
+  .tbl .bt{font-size:clamp(15px, 1.6cqw, 23px)}.tbl .bt .chip{width:clamp(19px, 2cqw, 29px);height:clamp(19px, 2cqw, 29px)}
+  /* the chips grow with the table, so they lie further away from open cards: beside yours, beside those of the seat at the top, and outside of the five in the middle */
+  .tbl{--off:clamp(41px, 4.6cqw, 70px)}.tbl .b0{left:calc(50% + var(--off) + clamp(78px, 8.6cqw, 134px))}.tbl:has(.s3.shown) .b3{left:calc(50% + var(--off) + clamp(46px, 5.1cqw, 78px))}.tbl .b2{left:29.5%;top:32%}.tbl .b4{left:70.5%;top:32%}
 }
