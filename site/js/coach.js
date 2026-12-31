@@ -659,7 +659,7 @@ function cost(T, me, a, to, known, o) {
 // c: what it gives away in big blinds, a, to: the move, n: the chips of a call, g: its grade, why: the reason, t: the subject, b, bt: the move that the coach likes best and its size, bx: that is all-in, s: the street
 function judge(T, me, a, to, known) {
   const L = Tb.legal(T) || {}, g = grade(T, me, a, to, known), b = g.best, act = x => x === "raise" && L.bet ? "bet" : x, c = g.grade === "best" ? null : cost(T, me, a, to, known);
-  return { a: act(a), to: a === "raise" ? to : 0, n: a === "call" ? L.call : 0, g: g.grade, why: g.why, t: g.topic, b: act(b.a), bt: b.to, bx: b.to && b.to >= L.max ? 1 : 0, s: T.street, ...(c == null ? {} : { c: Math.round(c * 10) / 10 }) };
+  return { a: act(a), to: a === "raise" ? to : 0, n: a === "call" ? L.call : 0, g: g.grade, why: g.why, t: g.topic, b: act(b.a), bt: b.to, bx: b.to && b.to >= L.max && L.all ? 1 : 0, s: T.street, ...(c == null ? {} : { c: Math.round(c * 10) / 10 }) };
 }
 // what somebody did
 const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ? " " + chips(m.n, bb) : ""}` })[m.a] || `${m.a === "bet" ? "bet" : "raised to"} ${chips(m.to, bb)}`;

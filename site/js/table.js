@@ -47,7 +47,7 @@ const mix = (...a) => a.reduce((h, x) => { h = Math.imul(h ^ x, 0x9E3779B1) >>> 
 // ko: whoever has no chips left is out, as in every tournament. up: the small blind of the first hand, at a table where the blinds double whenever somebody leaves
 function create(o) {
   const T = { v: 1, ...(o.game ? { game: o.game } : {}), kind: o.kind === "sng" ? "sng" : "cash", ko: o.kind === "sng" || !!o.ko, up: o.up || 0, r: (o.seed == null ? Math.random() * 4294967296 : o.seed) >>> 0, unit: o.unit || 1, sb: o.sb || 1, bb: o.bb || 2, ante: 0, per: o.per || 0, level: 0, start: o.stack, hand: 0, btn: o.btn == null ? -1 : o.btn,
-    seats: o.seats.map(s => ({ name: s.name, style: s.style || "", you: !!s.you, stack: s.stack == null ? o.stack : s.stack, bought: s.stack == null ? o.stack : s.stack, place: 0, pos: "", cards: [], in: 0, all: 0, fold: true, done: true, acted: -1, from: 0, seen: { n: 0, v: 0, r: 0, b: 0, c: 0, sd: 0 } })),
+    seats: o.seats.map(s => ({ name: s.name, style: s.style || "", you: !!s.you, ...(o.game ? { four: 1 } : {}), stack: s.stack == null ? o.stack : s.stack, bought: s.stack == null ? o.stack : s.stack, place: 0, pos: "", cards: [], in: 0, all: 0, fold: true, done: true, acted: -1, from: 0, seen: { n: 0, v: 0, r: 0, b: 0, c: 0, sd: 0 } })),
     board: [], run: [], street: 0, bet: 0, step: 0, raises: 0, dead: 0, turn: -1, todo: "", over: true, end: false, log: [], result: null };
   if (T.kind === "sng") { T.unit = 25; [T.sb, T.bb] = LEVELS[0]; }
   if (T.btn < 0) T.btn = Math.floor(rand(T) * T.seats.length);
@@ -76,6 +76,7 @@ function deal(T, fixed) {
   for (let k = 0, i = T.btn; k < n; k++, i = after(T, i, has)) T.seats[i].pos = POS[n][k];
   // the shared cards are set aside at the deal: the same seed gives the same cards, whatever people do
   if (deck) { let i = T.btn; for (let k = 0; k < n; k++) { i = after(T, i, has); T.seats[i].cards = [deck.pop(), deck.pop()]; if (T.game) T.seats[i].cards.push(deck.pop(), deck.pop()); } T.run = deck.slice(-5); } else { T.seats.forEach((s, i) => { if (!s.fold) s.cards = (fixed.cards[i] || []).slice(); }); T.run = fixed.run.slice(); }
+  if (T.game) T.seats.forEach(s => s.cards.sort((a, b) => ID[b] % 13 - ID[a] % 13 || ID[a] - ID[b])); // 4 cards are easier to read from high to low
   const sb = n === 2 ? T.btn : after(T, T.btn, has), bb = after(T, sb, has), blind = (i, a, x) => T.log.push({ s: 0, i, a, n: put(T, T.seats[i], x), to: T.seats[i].in, all: !T.seats[i].stack });
   if (T.bomb) { for (let k = 0, i = sb; k < n; k++, i = after(T, i, s => s.pos)) { blind(i, "bomb", T.bomb); T.seats[i].done = true; } T.bet = Math.max(...T.seats.map(s => s.in)); seek(T, T.btn); if (T.seats.some(s => s.ploys)) sch().dealt(T); return T; }
   blind(sb, "sb", T.sb); blind(bb, "bb", T.bb);
@@ -89,7 +90,7 @@ function legal(T) {
   const s = T.seats[T.turn]; if (!s) return null; const owe = owes(T, s), call = Math.min(owe, s.stack), all = s.in + s.stack;
   // pot-limit: you may call, and then raise by as much as is in the middle after that
   const max = T.game ? Math.min(all, Math.max(T.bet + T.step, Math.floor((T.bet + pot(T) + owe) / T.unit) * T.unit)) : all;
-  return { check: !owe, call, raise: s.acted !== T.raises && max > T.bet && others(T, s).some(x => x.stack > 0), min: Math.min(max, T.bet + T.step), max, bet: !T.bet };
+  return { check: !owe, call, raise: s.acted !== T.raises && max > T.bet && others(T, s).some(x => x.stack > 0), min: Math.min(max, T.bet + T.step), max, bet: !T.bet, all: max >= all }; // all: the largest raise is all you have
 }
 // the next seat to act, or what comes after this round of betting
 function seek(T, i) {
@@ -211,6 +212,6 @@ function story(T, k) {
 // does seat i act last on the later streets, among those still in?
 const lastToAct = (T, i) => { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n; return T.seats.every((s, j) => s.fold || j === i || d(j) < d(i)); };
 
-const Table = { ID, CARD, POP, STR, rank, rank4, best4, THREE, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, runs, odds, reach, left, blinds, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
+const Table = { need, ID, CARD, POP, STR, rank, rank4, best4, THREE, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, runs, odds, reach, left, blinds, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
 if (typeof module !== "undefined" && module.exports) module.exports = Table; else root.Table = Table;
 })(typeof self !== "undefined" ? self : this);

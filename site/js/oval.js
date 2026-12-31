@@ -33,7 +33,9 @@ function said(T) { const o = {}; T.log.forEach(e => { if (e.i < 0 || e.a === "an
    With the cards of the others open (sight.js): o.show gives "peek", the cards stand behind the plate; o.odds: the chance to win per seat as text; o.air: call a bluff by its name */
 function html(T, o) {
   o = o || {}; const me = o.me || 0, own = o.you !== false, show = o.show || (() => false), fresh = o.fresh || new Set(), hl = o.hl || null, last = said(T), bb = T.bb, over = T.over, live = T.seats.filter(s => s.pos).length, res = over && T.result;
-  const cls = c => (hl ? hl.includes(c) ? "hl" : "dim" : "") + (fresh.has(c) ? " deal" : "");
+  // with 4 cards of your own it is not plain which 2 of them count, so those and the 3 shared cards that go with them stand out
+  const own4 = T.game && T.board.length > 2 && T.seats[me], use = own4 && own4.pos && own4.cards.length === 4 && !own4.fold && !hl ? Tb.best4(own4.cards, T.board).cards : [];
+  const cls = c => (hl ? hl.includes(c) ? "hl" : "dim" : "") + (fresh.has(c) ? " deal" : "") + (use.includes(c) ? " use" : "");
   const seats = T.seats.map((s, i) => {
     const k = slotOf(T, me, i), mine = i === me, gone = !s.pos, look = !gone && s.cards.length > 1 && (mine || show(i)), open = !!look, out = !gone && s.fold, turn = T.turn === i && !over, net = res ? res.net[i] : 0, won = res && res.pots.some(p => !p.back && p.win.includes(i)), e = last[i];
     const line = o.note && o.note[i] ? o.note[i] : s.place > 1 && (gone || over) ? `Out, ${nth(s.place)}` : (gone || res) && !s.stack ? "No chips left" : gone ? "Sitting out" : won ? `Wins ${chips(res.pots.reduce((a, p) => a + (p.back || !p.win.includes(i) ? 0 : Math.floor(p.size / p.win.length)), 0), bb)}` : e ? word(e, bb) : turn ? "Thinking" : !mine && !o.hide && B.STYLES[s.style] ? kind(s) : mine && own ? "Your seat" : "", air = o.air && !mine && e && line === word(e, bb) && B.bluffed(T, e), text = air ? `Bluff${e.all ? ", all-in" : e.a === "raise" ? ` to ${chips(e.to, bb)}` : ` ${chips(e.to, bb)}`}` : line, p = o.odds && !gone && o.odds[i] || "";
@@ -48,7 +50,7 @@ function html(T, o) {
 function holds(T, i, o) {
   const s = T.seats[i], c = s && s.pos ? s.cards : [], b = T.board; o = o || {}; if (c.length < 2 || s.fold) { window.Ranks.mark(""); return s && s.pos && s.fold ? o.lead ? "Folded" : "You folded" : ""; }
   // with a lead of its own the line is about somebody else's cards
-  return window.Ranks.held(b.length ? `${o.lead || "You have"} <b>${esc(o.lead ? theirs(c, b) : inWords(c, b))}</b>` : `<b>${esc(capital(inWords(c, b)))}</b>`, [...c, ...b], o.who);
+  return window.Ranks.held(b.length ? `${o.lead || "You have"} <b>${esc(o.lead ? theirs(c, b) : inWords(c, b))}</b>` : `<b>${esc(capital(inWords(c, b)))}</b>`, T.game && b.length > 2 ? Tb.best4(c, b).cards : T.game ? (x => x ? c.filter(y => y[0] === x[0]).slice(0, 2) : c.slice(0, 2))(c.find((y, k) => c.some((z, m) => m > k && z[0] === y[0]))) : [...c, ...b], o.who);
 }
 // it comes before the table under it hears of the tap: there a tap starts and stops a hand that is being told
 document.addEventListener("click", e => {

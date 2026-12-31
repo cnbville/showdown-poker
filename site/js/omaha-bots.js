@@ -81,6 +81,9 @@ function bluffed(T, e) { if (!T.seats[e.i] || !e.s || e.a !== "bet" && e.a !== "
 /* How often each kind enters a pot and raises before the flop, and the share of its bets and raises after the flop that are bluffs. Measured over 24,000 hands (tools/test-omaha.js play) */
 const TYPICAL = { rock: [.17, .02], tag: [.26, .15], lag: [.43, .27], station: [.58, .01] }, BLUFFS = { rock: .1, tag: .25, lag: .35, station: .1 };
 
-const OmahaBots = { TYPICAL, BLUFFS, bluffed, PRE, POST, pre, post, odds, chance, draw, worth, place, facts, decide, remember, kind };
+// how to play against them, where it is not the same as with 2 cards
+const TIP = { lag: "Call their bets with two pair or better and with big draws, and let them do the betting.", station: "Bet good hands for more and stop bluffing. When they raise, believe it: mostly it is one of the best hands there can be." };
+
+const OmahaBots = { TIP, TYPICAL, BLUFFS, bluffed, PRE, POST, pre, post, odds, chance, draw, worth, place, facts, decide, remember, kind };
 if (node) module.exports = OmahaBots; else root.OmahaBots = OmahaBots;
 })(typeof window !== "undefined" ? window : globalThis);

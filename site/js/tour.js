@@ -4,10 +4,10 @@
 "use strict";
 const { $, $$, md, icon } = window.UI, KEY = "showdown-tour";
 let now = null; // { box, list, i, done }
-const taken = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return true; } };
+const taken = k => { try { return !!localStorage.getItem(k || KEY); } catch (e) { return true; } }, OMAHA = KEY + "-omaha"; let kept = KEY;
 const wanted = () => window.Lesson.isNew() && !taken();
-// a line over the buttons of a table
-const offer = () => wanted() ? '<p class="tour-offer"><span>First time at a table?</span> <button type="button" class="linkish" data-tour="">Show me around</button></p>' : "";
+// a line over the buttons of a table. The first time at an Omaha table is a first time for everybody
+const offer = T => T && T.game ? taken(OMAHA) ? "" : '<p class="tour-offer"><span>4 cards, and exactly 2 of them count.</span> <button type="button" class="linkish" data-tour="">Show me around</button></p>' : wanted() ? '<p class="tour-offer"><span>First time at a table?</span> <button type="button" class="linkish" data-tour="">Show me around</button></p>' : "";
 
 /* ---------- the walk ---------- */
 // list: { at, h, p } with a function that finds the part, a heading and the words. A part that is not on the page is left out
@@ -23,7 +23,7 @@ function start(list, done) {
 }
 function stop() {
   if (!now) return; const { box, done } = now; now = null; removeEventListener("resize", place); removeEventListener("scroll", place); removeEventListener("hashchange", stop);
-  try { localStorage.setItem(KEY, "1"); } catch (e) {} box.close(); box.remove(); if (done) done();
+  try { localStorage.setItem(KEY, "1"); localStorage.setItem(kept, "1"); } catch (e) {} kept = KEY; box.close(); box.remove(); if (done) done();
 }
 function show(i) {
   if (i >= now.list.length) return stop(); now.i = i; const { box, list } = now, x = list[i], e = x.at(), r = e.getBoundingClientRect();
@@ -47,17 +47,19 @@ function place() {
 const MOVES = "**Fold** gives your cards up. **Call** pays as much as the others did. **Raise** pays more, and everybody else has to answer. As long as nobody has bet, you can **check** and stay in for free, or **bet**, and the others have to pay to stay in.";
 const CARDS = { h: "Your two cards", p: "Only you see these two. Everybody at the table has two cards of their own." }, BOARD = "Up to five cards land here, face up. They belong to everybody. First come three at once, called the **flop**, then a fourth and a fifth.";
 const HOLD = (first, name) => first ? `This line names ${name ? "these" : "your"} two cards. **Suited** means both have the same suit, **offsuit** means they have not. After the flop it says what ${name ? name + " has" : "you have"}, such as a pair. A tap opens the ten hands, the strongest first.` : `This line says what ${name ? name + " has" : "you have"} right now. A tap opens the ten hands, the strongest first, with ${name ? "this one" : "yours"} marked.`;
+// the same at an Omaha table
+const FOUR = { h: "Your four cards", p: "Only you see these four, and everybody has four of their own. Your hand is always exactly **2** of them with exactly **3** of the shared cards, never more and never fewer." }, HOLD4 = first => first ? "This line names your four cards and says which of them share a suit. After the flop it says what the best 2 of them make, such as a pair. A tap opens the ten hands, the strongest first." : HOLD(false);
 // the cards of the others: closed while a hand goes on, open when it is over (sight.js). The step points at the cards of the seat from the step before, or of anybody still in the hand
 const EYE = at => ({ at, h: "Their cards", p: "They stay face down while a hand goes on. When it is over, you see everybody's cards, even of the players who folded, and who bet with a weak hand, which is called a **bluff**. You can switch this off under Table settings." });
 // the full table: one that somebody wins, a tournament, or the hand of a friend to vote on. Then the name of the friend comes along
 function table(T, me, name) {
   // the seat that stands for all the others: on the far side, where the card has room under it, still in the hand and without the disc
   const FAR = ":is(.s2, .s3, .s4)", SEAT = ".plate:is([data-seat], [data-pos])", foe = () => [FAR + ":not(.out)", FAR, ""].flatMap(c => $$(`.sp:not(.me)${c} ${SEAT}`)).find(x => !$(".dl", x)) || $(".sp:not(.me) " + SEAT);
-  const O = window.Oval, C = window.Coach.chips, two = O.players(T) === 2, one = s => $(s), who = () => { const d = foe().dataset; return T.seats.find((s, i) => d.pos ? s.pos === d.pos : i === +d.seat) || {}; };
-  return [
-    { at: () => one(".sp.me .hand"), ...(name ? { h: "The two cards of " + name, p: `Everybody at the table has two cards of their own. The others did not see these two, and ${name} did not see theirs.` } : CARDS) },
-    { at: () => one(".mid .hand"), h: "The shared cards", p: BOARD }, { at: () => one(".mid .made .held"), h: name ? `What ${name} has` : "What you have", p: HOLD(!T.board.length, name) },
-    { at: () => one(".mid .pot"), h: "The pot", p: "All the chips that are bet go in here. Whoever wins the hand takes them." },
+  const O = window.Oval, C = window.Coach.chips, two = O.players(T) === 2, one = s => $(s), four = !!T.game && !name, who = () => { const d = foe().dataset; return T.seats.find((s, i) => d.pos ? s.pos === d.pos : i === +d.seat) || {}; };
+  kept = four ? OMAHA : KEY; return [
+    { at: () => one(".sp.me .hand"), ...(four ? FOUR : name ? { h: "The two cards of " + name, p: `Everybody at the table has two cards of their own. The others did not see these two, and ${name} did not see theirs.` } : CARDS) },
+    { at: () => one(".mid .hand"), h: "The shared cards", p: BOARD }, { at: () => one(".mid .made .held"), h: name ? `What ${name} has` : "What you have", p: four ? HOLD4(!T.board.length) : HOLD(!T.board.length, name) },
+    { at: () => one(".mid .pot"), h: "The pot", p: `All the chips that are bet go in here. Whoever wins the hand takes them.${four ? " Nobody can bet more than what is in the pot, and that is called **pot-limit**." : ""}` },
     { at: foe, h: "The other players", get p() { const s = who(); return `Under the name you see how many chips somebody has. ${T.ko && !name ? "Whoever has none left is out. " : ""}The letters are the seat: ${O.seat(s.pos, O.players(T))} Tap a seat to hear what its letters mean${name ? "" : " and how that player plays"}.`; } },
     ...(name ? [] : [EYE(() => { const f = foe(); return [f && $(".hand", f.parentElement), ...$$(".sp:not(.me):not(.out) .hand"), one(".tb-felt > .sight:not([hidden])")].find(x => x && x.offsetWidth) || f; })]),
     { at: () => one(".dl"), h: "The dealer button", p: `${two ? "With two players, the one with this disc puts in the small blind and the other one the big blind" : "The next two seats after this disc put in the first chips, the small blind and the big blind"}: ${C(T.sb, T.bb)} and ${C(T.bb, T.bb)} here. ${T.up && !name ? "They double each time somebody leaves the table. " : ""}After every hand the disc moves one seat to the left, so everybody pays in turn.` },
