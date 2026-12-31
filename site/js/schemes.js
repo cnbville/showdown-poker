@@ -261,14 +261,28 @@ const NEXT = {
   cleo: ["small", "trap", "delay"], omar: ["block", "limptrap", "over"], yuki: ["hunter", "clock", "actor"], marta: ["lead", "delay", "truth"],
   vera: ["trap", "barrel", "hunter"], theo: ["click", "checkraise", "stab"], zoe: ["squeeze", "trap", "clock"], lasse: ["over", "needle", "trap"]
 };
-// what somebody of the career is up to these days. N: what stayed from earlier evenings (keep), N.more: how often they have tried something new by now
-const now = (id, N) => { const n = N && N.more || 0, L = NEXT[id] || []; return n && L.length ? { [L[Math.min(n, L.length) - 1]]: .9 } : WHO[id] || null; };
+/* The people of the places bring theirs along, in site/tales/*.js: ploys: { scale: .95 }, next: ["trap", "barrel", "actor"]. How to choose: docs/places.md */
+const known = id => { let C = node ? null : (root.People || {}).CAST; if (node) try { C = require("./people.js").CAST; } catch (e) { C = null; } return C || {}; };
+/* What does not go together, because both want something different of the same cards, or one of them hides the other */
+const APART = { trap: "checkraise over scale barrel", small: "barrel over scale bully", delay: "barrel", scale: "block over", lead: "checkraise", jam: "stopgo ladder", ladder: "bully sheriff", sheriff: "small block", revenge: "hunter", actor: "truth clock tell", truth: "clock tell", clock: "tell", sleeper: "steal rush bully small stab barrel sheriff revenge" }, ALONE = ["role", "pair"];
+const apart = (a, b) => a !== b && (ALONE.includes(a) || ALONE.includes(b) || (APART[a] || "").split(" ").includes(b) || (APART[b] || "").split(" ").includes(a));
+// what somebody tries one after the other. Who comes without a list gets three that fit, always the same ones: nothing that somebody else in the same place does, and nothing that needs few chips or a second person
+function next(id) {
+  if (NEXT[id]) return NEXT[id]; const C = known(), c = C[id]; if (!c || !c.ploys) return []; if (c.next) return c.next; const near = new Set(Object.values(C).filter(x => x.place && x.place === c.place).flatMap(x => Object.keys(x.ploys || {})));
+  return c.next = P.shuffle(IDS.filter(x => !/^(pair|role|sleeper|jam|stopgo|ladder)$/.test(x) && fits(c, x) && !near.has(x)), P.seeded(word(id))).slice(0, 3);
+}
+// what somebody of the career or of a place is up to these days. N: what stayed from earlier evenings (keep), N.more: how often they have tried something new by now
+const now = (id, N) => { const n = N && N.more || 0, L = n ? next(id) : []; return n && L.length ? { [L[Math.min(n, L.length) - 1]]: .9 } : WHO[id] || (known()[id] || {}).ploys || null; };
+/* Somebody whom you have met before sits down again. s: the seat of people.js, N: what stayed (keep). They may have something new, and whoever played a part does not do so any longer once you know it */
+function come(s, N) {
+  if (!N) return s; if (N.more) s.ploys = { ...now(s.who, N) }; if (N.out && N.out.role && s.turn) { s.style = s.base = s.turn.style; if (s.turn.mind) s.mind = 1; else delete s.mind; if (s.turn.own) s.own = { ...s.turn.own }; } return s;
+}
 
 
 /* Everybody else is drawn anew for every table (Bots.field). Which kinds of player each scheme fits: a style, "mind" for somebody who thinks, "" for all of them. Only those for whom it would be unusual, so that it can be noticed: somebody who raises all the time anyway does not steal, they just raise.
    Two of them need more than a seat: "role" somebody who plays a part, "pair" a second person. They only come up where cast() is told so */
 const FITS = {
-  steal: "tag rock", resteal: "tag lag rock", squeeze: "tag lag rock mind", isolate: "tag rock", limptrap: "rock tag mind", jam: "rock station lag", stopgo: "tag lag station mind", rush: "", trap: "tag lag mind", checkraise: "tag rock station", float: "tag rock mind", delay: "tag rock station mind",
+  steal: "tag rock", resteal: "tag lag rock", squeeze: "tag lag rock mind", isolate: "tag rock", limptrap: "rock tag mind", jam: "rock station lag", stopgo: "tag lag station mind", rush: "", trap: "tag lag mind", checkraise: "tag rock station mind", float: "tag rock mind", delay: "tag rock station mind",
   barrel: "lag tag mind", lead: "station rock mind", block: "tag rock station mind", over: "lag tag rock mind", click: "", stab: "tag rock station mind", sheriff: "rock lag tag station", small: "tag lag mind", scale: "station rock tag lag", bully: "tag mind rock", ladder: "station lag", advert: "lag tag", sleeper: "tag lag mind",
   role: "tag lag mind", revenge: "station lag tag", hunter: "tag lag mind", study: "mind", actor: "", truth: "", needle: "lag tag mind", clock: "", tell: "", pair: ""
 };
@@ -742,7 +756,7 @@ function deeds(T, i, calm) {
 }
 
 /* Does somebody notice by the end of this evening that you see through them? You know everything about them, and it has cost them chips against you twice, or they have tried it for two more evenings. Then they give it up */
-const learns = s => { const m = s.plot || {}, L = Object.keys(s.who && now(s.who, s) || {}); return L.length > 0 && (s.more || 0) < (NEXT[s.who] || []).length && L.every(id => (s.out || {})[id]) && ((m.beat || 0) > 1 || (m.known || 0) > 1); };
+const learns = s => { const m = s.plot || {}, L = Object.keys(s.who && now(s.who, s) || {}); return L.length > 0 && (s.more || 0) < next(s.who).length && L.every(id => (s.out || {})[id]) && ((m.beat || 0) > 1 || (m.known || 0) > 1); };
 /* What stays when the evening is over and you meet this person again another day: { out, book, plot, more, old }, small and without seats and numbers of hands, which mean nothing at the next table.
    more: how often they have tried something new, old: what they have given up, fresh: they come back with something new and you do not know it yet */
 function keep(s) {
@@ -777,6 +791,6 @@ function guess(T, i, id) {
   const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
 }
 
-const Schemes = { give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+const Schemes = { give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
 if (node) module.exports = Schemes; else root.Schemes = Schemes;
 })(typeof self !== "undefined" ? self : this);

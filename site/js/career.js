@@ -95,7 +95,7 @@ const NAMES = new Set([...Object.values(CAST).map(p => p.name), "Sami"]), outsid
 // the one who is new this season. In the casino it is somebody else every night
 const newcomer = (R, sn, k) => outside(ROOMS[sn.r], P.seeded(mix(R.seed, sn.n, sn.r, 13, ROOMS[sn.r].mask ? (k == null ? sn.k : k) + 1 : 0)));
 const nameOf = (R, id, sn) => id === YOU ? "You" : id === NEW ? ROOMS[(sn || R.sn).r].mask ? "Guest chair" : newcomer(R, sn || R.sn).name : CAST[id].name;
-const seatOf = (R, id) => id === NEW ? newcomer(R, R.sn) : { ...Pe.seat(id, { known: !!of(R, id).k }), ...(R.nb[id] && R.nb[id].more ? { ploys: Sch.now(id, R.nb[id]) } : {}), notes: R.nb[id] ? JSON.parse(JSON.stringify(R.nb[id])) : null };
+const seatOf = (R, id) => id === NEW ? newcomer(R, R.sn) : { ...Sch.come(Pe.seat(id, { known: !!of(R, id).k }), R.nb[id]), notes: R.nb[id] ? JSON.parse(JSON.stringify(R.nb[id])) : null };
 // the night of the book that comes tonight, with what you have chosen in it
 function spec(R) { const sn = R.sn, n = sn && sn.w && sn.w[sn.k] >= 0 ? Nt.night(ROOMS[sn.r].id, sn.w[sn.k]) : null; if (!n) return null; const o = n.c && sn.ch && sn.ch[0] === sn.k ? n.c.o[sn.ch[1]] : null; return o ? { ...n, rule: { ...(n.rule || {}), ...(o.rule || {}) }, chosen: o } : n; }
 // a question before you sit down: what you answer costs or brings something, and some of it is remembered

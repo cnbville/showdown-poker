@@ -35,11 +35,49 @@ A place is one card of the torn deck: about 11 evenings that are written one by 
 - Ids are first names in small letters, and nobody has the name of somebody else. Taken so far: the home town joy sam nico edda gus walt rita otis lou magnus frank priya ivy cleo omar yuki marta vera theo zoe lasse hart nell, the clubs hedwig ole milan nadja teo rolf enno caspar philippa mathilde henny tilda jost pim agnes bram wendel dorothea lotte fergus ottilie anton liv baldwin cora juno abel mo ria, the strangers ada bruno carla dev elif finn greta hugo ines jonas kira luca mona nils olga pavel rosa sami tara viktor, only mentioned albert karl agata renate friedrich bella tannen, and the names of all keepers in `docs/world.md`. The test finds doubles.
 - `he`: she, he or they. `style`: station (calls too much), rock (waits), lag (bets too much), tag (plays well). `mind: 1` makes somebody think about what you could have, only for tag and lag. At most 3 of 5 with the same style.
 - `own`: how much more or less than usual, 1 is normal: `bold` bets and bluffs (.5 to 1.5), `glue` calls (.7 to 1.6), `sly` waits with good hands (.5 to 1.8), `big` size of the bets (.8 to 1.3), `blind` defends the blinds. `temper` 0 to .8: how fast somebody gets upset.
-- `ploys`: a scheme from `site/js/schemes.js`, for example `{ scale: .95 }`. At most 2.
+- `ploys` and `next`: what they are up to, see the next chapter. Everybody has a scheme.
 - `sign`: something that everybody sees or hears before a bluff (`on: "air"`) or a good hand (`on: "good"`), see Bram in `mill.js`. One person in every 2nd place at most.
 - `habit` and `beat` have to be true: what the numbers above make this person do, and what wins chips against it.
 - `first` is what somebody says when you meet them, `up` when you have won a lot from them, `down` when you have lost a lot, `seen` when they have seen you bluff, `ok` when they like you.
 - `face`: skin, hair [color, cut], top [color, kind], back (one color for the whole place). Cuts: short messy part slick crop bald crown back beanie cap buzz tied bob long tail straight curls fringe big knot. Kinds: tee shirt hood jacket roll open knit cardigan high bow vee blazer check braces. Extras: beard full thin tash goatee, glasses round square half dark, hat (color), phones, earring (color), brow up down, mouth flat smile grin, age 1 2, jaw round long wide, lips (color), cheeks, stubble, streak, tired, chain. Beanie and cap need a hat. Mix skin colors, ages and faces, and give nobody a look that fits a cliché.
+
+## What they are up to
+
+The habit is what everybody says about somebody. The scheme is what nobody has noticed yet, and the player finds it out at the table. Everybody gets one, `ploys: { block: .85 }`, and a list of 3 for later, `next: ["isolate", "delay", "hunter"]`: when the player knows everything about somebody and it no longer works, that person gives it up and comes back with the next one. Without `next` the game takes 3 that fit. What each of the 35 schemes does: `docs/schemes.md`.
+
+1. Write the habit first. Then ask what this person would be secretly proud of, or does without noticing it. The scheme must not contradict `habit` and `beat`, because both are true at the same time.
+2. It has to be unusual for the style, or nobody can notice it. The number says how hard it is to find, 1 easy, 5 hard. Clubs 1 to 3, diamonds and hearts 2 to 4, spades up to 5.
+
+| Style | What fits |
+| --- | --- |
+| all | rush 2, click 2, actor 2, truth 3, clock 3, tell 4 |
+| station | lead 1, checkraise 1, sheriff 1, stab 2, revenge 2, delay 3, block 3, scale 3 |
+| rock | steal 1, isolate 1, checkraise 1, lead 1, sheriff 1, resteal 2, squeeze 2, over 2, stab 2, bully 2, limptrap 3, float 3, delay 3, block 3, scale 3 |
+| lag | sheriff 1, resteal 2, squeeze 2, barrel 2, over 2, revenge 2, trap 3, scale 3, needle 3, small 4, advert 4, hunter 4, sleeper 5 |
+| tag | everything that rock has except lead, and barrel 2, revenge 2, trap 3, needle 3, small 4, advert 4, hunter 4, sleeper 5 |
+| tag or lag with `mind` | checkraise 1, lead 1, squeeze 2, barrel 2, over 2, stab 2, bully 2, limptrap 3, trap 3, float 3, delay 3, block 3, needle 3, small 4, hunter 4, sleeper 5, study 5 |
+
+3. 5 people, 5 different schemes. One each is enough. A second one only for a keeper, or for somebody who is at the table every evening.
+
+| Somebody who | could have |
+| --- | --- |
+| waits, says little, is never in a hurry | limptrap, click, trap, over |
+| cannot wait, is always first | lead, squeeze, clock, barrel |
+| cannot lie | truth, scale, actor, tell |
+| looks more harmless than they are | actor, trap, click, sleeper |
+| counts every coin, does not like a risk | block, small, delay |
+| takes what lies around | steal, stab, float |
+| is used to giving orders | bully, isolate, squeeze, resteal |
+| cannot lose, or never forgets | revenge, needle |
+| is happy, and shows it | rush, advert |
+| wants to know, does not trust anybody | sheriff, lead, checkraise |
+| watches people, by trade or by nature | hunter, float, study (only with `mind`) |
+
+4. Never in one person: trap with checkraise, over, scale or barrel. small with barrel, over, scale or bully. delay with barrel. scale with block or over. lead with checkraise. sheriff with small or block. revenge with hunter. Only one of actor, truth, clock and tell. sleeper only with something quiet. pair and role always alone. Somebody with a `sign` gets none of actor, truth, clock and tell.
+5. jam 1, ladder 2 (station, lag) and stopgo 3 need few chips: only in knockout games.
+6. `role` 5 is for somebody who is not who they seem to be: `style: "station"`, `ploys: { role: .9 }, turn: { style: "tag", mind: 1, at: 10 }`. After 10 hands somebody else sits there. `habit` and `beat` describe the part, the last evening tells the truth. Once in every suit at most.
+7. 2 people who secretly play together are a rule of the evening, not a scheme: `rule: { pairs: [["ada", "ben"]], hush: 1 }`.
+8. The texts never name the scheme before the player can have noticed it. Somebody at the table may wonder about it late in the place.
 
 ## The shapes
 
@@ -49,7 +87,7 @@ In a season and in knockouts everybody of the 5 sits there every evening, becaus
 
 ## What a place has to pass
 
-1. `node tools/test-places.js texts` and `node tools/test-places.js whole 2 <id>`: all good.
+1. `node tools/test-places.js texts`, `node tools/test-schemes.js texts` and `node tools/test-places.js whole 2 <id>`: all good.
 2. `node tools/places.js <id> 24 .3`, then `.6` and `.85`. Without going back to the middle: 35 to 55% for .3, 58 to 78% for .6, 80 to 97% for .85. Matches won at .6: 45 to 70%. At .6 no `must` under 35% or over 90%, no task under 12% or over 85%, and the tasks differ in difficulty.
 3. `node tools/hours.js`: 2 hours and more of new content.
 4. `node tools/t/journey.js site <id>`: opens all its pages in both looks, on a computer and on a phone, and looks for texts that do not fit.
