@@ -1,0 +1,86 @@
+/* The computer players at the Omaha table. They see their own 4 cards, the board and what everybody did, and nothing else. Each kind of player has numbers of its own: which hands it plays from where, how good a hand
+   has to be for a bet and for a call, how often it bets with a draw or with nothing. odds() turns a situation and a hand into chances for a fold, a call and a raise. The coach (omaha-coach.js) uses the same function
+   the other way round: what somebody can hold after what they did. bots.js hands over to this file when T.game is "omaha". In Node it exports the same object. */
+(function (root) {
+"use strict";
+const node = typeof module !== "undefined" && module.exports, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots, O = node ? require("./omaha.js") : root.Omaha, { ID } = Tb;
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), soft = (x, lim, w) => clamp((lim - x) / Math.max(.012, lim * (w || .3)) + .5, 0, 1), rise = (x, w) => 1 / (1 + Math.exp(-x / w)), kind = s => B.KINDS.includes(s.style) ? s.style : "tag";
+
+/* ---------- before the flop ---------- */
+/* Everything is the place of a hand among all hands: .2 is the best fifth. open: comes in with a raise, by seat. limp: only calls when nobody raised. call: against a raise, a third more when they act last. big: against a big blind of
+   their own. three: raises back. back: the share of the own raises that goes on when somebody raises back. deep: puts everything in */
+const PRE = {
+  rock: { open: { UTG: .035, HJ: .04, CO: .05, BTN: .07, SB: .06 }, limp: .17, call: .13, big: .24, three: .012, back: .8, deep: .03 },
+  tag: { open: { UTG: .14, HJ: .18, CO: .26, BTN: .4, SB: .3 }, limp: 0, call: .19, big: .38, three: .035, back: .62, deep: .06 },
+  lag: { open: { UTG: .27, HJ: .33, CO: .44, BTN: .6, SB: .48 }, limp: 0, call: .36, big: .58, three: .085, back: .8, deep: .13 },
+  station: { open: { UTG: .025, HJ: .025, CO: .03, BTN: .035, SB: .03 }, limp: .6, call: .46, big: .74, three: .012, back: .95, deep: .16 }
+};
+function pre(style, q, x) {
+  const S = PRE[style], seat = q.pos === "BB" ? "SB" : q.pos, own = q.own || {}, bold = own.bold || 1, glue = own.glue || 1, tri = (r, c, free) => { r = clamp(r, 0, 1); c = clamp(c, 0, 1 - r); return free ? [0, 1 - r, r] : [1 - r - c, c, r]; };
+  if (q.jam) return tri(0, soft(x, S.deep * (q.n === 2 ? 1.6 : 1) * glue, .4)); // nearly everything is asked for
+  if (!q.raises) { const lim = (S.open[seat] || S.open.CO) * (q.n < 5 ? 1.25 : 1) * (q.limp ? .8 ** q.limp : 1) * bold ** .3, r = soft(x, lim, .25) * (style === "station" ? .8 : .93); return tri(r, S.limp ? soft(x, S.limp * (q.pos === "SB" ? 1.25 : q.last ? 1.1 : 1), .25) : q.limp ? soft(x, S.call * 1.5 * (q.last ? 1.3 : 1), .25) : q.pos === "SB" ? soft(x, .6, .3) : 0, !q.call); }
+  if (q.mine) { const lim = (S.open[seat] || .3) * S.back * glue ** .5 * (q.last ? 1.15 : 1); return tri(soft(x, .022 * (style === "lag" ? 1.7 : 1), .5) * .8, soft(x, Math.max(lim, .05), .35)); }
+  if (q.raises > 1) return tri(soft(x, .014 * bold, .5) * .8, soft(x, S.call * .42 * glue ** .5, .35));
+  const many = 1 + .14 * Math.min(3, q.callers), dear = clamp(1.25 - .07 * q.to, .7, 1.1), base = (q.pos === "BB" ? S.big : S.call) * (q.last ? 1.3 : 1) * many * dear * glue ** .5 * (1 + .15 * (q.pimg || 0));
+  return tri(soft(x, S.three * (q.last ? 1.5 : 1) * bold ** .4 * (1 + .4 * (q.pimg || 0)), .5) * .85, soft(x, base, .28));
+}
+
+/* ---------- after the flop ---------- */
+/* need: how much of the price a hand must be worth to stay in, 1 is just right. doubt: how often they take a bet for a bluff. blur: how exactly they see all that. bet: from which place on they bet a good hand against 1, 2 and more players, value: how often then.
+   semi: how often they bet a big draw, air: a bet with nothing against 1 and 2 players after they had the lead, stab: when nobody wanted the pot. up: how good a hand must be to raise, and how often, with a draw. size: parts of the pot */
+const POST = {
+  rock: { need: 1.15, doubt: .12, blur: .05, bet: [.88, .92, .95], value: .74, semi: .1, air: [.08, 0], stab: .03, up: [.8, .6, .02], size: [.6, .75, 1] },
+  tag: { need: 1, doubt: .27, blur: .045, bet: [.76, .84, .89], value: .86, semi: .5, air: [.4, .12], stab: .16, up: [.68, .72, .2], size: [.6, .75, 1] },
+  lag: { need: .92, doubt: .34, blur: .055, bet: [.66, .76, .83], value: .88, semi: .72, air: [.66, .3], stab: .34, up: [.6, .75, .42], size: [.75, 1, 1] },
+  station: { need: .72, doubt: .36, blur: .07, bet: [.9, .92, .94], value: .55, semi: .1, air: [.06, .02], stab: .05, up: [.84, .4, .03], size: [.4, .5, .75] }
+};
+// how often a hand wins against those who bet, as this player sees it. f: what the hand is worth (Omaha.read), doubt: how often they take a bet for a bluff
+function chance(q, f, doubt) {
+  const firm = q.agg > 1 ? 1 : clamp(.3 + .3 * q.f, .3, .65), eq = f.s * (1 - firm) + f.t * firm, room = clamp((q.stack - q.call) / Math.max(1, q.pot), 0, 1); // the better the hand they show, the more only the best ones count
+  const b = clamp((doubt || 0) * (q.agg > 1 ? .5 : 1) * (q.street === 3 ? 1.15 : .8) * (1 + (q.img || 0)), 0, .7); // a bluff loses to nearly everything that is worth something
+  return (eq * (1 - b) + b * clamp((f.now - .2) / .5, 0, .95)) * .92 ** Math.max(0, q.opp - 1) + (q.street < 3 ? .2 * f.top * (1 - f.now) * room : 0); // and a draw to the best hand still gets paid when it comes in
+}
+const draw = (q, f) => q.street < 3 && f.top >= .28 && f.now < .8;
+function post(style, q, f) {
+  const S = POST[style], own = q.own || {}, bold = own.bold || 1, glue = own.glue || 1, sly = own.sly || 1, k = Math.min(2, q.opp - 1), D = draw(q, f), lean = (p, x) => p * x / (1 - p + p * x);
+  if (!q.call) {
+    const from = S.bet[k] + (q.last ? -.02 : .02), good = clamp((f.z - from) / .1 + .5, 0, 1) * lean(S.value, sly); let p = good;
+    if (D) p = Math.max(p, lean(S.semi, bold) * (k ? .8 ** k : 1) * (q.last ? 1.1 : .9));
+    const idle = (q.lead ? q.street === 3 ? .7 : 1 : 0) * (S.air[k] || 0) || (q.last || q.street > 1 ? S.stab * (k ? .35 ** k : 1) : 0); if (f.z < from) p = Math.max(p, lean(clamp(idle * (1 + .8 * (q.prey || 0)), 0, .95), bold) * (q.street === 3 && f.z > .45 ? .35 : 1)); // a middling hand rather sees the end for free
+    p = clamp(p, 0, .97); return [0, 1 - p, p];
+  }
+  const e = chance(q, f, S.doubt), need = q.call / (q.pot + q.call) * S.need / glue, stay = q.done && q.call >= q.stack * .98 ? rise(e - need, S.blur) : rise(e - need - .01 * (3 - q.street), S.blur);
+  let up = f.t >= S.up[0] - .1 ? clamp((f.t - S.up[0]) / .12 + .5, 0, 1) * lean(S.up[1], sly) : 0; if (D && f.e > .5 && q.agg < 2) up = Math.max(up, lean(S.up[2], bold) * (k ? .6 : 1)); if (q.agg > 2) up *= f.t > .8 ? 1 : .3;
+  up = Math.min(up, .95); return [Math.min(1 - up, 1 - stay), Math.max(0, stay - up), up];
+}
+const odds = (style, q, f) => q.street ? post(style, q, f) : pre(style, q, f);
+
+/* ---------- a move ---------- */
+const ids = L => L.map(c => ID[c]), hand = s => O.read, cache = new WeakMap();
+// what the cards of a seat are worth on the board as it was on a street
+function worth(T, i, street) { const s = T.seats[i], b = T.board.slice(0, (street || T.street) + 2); let m = cache.get(s.cards); if (!m) cache.set(s.cards, m = {}); return m[b.length] || (m[b.length] = O.read(O.look(ids(b)), ...ids(s.cards))); }
+const place = s => { let m = cache.get(s.cards); if (!m) cache.set(s.cards, m = {}); return m.x == null ? m.x = O.start(ids(s.cards)) : m.x; };
+const facts = (T, i, k) => { const s = k == null ? T.street : T.log[k].s; return s ? B.askPost(T, i, k) : { street: 0, ...B.askPre(T, i, k) }; };
+function decide(T, i, rng) {
+  const s = T.seats[i], L = Tb.legal(T), style = kind(s), r = rng || (() => Tb.rand(T)), q = facts(T, i), p = odds(style, q, T.street ? worth(T, i) : place(s)), x = r(), big = s.own ? s.own.big : 1; let to = 0;
+  if (x < p[0] && !L.check) return { a: "fold" }; if (x < p[0] + p[1] || !L.raise) return { a: L.check ? "check" : "call" };
+  if (!T.street) to = !q.raises ? T.bb * ([2.5, 3, 3.5, 3.5][Math.floor(r() * 4)] + (big > 1 ? .5 : 0)) + q.limp * T.bb : L.max;
+  else if (!q.call) to = Tb.pot(T) * clamp(POST[style].size[Math.floor(r() * 3)] * big * (.94 + .12 * r()), .25, 1); else to = T.bet + (L.max - T.bet) * (r() < .7 ? 1 : .6);
+  const all = s.in + s.stack; if (to > all * .72 && L.max >= all) to = all; return { a: "raise", to: Tb.fit(T, Math.max(L.min, B.nice(to, T))) };
+}
+
+/* ---------- what the table remembers ---------- */
+// the same marks as in bots.js: B shown a bet with nothing, D with a draw or little, V with a good hand, W took the pot unseen, F gave up, K did not
+function remember(T, i, seen, mark) {
+  const s = T.seats[i], mine = T.log.filter(e => e.i === i && e.s), bets = mine.filter(e => e.a === "bet" || e.a === "raise"), faced = mine.filter(e => e.call > 0); if (faced.length) mark(faced.some(e => e.a === "fold") ? "F" : "K");
+  if (bets.length && seen) { const e = bets[bets.length - 1], f = worth(T, i, e.s); if (f.z < .45 || e.s === 3 && f.z < .6) mark(f.top >= .28 && e.s < 3 ? "D" : "B"); else if (f.z > .75) mark("V"); } else if (bets.length && !T.result.show && T.result.pots.some(p => p.win.includes(i))) mark("W");
+}
+
+// a bet or a raise after the flop with nothing made yet: 1 with nothing at all, 2 with a big draw, 0 when there is something behind it
+function bluffed(T, e) { if (!T.seats[e.i] || !e.s || e.a !== "bet" && e.a !== "raise" || T.seats[e.i].cards.length !== 4) return 0; const f = worth(T, e.i, e.s); return f.z >= (e.s === 3 ? .55 : .5) || f.now > .7 ? 0 : draw({ street: e.s }, f) ? 2 : 1; }
+/* How often each kind enters a pot and raises before the flop, and the share of its bets and raises after the flop that are bluffs. Measured over 24,000 hands (tools/test-omaha.js play) */
+const TYPICAL = { rock: [.17, .02], tag: [.26, .15], lag: [.43, .27], station: [.58, .01] }, BLUFFS = { rock: .1, tag: .25, lag: .35, station: .1 };
+
+const OmahaBots = { TYPICAL, BLUFFS, bluffed, PRE, POST, pre, post, odds, chance, draw, worth, place, facts, decide, remember, kind };
+if (node) module.exports = OmahaBots; else root.OmahaBots = OmahaBots;
+})(typeof window !== "undefined" ? window : globalThis);

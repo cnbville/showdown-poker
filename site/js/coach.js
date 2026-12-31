@@ -10,7 +10,8 @@ const halves = x => { const h = Math.round(x * 2) / 2; return h < 1 ? "half a bi
 const TOPICS = {
   open: ["Opening a pot", "pre-opening-raise"], limp: ["When others just call", "pre-limpers"], raise: ["Answering a raise", "pre-facing-a-raise"], blind: ["Playing the big blind", "pre-big-blind"], reraise: ["Answering a re-raise", "pre-facing-a-3-bet"],
   push: ["Short stacks", "tour-push-or-fold"], allin: ["Calling an all-in", "tour-icm"], value: ["Betting good hands", "post-value-bets"], cbet: ["Betting a missed flop", "post-continuation-bet"], quiet: ["Keeping the pot small", "post-planning-streets"],
-  draw: ["Playing draws", "post-draws"], face: ["Facing a bet", "post-facing-a-bet"], river: ["River decisions", "pro-bluff-catching"], crowd: ["Pots with three or more", "pro-multiway"]
+  draw: ["Playing draws", "post-draws"], face: ["Facing a bet", "post-facing-a-bet"], river: ["River decisions", "pro-bluff-catching"], crowd: ["Pots with three or more", "pro-multiway"],
+  omastart: ["Omaha: which 4 cards to play", "og-omaha-hands"], omabet: ["Omaha: betting", "og-pot-limit"], omaface: ["Omaha: facing a bet", "og-pot-limit"], omadraw: ["Omaha: playing draws", "og-omaha"]
 };
 
 /* ---------- players who think (mind.js) ---------- */
@@ -448,6 +449,7 @@ function before(T, me, known) {
 const an = w => (/^[aeiou]/.test(w) ? "an " : "a ") + w;
 // plain: without the names top pair, overpair and set, for somebody who has not had the lesson about them
 function describe(hole, board, plain) {
+  if (hole.length === 4) return (node ? require("./omaha.js") : root.Omaha).tell(hole, board);
   const b = P.best([...hole, ...board]), [c, x, y] = b.score, bc = P.boardCat(board), v = board.map(P.rv), top = Math.max(...v), [h1, h2] = hole.map(P.rv), many = r => low(P.PLUR[r]), one = r => low(P.RNAME[r]);
   if (c === bc && c > 0) { // the shared cards make it; your cards add at most a better part of the same
     const same = board.length === 5 && P.cmp(b.score, P.best(board).score) === 0; if (same) return `only what is on the table, ${P.said(b.name)}`; const mine = one(Math.max(h1, h2));
@@ -588,12 +590,15 @@ function later(T, me, known) {
 
 /* ---------- advice and grades ---------- */
 // every move with its grade, and the one the coach would make: { best: { a, to }, ... }
+const four = () => node ? require("./omaha-coach.js") : root.OmahaCoach; // the coach at the Omaha table
 function advise(T, me, known) {
+  if (T.game) return four().advise(T, me, known);
   const L = Tb.legal(T), o = T.street ? later(T, me, known) : before(T, me, known), w = Sch.words(T, me); if (!L.raise) o.raise = null; if (w) [o.fold, o.call, o.raise].forEach(x => { if (x) x.why += " " + w.t; });
   const list = [["raise", o.raise], ["call", o.call], ["fold", o.fold]].filter(x => x[1]), b = list.find(x => x[1].grade === "best") || list.find(x => x[1].grade === "ok") || list[list.length - 1]; if (b[1].grade === "ok") b[1].grade = "best"; o.best = { a: b[0] === "call" && L.check ? "check" : b[0], to: b[0] === "raise" ? o.target : 0, why: b[1].why + (b[1].how ? " " + b[1].how : "") }; o.free = L.check; return o;
 }
 // the verdict on one move. A good idea in the wrong size drops one step. The words about the size never speak against the better move: when that is a check, they begin with "If you bet"
 function grade(T, me, a, to, known) {
+  if (T.game) return four().grade(T, me, a, to, known);
   const o = advise(T, me, known), r = sized(T, me, a, to, known, o); if (!T.street || o.even || r.grade === "best") return r; const p = cost(T, me, a, to, known, o) * T.bb, call = Tb.legal(T).call;
   if (r.grade === "ok" && p > lot(o.pot, T.bb)) { r.grade = "mistake"; r.why += " That gives up a lot here."; } else if (r.grade === "mistake" && !call && o.foes === 1 && p < .04 * o.pot && p < .5 * T.bb && to <= 1.2 * o.pot) { r.grade = "ok"; r.why += " But here it costs next to nothing."; }
   return r;
@@ -643,6 +648,7 @@ function value(T, me, a, to, known, o) {
 }
 // what a move gives away against the best one, in big blinds. Before the flop only where the moves were counted (price), and null everywhere else: where a grade comes from a chart, for a wrong size, and for a bluff that is only wrong because people get used to it
 function cost(T, me, a, to, known, o) {
+  if (T.game) return four().cost(T, me, a, to, known, o);
   o = o || advise(T, me, known); if (!T.street) { const p = o.price, k = x => ({ check: "call", bet: "raise" })[x] || x, g = p && sized(T, me, a, to, known, o); if (!p || p[k(a)] == null || p[k(o.best.a)] == null) return null; if (g.grade === "best") return 0; const d = p[k(o.best.a)] - p[k(a)]; return g.size || d < .1 ? null : d; }
   if (o.even) return a === "fold" ? o.pot / (o.foes + 1) / T.bb : 0; const b = o.best, x = value(T, me, a, to, known, o);
   // a raise that only looks as good as a call: played out such raises cost about .08 pots
