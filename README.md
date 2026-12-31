@@ -13,7 +13,7 @@ You only do this one time. From then on the app updates itself.
 
 ## Updates
 
-Every push to `main` becomes a new version. GitHub tests it, builds it, tries it on a Mac and releases it, which takes about five minutes. The installed apps look for a new version when they start, when you come back to their window, and every 15 minutes while they are open. When nobody is in the middle of something, the new version is simply there. Otherwise an **Update** button shows up at the top, and the switch comes with the next page. Progress stays.
+Every push to `main` becomes a new version. GitHub tests it, builds it, tries it on a Mac and releases it, which takes about 20 minutes, longer when GitHub has no computer free. The installed apps look for a new version when they start, when you come back to their window, and every 15 minutes while they are open. When nobody is in the middle of something, the new version is simply there. Otherwise an **Update** button shows up at the top, and the switch comes with the next page. Progress stays.
 
 - **A fix is out, but not on your Mac yet?** Showdown School > Check for Updates…
 - **A push went wrong?** Revert it with another push. Apps only move forward, so the reverted state goes out as a new version.
@@ -294,7 +294,7 @@ After an update with something new for the students, change `ID` and the list in
 
 ## Tests
 
-`npm test` runs the quick ones, and nothing is released without them and without `contrast.js`, which looks whether every text can be read. They need Playwright: `npm ci`, then `npx playwright install chromium`. The cards in them fall anew every time, on GitHub always the same way. A test that fails prints a number, and `SEED=number npm test` deals the same cards again.
+`npm test` runs the quick ones, and nothing is released without them and without `contrast.js`, which looks whether every text can be read. They need Playwright: `npm ci`, then `npx playwright install chromium`. All of them take about half an hour, so 3 computers share them at GitHub: `PART=1/3 npm test` runs the first third, `ONLY=words npm test` those with these words in their name. A test that takes longer than 10 minutes is stopped and counts as failed. The cards in them fall anew every time, on GitHub always the same way. A test that fails prints a number, and `SEED=number npm test` deals the same cards again.
 
 The longer ones, for bigger changes:
 

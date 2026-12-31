@@ -17,20 +17,28 @@ concurrency:
 
 jobs:
   site:
-    name: Test the site
+    # a third of the tests for each of 3 computers: about 12 minutes, 18 on a day on which GitHub is slow. One alone took 36 to 60
+    name: Test the site (${{ matrix.part }} of 3)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     steps:
       - uses: actions/checkout@v6
       - run: npm ci
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run build
       - run: npm test
+        env:
+          PART: ${{ matrix.part }}/3
 
   read:
-    # one job for each look, about five minutes. More parts are faster only while GitHub has no line: every job waits for itself
+    # one job for each look, about 15 minutes. More parts are faster only while GitHub has no line: every job waits for itself
     name: Can every text be read (${{ matrix.look }})
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         look: [dark, light]
     steps:
