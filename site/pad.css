@@ -1,0 +1,9 @@
+/* While a controller is in use (js/pad.js): what is chosen has a clear ring, the pointer is gone, and every button of a move carries the sign of the button on the controller. Nothing here takes any room */
+.pad.pad *{cursor:none!important}
+.pad.pad :focus:not([tabindex="-1"]){outline:3px solid var(--fg);outline-offset:3px}
+.pad :is(#tb-dock,#hc-dock) :is([data-act],[data-go="next"],[data-go="hint"]){position:relative}
+.pad :is(#tb-dock,#hc-dock) :is([data-act],[data-go="next"],[data-go="hint"])::after{position:absolute;top:-12px;right:-7px;display:grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:#fdfdfd;color:#111216;font-size:13px;font-weight:700;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.pad :is(#tb-dock,#hc-dock) :is([data-act="call"],[data-go="next"])::after{content:var(--pad-0)}
+.pad :is(#tb-dock,#hc-dock) [data-act="fold"]::after{content:var(--pad-1)}
+.pad :is(#tb-dock,#hc-dock) [data-go="hint"]::after{content:var(--pad-2)}
+.pad :is(#tb-dock,#hc-dock) [data-act="raise"]::after{content:var(--pad-3)}

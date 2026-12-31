@@ -6,7 +6,7 @@ const os = require("os"), fs = require("fs"), path = require("path"), { spawn } 
 fs.readdirSync(path.join(__dirname, "../site/tales")).forEach(f => require("../site/tales/" + f));
 const A = process.argv.slice(2), one = A[0] === "one" ? A.slice(1) : null, ID = f => Pl.BOOK[f];
 // the question after a hand: right as often as somebody follows the coach
-const reply = (X, q, r) => { if (global.__seen) global.__seen(X); const z = Pl.question(X); if (z && X.quiz.a < 0) { const right = r() < q, L = z.o.map((_, k) => k).filter(k => !!z.o[k][1] === right); Pl.answer(X, L.length ? L[Math.floor(r() * L.length)] : 0); } };
+const reply = (X, q, r) => { const z = Pl.question(X); if (z && X.quiz.a < 0) { const right = r() < q, L = z.o.map((_, k) => k).filter(k => !!z.o[k][1] === right); Pl.answer(X, L.length ? L[Math.floor(r() * L.length)] : 0); } };
 // one evening by somebody who follows the coach q times out of 1. plain: and does not go for the task. see(X): after every hand
 function evening(R, id, q, r, plain, see) {
   const N = Pl.tonight(R, id), X = Pl.sit(R, id, { chair: N.foes.length > 2 ? Math.max(0, C.chairs(N.foes).indexOf("best")) : 0 }, r); X.reading = true;

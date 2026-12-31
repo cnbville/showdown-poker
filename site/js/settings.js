@@ -21,7 +21,7 @@ let was = false;
 function page() {
   const { view, room } = pg(), T = window.Tables, F = window.Feel; was = here(); pg().light("#1f4fbf", "#0e6b45");
   view.innerHTML = room(`${window.Plan.chips("settings")}<header class="page-head"><h1>Settings</h1><p>What you choose here counts at once and at every table. The switches beside a table are the same ones.</p></header>
-    <div class="cols"><div class="stack">${box("Sound", sounds())}${box("Keys", keys(), "se-board")}</div>
+    <div class="cols"><div class="stack">${box("Sound", sounds())}${box("Keys", keys(), "se-board")}${box("A controller", window.Pad.card(), "se-board")}</div>
     <div class="stack">${box("Cards and tables", `<div class="se-deck" aria-hidden="true">${["As", "Kh", "Qd", "Jc"].map(c => card(c)).join("")}</div>${T.choice("deck", "With four colors diamonds are blue and clubs are green")}${T.choice("open", "When a hand is over everybody's cards open, or they stay closed as in a real room")}${T.choice("cloth", "Planks in the hut, velvet at the opera: every place has a table of its own. Or the green felt everywhere")}`)}
     ${box("At the table", `${T.choice("fast", "How long the others think")}${F.still() ? '<p class="note">Your device asks for less motion, so cards and chips do not fly here.</p>' : F.row("moves", "Movement", "Cards and chips fly across the table")}${T.choice("hide", "What kind of player somebody is. Or you find out by watching")}`)}
     ${box("The coach", `${T.choice("coach", "When you hear how good your move was")}<div id="se-sol"${T.chosen("coach") === "off" ? " hidden" : ""}>${T.choice("sol", "Between two hands, never while you are thinking")}</div><p class="note">Some evenings of the story have no coach. There the switch does nothing.</p>`)}
