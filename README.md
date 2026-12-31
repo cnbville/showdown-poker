@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 46 places with 700 evenings and 267 more people, and most of them write to you later and ask you to come once more. Whoever has all 52 cards gets to the last evening. The school has 15 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -60,7 +60,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `nights.js` | What a written night is made of: rules of its own, tasks, things that happen in the middle of it, questions that are remembered. The texts are in `site/tales/` |
 | `career.js`, `street.js`, `story.js` | The career: seasons, standings, money, matches against the hosts. Its pages. The pages of the written nights and of the torn deck |
 | `train.js`, `station.js` | The night train: 28 stops, each with a goal. Its pages and the conversations with the conductor |
-| `places.js`, `journey.js` | The journey: a place for every card of the torn deck, in 10 shapes, from a season to an exam. Its pages: the line on the map, a place, its people, an evening. Each place is one file in `site/tales/`. How to write one: `docs/places.md` |
+| `places.js`, `journey.js` | The journey: a place for every card of the torn deck, in 16 shapes, from a season to an exam. Its pages: the line on the map, a place, its people, an evening. Each place is one file in `site/tales/`. How to write one: `docs/places.md` |
 | `schemes.js`, `casebook.js` | The 52 schemes that people at the tables follow, from the blind thief to two who play together; the notebook at the table that finds them, and the book of schemes. Where they come from and how to add one: `docs/schemes.md` |
 | `tapes.js`, `wanda.js` | Wanda's tapes: 60 recorded evenings, the questions about them and the 3 hands in a chair of your own; their pages. How a tape is made: `docs/tapes.md` |
 | `week.js`, `esplanade.js` | The last week: one case in 7 nights with 28 tapes, a wall and a table by the lake; its pages. `docs/week.md` |
