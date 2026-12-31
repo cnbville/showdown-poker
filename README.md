@@ -64,6 +64,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `schemes.js`, `casebook.js` | The 52 schemes that people at the tables follow, from the blind thief to two who play together; the notebook at the table that finds them, and the book of schemes. Where they come from and how to add one: `docs/schemes.md` |
 | `tapes.js`, `wanda.js` | Wanda's tapes: 60 recorded evenings, the questions about them and the 3 hands in a chair of your own; their pages. How a tape is made: `docs/tapes.md` |
 | `week.js`, `esplanade.js` | The last week: one case in 7 nights with 28 tapes, a wall and a table by the lake; its pages. `docs/week.md` |
+| `thursday.js`, `kitchen.js` | The envelope: 24 evenings with a secret plan of your own, while the table takes notes and guesses; its pages. The words are in `site/tales/envelopes.js`. `docs/thursday.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
@@ -145,6 +146,10 @@ Some people follow a scheme (`seat.ploys`): the same move again and again, a lon
 ### The last week
 
 The long case behind the tapes (`#week`), open after 6 of them. A casino was lost at its own poker table, and you go through its last 7 nights: who sits where, since when, against whom, what somebody hears, how much it was. Every tape asks something else, one question after every night goes to the wall, and at the end you sit down with the man who won the house. 2.6 hours, everything met once. How it is made and tested: `docs/week.md`.
+
+### The envelope
+
+24 evenings at Wanda's kitchen table (`#envelopes`), open after 3 tapes. Now you are the one with a scheme: it stands in your envelope, and you have to win with it a few times in one evening. The others count what you do as the notebook counts what they do, and each of them has one guess (`Thursday.after`). A look over to Wanda says whether this is the moment, and a move that belongs to the plan is no mistake that evening (`trust` of the table). Some evenings somebody else has an envelope, too. 4.8 hours, every evening played once. How it works, how hard it is and how to add an evening: `docs/thursday.md`.
 
 ### How the coach judges a bluff
 
@@ -231,6 +236,8 @@ node tools/test-tapes.js              # Wanda's tapes: the words, every hand, ev
 node tools/t/tapes.js site            # the same on the page: every letter, every hand and every answer of all 60 tapes, the duel, damaged saves (also with: phone, part=1/4)
 node tools/test-week.js               # the last week: the words, every hand, every number in an answer, the voice, the way through it (each part alone: texts, hands, answers, voice, way)
 node tools/t/week.js site             # the same on the page: every tape with wrong and right answers, the wall, the report and the table by the lake (also with: phone, story, part=1/3)
+node tools/test-thursday.js           # the envelopes: the words, the way through them, whole evenings, closed cards (each part alone: texts, way, evenings 6 1/3, closed)
+node tools/t/thursday.js site         # the same on the page: all 24 evenings played with the buttons of the table, the tin, the riddle (also with: phone, story, part=1/3)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
 node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)

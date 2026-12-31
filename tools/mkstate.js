@@ -7,13 +7,14 @@ S.slice(0, 2).forEach((c, i) => { c.lessons.forEach(l => s.lessons[l.id] = { bes
 S[2].lessons.slice(0, 2).forEach(l => s.lessons[l.id] = { best: 100, done: now - day, tries: 1 });
 s.miss[`${S[2].lessons[1].id}:0`] = { b: 0, due: key(now), at: 1 }; s.miss[`${S[1].lessons[1].id}:1`] = { b: 1, due: key(now + 2 * day), at: 3 };
 s.career = require("./story-state.js")(); // the career, half way
-s.tapes = tapes(); // 6 of Wanda's tapes are over, at one the chair is still free, one is half watched with a wrong answer. 3 nights of the last week are solved
+s.tapes = tapes(); // 6 of Wanda's tapes are over, at one the chair is still free, one is half watched with a wrong answer. 3 nights of the last week are solved, and 5 envelopes are open
 function tapes() {
   const Tp = require("../site/js/tapes.js"), w = { School: {} }, out = {}; new Function("window", fs.readFileSync(path.join(__dirname, "../site/content/tapes.js"), "utf8"))(w); Tp.use(w.School);
   for (let n = 1; n < 9; n++) { const c = Tp.byN(n), p = { q: 0, by: [], no: [], e: n % 3 === 2 ? 1 : 0, h: 0, m: Tp.telling(c).slice(0, n % 3 ? 2 : 1), s: c.H.map((h, k) => k), g: n < 7 ? [1, n % 2, 1] : [] }; if (n === 8) { Object.assign(p, { s: [0, 1, 2], m: [1], e: 1 }); const r = Tp.step(c, p).right; p.no = [Tp.options(c, p).find(x => Array.isArray(r) ? !r.includes(x) : x !== r)]; } else { for (let s; !p.ok && (s = Tp.step(c, p));) Tp.answer(c, p, s.k === "who" ? s.right.find(x => !p.by.includes(x)) : s.right); p.at = 1767e9 + n * 1e6; } out[n] = p; }
   // of the last week the first 3 nights are over, and on Thursday the first tape has a wrong answer
   const Wk = require("../site/js/week.js"); new Function("window", fs.readFileSync(path.join(__dirname, "../site/content/week.js"), "utf8"))(w); Wk.use(w.School.week); const over = (c, e) => ({ q: c.Q.length, by: [], no: [], e, h: 0, m: [], s: (c.H || []).map((h, k) => k), g: [], ok: 1, at: 1767e9 + c.n * 1e6 });
   for (let k = 1; k < 4; k++) { for (const c of Wk.of(k)) out[c.n] = over(c, c.n % 3 ? 0 : 1); out[Wk.WALL + k] = over(Wk.wall(k), 0); } out[73] = { q: 0, by: [], no: [2], e: 1, h: 0, m: [], s: [0, 1, 2], g: [] };
+  for (let n = 1; n < 7; n++) out[110 + n] = { q: 0, by: [], no: [], e: n % 3 ? 1 : 2, ok: n < 6 ? 1 : 0, h: n < 6 ? 11 + n : 0, m: [], s: [], g: n < 6 ? [1, n % 2, n % 3 ? 1 : 0] : [0, 0, 0], at: 1767e9 + n * 2e6 }; // 5 envelopes are open, the 6th did not work
   return out;
 }
 if (process.argv.includes("tapes")) { const f = path.join(__dirname, "state-real.json"), old = JSON.parse(fs.readFileSync(f, "utf8")); old.tapes = s.tapes; fs.writeFileSync(f, JSON.stringify(old) + "\n"); } // only this part again, in its place
