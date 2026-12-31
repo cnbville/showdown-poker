@@ -153,7 +153,7 @@ const prizes = T => T.prizes || [40, 20], FOUR = "This is Omaha: everybody has 4
 // decisions out of 100: what the challenge compares
 const score = x => x.moves ? Math.round(x.n / x.moves * 100) : 0;
 const over = () => own() ? own().over(root, X) : X.kind === "climb" ? window.Climb.played(X) : report();
-function next() { if (X.done) return over(); if (hard()) return another(); const T = X.T; if (scrollY > 60) window.scrollTo(0, 0); if (!T.over) { skip = true; clearTimeout(timer); while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me && !forced()) return tick(); else bot(); } ended(); if (X.done || T.result.out.length || changes() || own() && own().news(X)) return; } if (own()) { const w = own().ready(X); if (!w) { if (w === 0) redraw(); return; } } deal(); // who left while the rest was skipped is told before the next hand
+function next() { if (X.done) return over(); if (hard()) return another(); const T = X.T; if (scrollY > 60) window.scrollTo(0, 0); if (!T.over) { skip = true; clearTimeout(timer); while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me && !forced()) return tick(); else bot(); } ended(); if (X.done || T.result.out.length || changes() || own() && own().news(X, 1)) return; } if (own()) { const w = own().ready(X); if (!w) { if (w === 0) redraw(); return; } } deal(); // who left while the rest was skipped is told before the next hand
   drawTable(); drawDock(); drawSide(); tick(); }
 
 // the next difficult hand, or the same situation again. Whoever has folded need not wait for the others
