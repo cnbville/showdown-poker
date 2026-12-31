@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 95 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 46 places, and 44 of them write to you later and ask you to come once more. 22 more stops have no card, only a story and a game of their own. Whoever trusts you at home asks you for a favor, and when all 4 cards of a rank are yours, their people meet in the dining car for one night. That makes 1,156 written evenings and 412 more people. Whoever has all 52 cards gets to the last evening. The school has 15 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 95 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 46 places, and 44 of them write to you later and ask you to come once more. 29 more stops have no card, only a story and a game of their own. Whoever trusts you at home asks you for a favor, and when all 4 cards of a rank are yours, their people meet in the dining car for one night. That makes 1,220 written evenings and 450 more people. Whoever has all 52 cards gets to the last evening. The school has 15 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -54,6 +54,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `told.js`, `widgets-read.js` | A hand that a lesson tells: its table, every move so far and what everybody can hold after it. The tools of the Expert courses that show it: what they hold, every next card, every size of a bet, your answer to a raise, a plan for the chips |
 | `holds.js` | The same beside a hand of your own that is played back: what each of the others could hold, move by move, and what you could hold for the ones who think |
 | `talk.js` | What the computer players say now and then, and how long they think. Both never depend on cards that are still closed |
+| `words.js` | What each of them says in words of their own: when they win a hand from you, when they lose one, and between two hands. Nobody repeats a line in one evening (`tools/test-words.js`). A new person gets 4 lines here |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table (with `faces: true` everybody has a portrait on the plate, seen from 1200 px width and 700 px height on, never in the dark; it smiles, sweats and looks at whoever has to act, and only knows what everybody has seen), the games with report and replay, the walk around the table for somebody new, the Play page |
 | `feel.js`, `sounds.js` | What moves and what can be heard at the tables: thrown cards, chips on their way, a sound for every move. It compares each drawing of the table with the one before and never holds anything up. The sounds in one small file (made by `tools/sounds.py` from those of the back room) |
 | `air.js` | What can be heard at a place while nobody moves, only in the Mac app: one line for every place, such as `"~howl .85, fire .75, creak 22-70 .45"` for the hut. It is quiet, steps back for every voice, holds its breath when everybody is all in, and has a loudness of its own beside the sound. How to add a place or a sound: `air/README.md` |
@@ -71,6 +72,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `week.js`, `esplanade.js` | The last week: one case in 7 nights with 28 tapes, a wall and a table by the lake; its pages. `docs/week.md` |
 | `thursday.js`, `kitchen.js` | The envelope: 24 evenings with a secret plan of your own, while the table takes notes and guesses; its pages. The words are in `site/tales/envelopes.js`. `docs/thursday.md` |
 | `floor.js`, `jacket.js` | Floor!: one night as the person who settles every argument at a tournament, 36 calls and a book of rules; its pages. The words are in `site/tales/floor.js`. `docs/floor.md` |
+| `handshake.js`, `purse.js` | The Handshake: 24 final tables where the prize money is divided by talking; its pages. The words are in `site/tales/handshake.js`. `docs/handshake.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `field.js`, `rungs.js`, `big.js` | The big tournament: 18, 60 or 120 people at many tables. Everybody in it and where they sit, the tasks of its 6 parts, and its page, its table and its end |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
@@ -80,6 +82,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `check.js`, `climb.js`, `mycharts.js`, `sprint.js`, `choice.js`, `widgets-*.js` | Check a hand, The climb, the opening charts that fill in, the 60-second sprint, rule cards for eleven games, the tools of single lessons |
 | `replies.js` | The charts after a raise, after an all-in and with few chips (`#replies`): 35 situations, each with 6 kinds of people and 4 or 5 numbers of chips, 960 charts in all. None of them is written down. The coach answers for all 169 hands, so a chart says what the coach says at a table. Rounds of 10 decisions; 6 right ones in a row make a chart solid |
 | `settings.js` | Everything that can be switched, on one page (`#settings`, in the app also ⌘ and a comma). The switches of a table come from `tables.js` (`CHOICE`), those for sound and movement from `feel.js`: a new one is added there and then shown in both places. While the page is open the kitchen can be heard, to compare |
+| `title.js` | The title screen: one table under a lamp, and somebody who waits for you there. What you point at is what it shows. Whoever wants to begin with it chooses so under Settings, `#title` always leads there |
 | `pad.js` | A game controller for the whole school: the stick walks from button to button (`Pad.next` finds the nearest one that way), and at a table and in the back room the round buttons are the moves. It only clicks and presses keys that are there already, so a new page needs nothing. A new button of a move at a table needs its sign in `pad.css`. Nothing of it runs without a controller |
 | `update.js`, `desk.js` | What the page shows about updates in the Mac app; installing the online school from the Claude app |
 | `backroom.js` | The door to the back room: the card on the Play page and the window it opens in |
@@ -179,6 +182,10 @@ The long case behind the tapes (`#week`), open after 6 of them. A casino was los
 ### Floor!
 
 One night in the black jacket (`#floor`), open from the start. 54 people play a tournament, and whenever they argue about chips or rules, they shout for you: 36 calls, each with a drawn table, people who all want something else, time for 2 questions, a book with 45 rules, and one decision. The rules are those of real tournaments, version of 2026. Something about the evening is not right, and the last page asks what. 1.7 hours, every call decided once. How it is made, the sources and how to add a call: `docs/floor.md`.
+
+### The Handshake
+
+One winter beside Loni, who may not speak (`#handshake`), open from the start. At 24 final tables people stop the clock and bargain about the prize money, and you do the talking: what are my chips worth, what are they doing with me, which number do I say, or do we play on? Whoever plays on sits at a real table with the same people, chips and blinds. What chips are worth is counted, what playing on brings was measured in 1,000 games per table. 2.8 hours, every table once. How it is made, how the money is counted, the sources and how to add a table: `docs/handshake.md`.
 
 ### How the coach judges a bluff
 
@@ -298,6 +305,9 @@ node tools/test-thursday.js           # the envelopes: the words, the way throug
 node tools/t/thursday.js site         # the same on the page: all 24 evenings played with the buttons of the table, the tin, the riddle (also with: phone, story, part=1/3)
 node tools/test-floor.js              # Floor!: the words, who sits where, every amount and every winner counted again, the way through the night (each part alone: texts, tables, sums, way)
 node tools/t/floor.js site            # the same on the page: all 36 calls with right and wrong answers, the book, the end (also with: phone, story, part=1/2)
+node tools/test-handshake.js          # The Handshake: the words, every number counted by another way, every path through every talk, every table played to its end (each part alone: texts, money, way, play)
+node tools/t/handshake.js site        # the same on the page: every table with right and wrong answers, a deal and a game, the end (also with: phone, story, part=1/3)
+node tools/handshake.js 1000          # what playing on brings at each of these tables (behind it: only these tables)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
 node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)
