@@ -2,11 +2,11 @@ name: Ahead
 
 # Before a release, on every branch but main: does the app that people have installed get this version by itself, and do the school and its rooms work without internet then, and does a table move and sound?
 # Started by hand, because GitHub has few Macs and a release needs four of them for the same thing (release.yml): for a change of the app or of a room, before it goes to main.
-# gh api -X POST repos/OWNER/REPOSITORY/actions/workflows/ahead.yml/dispatches -f ref=BRANCH -f 'inputs[on]=["macos-15"]'
+# gh api -X POST repos/OWNER/REPOSITORY/actions/workflows/ahead.yml/dispatches -f ref=BRANCH -f 'inputs[macs]=["macos-15"]'
 on:
   workflow_dispatch:
     inputs:
-      on: { description: 'Only on these, for example ["macos-15"]', required: false, default: '["macos-15", "macos-26", "macos-15-intel", "macos-26-intel"]' }
+      macs: { description: 'Only on these, for example ["macos-15"]', required: false, default: '["macos-15", "macos-26", "macos-15-intel", "macos-26-intel"]' }
 
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: ${{ fromJSON(inputs.on || '["macos-15", "macos-26", "macos-15-intel", "macos-26-intel"]') }}
+        on: ${{ fromJSON(inputs.macs || '["macos-15", "macos-26", "macos-15-intel", "macos-26-intel"]') }}
     steps:
       - uses: actions/checkout@v6
       - run: npm run build
