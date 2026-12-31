@@ -75,7 +75,7 @@ Then it is Zoe's turn. It sounds like a bicycle tire.
   { t: "7 and 2", a: `It still doesn't work. Zoe has been practicing for 8 days, and nobody has ever seen her in such a good mood. “I am really bad at it,” she tells everybody who comes in. “Not average. Bad!”
 Her spreadsheet has a new page. At the top is the whistle, and right below it a 7 and a 2, the worst hand that there is.
 “Whoever wins with those 2 tonight gets 12 chips from everybody,” says Zoe. “I would like to see you do something badly for once. And today I don't count the chips. I only count how often.”`,
-    rule: { bonus: { card: "72", pay: 12 } }, aim: { k: "most", n: 2, t: "Zoe only counts hands: be one of the 2 who win the most." },
+    rule: { bonus: { card: "72", pay: 12 } }, aim: { k: "most", n: 3, t: "Zoe only counts hands: be one of the 3 who win the most." },
     ev: [{ h: 5, who: "hart", t: "“May I?” asks Hart and puts 2 fingers into his mouth, very politely. Nothing comes out at all. Zoe pats him on the shoulder. “That's good,” she says. “Keep going like that.”" },
       { h: 10, who: "theo", t: "Theo takes the next card from the handle and laughs a little too loudly. “An invitation,” he reads. “Just like that. To whatever there is.” He looks around. “Now who of you never gets invited?” Nobody says anything. Vera looks at him, and then out of the window." }],
     w: "“Often is a number, too,” says Zoe and enters you. In the elevator Vera says: “He has 900 beds and 3 dining rooms. For 20 years nobody has asked him if he has eaten. Everybody thinks that he has.” Zoe takes the fingers out of her mouth. “Then we invite him,” she says. “Who of us can cook?” For 11 floors nobody says a word.",
@@ -95,7 +95,7 @@ At 8 somebody knocks. The owner of 3 hotels stands at the door of his own kitche
 He gets the good chair. He is not allowed to help. He eats 3 plates, and he does not reach for his wallet once, although you can see how hard it is.
 “And the rest?” asks Zoe and looks into the pot.
 “Everybody gets something,” says Lasse. “At cards, too.”`,
-    rule: { stack: 80 }, aim: { k: "all", t: "Everybody gets something: at the end all 6 of you still have chips." },
+    rule: { stack: 400 }, aim: { k: "all", t: "Everybody gets something: at the end all 6 of you still have chips." },
     ev: [{ h: 5, who: "theo", t: "Theo looks around in his kitchen like a tourist. “What is that?” he asks. “A dishwasher,” says Zoe. “And it is mine?” asks Theo." },
       { h: 10, who: "theo", t: "“Do you know what's missing here?” asks Theo. Everybody stops chewing. “Nobody is standing behind my chair,” says Theo, and he sounds so happy that Zoe has to look into the pot again." }],
     w: "“Everybody has something left,” says Lasse. That leaves the soup. So at midnight you go from door to door with it, through the whole hotel. On the 3rd floor a woman in a bathrobe asks who the man with the ladle is. “I'm new here,” says Theo.",
