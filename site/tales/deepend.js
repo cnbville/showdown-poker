@@ -41,7 +41,8 @@ Above them a woman in a red jacket is sitting on a high chair, with a whistle. �
 In the yard stands a taxi, and the meter is dark. “The ride was over when I came in,” Britta has said. “I had only forgotten to turn it off.” Tomorrow she will drive Farid home. He has decided that himself, and then he only thought about it for one more hour.
 The conductor has a wet cuff. “I only wanted to know if it is warm,” she says.`,
   parts: [
-    { t: "9 feet, once more", by: "farid", lesson: "adv-light-3bets", who: POOL, a: `Warm water, up to your neck. The cards lie on a wooden board, and they stay dry, because nobody has moved down here for years. “An ace and a 5,” says Farid. He is a judge, and he wears his tie in the water, too. “May you raise once more with that? I say: it depends.”
+    { t: "9 feet, once more", by: "farid", lesson: "adv-light-3bets", who: POOL, a: `Warm water, up to your neck. The cards lie on a wooden board, and they stay dry, because nobody has moved down here for years. The 6th place goes to somebody from the train who only wanted to swim a little. Every evening it is somebody else, because they find the way out again.
+“An ace and a 5,” says Farid. He is a judge, and he wears his tie in the water, too. “May you raise once more with that? I say: it depends.”
 “On what?” you ask.
 “On who has raised,” says the woman on the high chair.
 Nobody looks up. “It depends on something,” says Farid after a while. “I can feel it.” On the wall there are marks, and the water stands exactly at the top one: 9 feet. “We play everything twice here,” he says. “The second time one thing is different. I would so much like to know which one.”`,
@@ -85,8 +86,8 @@ Adaeze is floating on her back. “9, 8, 7,” she says to the ceiling. “1 foo
 “And when it costs little?”
 “Then you may be curious,” says the woman on the high chair.
 A man with a gray beard is standing at the edge, with his shoes in his hand. “Professor?” he says. “Are you still on that example?”
-“I have almost got it, Jonas,” says Adaeze and does not turn around. “Where are the others?”
-“They have children by now,” says Jonas.`,
+“I have almost got it, Moritz,” says Adaeze and does not turn around. “Where are the others?”
+“They have children by now,” says Moritz.`,
       rule: pool(
         [1, { pos: "BB", me: "JhTh", run: "9c4h2h5sKh", who: "adaeze" }, { with: { BTN: "AcKc" }, so: "f f f r5 f c x b7 c x b12", t: "“You are waiting for a heart,” says Adaeze. “There are 9 of them left.”" }, { with: { BTN: "9s9d" }, so: "f f f r5 f c x b7 c x b60", t: "“The same hearts,” says Adaeze. “The price is another one.”", x: "“For 12 chips you may be curious,” says Adaeze. “For 60 you may not. A heart would have come, by the way, both times. That changes nothing in the proof.”" }],
         [4, { pos: "HJ", me: "KhQh", run: "9h4h2sTcJd", with: { CO: "AsTs" }, who: "adaeze" }, { so: "f r5 c f f f b8 c x b13", t: "“Everybody counts the hearts,” says Adaeze. “And a lot of people stop there.”" }, { so: "f r5 c f f f b8 c x b20", t: "“Farid asks for a little more now,” says Adaeze.", x: "“9 hearts, and 3 more jacks for the straight,” says Adaeze. “And a king or a queen helps you often enough. With so many cards you can pay both prices.”" }],
@@ -94,8 +95,8 @@ A man with a gray beard is standing at the edge, with his shoes in his hand. “
         [10, { pos: "BB", me: "JdAd", run: "Th9h8s6cQc", who: "adaeze" }, { with: { CO: "KdTd" }, so: "f f r7 f f c x b11 c x b11", t: "“Now I am going to bet myself,” says Adaeze. “11 chips, for science.”" }, { with: { CO: "Jh7h" }, so: "f f r7 f f c x b11 c x b48", t: "“And now 48,” says Adaeze. “Why should a bet stop at the size of the pot?”", x: "“When a bet is bigger than the pot, people stop counting,” says Adaeze. “It is 8 cards of 46, about 1 in 6. It does not become more only because I ask for more.”" }]),
       must: key(7), aim: { k: "win", n: 4, cat: [4, 8], t: "Win 4 hands with a straight or better." },
       ev: [{ h: 3, who: "kiri", t: "Kiri comes up with 2 wooden coins and a left sandal. “It is not far any more,” they say. “I used to think about the answer on the way down. Now I am at the bottom before I have begun.” The coins are from the year before last." }, { h: 9, who: "farid", t: "Next to Farid 2 rubber boots hang down from the high chair. “Why would somebody wear boots up to the knee here?” he asks the boots. “Because of the water,” say the boots. “But they are never in it,” says Farid. “Exactly,” say the boots." }],
-      w: "“1 in 5,” says Adaeze. “That is the whole proof. It would fit on a stamp.” Jonas has rolled up his trousers and sits on the edge. He used to sit in the 3rd row. “May I hand in the homework?” he asks and pulls a folded sheet out of his pocket. Adaeze reads it on her back, with her arms stretched out. “Very good,” she says. “You may go.” He stays.",
-      l: "“You have paid for 2 cards, and you only got one,” says Adaeze. “80 students have done that. I drew it on the board for them, and then they did it again.” “I still do it,” says Jonas on the edge. “With the lottery.” Adaeze thinks about it. “Once more tomorrow,” she says, “from the beginning. The cards are always the same. Look at the price.”" },
+      w: "“1 in 5,” says Adaeze. “That is the whole proof. It would fit on a stamp.” Moritz has rolled up his trousers and sits on the edge. He used to sit in the 3rd row. “May I hand in the homework?” he asks and pulls a folded sheet out of his pocket. Adaeze reads it on her back, with her arms stretched out. “Very good,” she says. “You may go.” He stays.",
+      l: "“You have paid for 2 cards, and you only got one,” says Adaeze. “80 students have done that. I drew it on the board for them, and then they did it again.” “I still do it,” says Moritz on the edge. “With the lottery.” Adaeze thinks about it. “Once more tomorrow,” she says, “from the beginning. The cards are always the same. Look at the price.”" },
     { t: "5 feet, an appeal", by: "farid", lesson: "tc-raised", who: POOL, a: `5 feet. Britta can stand now. “Somebody is stealing our water,” says Farid and pulls his tie straight. “I am opening the investigation. Who was where last night?”
 “In the water,” says Britta. “In the water,” says Adaeze. A few bubbles come up.
 “In the water, too,” says Farid. “So it was nobody.”
