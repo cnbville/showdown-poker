@@ -76,8 +76,6 @@
   .spread{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:26px var(--lane);align-items:start}
   .sp-text,.sp-art,.sp-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;min-width:0}
   .sp-text > *{min-width:0}.sp-text > .sub{margin-top:0;grid-column:1/-1}
-  /* small words above a picture and above a table stand in the bright part of the room now */
-  .lesson-room :is(.cardrow > .st-label,.st-table th){color:var(--fg2)}
   .spread:not(.only-text, .only-art, .over, .flow) > *{position:sticky;top:calc(var(--under) + 20px)}
   .spread:is(.only-text, .only-art, .over) > *{grid-column:1/-1;grid-template-columns:repeat(2, minmax(0,1fr));gap:26px var(--lane);align-items:start}
   .spread.flow > .sp-art{display:contents}
