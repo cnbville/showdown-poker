@@ -45,7 +45,7 @@ let due = false; const marks = new Map(), done = new WeakSet(), last = new WeakM
 // oval.js sends every drawing through here. It gets a mark, the same for the same drawing, and as soon as it is on the page it is looked at, before anybody can see it
 function mark(html, T, me, slot) {
   let h = 7; for (let i = 0; i < html.length; i++) h = h * 31 + html.charCodeAt(i) | 0; const id = (h >>> 0).toString(36);
-  try { marks.set(id, { log: T.log.slice(), keys: T.log.map(e => e.i + e.a + (e.to || "") + (e.cards || "")), who: T.seats.map(s => s.name).join("|"), btn: T.btn, over: !!T.over, face: !!T.face, res: T.over ? T.result : null, bb: T.bb || 1, board: T.board.length, me, slot: T.seats.map((s, i) => slot(i)), seats: T.seats.map(s => ({ in: s.in || 0, cards: !!s.pos && !s.fold && s.cards.length > 1 })) }); } catch (e) { return html; }
+  try { marks.set(id, { log: T.log.slice(), keys: T.log.map(e => e.i + e.a + (e.to || "") + (e.cards || "")), who: T.seats.map(s => s.name).join("|"), btn: T.btn, over: !!T.over, face: !!T.face, res: T.over ? T.result : null, bb: T.bb || 1, board: T.board.length, me, slot: T.seats.map((s, i) => slot(i)), seats: T.seats.map(s => ({ in: s.in || 0 })) }); } catch (e) { return html; }
   if (!due) { due = true; Promise.resolve().then(look); } return html.replace('<div class="tbl', `<div data-f="${id}" class="tbl`);
 }
 function look() { due = false; for (const el of $$(".tbl[data-f]")) { const s = marks.get(el.dataset.f); if (s && !done.has(el)) try { done.add(el); drawn(el, s); } catch (e) { console.log("feel: " + e.message); } } marks.clear(); }
@@ -65,10 +65,10 @@ const back = w => `<span class="pc back" style="--w:${w.toFixed(1)}px"></span>`,
 function ghost(el, html) { let l = $(".feel", el); if (!l) { l = document.createElement("div"); l.className = "feel"; l.setAttribute("aria-hidden", "true"); el.append(l); } const g = document.createElement("span"); g.className = "g"; g.innerHTML = html; l.append(g); return g; }
 // something on its way from one place to another that is in neither drawing. gone: from when on it fades
 const pass = (html, a, b, t, d, o = {}) => ({ t, d, go(el, P, now) { const z = b(P); if (!z) return; const g = ghost(el, html); run(g, [{ translate: to(a), opacity: o.from == null ? 1 : o.from }, { opacity: 1, offset: .2 }, { opacity: 1, offset: o.gone || .85 }, { translate: to(z), opacity: 0 }], t, d, now, o.ease || EASE, "both").onfinish = () => g.remove(); } });
-// a card that comes from the dealer. open: it is turned over when it lands. slot: the outline of its place stays until then
+// a card that comes from the dealer. open: it is turned over when it lands, or a question to the drawing it lands in. slot: the outline of its place stays until then
 const throwIn = (find, from, t, open, k, slot) => ({ t, d: (FLY + (open ? TURN : 0)) * k, go(el, P, now) {
   const n = find(el); if (!n) return; const z = spot(el, n), end = t + FLY * k, half = TURN * k / 2;
-  if (!open) return void run(n, [{ translate: by(from, z), rotate: "-80deg", opacity: 0 }, { opacity: 1, offset: .3 }, { translate: "0px 0px", rotate: "0deg", opacity: 1 }], t, FLY * k, now);
+  if (!(open.call ? open(P) : open)) return void run(n, [{ translate: by(from, z), rotate: "-80deg", opacity: 0 }, { opacity: 1, offset: .3 }, { translate: "0px 0px", rotate: "0deg", opacity: 1 }], t, FLY * k, now);
   if (slot) { const o = ghost(el, `<span class="pc slot" style="--w:${z.w}px"></span>`); o.style.translate = to(z); run(o, [{ opacity: 1 }, { opacity: 1 }], t, FLY * k, now, "linear", "both").onfinish = () => o.remove(); }
   const g = ghost(el, back(z.w)), far = String(Math.min(1, 36 / z.w)); run(g, [{ translate: to(from), rotate: "-80deg", scale: far, opacity: 0 }, { opacity: 1, offset: .3 }, { translate: to(z), rotate: "0deg", scale: "1", opacity: 1 }], t, FLY * k, now, EASE, "both");
   run(g.firstChild, [{ scale: "1 1" }, { scale: "0 1" }], end, half, now, "ease-in", "both").onfinish = () => g.remove(); run(n, [{ scale: "0 1" }, { scale: "1 1" }], end + half, half, now, "ease-out");
@@ -92,7 +92,7 @@ function drawn(el, s) {
   soft = !stage ? 1 : V && V.sounds && home.closest(".begun") ? .5 : 0; button(home); load(); // where a hand is told (watch.js) the table is quieter than the voice, and silent without it
   const P = places(el, s), w = last.get(home), o = w && w.s, st = { s, P, fx: [], at: t, dark: false }; last.set(home, st); s.seats.forEach((x, i) => { const c = x.in && $(".bt.b" + s.slot[i] + " .chip", el); if (c) c.classList.add("n" + many(x.in / s.bb)); }); if (!P.pot || !P.deck) return;
   const same = !!o && o.who === s.who && o.btn === s.btn && s.keys.length >= o.keys.length && !(o.over && !s.over) && o.keys.every((x, i) => x === s.keys[i]), news = same ? s.log.slice(o.keys.length) : [], begins = !same && s.log.length > 0 && !s.over && s.log.every(e => BLIND.test(e.a));
-  const k = same && t - w.at < 330 ? .6 : 1, side = p => p ? p.x / P.w * 2 - 1 : 0, sec = ms => (fly ? ms : 0) / 1000, card = (i, c) => x => { const p = $$(".sp", x)[i]; return p && $$(".hand .pc", p)[c]; }, fx = st.fx; if (same) { fx.push(...w.fx.filter(f => f.t + f.d > t)); if (!news.length) st.at = w.at; }
+  const k = same && t - w.at < 330 ? .6 : 1, side = p => p ? p.x / P.w * 2 - 1 : 0, sec = ms => (fly ? ms : 0) / 1000, card = (i, c) => x => { const p = $$(".sp", x)[i]; return p && $$(".hand .pc", p)[c]; }, fx = st.fx; if (same) { fx.push(...w.fx.filter(f => f.t + f.d > t)); st.lands = w.lands; if (!news.length) st.at = w.at; }
   // chips from a player to the place in front of the seat, where had lay before
   const bet = (i, had, now) => {
     if (!P.bet[i] || !P.plate[i]) return; const a = P.plate[i], n = many((now - had) / s.bb), v = Math.min(1.15, .65 + n * .12), x = side(P.bet[i]); play(n > 1 ? "chips" : "chip", { wait: sec(90), v, x }); if (n > 3) play("hit", { wait: sec(150), v, x });
@@ -100,9 +100,9 @@ function drawn(el, s) {
     fx.push({ t, d: 240 * k, go(y, Q, u) { const b = $(".bt.b" + s.slot[i], y); if (b && Q.bet[i]) run(b, [{ translate: by(a, Q.bet[i]), opacity: 0 }, { opacity: 1, offset: .35 }, { translate: "0px 0px", opacity: 1 }], t, 240 * k, u); } });
   };
   if (begins) {
-    const n = s.seats.length, L = []; for (let j = 1; j <= n; j++) { const i = (s.btn + j) % n; if (s.seats[i].cards) L.push(i); } let j = 0;
-    for (const c of [0, 1]) for (const i of L) { const at = j++ * 30; fx.push(throwIn(card(i, c), P.deck, t + at, !P.shut[i], 1)); if (j % 2) play("deal", { wait: sec(at + 120), x: side(P.plate[i]) }); }
-    if (s.seats[s.me].cards && !P.shut[s.me]) { play("turn", { wait: sec(j * 30 + FLY), v: .8 }); fx.push(later(".made", t + (j - 1) * 30 + FLY + TURN / 2)); } s.seats.forEach((x, i) => { if (x.in) bet(i, 0, x.in); });
+    const n = s.seats.length, L = []; for (let j = 1; j <= n; j++) { const i = (s.btn + j) % n; if (P.cards[i].length) L.push(i); } let j = 0;
+    for (const c of [0, 1]) for (const i of L) { const at = j++ * 30; if (i === s.me) st.lands = t + at + FLY; fx.push(throwIn(card(i, c), P.deck, t + at, i === s.me ? Q => !Q.shut[i] : !P.shut[i], 1)); if (j % 2) play("deal", { wait: sec(at + 120), x: side(P.plate[i]) }); }
+    if (P.cards[s.me].length && !P.shut[s.me]) { play("turn", { wait: sec(j * 30 + FLY), v: .8 }); fx.push(later(".made", t + (j - 1) * 30 + FLY + TURN / 2)); } s.seats.forEach((x, i) => { if (x.in) bet(i, 0, x.in); });
   }
   const had = same ? o.seats.map(x => x.in) : [], quick = news.length > 6; let at = 0, board = same ? o.board : 0;
   // what lies in front of the seats goes into the pot
@@ -118,6 +118,8 @@ function drawn(el, s) {
     else { bet(i, had[i], e.to); had[i] = e.to; if (i === s.me) tap(sec(90)); if (e.all) { play("push", { x }); play("heart", { wait: .45 }); fx.push(ring(Q => Q.plate[i], t)); } }
   }
   st.dark = fly && !s.over && s.log.some(e => e.all && !BLIND.test(e.a)); if (fly) dusk($(".cloth", el), st.dark, !!(same && w.dark));
+  // your own cards can come a moment after the table, as with friends: then they are turned over where they land, or where they lie by now
+  if (same && w.P.shut[s.me] && P.cards[s.me].length && !P.shut[s.me]) { const left = fly ? Math.max(0, (w.lands || 0) - t) : 0; if (!left) for (const c of [0, 1]) fx.push(turnUp(card(s.me, c), t + c * 40)); play("turn", { wait: left / 1000, v: .8 }); fx.push(later(".made", t + left + TURN / 2)); }
   // cards that lie open now and were closed before
   let shown = 0; if (same) P.open.forEach((x, i) => { if (!x || i === s.me || !w.P.shut[i]) return; for (const c of [0, 1]) fx.push(turnUp(card(i, c), t + shown * 110 + c * 40)); play("turn", { wait: sec(shown * 110), x: side(P.plate[i]) }); shown++; });
   if (s.over && same && !o.over && s.res && s.res.pots) {
