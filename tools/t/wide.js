@@ -17,7 +17,7 @@ const look = () => {
 (async () => {
   const site = await serve(dir), b = await chromium.launch(); let bad = 0, n = 0; const say = t => { bad++; if (bad < 40) console.log("BAD ", t); };
   const tab = async ([width, height]) => { const c = await b.newContext({ viewport: { width, height }, reducedMotion: "reduce" }), p = await c.newPage(); p.setDefaultTimeout(30000); p.on("pageerror", e => say(`${width}: ${e.message}`)); await c.addInitScript(([k, s]) => { try { if (!localStorage.getItem(k)) localStorage.setItem(k, s); } catch (e) {} }, [PAGES.saved, state]); await p.goto(site.url + "index.html#home"); await p.waitForSelector("h1"); return p; };
-  const first = await tab(SMALL), pages = (await first.evaluate(PAGES)).filter(x => only.test(x));
+  const first = await tab(SMALL), pages = (await first.evaluate(PAGES)).filter(x => only.test(x) && x !== "hard-mix" /* only a card in the middle that says wait */);
   // a small window knows nothing of all this
   for (const x of ["play", "you", "lesson-start-ten-hands"]) { await first.evaluate(x => { location.hash = x; }, x); await first.waitForTimeout(150); const L = await first.evaluate(() => [...document.querySelectorAll("#view :is(.side, .stage, .spread, .sp-text, .sp-art)")].filter(e => getComputedStyle(e).display !== "contents").length); if (L) say(`${SMALL[0]}: ${x} has ${L} boxes of the wide layout`); }
   await first.context().close();
