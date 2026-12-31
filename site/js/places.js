@@ -170,8 +170,24 @@ const toOpen = (X, q) => X.rule[q] && [X.aim, X.must].find(a => a && a.k === q &
 function wonder(X) {
   let a = toOpen(X, "why"), z = null; if (a) { const m = X.g.filter(m => m.y && reason(m.y) >= 0 && !(a.all && a.got >> reason(m.y) & 1)).pop(); if (m) z = { q: "why", y: m.y, r: reason(m.y), n: m.to, s: m.s }; }
   if (!z && toOpen(X, "odds")) { const m = X.g.filter(m => m.price && PRICE.some(x => fair(m.price, x))).pop(); if (m) z = { q: "odds", p: m.price, a: m.a, g: m.g, s: m.s }; }
-  if (!z && toOpen(X, "lineup")) z = lineup(X); if (z) X.quiz = { ...z, h: X.hand, a: -1 };
+  if (!z && toOpen(X, "lineup")) z = lineup(X); if (!z && toOpen(X, "saw")) z = seen(X); if (z) X.quiz = { ...z, h: X.hand, a: -1 };
 }
+/* What have you seen? You had let go, the others played on, and afterwards somebody asks (nights.js, saw). Only what nobody can read off the table any more: who raised first (up), how many saw the flop (many), who bet first after it (lead),
+   what somebody did on a street before the last one (did), how large the first raise was (size). Everything stands in the log of the hand, which stays closed until you have answered, and the same question does not come twice in a row */
+const DID = { check: "Checked", bet: "Bet", call: "Called", raise: "Raised", fold: "Let go" };
+const LEARN = { up: "Whoever raises first tells you the most about their cards.", many: "The more people stay in, the better a hand has to be in the end.", lead: "Whoever bets first asks a question, and all the others have to answer it.", did: "What somebody does on one street helps you to read the next one.", size: "The size says something, too. Many people ask for more when they have more." };
+function seen(X) {
+  const T = X.T, L = T.log.filter(e => MOVE[e.a]), k = L.findIndex(e => e.i === me && e.a === "fold"); if (k < 0 || T.board.length < 3 || L.length - k < 4) return null;
+  const r = P.seeded(Tb.mix(X.hand, L.length, (X.part || 0) + 1, 53)), N = i => T.seats[i].name, up = e => e.a === "bet" || e.a === "raise", all = T.seats.map((_, i) => i).filter(i => i && T.seats[i].pos), pre = L.filter(e => !e.s), post = L.filter(e => e.s), out = new Set(pre.filter(e => e.a === "fold").map(e => e.i)), there = all.filter(i => !out.has(i)), too = !out.has(me), first = pre.find(up), lead = post.find(up), end = L[L.length - 1].s;
+  const pick = (L, n) => P.shuffle(L.slice(), r).slice(0, n), who = (i, from) => { const near = from.filter(x => x !== i), more = all.filter(x => x !== i && !near.includes(x)), w = [...pick(near, 2), ...pick(more, 2)].slice(0, 2).map(x => [N(x), 0]); return P.shuffle([[i < 0 ? "Nobody" : N(i), 1], ...w], r); }, nums = (n, o) => [[n, 1], ...pick(o, 2).map(x => [x, 0])].sort((a, b) => a[0] - b[0]).map(([x, ok]) => [String(x), ok]), Q = [];
+  if (!first || first.i !== me) Q.push(["up", first ? "Who was the first to raise before the flop?" : "Who raised before the flop?", who(first ? first.i : -1, all), first ? `${N(first.i)} raised to ${first.to}.` : "Nobody did. All of them only wanted to see the flop."]);
+  { const n = there.length + (too ? 1 : 0), names = [...there.map(N), ...(too ? ["you"] : [])]; Q.push(["many", `How many people saw the flop${too ? ", with you" : ""}?`, nums(n, [2, 3, 4, 5, 6].filter(x => x !== n && Math.abs(x - n) < 3 && x <= T.seats.length)), `It was ${n}: ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}.`]); }
+  if (!lead || lead.i !== me) Q.push(["lead", lead ? "Who was the first to bet after the flop?" : "Who bet after the flop?", who(lead ? lead.i : -1, there), lead ? `${N(lead.i)} bet ${lead.to} ${STREET[lead.s]}.` : "Nobody did. They checked to the end."]);
+  { const one = []; for (let s = 1; s < end; s++) for (const i of there) { const M = post.filter(e => e.s === s && e.i === i); if (M.length === 1) one.push(M[0]); } const e = pick(one, 1)[0]; if (e) { const b = post.filter(x => x.s === e.s && L.indexOf(x) < L.indexOf(e)).some(up), like = (b ? ["call", "raise", "fold"] : ["check", "bet"]).filter(x => x !== e.a), rest = Object.keys(DID).filter(x => x !== e.a && !like.includes(x)); Q.push(["did", `What did ${N(e.i)} do ${STREET[e.s]}?`, P.shuffle([[DID[e.a], 1], ...[...pick(like, 2), ...pick(rest, 2)].slice(0, 2).map(x => [DID[x], 0])], r), `${N(e.i)} ${e.a === "check" ? "checked" : e.a === "bet" ? `bet ${e.to}` : e.a === "call" ? `called ${e.n}` : e.a === "raise" ? `raised to ${e.to}` : "let go"} ${STREET[e.s]}.`]); } }
+  if (first && first.i !== me) Q.push(["size", "How large was the first raise before the flop?", nums(first.to, [first.to - 2, first.to + 2, first.to + 4, first.to - 3].filter(x => x >= 2 * T.bb && x !== first.to)).map(([t, ok]) => [`To ${t}`, ok]), `${N(first.i)} raised to ${first.to}.`]);
+  const [q, t, o, say] = pick(Q.filter(x => x[2].length > 2 && x[0] !== X.saw), 1)[0] || []; if (!q) return null; const told = X.told = X.told || {}, more = told[q] ? "" : ` ${LEARN[q]}`; told[q] = 1; X.saw = q; return { q: "saw", kind: q, t, o, say: say + more };
+}
+const saw = (w, { t, o, say, h }) => ({ who: w.ask, t: `${w.t[(h || 0) % w.t.length]} ${t}`, o: o.map(([x, ok]) => [x, ok, say]) });
 /* How often a call has to work: what it costs, out of everything that lies there afterwards. 12 chips for a pot of 24 are 12 out of 36, 1 time out of 3. Nobody asks when it lies between two of these */
 const PRICE = [[1, 2], [2, 5], [1, 3], [2, 7], [1, 4], [1, 5], [1, 6], [1, 8], [1, 10], [1, 12]], fair = ([n, p], [a, b]) => Math.abs(n / (n + p) / (a / b) - 1) < .1, times = ([a, b]) => `${a} ${a === 1 ? "time" : "times"} out of ${b}`;
 function odds(w, { p, a, g, s, h }) {
@@ -250,7 +266,7 @@ function host(X, o) {
   if (o.calm) { const c = T.seats[X.ids.indexOf(o.calm)]; if (c && c.mood) { c.style = c.base; c.mood = null; } }
 }
 // a question about the hand that is just over. The next hand waits for the answer
-const ASK = { why, odds, lineup: guess }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
+const ASK = { why, odds, lineup: guess, saw }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
 function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; if (X.quiz.q === "call") host(X, part(X).calls[X.quiz.c].o[X.quiz.on[k]]); else Nt.answered(X, !!o[1], X.quiz.r, X.quiz.q); return { ok: !!o[1], t: o[2] }; }
 // you say out loud that something is not right (nights.js, stop)
 function stop(X) { const k = Nt.stop(X), a = [X.aim, X.must].find(a => a && a.k === "stop"); if (k) X.slip = { who: a.who || speaker(X), t: k > 0 ? a.r : a.x, said: k }; return k; }

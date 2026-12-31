@@ -275,7 +275,7 @@ function drawDock() {
 }
 // who is thinking, without touching the rest of the dock
 function drawWait() { const T = X.T, p = $("#tb-dock > .waiting", root); if (p) p.textContent = T.todo ? T.todo === "end" ? "Counting the pot" : ["", "Dealing the flop", "Dealing the turn", "Dealing the river"][T.street + 1] || "Dealing" : forced() ? "This is how the hand begins" : T.turn === me ? "Your turn" : T.turn >= 0 ? `${T.seats[T.turn].name} is thinking` : ""; }
-function drawLog() { const el = $("#sd-log", root); if (!el) return; el.innerHTML = O.logHTML(X.T, me, true, sees()); const l = $(".log", el); if (l) l.scrollTop = l.scrollHeight; }
+function drawLog() { const el = $("#sd-log", root); if (!el) return; if (own() && own().veil && own().veil(X)) { el.innerHTML = '<p class="note">Closed until you have answered.</p>'; return; } el.innerHTML = O.logHTML(X.T, me, true, sees()); const l = $(".log", el); if (l) l.scrollTop = l.scrollHeight; }
 // a move of yours, what the coach would have done, and why
 const judge = m => `<p><b>You ${Co.did(m, X.T.bb)}.${window.Mentor.named(X, Co.better(m, X.T.bb))}</b>${gave(m)} ${esc(m.why)}</p>`;
 // big blinds in words. A number that is counted from many deals is never exact, so the bigger it gets the rounder it is
