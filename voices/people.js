@@ -1,5 +1,5 @@
 /* What the people at the tables say aloud, and who has which voice.
-     node voices/people.js          the list as JSON, for make.py: { more, lines: [{ id, key, tape, voice, speed, text }] }
+     node voices/people.js          the list as JSON, for make.py: { more, lines: [{ id, key, tape, voice, speed, text, rate }] }
      node voices/people.js check    has everybody a voice, and is there a voice for everything they say?
    There are 14 voices for everybody. Each of them has read the remarks that can be made at any table (js/talk.js, js/schemes.js). Somebody with a name has one of them for good, a little higher or lower
    than recorded, and has read their own sentences with it: what they say when you come in, before a match, and so on. No sentence with a name or a number of the game in it is here, because nobody can read it before it is known. */
@@ -18,7 +18,7 @@ const HAND = {
   joy: ["hazel", .93], sam: ["carl", 1.02], nico: ["toby", 1], edda: ["agnes", .94], gus: ["bruce", 1.03], walt: ["rocco", .94], rita: ["may", 1.02], otis: ["bruce", .93], lou: ["kit", 1.01], magnus: ["arthur", 1], frank: ["silas", .93], priya: ["pia", 1.01], ivy: ["maud", 1.04],
   cleo: ["agnes", 1.02], omar: ["silas", 1.02], yuki: ["lily", 1.04], marta: ["hazel", 1.01], vera: ["stella", 1], theo: ["carl", .94], zoe: ["may", 1.07], lasse: ["toby", 1.05], hart: ["arthur", .95], nell: ["pia", 1.07]
 };
-// the strangers at the quick tables and in the tournaments
+// the strangers at the quick tables and in the tournaments, and the 4 people at the table by the lake (esplanade.js), who are known by their name alone
 const STRANGERS = { Ada: "she", Bruno: "he", Carla: "she", Dev: "he", Elif: "she", Finn: "he", Greta: "she", Hugo: "he", Ines: "she", Jonas: "he", Kira: "she", Luca: "he", Mona: "she", Nils: "he", Olga: "she", Pavel: "he", Rosa: "she", Sami: "he", Tara: "she", Viktor: "he" };
 const number = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
 /* Everybody else: people who sit at one table get different voices, as long as there are enough. Old people are a little lower, young ones a little higher */
@@ -29,14 +29,17 @@ for (const place of [...new Set(Object.values(CAST).map(p => p.place).filter(Boo
     had[v] = 1; who[id] = [v, Math.round((n > 64 ? .93 : n > 44 ? .97 : n < 28 ? 1.05 : 1.01) * 100 + number(id + "!") % 3 - 1) / 100];
   }
 }
-const names = {}; Object.entries(STRANGERS).forEach(([n, he], i) => { const L = pool(he); names[n] = [L[(i >> 1) % L.length], [1.03, .97, 1][(i >> 1) % 3]]; });
+const names = { Raoul: ["rocco", .92], Theodor: ["carl", .96], Henriette: ["agnes", .93], Johanna: ["hazel", 1.02] }; Object.entries(STRANGERS).forEach(([n, he], i) => { const L = pool(he); names[n] = [L[(i >> 1) % L.length], [1.03, .97, 1][(i >> 1) % 3]]; });
 
-const lines = [], seen = new Set(), said = t => typeof t === "string" && t && t[0] !== "*" && !/NAME|\{\w+\}/.test(t), add = (id, tape, voice, speed, key, t) => { if (!said(t) || seen.has(key)) return; seen.add(key); lines.push({ id, key, tape, voice: VOICES[voice][0], speed, text: t }); };
+const lines = [], seen = new Set(), said = t => typeof t === "string" && t && t[0] !== "*" && !/NAME|\{\w+\}/.test(t), add = (id, tape, voice, speed, key, t, rate) => { if (!said(t) || seen.has(key)) return; seen.add(key); lines.push({ id, key, tape, voice: VOICES[voice][0], speed, text: t, ...(rate && rate !== 1 ? { rate } : {}) }); };
 const remarks = new Set(), walk = o => { if (typeof o === "string") { if (said(o)) remarks.add(o); } else if (o && typeof o === "object") Object.values(o).forEach(walk); }; walk(Tk.LINES); walk(S.WORDS); walk(S.LINES);
 for (const v of NAMES) for (const t of remarks) add(`${v}: ${t}`, v, v, .92, `${v}:${mark(t)}`, t);
 // their own sentences. A tape for the career, and one for every 4 places of the journey
 const places = [...new Set(Object.values(CAST).map(p => p.place).filter(Boolean))].sort(), tapeOf = p => p.place ? "journey" + (1 + Math.floor(places.indexOf(p.place) / 4)) : "career";
-for (const id in CAST) { const p = CAST[id], own = (k, t) => add(`${id} ${k}`, tapeOf(p), who[id][0], .88, mark(t), t); for (const k of ["first", "up", "down", "seen", "ok"]) own(k, p[k]); const D = (Ca.DUELS || {})[id]; if (D) for (const k of ["ask", "win", "lose"]) own(k, D[k]); }
+const OWN = ["first", "up", "down", "seen", "ok"], own = (id, k, t) => add(`${id} ${k}`, tapeOf(CAST[id]), who[id][0], .88, mark(t), t, who[id][1]);
+for (const id in CAST) { for (const k of OWN) own(id, k, CAST[id][k]); const D = (Ca.DUELS || {})[id]; if (D) for (const k of ["ask", "win", "lose"]) own(id, k, D[k]); }
+// whoever is still there at the second visit has something else to say by then
+for (const p of Pl.LIST) for (const id in p.now || {}) for (const k of OWN) own(id, `${k} 2`, p.now[id][k]);
 module.exports = { lines, VOICES, who, names, remarks };
 
 if (require.main === module) {

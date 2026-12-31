@@ -1,14 +1,14 @@
 """Reads aloud what Sol and the people at the tables say. Kokoro-82M (Apache License 2.0) speaks, in the version of the model that also tells how long each sound lasts. The model is not in this repository.
 
   node voices/lines.js > sol.json          (or: node voices/people.js > people.json. The list of the tapes gets the same name)
-  python3 -I voices/make.py sol.json <folder with model.onnx, tokenizer.json and the voices> [out=voices/data] [voice=am_michael:.65,af_heart:.35] [speed=.78] [low=0] [rate=48] [only=<regular expression>] [jobs=4] [cache=<folder>]
+  python3 -I voices/make.py sol.json <folder with model.onnx, tokenizer.json and the voices> [out=voices/data] [voice=am_michael:.65,af_heart:.35] [speed=.78] [low=0] [rate=40] [only=<regular expression>] [jobs=4] [cache=<folder>]
 
 A line can bring its own voice and speed. Every sentence is spoken by itself and put together with a breath between them, because a long text in one go gets faster and flatter. Writes one .mp3 for every tape (lines.js), in frames of the same
-length that can be cut anywhere, and the list: { frame: bytes, step: seconds, tapes: [names], lines: { mark or key: [tape, first frame, how many frames] } }. A sentence that is in the cache already is not spoken again.
+length that can be cut anywhere, and the list: { frame: bytes, step: seconds, tapes: [names], lines: { mark or key: [tape, first frame, how many frames, how high it is played if the line says so] } }. A sentence that is in the cache already is not spoken again.
 Needs onnxruntime, numpy, misaki 0.7.4 with spacy, num2words, regex and en_core_web_sm, phonemizer, espeakng_loader, and ffmpeg."""
 import hashlib, json, os, re, subprocess, sys
 import numpy as np
-arg = dict(a.split('=', 1) for a in sys.argv[3:]); SR = 24000; RATE = int(arg.get('rate', 48)); FRAME = 72 * RATE * 1000 // SR; SAMPLES = 576      # one frame of an .mp3 with 24,000 samples a second
+arg = dict(a.split('=', 1) for a in sys.argv[3:]); SR = 24000; RATE = int(arg.get('rate', 40)); FRAME = 72 * RATE * 1000 // SR; SAMPLES = 576      # one frame of an .mp3 with 24,000 samples a second
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = arg.get('out', HERE + '/data'); VOICE = arg.get('voice', 'am_michael:.65,af_heart:.35'); SPEED = float(arg.get('speed', .78)); LOW = float(arg.get('low', 0)); CACHE = arg.get('cache', '/tmp/voices')
 
 # ---------- from letters to sounds ----------
@@ -73,7 +73,7 @@ def main():
         tape = []; at = 0; quiet = np.zeros(SAMPLES * 8, np.float32)      # a gap between two texts, and room for what an .mp3 puts in front
         for x, f in zip(lines, files):
             if x['tape'] != t: continue
-            w = np.load(f); n = -(-(len(w) + 2400) // SAMPLES); w = np.concatenate([w, np.zeros(n * SAMPLES - len(w), np.float32)]); book['lines'][x.get('key') or x['mark']] = [k, at + 7, n + 3]; tape += [quiet, w]; at += 8 + n; total += len(w) / SR
+            w = np.load(f); n = -(-(len(w) + 2400) // SAMPLES); w = np.concatenate([w, np.zeros(n * SAMPLES - len(w), np.float32)]); book['lines'][x.get('key') or x['mark']] = [k, at + 7, n + 3] + ([x['rate']] if 'rate' in x else []); tape += [quiet, w]; at += 8 + n; total += len(w) / SR
         raw = np.concatenate([*tape, quiet]); path = f'{OUT}/{t}.mp3'
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libmp3lame', '-b:a', f'{RATE}k', '-reservoir', '0', '-write_xing', '0', '-id3v2_version', '0', '-map_metadata', '-1', path], input=raw.astype(np.float32).tobytes(), check=True)
         size = os.path.getsize(path); assert size % FRAME == 0, (t, size, FRAME); print(f'{t:8} {len(raw) / SR / 60:5.1f} minutes {size / 1e6:5.2f} MB')
