@@ -91,8 +91,8 @@ const BOSSES = ROOMS.slice(0, 5).map(r => r.boss), IDS = Object.keys(CAST), HOME
 /* What somebody says when you come in. m: what they remember of you (career.js): h hands together, w money you have won from them in cents, b bluffs they have seen, s how far you are with their missions.
    room: the room, so that a big win is measured by its stakes. n: a number that changes from night to night */
 function hello(id, m, n) {
-  const p = CAST[id], r = ROOMS[p.room]; if (!m || !m.h) return p.first; if (m.s >= 2 && n % 3 === 0) return p.ok; if (m.b && m.new === "b") return p.seen;
-  return m.w >= r.buy * .3 ? p.up : m.w <= -r.buy * .3 ? p.down : m.b && n % 2 ? p.seen : m.s >= 2 ? p.ok : n % 2 ? p.up : p.down;
+  const p = CAST[id], big = p.place ? 100 : ROOMS[p.room].buy * .3; if (!m || !m.h) return p.first; if (m.s >= 2 && n % 3 === 0) return p.ok; if (m.b && m.new === "b") return p.seen;
+  return m.w >= big ? p.up : m.w <= -big ? p.down : m.b && n % 2 ? p.seen : m.s >= 2 ? p.ok : n % 2 ? p.up : p.down;
 }
 
 /* ---------- a seat for the table ---------- */
@@ -101,7 +101,7 @@ function hello(id, m, n) {
 // the plans of everybody (schemes.js), when that file is there
 const NEVER = 10000, plans = id => { let S = root.Schemes; if (node) try { S = require("./schemes.js"); } catch (e) { S = null; } return S && S.WHO[id] || null; };
 function seat(id, o) {
-  const p = CAST[id], calm = IDS.indexOf(id) * 3 % 5, ploys = p.ploys || plans(id); o = o || {}; return { name: p.name, who: id, style: p.style, base: p.style, temper: p.temper, gear: "", shift: .05, ...(p.adapt ? { adapt: true } : {}), ...(p.mind || o.mind ? { mind: 1 } : {}), ...(ploys ? { ploys: { ...ploys } } : {}), ...(p.own ? { own: { ...p.own, at: o.known ? -calm : NEVER + calm } } : {}) };
+  const p = CAST[id], calm = IDS.indexOf(id) * 3 % 5, ploys = p.ploys || plans(id); o = o || {}; return { name: p.name, who: id, style: p.style, base: p.style, temper: p.temper, gear: "", shift: .05, ...(p.adapt ? { adapt: true } : {}), ...(p.mind || o.mind ? { mind: 1 } : {}), ...(ploys ? { ploys: { ...ploys } } : {}), ...(p.turn ? { turn: { ...p.turn } } : {}), ...(p.own ? { own: { ...p.own, at: o.known ? -calm : NEVER + calm } } : {}) };
 }
 
 /* ---------- faces ---------- */
@@ -214,7 +214,9 @@ function face(id, size) {
   return `<svg class="face" viewBox="0 0 96 96"${size ? ` width="${size}" height="${size}"` : ""} aria-hidden="true" focusable="false">${out.join("").replace(/(\.\d*?[1-9])0+(?=[^\d])/g, "$1").replace(/(\d\.\d{2})\d+/g, "$1")}</svg>`;
 }
 
+/* Somebody who belongs to a place of the journey (places.js), not to a room of the career: the same fields, and face: what they look like */
+function join(place, people) { for (const id in people) { const { face, ...p } = people[id]; CAST[id] = { ...p, id, own: p.own === null ? null : one(p.own), temper: p.temper || 0, guest: true, place }; FACES[id] = face; IDS.push(id); } }
 const at = name => IDS.find(id => CAST[id].name === name) || "";
-const People = { ROOMS, CAST, BOSSES, IDS, HOME, FACES, NEVER, hello, seat, face, at };
+const People = { join, ROOMS, CAST, BOSSES, IDS, HOME, FACES, NEVER, hello, seat, face, at };
 if (node) module.exports = People; else root.People = People;
 })(typeof self !== "undefined" ? self : this);

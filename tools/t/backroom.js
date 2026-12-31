@@ -18,6 +18,8 @@ const FIRST = { version: "4.2.0", date: "2026-12-31", ready: "", busy: false, lo
     p.card = () => p.evaluate(() => [...document.querySelectorAll(".br-card")].map(c => `${c.tagName} ${c.textContent.replace(/\s+/g, " ").trim()}`).join(" | ")); p.at = () => p.evaluate(() => location.hash); p.win = () => p.evaluate(() => !!document.querySelector("#backroom-win iframe")); return p; };
 
   let p = await open("#play", { app: false }); ok(await p.card() === "" && !/back room/i.test(await p.textContent("#view")), "in a browser nothing of it shows"); await p.evaluate(() => { location.hash = "backroom"; }); await p.waitForTimeout(200); ok(await p.at() === "#play", "its address leads to the tables there", await p.at()); ok(!p.errs.length, "no errors in a browser", p.errs); await p.close();
+  // the card under "New in the school" leads to it, and only where it is
+  const keep = { "showdown-school": fs.readFileSync(path.join(__dirname, "../state-real.json"), "utf8") }; p = await open("#home", { app: false, keep }); ok(await p.$(".drillcard") && !await p.$('a[href="#backroom"]'), "no news of it in a browser"); await p.close(); p = await open("#home", { keep }); ok(await p.$('.drillcard[href="#backroom"]'), "a card for it in the app"); await p.close();
 
   // an app that is older than the room, and the newer one on its way
   p = await open("#play"); ok(await p.card() === "", "no card before the app has spoken"); await p.show(); await p.evaluate(() => window.Page.refresh()); ok(/^DIV .*A newer app is on its way/.test(await p.card()), "an older app", await p.card()); ok(await p.evaluate(async () => { const i = document.querySelector(".br-card img"); await i.decode(); return i.naturalWidth > 1000; }), "the card has its picture");

@@ -35,7 +35,7 @@ function street() {
   view().innerHTML = p.room(`<header class="cx-top"><nav class="cx-nav">${back("play", "Play")}<a class="st-btn glass small" href="#people">${icon("people")}People</a></nav>
       <div class="cx-title"><span class="st-label">${phase(R)}</span><h1>${esc(r.name)}</h1><p>${esc(R.ph === "break" && !R.sc ? "Your chair is free." : r.line)}</p></div>
       <div class="cx-money"><small>Your money</small><b>${usd(C.total(R))}</b><span>${money(R)}</span></div></header>
-    <div class="cx-grid"><div class="stack">${first}${quiet ? extras(R) : ""}${asks(R, i)}</div><aside class="stack">${R.ph !== "break" ? table6(R) : ""}${door(R)}${window.Story.panel(R)}${R.ph === "season" && R.perk ? bag(R) : ""}</aside></div>
+    <div class="cx-grid"><div class="stack">${first}${quiet ? extras(R) : ""}${asks(R, i)}</div><aside class="stack">${R.ph !== "break" ? table6(R) : ""}${door(R)}${window.Journey.ways(R)}${window.Story.panel(R)}${R.ph === "season" && R.perk ? bag(R) : ""}</aside></div>
     ${doors(R, i)}<div class="cx-two">${mirror(R)}${past(R)}</div>`, "page-room cx-room");
   bind(R);
 }
@@ -171,7 +171,7 @@ function past(R) {
 }
 
 /* ---------- what the buttons do ---------- */
-function sit(o) { location.hash === "#night" ? T.open($("#table"), "career", o) : (next = o, location.hash = "night"); }
+function sit(o) { const R = run(); if (R && R.go) { R.go = ""; keep(R); } location.hash === "#night" ? T.open($("#table"), "career", o) : (next = o, location.hash = "night"); }
 let next = null;
 function bind(R) {
   const v = view(), on = (k, f) => $$(`[data-cx="${k}"]`, v).forEach(b => b.onclick = () => f(run())), again = () => { const y = scrollY; street(); window.scrollTo(0, y); };
@@ -201,10 +201,11 @@ function room(id) {
 const met = (R, id) => C.of(R, id).h > 0 || !CAST[id].guest && CAST[id].room <= (R.open || 0) && R.sc > 0;
 const person3 = (R, id) => { const c = CAST[id], p = C.of(R, id), m = met(R, id), alone = c.boss || c.guest, left = m && !alone ? 2 - p.s : 0; return `<li><a class="cx-person${m ? "" : " dark"}" href="#person-${id}">${face(id, "lg")}<span><b>${m ? esc(c.name) : "Somebody"}</b><small>${m ? esc(styleOf(id)) : "You have not met"}</small>${m && p.h ? `<small>${p.k ? "You know the habit" : `${plural(p.h, "hand")} together`}${!alone ? p.s >= 2 ? ", speaks up for you" : `, ${plural(left, "wish", "wishes")} left` : ""}</small>` : ""}</span></a></li>`; };
 function people() {
-  const p = pg(), R = run() || C.fresh(1), n = Pe.HOME.filter(id => met(R, id)).length, by = Pe.IDS.filter(id => CAST[id].guest && met(R, id)); p.light("#5b21b6", "#0e6b45");
-  view().innerHTML = p.room(`<header class="cx-top"><nav class="cx-nav">${back("career", "Your street")}</nav><div class="cx-title"><span class="st-label">${n} of ${Pe.HOME.length} met</span><h1>People</h1><p>Everybody plays in their own way, every night the same. Find out how, and you know what to do.</p></div></header>${ROOMS.slice(0, 5).map(r => `<section class="cx-asks"><div class="st-shelf-head"><h2>${esc(r.name)}</h2></div><ul class="cx-people wide">${[r.boss, ...r.regs].map(id => person3(R, id)).join("")}</ul></section>`).join("")}${by.length ? `<section class="cx-asks"><div class="st-shelf-head"><h2>People who come and go</h2></div><ul class="cx-people wide">${by.map(id => person3(R, id)).join("")}</ul></section>` : ""}`, "page-room cx-room");
+  const p = pg(), R = run() || C.fresh(1), n = Pe.HOME.filter(id => met(R, id)).length, by = Pe.IDS.filter(id => CAST[id].guest && !CAST[id].place && met(R, id)), far = window.Places.LIST.filter(x => R.pl[x.id]); p.light("#5b21b6", "#0e6b45");
+  view().innerHTML = p.room(`<header class="cx-top"><nav class="cx-nav">${back("career", "Your street")}</nav><div class="cx-title"><span class="st-label">${n} of ${Pe.HOME.length} met</span><h1>People</h1><p>Everybody plays in their own way, every night the same. Find out how, and you know what to do.</p></div></header>${ROOMS.slice(0, 5).map(r => `<section class="cx-asks"><div class="st-shelf-head"><h2>${esc(r.name)}</h2></div><ul class="cx-people wide">${[r.boss, ...r.regs].map(id => person3(R, id)).join("")}</ul></section>`).join("")}${by.length ? `<section class="cx-asks"><div class="st-shelf-head"><h2>People who come and go</h2></div><ul class="cx-people wide">${by.map(id => person3(R, id)).join("")}</ul></section>` : ""}${far.map(x => `<section class="cx-asks"><div class="st-shelf-head"><h2>${esc(x.name)}</h2></div><ul class="cx-people wide">${x.who.map(id => person3(R, id)).join("")}</ul></section>`).join("")}`, "page-room cx-room");
 }
 function person(id) {
+  if (CAST[id].place) return window.Journey.who(id);
   const c = CAST[id], p = pg(), R = run() || C.fresh(1), q = C.of(R, id), m = met(R, id), r = ROOMS[c.room]; p.light(r.color, r.color2); const L = Ms.LIST.filter(x => x.who === id), i = Pe.BOSSES.indexOf(id);
   const hint = i < 0 ? `${q.r ? `You have been right ${plural(q.r, "time")} about ${his(id)} cards. After 3 times you know the habit.` : `You learn it when you do what ${he(id)} asks, when somebody else tells you, or when you are right 3 times about ${his(id)} cards.`}` : "You learn it when you are right 3 times about the cards.";
   view().innerHTML = p.room(`<header class="cx-top"><nav class="cx-nav">${back("people", "People")}</nav></header>
@@ -343,6 +344,7 @@ const opening = t => { const L = t.replace(/\n/g, " ").match(/[^.!?]+[.!?]+[\u20
 // where you are in the career, in one line: for the home page and the Play page
 function now() {
   const R = run(); if (!R) return { fresh: true, label: "Your career", title: "It starts in a kitchen", line: "$100, a free chair, and 5 doors that lead up.", go: "Start your career", href: "#career", room: ROOMS[0], who: "joy" };
+  const away = window.Journey.now(R); if (away) return away;
   const X = running(R), i = R.sn && R.ph !== "break" ? R.sn.r : Math.min(R.open, 5), r = ROOMS[i], base = { room: r, href: "#career", R, money: usd(C.total(R)), label: phase(R) }; if (X) return { ...base, title: X.mode === "night" ? `You against ${foeName(X)}` : X.name, line: X.mode === "night" ? `Hand ${X.hand} of ${C.HANDS}, you ${chips(X.T.seats[me].stack + (X.T.over ? 0 : X.T.seats[me].all) - X.T.seats[me].bought)}.` : "Everything is as you left it.", go: "Play on", href: "#night", who: X.mode === "night" ? faceOf(R, X.foe) : X.boss || "" };
   if (R.now) { const s = C.scene(R.now); if (s) return { ...base, title: s.ask(R).title, line: `${CAST[s.who].name} has a question for you.`, go: "Go on", who: s.who }; }
   if (R.ph === "season") { if (C.broke(R)) return { ...base, title: "Out of money", line: "Somebody wants to help you.", go: "Go on", who: R.sn.r ? "sam" : "joy" }; const f = C.foe(R.sn), pl = C.place(R.sn), b = C.tonight(R).book; if (b) return { ...base, title: b.t, line: `${r.name}, against ${name(R, f)}. ${R.sn.k ? `You are ${nth(pl)} in the standings.` : "The first night of the season."}`, tale: opening(window.Nights.tell(b.a, R)), go: "To the table", who: faceOf(R, f) }; return { ...base, title: `Tonight: ${name(R, f)}`, line: `${r.name}. ${R.sn.k ? `You are ${nth(pl)} in the standings.` : "The first night of the season."}`, go: "To the table", who: faceOf(R, f) }; }

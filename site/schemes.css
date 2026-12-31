@@ -41,3 +41,6 @@ button.cs-card{cursor:pointer;transition:transform .35s var(--ease)}button.cs-ca
 }
 #table > .cs-report + *{margin-top:var(--space-5)}
 .cs-row.up b::before{content:"!";display:inline-grid;place-items:center;width:18px;height:18px;margin-right:8px;border-radius:50%;background:#ffdf80;color:#2b2408;font-size:12px;font-weight:900;line-height:1;vertical-align:2px}
+/* your turn: a scheme that you use yourself */
+.cs-turn{display:grid;gap:3px;padding:11px 14px;border-radius:var(--radius-md);background:var(--fill-2)}.cs-turn b{font-size:15px;font-weight:700;line-height:1.25}.cs-turn small{font-size:14px;line-height:1.4;color:var(--fg2)}
+.cs-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.cs-card .cs-pills .st-pill{margin-top:0}
