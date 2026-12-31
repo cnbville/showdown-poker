@@ -279,6 +279,7 @@ node tools/t/whole.js site 2          # whole games: whoever has no chips left l
 node tools/t/sight.js site            # the opponents' cards after the hand: closed during it, everybody's after it, the bluffs and your chances right, everything counts (also with: phone hands=100)
 node tools/t/air.js site              # every place has its sounds, all of them exist and go round without a seam, they change with the place, step back for a voice, and there is nothing of it in a browser
 node tools/t/radio.js site            # music at the tables: off at first, then every beat once, one after the other, softer than a voice, and nothing of it in a browser
+node tools/t/deck.js site             # the deck in two and in four colors: every suit on every kind of card and in a line of text, easy to read, kept, and the black deck stays black
 node tools/t/feel.js site             # every move has its sound, nothing waits for a card in the air, both switches, the same hands with and without it take the same time
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost

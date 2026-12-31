@@ -111,7 +111,7 @@ def("outs", "Tap every card that helps", "Count your outs", (el, p) => {
   const grid = P.SUITS.split("").map(s => P.RANKS.split("").reverse().map(r => r + s));
   el.innerHTML = felt({ board: p.board, hero: p.hero, slots: p.board.length }) + `<p class="note">Which cards give you ${esc(P.article(p.target))} or better?</p><div class="deck"></div><div class="st-actions"><button type="button" class="st-btn primary small" data-go="c">Check</button><button type="button" class="st-btn glass small" data-go="r">Clear</button></div><div class="after" aria-live="polite"></div>`;
   const draw = () => {
-    $(".deck", el).innerHTML = grid.map(row => row.map(c => { const gone = dead.has(c), on = sel.has(c), cls = gone ? "gone" : done ? (truth.has(c) ? (on ? "yes" : "missed") : on ? "no" : "") : on ? "on" : ""; return `<button type="button" class="dk ${c[1] === "h" || c[1] === "d" ? "red" : ""} ${cls}" data-c="${c}" ${gone || done ? "disabled" : ""} aria-pressed="${on}" aria-label="${P.cardName(c)}">${c[0] === "T" ? "10" : c[0]}<i>${P.SYM[c[1]]}</i></button>`; }).join("")).join("");
+    $(".deck", el).innerHTML = grid.map(row => row.map(c => { const gone = dead.has(c), on = sel.has(c), cls = gone ? "gone" : done ? (truth.has(c) ? (on ? "yes" : "missed") : on ? "no" : "") : on ? "on" : ""; return `<button type="button" class="dk ${window.UI.tint(c)} ${cls}" data-c="${c}" ${gone || done ? "disabled" : ""} aria-pressed="${on}" aria-label="${P.cardName(c)}">${c[0] === "T" ? "10" : c[0]}<i>${P.SYM[c[1]]}</i></button>`; }).join("")).join("");
     $$(".dk", el).forEach(b => b.onclick = () => { const c = b.dataset.c; sel.has(c) ? sel.delete(c) : sel.add(c); b.classList.toggle("on", sel.has(c)); b.setAttribute("aria-pressed", String(sel.has(c))); count(); });
   };
   const count = () => { $('[data-go="c"]', el).textContent = done ? "Try again" : `Check (${sel.size})`; };
@@ -169,7 +169,7 @@ def("equity", "Who is ahead?", "Tap a card to change it", (el, p) => {
   const hold = was => refocus(at ? ".picker .dk.on, .picker .dk:not(:disabled)" : `[data-z="${was[0]}"] [data-i="${was[1]}"]`, el);
   const pick = () => {
     const box = $(".picker", el); box.hidden = !at; if (!at) return; const u = new Set(used()), cur = S[at[0]][at[1]];
-    box.innerHTML = `<div class="deck">${P.SUITS.split("").map(s => P.RANKS.split("").reverse().map(r => { const c = r + s, off = u.has(c) && c !== cur; return `<button type="button" class="dk ${s === "h" || s === "d" ? "red" : ""} ${off ? "gone" : ""} ${c === cur ? "on" : ""}" data-c="${c}" ${off ? "disabled" : ""} aria-label="${P.cardName(c)}">${r === "T" ? "10" : r}<i>${P.SYM[s]}</i></button>`; }).join("")).join("")}</div><div class="st-actions">${at[0] === "board" ? '<button type="button" class="st-btn glass small" data-x="clear">Clear the board</button>' : ""}<button type="button" class="st-btn glass small" data-x="close">Close</button></div>`;
+    box.innerHTML = `<div class="deck">${P.SUITS.split("").map(s => P.RANKS.split("").reverse().map(r => { const c = r + s, off = u.has(c) && c !== cur; return `<button type="button" class="dk ${window.UI.tint(c)} ${off ? "gone" : ""} ${c === cur ? "on" : ""}" data-c="${c}" ${off ? "disabled" : ""} aria-label="${P.cardName(c)}">${r === "T" ? "10" : r}<i>${P.SYM[s]}</i></button>`; }).join("")).join("")}</div><div class="st-actions">${at[0] === "board" ? '<button type="button" class="st-btn glass small" data-x="clear">Clear the board</button>' : ""}<button type="button" class="st-btn glass small" data-x="close">Close</button></div>`;
     $$(".dk", box).forEach(b => b.onclick = () => { const was = at; S[at[0]][at[1]] = b.dataset.c; const nx = at[0] === "board" ? S.board.indexOf(null) : -1; at = nx >= 0 && nx < 3 ? ["board", nx] : null; draw(); pick(); hold(was); });
     $('[data-x="close"]', box).onclick = () => { const was = at; at = null; draw(); pick(); hold(was); }; const cl = $('[data-x="clear"]', box); if (cl) cl.onclick = () => { S.board = [null, null, null, null, null]; at = null; draw(); pick(); hold(["board", 0]); };
   };
@@ -185,7 +185,7 @@ def("combos", "Count the combinations", "Remove cards you can see", (el, p) => {
     $(".dead", el).innerHTML = rk.flatMap(r => P.SUITS.split("").map(s => card(r + s, "sm " + (dead.has(r + s) ? "dim" : ""), true))).join("");
     $$(".dead [data-card]", el).forEach(b => { b.setAttribute("aria-pressed", String(dead.has(b.dataset.card))); b.onclick = () => { const c = b.dataset.card; dead.has(c) ? dead.delete(c) : dead.add(c); draw(); refocus(`[data-card="${c}"]`, el); }; });
     const a = all(hnd), live = a.filter(c => !c.some(x => dead.has(x)));
-    $(".combos", el).innerHTML = a.map(c => `<span class="combo ${c.some(x => dead.has(x)) ? "out" : ""}">${c.map(x => `<span class="${x[1] === "h" || x[1] === "d" ? "red" : ""}">${P.label(x)}</span>`).join("")}</span>`).join("");
+    $(".combos", el).innerHTML = a.map(c => `<span class="combo ${c.some(x => dead.has(x)) ? "out" : ""}">${c.map(x => `<span class="${window.UI.tint(x)}">${P.label(x)}</span>`).join("")}</span>`).join("");
     $(".st-tiles", el).innerHTML = big(live.length, "Combinations left") + big(a.length, "With nothing removed");
   };
   $$(".st-chips button", el).forEach(b => b.onclick = () => { hnd = b.dataset.v; draw(); }); draw();
