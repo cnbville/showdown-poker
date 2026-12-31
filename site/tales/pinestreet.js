@@ -61,7 +61,7 @@ The woman next to you bends over. “I am Selma,” she whispers. “If you do n
         11: { pos: "BB", me: "Ah5h", run: "9h6h2cKdJh", so: "f f f r5 f", t: "“The dealer's seat raises to 5,” says the slip. “2 of them you have already paid.”" },
         12: { pos: "UTG", me: "JhJd", run: "Qc7h2d7s4c", x: "“Those were 12,” says the slip. “How many of them do you still remember? The next ones you will remember.”" }
       }),
-      must: { k: "clean", n: 78, t: "Decide at least 78% like the coach." }, aim: { k: "wrong", n: 2, t: "Make no more than 2 mistakes." },
+      must: { k: "clean", n: 80, t: "Decide at least 80% like the coach." }, aim: { k: "wrong", n: 2, t: "Make no more than 2 mistakes." },
       ev: [{ h: 4, who: "hanno", t: "Hanno reaches for his chips, and his sleeve slides up. Under it everything is blue. He pulls it down again so fast that 2 chips fall on the floor." }, { h: 9, who: "bertil", t: "Bertil puts his hand to the pocket on his chest. There is nothing in it. “Sorry,” he says. “I wanted to show somebody a yellow card.”" }],
       w: "At the end Abel gives everybody a slip with a number. He pushes yours across the table a little faster than the others. “Is that good?” asks Hanno, who is reading it upside down. Abel has already put away his pencil. That is an answer, too.",
       l: "At the end Abel gives everybody a slip with a number. Yours lies face down. When you turn it over, something else is written below it, very small: “Tomorrow at the same time.” “That is nearly a compliment,” whispers Selma. “He did not write that on mine.”" },
@@ -84,7 +84,7 @@ Then Abel is there, and today he writes only one word: “Raise.”`,
         11: { pos: "HJ", me: "7d7s", run: "7h9cKs4d2h", so: "r6" },
         12: { pos: "CO", me: "AsKd", run: "Qh8c3s5d2c", so: "f r6" }
       }),
-      must: { k: "clean", n: 80, t: "Decide at least 80% like the coach." }, aim: { k: "quiz", n: 3, t: "Answer all 3 questions right." },
+      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "quiz", n: 3, t: "Answer all 3 questions right." },
       quiz: [
         { h: 3, who: "abel", t: "“The first seat raises. In another hand the dealer's seat raises,” says the slip. “Behind which of the 2 is the better hand, most of the time?”", o: [["Behind the raise from the first seat", 1, "“5 people still speak after the first seat,” writes Abel. “Nobody raises there just for fun.”"], ["Behind the raise from the dealer's seat", 0, "“There only 2 people are left,” writes Abel. “That makes people brave. It is the other way round.”"], ["It makes no difference", 0, "“Then the seats would not need names,” writes Abel."]] },
         { h: 7, who: "abel", t: "“Somebody raises to 6, somebody else calls. You have a pair of aces. What do you want now?”", o: [["To play against one of them, for many chips", 1, "“Yes,” writes Abel. “So you raise again, and not by a little.”"], ["That as many people as possible come along", 0, "“Every one of them can get lucky,” writes Abel. “Aces like to be alone with somebody.”"], ["To stay quiet and wait", 0, "“Then everybody sees the flop for a few chips,” writes Abel, “and one of them likes it.”"]] },
@@ -110,7 +110,7 @@ Then Abel walks around the table and puts another slip under Selma's shoe. She h
         11: { pos: "BB", me: "Tc9s", run: "8d7h2cKh3s", so: "f f r5 c f c x b4 c", t: "“You pay 4, and 24 lie in the middle. A present, or a trap?”" },
         12: { pos: "BTN", me: "KhJh", run: "Ah9c3h6sTh", so: "f f f" }
       }),
-      must: { k: "clean", n: 80, t: "Decide at least 80% like the coach." }, aim: { k: "win", n: 2, draw: 1, t: "Win 2 hands in which you have bet before your hand was finished." },
+      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "win", n: 2, draw: 1, t: "Win 2 hands in which you have bet before your hand was finished." },
       ev: [{ h: 4, who: "selma", t: "“I have prevented 212 accidents,” says Selma. “And how many of them would really have happened?” asks Bertil. Selma does not say anything for a whole hand." }, { h: 9, who: "yara", t: "Hanno has 2 hearts, and 2 more are on the table. “Now it has to come,” he whispers. “It does not have to do anything,” says Yara." }],
       w: "When the others have gone, Selma is still sitting there, with both feet up on her chair. “In the last 20 minutes I did not brake once,” she says. “Did you notice?” You did not. “There you are,” says Selma.",
       l: "“I saw it coming,” says Selma on the stairs. “I did not say anything. I bit into my scarf.” She shows you the scarf. It is quite wet. “That was the hardest evening of my life,” she says, and she looks proud." },
@@ -133,7 +133,7 @@ Then he writes. “Today one card is there twice, and another one is missing. Sa
         11: { pos: "UTG", me: "AcAd", run: "Ts8s2hJdQs" },
         12: { pos: "HJ", me: "5s5c", run: "KdJc8h5h2d", so: "f" }
       }),
-      must: { k: "clean", n: 80, t: "Decide at least 80% like the coach." }, aim: { k: "stop", at: [4, 10], n: 1, who: "abel", t: "Say it in a hand in which one card is there twice.", r: "“Stop,” you say, and everybody takes their hands off the table. You lay the 2 cards next to each other. They are the same. Abel looks at you for a while. “It is not easy to say it out loud,” says the slip. “Now play it to the end.”", x: "“Stop,” you say, and everybody takes their hands off the table. Abel turns over the cards, one after the other. Each of them is there only once. “Better once too often than never,” says the slip. He looks at it himself for a long time." },
+      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "stop", at: [4, 10], n: 1, who: "abel", t: "Say it in a hand in which one card is there twice.", r: "“Stop,” you say, and everybody takes their hands off the table. You lay the 2 cards next to each other. They are the same. Abel looks at you for a while. “It is not easy to say it out loud,” says the slip. “Now play it to the end.”", x: "“Stop,” you say, and everybody takes their hands off the table. Abel turns over the cards, one after the other. Each of them is there only once. “Better once too often than never,” says the slip. He looks at it himself for a long time." },
       ev: [{ h: 6, who: "hanno", t: "“If one is there twice,” says Hanno after a while, “then another one is missing. And that is much harder to see.” Abel looks at him, and then he puts a second pencil in front of him." }, { h: 11, who: "yara", t: "“Nobody ever misses a card,” says Yara. “People only see what is there. I have lived on that for 9 years.”" }],
       w: "Abel collects the cards. He takes each of them between 2 fingers for a moment, as if he wanted to feel its pulse. “Are you looking for another warm one?” asks Yara. It was a joke. Abel does not laugh.",
       l: "“You were looking for the card and forgot the hand,” says your slip. Abel collects the deck. He takes each card between 2 fingers for a moment, as if he wanted to feel its pulse. “Are you looking for another warm one?” asks Yara. It was a joke. Abel does not laugh." },
@@ -157,7 +157,7 @@ Abel puts the clock from the kitchen on the table. “20 seconds,” he writes. 
         13: { pos: "BB", me: "JsJh", run: "Tc6h3s9dAd", so: "f f r5 f f" },
         14: { pos: "CO", me: "Ts9s", run: "Qs7s2hAhKs", so: "f f" }
       }, { clock: 20 }),
-      must: { k: "clean", n: 80, t: "Decide at least 80% like the coach." }, aim: { k: "often", n: 10, raise: 1, t: "Raise before the flop in 10 of the 14 hands." },
+      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "often", n: 10, raise: 1, t: "Raise before the flop in 10 of the 14 hands." },
       ev: [{ h: 5, who: "hanno", t: "Hanno raises. Then he looks at his arm, out of habit, and there is nothing but blue. “I do not know where that came from,” he says." }, { h: 11, who: "selma", t: "“15 seconds,” says Selma. “14,” says Bertil. “Thank you,” says Hanno. “I can hear it.”" }],
       w: "Hanno has the 2nd best number of all, right behind yours. {pineasked?“The arrow went up,” he says on the stairs, 3 times, and each time a little louder.|He looks at the slip, and then he looks at his arm.} “I will not wash this off,” he says. “As a souvenir.” “It is raining,” says Yara.",
       l: "Hanno has the best number of all. He reads it 3 times. Then he sees yours, and he puts his hand on your shoulder, the blue one. “It is in there,” he says. “I can feel it.” You go home with 5 blue fingers on your jacket." },
@@ -209,7 +209,7 @@ Selma bends down for a chip, and when she comes up again, she has a piece of pap
         11: { pos: "SB", me: "QcQd", run: "Th5d2sAdTc", so: "f f f f r6 c b7 c" },
         12: { pos: "BTN", me: "KhQc", run: "Kd7c4s9d3h", so: "f r6 f c f f x" }
       }),
-      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "read", n: 4, t: "Say 4 times what somebody holds, and be right." },
+      must: { k: "clean", n: 84, t: "Decide at least 84% like the coach." }, aim: { k: "read", n: 4, t: "Say 4 times what somebody holds, and be right." },
       ev: [{ h: 4, who: "hanno", t: "“Maybe with a tape,” says Hanno. “He would only have to say everything once.” Then he hears what he has said." }, { h: 9, who: "yara", t: "“My magician could make an elephant disappear,” says Yara. “But sometimes he forgot a word. Then I said it for him, without moving my lips. Nobody ever noticed.” She stops, and she looks at her own lips in the window." }],
       w: "On the stairs Yara stands still. “We see his hands,” she says. “We know every move. Somebody only has to say it.” “Who?” asks Selma. “All of us,” says Yara. It is quiet on the stairs. Then Bertil tries it, softly: “Raise to 6.” Upstairs a light goes out.",
       l: "Nobody has really been at the table tonight, and you neither. On the stairs Yara stands still. “We see his hands,” she says. “We know every move. Somebody only has to say it.” “Who?” asks Selma. “All of us,” says Yara. Then Bertil tries it, softly: “Raise to 6.” Upstairs a light goes out." },
@@ -255,7 +255,7 @@ Abel has the pencil in his hand, but he does not write. He is looking at the tel
         11: { pos: "BTN", me: "6s5s", run: "7s4d3cAcKs", so: "f f f r5 f c x" },
         12: { pos: "SB", me: "AsAd", run: "Jc8c4s7c2h", so: "f r6 f f" }
       }),
-      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "win", n: 5, pos: "late", t: "Win 5 hands from the dealer's chair or the chair before it." },
+      must: { k: "clean", n: 84, t: "Decide at least 84% like the coach." }, aim: { k: "win", n: 5, pos: "late", t: "Win 5 hands from the dealer's chair or the chair before it." },
       ev: [{ h: 4, who: "selma", t: "“What did he say, word for word?” asks Selma. “He asked if I was the one with the whistle,” says Bertil. “Then he laughed. He laughed for quite a while.”" }, { h: 9, who: "abel", t: "Abel clears his throat. It is a small, dry sound. 4 heads turn around at the same time. He shakes his head and writes: “Dust.”" }],
       w: "Tonight Bertil is the first one on the stairs. He takes 2 steps at a time. “He has invited me!” he calls up to you. “On Saturday! We will look at it again on video, the 2 of us!” It echoes through the whole house. Nobody has ever been that loud here.",
       l: "Your number is not good tonight, and for once nobody minds, not even Abel. Bertil is the first one on the stairs. He takes 2 steps at a time. “He has invited me!” he calls up to you. “On Saturday!” It echoes through the whole house. Nobody has ever been that loud here." },
@@ -282,7 +282,7 @@ Gunvor looks up from her list. “I asked for the teacher,” she says.
         13: { pos: "SB", me: "4h4d", run: "Qs9c4c6sAd", so: "f f f r5" },
         14: { pos: "BTN", me: "AhQc", run: "Qd8d3h5s9h", so: "f f f r5 f c x", t: "“The last one,” says the slip. “It was written for you.”" }
       }),
-      must: { k: "clean", n: 82, t: "Decide at least 82% like the coach." }, aim: { k: "wrong", n: 2, t: "Make no more than 2 mistakes." },
+      must: { k: "clean", n: 84, t: "Decide at least 84% like the coach." }, aim: { k: "wrong", n: 2, t: "Make no more than 2 mistakes." },
       ev: [{ h: 4, who: "bertil", t: "“Check,” says Selma. “Check,” says Hanno. “Bet 12,” says Bertil in his voice for 20,000 people. In the shop downstairs something falls off a shelf." }, { h: 10, who: "gunvor", t: "“And if one of them is ill?” asks Gunvor without looking up. “Then there are still 3,” says Yara. “4,” says Hanno and looks at you." }],
       w: "Gunvor puts on her hat. “Paragraph 4 has not been met,” she says. “The teacher does not speak.” She writes something, and nobody breathes. Then she turns the list around, so that everybody can read it. “I have never heard a school so clearly,” it says. “I will be back in 5 years,” says Gunvor.",
       l: "“The new one at the end of the table makes mistakes,” says Gunvor and puts on her hat, “and does not look at anybody afterwards. That is what I came for.” She turns her list around, so that everybody can read it. “I have never heard a school so clearly,” it says. “I will be back in 5 years,” says Gunvor." }

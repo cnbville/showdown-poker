@@ -1,8 +1,9 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.0.1";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.1";
 const NEW = [
+  ["map", "The train stops for you", "7 places along the line, 35 new people and 74 evenings, each written by itself. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
   ["career", "Your story begins", "$100, a free chair in a kitchen, and 5 doors that lead up. 45 nights, each with its own story, rule and task", "#0e6b45", ["2c", "2d"]],
   ["schemes", "What are they up to?", "35 schemes from real poker, from the slow trap to two who play together. Notice one, give it its name, and beat it", "#4c1d95", ["Jc", "9c"]],
   ["schemes", "Now it is your turn", "What you have found out, you can use yourself: 18 tasks for your own play. And whoever notices that you see through them comes back with something new", "#5b21b6", ["9s", "4d"]],
