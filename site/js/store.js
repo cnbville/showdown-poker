@@ -245,12 +245,12 @@ const api = {
   reset() { const e = S.epoch + 1, name = S.name; S = blank(); S.epoch = e; S.name = name; S.at.name = Date.now(); leaveBoard(); },
   migrated() { delete S.v1; changed(true); },
   // a progress code moves everything between the website and the Mac app
-  exportCode() { const b = new TextEncoder().encode(JSON.stringify({ ...S, book: book.v })); let t = ""; b.forEach(x => t += String.fromCharCode(x)); return "SDS2." + btoa(t); },
+  exportCode() { const b = new TextEncoder().encode(JSON.stringify({ ...S, book: book.v, ...(window.Mentor ? { sol: window.Mentor.state } : {}) })); let t = ""; b.forEach(x => t += String.fromCharCode(x)); return "SDS2." + btoa(t); },
   importCode(code) {
     code = String(code).replace(/\s+/g, ""); if (!code.startsWith("SDS2.")) throw new Error("not a progress code");
     const raw = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.slice(5)), c => c.charCodeAt(0))));
     if (!isObj(raw) || raw.v !== 2) throw new Error("not a progress code");
-    const inc = clean(raw); inc.epoch = S.epoch; S = merge(S, inc); changed(); if (isObj(raw.book)) book.take(raw.book);
+    const inc = clean(raw); inc.epoch = S.epoch; S = merge(S, inc); changed(); if (isObj(raw.book)) book.take(raw.book); if (isObj(raw.sol) && window.Mentor) window.Mentor.take(raw.sol);
   },
   // "synced": saved to the account, "view": may look at the board but not save here, "local": this browser only
   cloud: { state: "local", me: null, owner: false, rows: [] },

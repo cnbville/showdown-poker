@@ -4,6 +4,7 @@
 const { $, $$, esc, icon, say } = window.UI, pages = window.PAGES = window.PAGES || [], pg = () => window.Page;
 // pages that are neither a lesson nor a drill: [address, name, what is there, other words for it]
 const PLACES = [
+  ["sol", "Your coach", "What your coach has told you between the hands, what the two of you have agreed on, and how much you want to hear", "sol mentor person teacher memories stories questions talk agreement today dealer old chip one game against the coach silent quiet"],
   ["file", "Your file", "What your decisions give away, sorted into habits, and your own hands to play again", "player file habits leaks mistakes statistics stats history months progress improve weakness work on next review losing"],
   ["hard", "Difficult hands", "Eleven situations that cost the most chips, and seven with 4 cards. Every decision gets a price", "trainer practice hard spots omaha 4 cards big draw second best wrap second barrel blind against blind raised on the river expected value ev thinker river bluff check-raise 3-bet multiway what a mistake costs"],
   ["schemes", "The book of schemes", `${window.Schemes.IDS.length} plans that people at the table follow, how to notice them and how to beat them`, "tricks trap squeeze steal bluff float check-raise overbet tells collusion strategy moves opponents exploit slow play tilt"],
