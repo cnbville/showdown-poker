@@ -1,13 +1,15 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.2";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.3";
 const NEW = [
+  ["map", "31 places, and a card in every one", "154 new people and 341 evenings, each written by itself: a ferry, a fair, an airport in the snow, a lighthouse. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
+  ["file", "Your file", "The habits that cost you the most, each with its price. One of them is the next to work on, and your own hands come back to be played again", "#0f766e", ["Kh", "9h"]],
   ["course-raised-twice", "Expert", "4 new courses and 26 lessons for after Advanced: raises before the flop, acting first, the fourth card and the last card. New tools show what the others can hold after every move", "#5b21b6", ["Qs", "Qh"]],
   ["play", "What could they hold?", "Open Review after a hand: all the hands that the others could have, move by move, and what each of your moves gave away. Now also before the flop", "#0e5a6b", ["Kd", "9s"]],
   ["schemes", "A whole deck of schemes", "17 new ones: somebody who has not looked at the cards, somebody who always says the opposite, a lucky number, and people who play in waves. Now there is one for every card", "#1e4d7a", ["Qd", "3h"]],
   ["backroom", "The back room", "A table in 3D under one lamp, and Vera across from you. She talks, she has her own music, and all of it works without internet", "#5a2a12", ["As", "Jh"]],
-  ["map", "The train stops for you", "7 places along the line, 35 new people and 74 evenings, each written by itself. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
+  ["table-home", "The table moves", "Cards fly, chips slide, and you hear every move. The speaker at the table or the key M turns the sound off", "#155e75", ["Td", "Tc"]],
   ["career", "Your story begins", "$100, a free chair in a kitchen, and 5 doors that lead up. 45 nights, each with its own story, rule and task", "#0e6b45", ["2c", "2d"]],
   ["schemes", "What are they up to?", "52 schemes from real poker, from the slow trap to two who play together. Notice one, give it its name, and beat it", "#4c1d95", ["Jc", "9c"]],
   ["schemes", "Now it is your turn", "What you have found out, you can use yourself: 21 tasks for your own play. And whoever notices that you see through them comes back with something new", "#5b21b6", ["9s", "4d"]],
