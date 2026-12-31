@@ -47,8 +47,8 @@ function night(id, k, N, q, blind, seed) {
   for (const c of o) {
     const y = { id, k, c, N, done: 0, w: 0, d: 0, net: 0, broke: 0, hands: 0, moves: 0, own: 0 };
     for (let j = 0; j < N; j++) {
-      const R = C.fresh(Math.floor(r() * 1e9)); R.open = room; R.sc = room ? 1 : 0; R.m = 1e8; if (n.c && n.c.if) R.cards[n.c.if] = 1; R.wn[id] = [k, 0]; for (let i = 0; i < room; i++) R.wn[Pe.ROOMS[i].id] = [Nt.BOOK[Pe.ROOMS[i].id].nights.length, 0];
-      C.season(R, room); R.sn.k = k; R.sn.w[k] = k; if (c >= 0) C.decide(R, c); const N0 = C.tonight(R), X = C.sit(R, { k: "night", chair: Math.max(0, C.chairs(N0.foes).indexOf("best")) }, r); X.reading = true;
+      const R = C.fresh(Math.floor(r() * 1e9)); R.open = room; R.sc = room || k > 4 ? 1 : 0; R.m = 1e8; if (n.c && n.c.if) R.cards[n.c.if] = 1; R.wn[id] = [k, 0]; for (let i = 0; i < room; i++) R.wn[Pe.ROOMS[i].id] = [Nt.BOOK[Pe.ROOMS[i].id].nights.length, 0];
+      C.season(R, room); R.sn.k = k % R.sn.len; R.sn.w[R.sn.k] = k; if (c >= 0) C.decide(R, c); const N0 = C.tonight(R), X = C.sit(R, { k: "night", chair: Math.max(0, C.chairs(N0.foes).indexOf("best")) }, r); X.reading = true;
       const Z = Rt.play(X, { q, r, toward: blind ? null : T => r() < .9 && toward(T, X, r), before: () => C.before(X, R, r), ended() { C.ended(X, R); think(X, r); } }), S = C.leave(X, R, r); y.done += S.tale.ok; y.w += S.w > 0; y.d += !S.w; y.net += S.res.you.c; y.broke += !!X.broke; y.hands += Z.hands; y.moves += Z.n; y.own += S.score;
     } out.push(y);
   } return out;
