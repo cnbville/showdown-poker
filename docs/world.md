@@ -119,6 +119,12 @@ The rank says how hard it is, the suit says where it lies. "How" is the shape of
 
 **7♦** has no number and no place of its own. It lies between 2 recipes in Joy's kitchen, where the 2♣ was.
 
+## The second visits and the last Saturday
+
+When a place has given its card, its story is not over: what the student did there has changed something. After about 10 more cards somebody from there writes a letter, and the student goes back for 6 evenings and a match (`docs/places.md`, "The second visit"). There is no card to win any more. The keeper promises to come on the last Saturday of the year.
+
+**The last Saturday** is the end of everything. The old station comes down in spring, so it is the last one. The waiting room above platform 1, the table, 7 cups. First the last hand of 23 years ago is played again, from each of the 6 chairs, and the river is dealt. Then everybody who has promised plays exactly one hand with the student, and in the end somebody sits down on the sixth chair. The more people the student has visited a second time, the more come. Nobody needs all of them: the end is the same with 3 guests and with 50, only the room is fuller.
+
 ## The shapes a place can have
 
 - **Season**: ten nights with a table of standings, as in the home town.
