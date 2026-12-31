@@ -148,12 +148,20 @@
   /* with the list of all hands open there is less room: home stands in one column, and what is beside a table lies under the list */
   body.ranks-open:not(.at-table) .home-top{grid-template-columns:minmax(0,1fr)}body.ranks-open:not(.at-table) .home-top > .st-hero{grid-area:1/1}body.ranks-open:not(.at-table) .home-beside{grid-area:2/1;padding-left:var(--gutter)}
   body.ranks-open:not(.at-table) .home-top .st-hero-copy .inner{padding-right:calc(clamp(190px, 19vw, 420px) + 3vw)}body.ranks-open:not(.at-table) .home-top :is(.hero-fan,.cx-hero-face){right:calc(436px + 3vw)}
+  /* a course keeps a narrow picture then, and its words have the whole of it. The cards of a question count with the room that is left, so that 5 of them stay in one row */
+  body.ranks-open #view:has(> .course-hero){grid-template-columns:clamp(300px, 24vw, 560px) minmax(0,1fr)}body.ranks-open:not(.at-table) #view .course-hero .st-wrap{padding-right:var(--gutter)}body.ranks-open .course-hero h1{font-size:clamp(34px, 2.6vw, 60px)}body.ranks-open .course-hero .hero-fan{--fw:min(calc(72cqw / var(--wide)), 56cqh)}
+  body.ranks-open :is(.narrow, .checkbox) .qa.pic .felt .hand{gap:6px}body.ranks-open :is(.narrow, .checkbox) .qa.pic .felt .pc{--w:clamp(44px, calc((100vw - 460px) * .05), 112px)}body.ranks-open :is(.narrow, .checkbox) .qa.pic .felt .pc.lg{--w:clamp(58px, calc((100vw - 460px) * .066), 146px)}
+}
+/* and up to here the list is as wide as a column: the one on the left makes room for it until the list is closed, and a lesson stands in one column */
+@media (min-width:1200px) and (max-width:1899px){
+  body.ranks-open:not(.at-table) :not(.lesson-room) > .st-wrap > .split{grid-template-columns:minmax(0,1fr)}body.ranks-open:not(.at-table) :not(.lesson-room) > .st-wrap > .split > .side{display:none}
+  body.ranks-open .spread,body.ranks-open .spread:is(.only-text, .only-art, .over) > *{grid-template-columns:minmax(0,1fr)}body.ranks-open .spread:not(.only-text, .only-art, .over, .flow) > *{position:static}
+  body.ranks-open .ans-main{grid-template-columns:minmax(300px, .62fr) minmax(0, 1fr)}body.ranks-open .ans-pick{grid-row:1 / 3}
 }
 /* the menu of a page fits a low window, too */
 @media (min-width:1200px) and (max-height:880px){.side{gap:14px}.side .st-chips :is(a,button){min-height:38px;padding-block:6px;font-size:15px}.side :is(.page-head,.you-head,.cx-title) p{font-size:14.5px}}
 /* on a MacBook the second wing of the career stands under the evening, so that both columns end together */
 @media (min-width:1200px) and (max-width:1699px){
-  body.ranks-open .spread,body.ranks-open .spread:is(.only-text, .only-art, .over) > *{grid-template-columns:minmax(0,1fr)}body.ranks-open .spread:not(.only-text, .only-art, .over, .flow) > *{position:static}
   .stage .courselist > :last-child:nth-child(odd){grid-column:1/-1}
   .st .lo-half > a.om-banner{grid-template-columns:minmax(0,1fr) auto;padding:22px 24px}.lo-half > .om-banner .fan{--fw:46px;grid-column:1/-1;justify-content:flex-start;padding:4px 0 6px 18px;margin:0}
   .cx-street{grid-template-rows:auto minmax(0,1fr)}.cx-street > aside{display:contents}.cx-street > .stack{grid-area:1/1}.cx-street .wing{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
@@ -167,7 +175,9 @@
   .settings-room .se-app > .stack:first-child > .se-board{grid-area:5/1}.settings-room .se-app > .stack:last-child > .se-board{grid-area:5/2}.settings-room .se-app .se-more{grid-area:6/1/7/3}
 }
 @media (min-width:1200px) and (max-width:1699px){.jo-tickets:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child){grid-template-columns:repeat(6, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child) > *{grid-column:span 2}.jo-tickets:has(> :nth-child(5):last-child) > :nth-child(n+4){grid-column:span 3}}
-@media (min-width:1200px) and (max-width:1399px){.ans-main{grid-template-columns:minmax(300px, .62fr) minmax(0, 1fr)}.ans-pick{grid-row:1 / 3}.spread .felt{padding-inline:clamp(12px, 1.8vw, 24px)}.spread .stepper{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:1200px) and (max-width:1399px){.ans-main{grid-template-columns:minmax(300px, .62fr) minmax(0, 1fr)}.ans-pick{grid-row:1 / 3}.spread .felt{padding-inline:clamp(12px, 1.8vw, 24px)}.spread .stepper{grid-template-columns:minmax(0,1fr)}
+  body.ranks-open .ans-main{grid-template-columns:minmax(0,1fr)}body.ranks-open .ans-pick{grid-row:auto}body.ranks-open .lo-cases{grid-template-columns:minmax(0,1fr)}body.ranks-open .jo-line{grid-template-columns:repeat(7, minmax(0,1fr))}
+  body.ranks-open .cx-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}body.ranks-open .cx-street > .stack,body.ranks-open .cx-street .wing:is(:first-child, :last-child){grid-area:auto}}
 @media (min-width:1400px){
   /* people of a room and the schemes of a part of the book: 5 in a row leave nobody alone in the last one */
   .stage .cs-book,.stage .cx-asks .cx-people.wide{grid-template-columns:repeat(5, minmax(0,1fr))}

@@ -100,6 +100,7 @@ A page gets this by itself when it is drawn through `Page.room` or `Page.plain` 
 - A question with a picture (`.qa.pic`) has the picture on the left, the words and the answers on the right.
 - What stands beside a table is in two halves (`.wing`). They lie next to each other on a big monitor and one below the other on a MacBook.
 - The table is measured by its own width (`cqw`), so cards, chips and names grow with it.
+- The list of all hands (`ranks.js`) lies beside every page and takes 436 pixels of it. Up to 1900 pixels the column on the left makes room for it until the list is closed. A size in `vw` does not know that the list is open, so look at a new page with it, too (`tools/t/beside.js`).
 
 `node tools/t/wide.js site` walks through every page and says which one still stands in a narrow column. It runs with every `npm test`.
 
@@ -391,6 +392,7 @@ node tools/t/contrast.js site dark    # how well every text on every page stands
 node tools/t/clicks.js 50 1 boxes     # random clicks and typing all over the school, and after each one a look whether every text fits (also with: phone small)
 node tools/t/rules.js site webkit     # does this engine know every rule of the look? What it does not know it leaves out without a word (also: chromium). PLAYWRIGHT=<folder of 1.48.2> asks the Safari of October 2024
 node tools/t/wide.js site             # does every page use the width of a big screen and of a MacBook, and does nothing stick out of the column on the left?
+node tools/t/beside.js site           # does everything still fit when the list of all hands is open beside the page? Four sizes of window, some pages of every kind (--all: every page)
 node tools/t/boxes.js http://localhost:8098 phone    # text that does not fit its box, on every page (also: desk air window tablet half narrow small, or --size=390x664)
 xvfb-run -a python3 tools/safari.py 393x660    # the same in the engine of Safari and of the Mac app, on Linux. With a page and a file name behind it: a picture of that page
 xvfb-run -a python3 tools/walk.py out/walk    # the walk of Painted (see below) in that engine: a page that stands still, an error in a script, a text that is not on the screen
