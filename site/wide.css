@@ -123,7 +123,7 @@
   .jo-ways{grid-template-columns:repeat(auto-fit, minmax(420px,1fr));justify-items:stretch;align-items:stretch;text-align:left;gap:16px}.jo-way{display:grid;align-content:start;gap:14px;padding:clamp(20px, 1.5vw, 32px)}.jo-way h2{display:flex}.jo-until{display:grid}.jo-way p{font-size:16px;line-height:1.45;max-width:62ch}
   .jo-need{display:block;margin-top:4px}.jo-hand{display:grid;grid-template-columns:repeat(var(--n), minmax(0,clamp(76px, 6vw, 132px)));gap:clamp(6px, .5vw, 12px)}
   .jo-need > .courserow{background:rgba(7,8,11,.74)}
-  .jo-quad{grid-template-columns:repeat(4, minmax(0,1fr));margin-top:10px}.jo-quad :is(.pc,.tl-hole){width:clamp(96px, 8vw, 176px);height:auto}.jo-quad .jo-stop b{font-size:17px}.jo-quad .jo-stop small{font-size:14px}
+  .jo-quad{grid-template-columns:repeat(4, minmax(0,1fr));margin-top:10px}.jo-quad :is(.pc,.tl-hole){width:clamp(96px, 8vw, 176px);height:auto}.jo-quad .tl-hole i{font-size:clamp(30px, 2.6vw, 56px);opacity:.9}.jo-quad .jo-stop b{font-size:17px}.jo-quad .jo-stop small{font-size:14px}
   .jo-hand .pc{--w:100%;width:100%;height:auto;aspect-ratio:1/1.4;font-size:0;container-type:inline-size}.jo-hand .pc .pc-i b{font-size:38cqw}.jo-hand .pc .pc-i i{font-size:24cqw}.jo-hand .pc .pc-c{font-size:56cqw}
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(2, minmax(0,1fr));gap:18px var(--lane)}.stage .terms:has(> :nth-child(9)) > div{grid-template-columns:minmax(0,1fr);align-content:start}
   .stage:has(> .wt-intro){grid-template-columns:repeat(2, minmax(0,1fr))}.stage:has(> .wt-intro) > *{grid-column:1/-1}.stage:has(> .wt-intro) > .wt-row1{grid-column:auto}
