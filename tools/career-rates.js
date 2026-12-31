@@ -7,12 +7,14 @@
      node tools/career-rates.js stops 100 .8        every stop of the train: how often its goal is reached
      node tools/career-rates.js trains 50 .8        whole trips on the train
    The rest of the decisions are made the way a beginner does it: mostly calling, sometimes betting too much, sometimes hiding. seed=5 starts somewhere else, "json" gives one line for adding up runs that were made side by side. */
-const fs = require("fs"), path = require("path"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), B = js("bots.js"), Co = js("coach.js"), Hd = js("hard.js"), Pe = js("people.js"), Ms = js("missions.js"), Pk = js("perks.js"), C = js("career.js"), Sch = js("schemes.js"), Tr = fs.existsSync(path.join(__dirname, "../site/js/train.js")) ? js("train.js") : null;
+const fs = require("fs"), path = require("path"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), B = js("bots.js"), Co = js("coach.js"), Hd = js("hard.js"), Pe = js("people.js"), Ms = js("missions.js"), Pk = js("perks.js"), C = js("career.js"), Sch = js("schemes.js"), { basics } = require("./basics.js"), Tr = fs.existsSync(path.join(__dirname, "../site/js/train.js")) ? js("train.js") : null;
 // the tournaments live in a file with a page, so they are read out of it
 const STOPS = (() => { const w = { UI: { $: 0, $$: 0 }, Store: {}, Poker: P, Table: Tb, PAGES: [] }; new Function("window", "document", fs.readFileSync(path.join(__dirname, "../site/js/circuit.js"), "utf8"))(w, { addEventListener() {} }); return Object.fromEntries(w.Circuit.STOPS.map(s => [s.id, s])); })();
 const me = 0, count = T => T.log.filter(e => e.i >= 0 && !["sb", "bb", "ante", "bomb"].includes(e.a)).length, up = e => e.a === "bet" || e.a === "raise";
 // a move by somebody who follows the coach in a share q of the decisions and otherwise plays like a beginner
+// q below 0: somebody who knows the first courses and nothing else (basics.js)
 function move(T, q, r, known) {
+  if (q < 0) { const m = basics(T); return { a: m.a, to: m.a === "raise" ? Tb.fit(T, Math.round(m.to)) : 0 }; }
   if (r() < q) { const b = Co.advise(T, me, known).best; return { a: b.a, to: b.to }; } const s = T.seats[me], was = s.style, x = r(); s.style = x < .6 ? "station" : x < .85 ? "lag" : "rock"; const m = B.decide(T, me, r); s.style = was; return { a: m.a, to: m.to || 0 };
 }
 /* Somebody who has read the missions and goes for them where it makes some sense. Gives back a move, or nothing when the hand has nothing to do with them. ids: the missions that are open */

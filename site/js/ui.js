@@ -5,9 +5,9 @@ const P = window.Poker;
 const $ = (s, el) => (el || document).querySelector(s);
 const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-// card codes in a text become cards: 8h 6h 3c is shown as 8\u2665 6\u2665 3\u2663. "As" and "4s" on their own stay words (a pair of 4s), unless the text is nothing else
+// card codes in a text become cards: 8h 6h 3c is shown as 8\u2665 6\u2665 3\u2663. "As" and "4s" on their own stay words (a pair of 4s), unless the text is nothing else, or they stand in brackets: [4s] is always a card
 const CODES = /(^|[^\w+&#-])((?:10|[2-9TJQKA])[shdc](?: (?:10|[2-9TJQKA])[shdc])*)(?![\w+])/g;
-const coded = (s, f) => String(s).replace(CODES, (m, pre, run) => /^(?:As|\d+s)$/.test(run) && m !== s ? m : pre + run.split(" ").map(c => f(c.replace("10", "T"))).join(" "));
+const coded = (s, f) => String(s).replace(/\[((?:10|[2-9TJQKA])[shdc])\]/g, (m, c) => f(c.replace("10", "T"))).replace(CODES, (m, pre, run) => /^(?:As|\d+s)$/.test(run) && m !== s ? m : pre + run.split(" ").map(c => f(c.replace("10", "T"))).join(" "));
 // course text supports card codes and **bold**, and nothing else. Cards that are written like 7-2 or 9-8-7 stay in one line. For .hy see more.css
 const RUNS = /(^|[^\w-])((?:10|[2-9TJQKA])(?:-(?:10|[2-9TJQKA]))+)(?![\w-])/g;
 // a sum like 12 − 4 = 8 goes to the next line only in front of its result

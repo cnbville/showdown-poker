@@ -3,7 +3,7 @@
 (function (root) {
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
-const ROW = ["Gundula puts 3 pairs of cards on the table. One of them was {who}.", "“Nobody goes home yet,” says Gundula. In front of you lie 3 pairs of cards, and one of them was {who}.", "“Which one was it?” asks Gundula and puts down 3 pairs of cards. She means {who}."];
+const ROW = ["Gundula puts 3 pairs of cards on the table. One of them is what {who} had.", "“Nobody goes home yet,” says Gundula. In front of you lie 3 pairs of cards, and one of them belonged to {who}.", "“Which one was it?” asks Gundula and puts down 3 pairs of cards. She means {who}."];
 
 Pl.add({ id: "wrongstation", extra: 1, course: "reading-opponents", name: "The Wrong Station", at: "at the wrong station", color: "#2d5a8a", color2: "#7a6238", shape: "evenings", after: 10, mid: 4, hints: 4, f: ["night", 18], lesson: "read-narrowing",
   line: "The railway thinks that this is a train station. It is a police station, and somebody in the town brings things back.", skill: "Know what somebody can have",
@@ -83,7 +83,7 @@ Above the steps of the school hangs a lamp, and you can see every one of them. N
 “I would come over the roof,” whispers Wolfram.
 “Shh,” says Gundula. “From now on we only look.” She deals by the light of the ticket machine. WHERE TO? it says on the display, the whole night long.`,
       rule: { mute: 1, gone: ["hiltrud", 8] },
-      must: { k: "net", n: -20, t: "Do not lose more than 20 chips tonight." }, aim: { k: "few", n: 3, to: 10, t: "A stakeout means that you wait: in the first 10 hands put in chips by yourself no more than 3 times." },
+      must: { k: "net", n: -20, t: "Do not lose more than 20 chips tonight." }, aim: { k: "few", n: 2, to: 12, t: "A stakeout means that you wait: in the first 12 hands put in chips by yourself no more than 2 times." },
       ev: [{ h: 8, who: "hiltrud", t: "Hiltrud folds up her blanket. “I have to go,” she whispers. “The school has to be clean by 6.” She takes her bucket and her bag. “Quietly,” whispers Gundula. She does not take her eyes off the steps for one second. The door of the bus closes with a soft sigh." }, { h: 14, who: "gundula", t: "“Is there anything?” whispers Theda. “A cat,” whispers Gundula. “And the light in the stairwell went on and off again.” “Who was that?” “Nobody,” whispers Gundula. “That was only Hiltrud.” She writes it into her notebook. 3:40, it says there. NOBODY." }],
       w: "When it gets light, all of you climb out of the bus, as stiff as boards. On the top step of the school lies a red ball. WALTER, CLASS 2B, it says on it, in the handwriting of a child. Walter is 48 now, and he sells insurance. “That is impossible!” says Gundula. “We were looking the whole time! Nobody came past!” You look at her notebook once more. NOBODY, it says there, at 3:40. It is a strange word when you look at it for so long.",
       l: "“Your chips were louder than the bus,” whispers Wolfram to you. When it gets light, all of you climb out, as stiff as boards. On the top step of the school lies a red ball. WALTER, CLASS 2B, it says on it, in the handwriting of a child. Walter is 48 now, and he sells insurance. “That is impossible!” says Gundula. “We were looking the whole time! Nobody came past!” You look at her notebook once more. NOBODY, it says there, at 3:40. It is a strange word when you look at it for so long." },
