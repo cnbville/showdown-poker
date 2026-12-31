@@ -72,6 +72,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
 | `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
 | `check.js`, `climb.js`, `mycharts.js`, `sprint.js`, `choice.js`, `widgets-*.js` | Check a hand, The climb, the opening charts that fill in, the 60-second sprint, rule cards for eleven games, the tools of single lessons |
+| `settings.js` | Everything that can be switched, on one page (`#settings`, in the app also ⌘ and a comma). The switches of a table come from `tables.js` (`CHOICE`), those for sound and movement from `feel.js`: a new one is added there and then shown in both places. While the page is open the kitchen can be heard, to compare |
 | `update.js`, `desk.js` | What the page shows about updates in the Mac app; installing the online school from the Claude app |
 | `backroom.js` | The door to the back room: the card on the Play page and the window it opens in |
 | `app.js` | Pages, navigation, Home, Courses, Library, You |
@@ -279,6 +280,7 @@ node tools/t/whole.js site 2          # whole games: whoever has no chips left l
 node tools/t/sight.js site            # the opponents' cards after the hand: closed during it, everybody's after it, the bluffs and your chances right, everything counts (also with: phone hands=100)
 node tools/t/air.js site              # every place has its sounds, all of them exist and go round without a seam, they change with the place, step back for a voice, and there is nothing of it in a browser
 node tools/t/radio.js site            # music at the tables: off at first, then every beat once, one after the other, softer than a voice, and nothing of it in a browser
+node tools/t/settings.js site         # the page Settings: what is chosen there counts at the table and the other way round, and in the app everything can be compared at once
 node tools/t/deck.js site             # the deck in two and in four colors: every suit on every kind of card and in a line of text, easy to read, kept, and the black deck stays black
 node tools/t/feel.js site             # every move has its sound, nothing waits for a card in the air, both switches, the same hands with and without it take the same time
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out

@@ -4,7 +4,8 @@
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.5";
 const NEW = [
   ["backroom", "Vera remembers you", "470 lines instead of 67. She knows how your last evening ended, tells small stories while she shuffles, and asks you things. Whoever answers will hear about it", "#5a2a12", ["Qs", "Qh"]],
-  ["table-home", "A deck in four colors", "Blue diamonds and green clubs, for whoever wants to tell the suits apart at a glance. Choose it in the table settings, under Deck", "#1e3a8a", ["7d", "7c"]],
+  ["settings", "All settings on one page", "How loud each part of the sound is, the speed, the coach and the keys. You hear at once what you choose. It is the last page under You", "#1f4fbf", ["Th", "9h"]],
+  ["settings", "A deck in four colors", "Blue diamonds and green clubs, for whoever wants to tell the suits apart at a glance. Choose it under Settings, or beside a table", "#1e3a8a", ["7d", "7c"]],
   ["table-home", "Somebody behind your chair", "The coach is a person now, with 30 years at the cards. Play a few hands and wait for a hello. From then on you talk between hands, about this one and about older ones", "#3b2f6b", ["Ah", "8h"]],
   ["table-mixed", "Everybody has a voice", "290 people speak when you sit down with them, when they win and when they lose. The coach speaks, too, and Vera is easier to understand. How loud they are, you choose in the table settings", "#7a1f5c", ["Qc", "Kc"], "app"],
   ["map", "Every place can be heard", "Wind around the hut, a fire at the inn, the sea under the pier: each place of the journey and each room has its own sound. It steps back when somebody speaks", "#155e75", ["Tc", "9d"], "app"],
