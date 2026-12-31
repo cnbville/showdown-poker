@@ -171,7 +171,7 @@ Beside the student's own number stands `basics`: what somebody gives away per de
 
 - **Where it lies.** On the device and nowhere else: the sums of each day in `showdown-file` in localStorage, the hands in a database of the browser with the same name. It is not part of the progress code. Where a browser has no database, the last 60 hands with an expensive decision are kept instead.
 - **Habits.** `habits.js` turns each decision into a few short facts. Every expensive decision belongs to exactly one of the 24 habits, and every habit also knows how often its choice came up and went right. The `id` of a habit never changes, because the files of the students hang on it.
-- **The price** is the one of the coach, in big blinds. One decision counts at most 30, so that a single evening does not hide everything else. The habits are ranked over about the last 500 hands. A habit with few slips is weighed with what such a slip costs others (`usual`, measured with `node tools/test-habits.js usual`).
+- **The price** is the one of the coach, in big blinds. One decision counts at most 30, so that a single evening does not hide everything else. The habits are ranked over about the last 500 hands. A habit with few slips is weighed with what such a slip costs others (`usual`, measured with `node tools/test-habits.js usual`). Where the coach has no price before the flop, such as for the first raise of a hand, the file takes an average (`PRICE`): `node tools/slip-prices.js` plays such moves out beside the move of the coach, with the same cards. The page says "about" there.
 - **Less than last month?** The file says so only when chance alone rarely makes such a difference. Between two equal months of 300 hands it says "clearly" about 1 time in 25, and "looks like" about 1 time in 6.
 - **When the coach learns something,** raise `V` in `coach.js`. The file then judges the kept hands again, so that the two never say different things.
 
@@ -204,6 +204,7 @@ node tools/test-schemes.js all        # the schemes: texts, closed cards, how of
 node tools/t/schemes.js site          # the notebook and the book on the page: a remark, a wrong and a right answer, two who belong together, the career (also with: phone)
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
 node tools/test-habits.js 50          # the habits: every expensive decision belongs to one of them, a planted habit is found, two equal months are not called different
+node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
 node tools/t/file.js site             # the file about the player: its pages, 45 hands at a real table, hands from before it, a new coach, no database, damaged data (also with: phone, or one part: pages table old)
 node tools/told-facts.js              # the numbers in the Expert lessons, counted again (also with the name of a course or a lesson, and all: shows every number)
 node tools/test-hard.js 200           # hands for the 11 difficult situations. With basics in front: what the basics give away there
