@@ -39,3 +39,5 @@
 /* a season for 3: the chips at your table and at the next one */
 .jo-tables{display:grid;grid-template-columns:1fr 1fr;gap:18px}.jo-tables small{font-size:12.500px;color:var(--fg2)}.jo-tables ol{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
 .jo-tables li{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.500}.jo-tables li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jo-tables .me span{font-weight:700}.jo-tables b{font-variant-numeric:tabular-nums}
+/* the small words above a title: every place has a light of its own behind them, and the gray of the school is too weak on some */
+.cx-room .st-label{color:var(--fg2)}
