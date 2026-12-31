@@ -22,9 +22,11 @@ function places(S, n) {
 const worth = (S, pr) => places(S, pr.length).map(p => p.reduce((a, q, k) => a + q * pr[k], 0));
 /* Everything about the money of a table. v: what the chips of each are worth. lim: the least that somebody takes. most: the most that is left for you when all of them get that. ask: what the first question is about, and how far off is still right */
 function facts(t) {
-  const st = step(t), pr = t.save ? [t.pr[0] - t.save, ...t.pr.slice(1)] : t.pr, v = worth(t.S, pr), pool = sum(pr), lim = v.map((x, i) => i ? x + (t.d || [])[i - 1] || x : 0), most = t.kind ? 0 : Math.floor((pool - sum(lim.slice(1)) + .001) / st) * st, low = pr[pr.length - 1], a = t.ask ? t.ask.a : v[me];
+  const st = step(t), pr = t.save ? [t.pr[0] - t.save, ...t.pr.slice(1)] : t.pr, v = worth(t.S, pr), pool = sum(pr), lim = v.map((x, i) => i ? x + (t.d || [])[i - 1] || x : 0), most = t.kind ? 0 : Math.floor((pool - sum(lim.slice(1)) + .001) / st) * st, low = pr.length < t.S.length ? 0 : pr[pr.length - 1], a = t.ask ? t.ask.a : v[me];
   return { st, pr, v, pool, lim, most, low, high: pr[0], a, tol: t.ask ? t.ask.tol : Math.max(st, near(.03 * pr[0], st)), fair: near(v[me], st) };
 }
+// the quick way, for the head: first what is certain, then the rest by the chips. With more people than prizes it gives a big pile too much
+const quick = t => { const F = facts(t), n = t.S.length; return F.low + (F.pool - n * F.low) * t.S[me] / sum(t.S); };
 // the first offer for you. "even": everybody the same, "chips": the whole money by the chips, or a number
 const first = t => { const F = facts(t); return t.off === "even" ? near(F.pool / t.S.length, F.st) : t.off === "chips" ? near(F.pool * t.S[me] / sum(t.S), F.st) : t.off || 0; };
 /* What the others get when you get x. Whoever makes the offer (t.by) takes the bigger part of what is over */
@@ -34,7 +36,7 @@ function shares(t, x, how) {
 }
 
 /* ---------- the talk ---------- */
-/* p: { no: [what you thought your chips are worth], by: your answers, one for each question (0 is the right one), s: the numbers you have said, h: what lies on the table for you, e: how many answers were wrong, m: [how it ended, what you got, your place, what a small thing has cost], g: the 3 marks, ok }
+/* p: { no: [what you thought your chips are worth], by: your answers, one for each question (0 is the right one), s: the numbers you have said, h: what lies on the table for you, e: how many answers were wrong, m: [how it ended, what you got, your place, what a small thing has cost (or how many of 100 you get from somebody), what you won from the pot in the middle, 1 when the clock was stopped once more], g: the 3 marks, ok }
    how: 0 the talk goes on, 1 hands were shaken, 2 you play on, 3 it was decided by a number of another kind (cut, price, swap) */
 const fresh = t => ({ q: 0, by: [], no: [], e: 0, ok: 0, m: [], s: [], h: first(t), g: [0, 0, 0], at: 0 });
 const early = t => (t.Q || []).filter(q => !q.late), late = t => (t.Q || []).filter(q => q.late), how = p => p.m[0] || 0, got = p => p.m[1] || 0;
@@ -73,11 +75,11 @@ function decide(t, p, x) {
 }
 
 /* ---------- how it ended ---------- */
-// the 3 marks: you knew what your chips are worth, you saw what they were trying, and you gave nothing away: either a handshake for at least what your chair is worth, or no handshake because nobody wanted to pay that
-const bar = t => { const F = facts(t); return t.better ? t.on : F.v[me]; };
+// the 3 marks: you knew what your chips are worth, you saw what they were trying, and you gave nothing away: a handshake for at least what your chips are worth, or no handshake, when somebody who plays well brings home as much from here (t.on) as the others would have paid at most
+const fine = t => { const F = facts(t); return t.on == null || t.on >= F.most - F.st; };
 function finish(t, p) {
   const F = facts(t), k = how(p); p.g[1] = (t.Q || []).every((q, i) => p.by[i] === 0 || q.late && k !== 1) ? 1 : 0;
-  if (t.kind === "cut" || t.kind === "price") p.g[2] = got(p) >= best(t) - (t.cut || t.price).st - .5 ? 1 : 0; else if (t.kind === "never") p.g[2] = got(p) >= F.v[me] - .5 ? 1 : 0; else if (t.kind !== "swap") p.g[2] = k === 1 ? got(p) + (p.m[3] || 0) >= bar(t) - F.st * .6 && !p.m[3] ? 1 : 0 : F.most < bar(t) - F.st * .6 || t.better ? 1 : 0; p.ok = 1;
+  if (t.kind === "cut" || t.kind === "price") p.g[2] = got(p) >= best(t) - (t.cut || t.price).st - .5 ? 1 : 0; else if (t.kind === "never") p.g[2] = got(p) >= F.v[me] - .5 ? 1 : 0; else if (t.kind !== "swap") p.g[2] = k === 1 ? got(p) >= F.v[me] - F.st * .6 && !p.m[3] ? 1 : 0 : fine(t) ? 1 : 0; p.ok = 1;
 }
 // the game is over: your place, and what the one has won with whom you have swapped
 function played(t, p, place, theirs) { const x = prizes(t, p)[place - 1] || 0; p.m[2] = place; if (t.kind === "swap") p.m[1] = Math.round(x * (100 - t.swap.give) / 100 + (theirs || 0) * (p.m[3] || 0) / 100); else if (how(p) === 1) p.m[4] = x; else p.m[1] = x; finish(t, p); }
@@ -96,8 +98,8 @@ function prizes(t, p) { return t.save && p && how(p) === 1 ? [t.save] : t.pr; }
 function now(T) { const live = T.seats.map((s, i) => i).filter(i => !T.seats[i].place), pr = T.prizes.slice(0, live.length), v = worth(live.map(i => T.seats[i].stack + (T.over ? 0 : T.seats[i].all || 0)), pr); return T.seats.map((s, i) => live.includes(i) ? v[live.indexOf(i)] : T.prizes[s.place - 1] || 0); }
 /* Between 2 hands the clock can be stopped once more: everybody takes what the chips are worth now. They say yes when they did not want more than that before, and when a few hands have been played */
 const again = (t, T) => !t.kind && !t.save && !t.hard && T.over && !T.end && T.seats[me].stack > 0 && T.hand - (t.per || 8) * (t.lv || 0) >= 6 && t.who.every((n, i) => !T.seats[i + 1].stack || ((t.d || [])[i] || 0) <= 0);
-function share(t, p, T) { const x = near(now(T)[me], step(t)); p.m = [2, x, 0, 0]; finish(t, p); p.m[5] = 1; return x; }
+function share(t, p, T) { const x = near(now(T)[me], step(t)); p.m = [2, x, 0, 0, 0, 1]; finish(t, p); return x; }
 
-const Handshake = { words, all, byN, key, at, done, row, inRow, next, open, count, marks, places, worth, facts, first, shares, fresh, early, late, stage, asked, tries, how, got, guess, reply, name, take, go, result, range, best, decide, bar, finish, played, purse, sit, prizes, now, again, share, near, step, sum, BASE, END, TRIES, ROW };
+const Handshake = { words, all, byN, key, at, done, row, inRow, next, open, count, marks, places, worth, facts, quick, first, shares, fresh, early, late, stage, asked, tries, how, got, guess, reply, name, take, go, result, range, best, decide, fine, finish, played, purse, sit, prizes, now, again, share, near, step, sum, BASE, END, TRIES, ROW };
 if (node) module.exports = Handshake; else root.Handshake = Handshake;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -22,6 +22,7 @@ GAMES.place = { title: "The journey", sub: "A place for every card", color: "#2f
 GAMES.tape = { title: "Wanda's tapes", sub: "60 recorded evenings, and your chair in each of them", color: "#23306b", color2: "#7c2d12", art: ["Qs", "9d"] };
 GAMES.lake = { title: "The table by the lake", sub: "The end of the last week", color: "#1c2a52", color2: "#0e6b45", art: ["6c", "5c"] };
 GAMES.envelope = { title: "The envelope", sub: "A secret plan, and a table that guesses it", color: "#5a2f14", color2: "#1c2f52", art: ["9s", "4d"] };
+GAMES.shake = { title: "The Handshake", sub: "The last table, after nobody could agree about the money", color: "#173a55", color2: "#6b1a2a", art: ["Ah", "Kd"] };
 GAMES.train = { title: "The night train", sub: "Six stops, other rules every time", color: "#23306b", color2: "#7c2d12", art: ["Jd", "8d"] };
 GAMES.live = { title: "Table with friends", sub: "Everyone on their own screen, live", color: "#0f766e", color2: "#1f3a5f", art: ["Jh", "Jc"] };
 const WEEK_HANDS = 10, START = 200, me = 0, signed = n => (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toLocaleString("en-US"), half = n => Math.round(n * 2) / 2;
@@ -31,7 +32,7 @@ const named = m => m.d ? DARK : m.g === "ok" && m.c >= 1 ? "There is better" : P
 let set = { coach: "each", fast: false, hide: false, ...(read(KEY + "-set") || {}) }, X = null, root = null, timer = 0, hint = null, skip = false, fresh = new Set(), byKey = false;
 /* The tables of the career (street.js), of the night train (station.js), of the journey (journey.js) and of the tapes (wanda.js) belong to somebody else: who sits there, what counts and what comes after it is decided there. This page deals, draws and asks.
    Such an owner has: begin(opt) gives the fields of a new table, same(x) is this the table that is running, before(x) and dealt(x) around the deal, dice(x), watch(x, i, a, to) before somebody moves, blind(x) are your own cards hidden from you, ended(x) when a hand is over, and what is written where: back, head, top, side, news, text, note, last, rule */
-const OWN = { career: () => window.Street.table, train: () => window.Station.table, place: () => window.Journey.table, tape: () => window.Wanda.table, sol: () => window.SolGame.table, lake: () => window.Esplanade.lake, envelope: () => window.Kitchen.table }, own = () => X && OWN[X.kind] ? OWN[X.kind]() : null, coach = () => X.mute && !X.rep ? "off" : set.coach;
+const OWN = { career: () => window.Street.table, train: () => window.Station.table, place: () => window.Journey.table, tape: () => window.Wanda.table, sol: () => window.SolGame.table, lake: () => window.Esplanade.lake, envelope: () => window.Kitchen.table, shake: () => window.Purse.table }, own = () => X && OWN[X.kind] ? OWN[X.kind]() : null, coach = () => X.mute && !X.rep ? "off" : set.coach;
 // a table where you do not see your own cards, as long as you have not felt them (nights.js, dark)
 const unseen = () => !!(own() && own().blind && own().blind(X)), NOCARDS = "You do not know your cards";
 const placeOf = kind => kind === "climb" || kind === "hard" || OWN[kind] ? `${KEY}-${kind}` : KEY, save = () => keep(placeOf(X.kind), X), secret = () => (set.hide || X.mask) && X.kind !== "week" && !hard(), known = () => !secret();
@@ -257,7 +258,7 @@ function buttons(el, T, o) {
   $$("[data-act]", el).forEach(x => x.onclick = e => { byKey = !e.detail; d.go(x.dataset.act); }); return d;
 }
 // the letters in the address of a hand (class.js)
-const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p", tape: "w", sol: "o", lake: "l", envelope: "e" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
+const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p", tape: "w", sol: "o", lake: "l", envelope: "e", shake: "f" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
 function drawDock() {
   const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
   const mind = own(), verdict = (m, ago) => m && coach() === "each" && X.kind !== "week" ? `<div class="verdict${ago ? " past" : ""}">${ago ? past(m) : pill(m)}${judge(m)}</div>` : "";
@@ -475,7 +476,7 @@ function replay(el, item, o) {
   $("#rp-at", el).oninput = e => { stop(); go(+e.target.value); }; $$("[data-k]", el).forEach(b => b.onclick = () => { stop(); go(+b.dataset.k); }); const first = seen.find(m => m.g === "mistake") || seen.find(m => m.g === "ok") || G[0]; go(first ? first.k : 0); if (o.onMount) o.onMount(el, { at: () => k, item: { r, g: G } });
 }
 // from: s the last session at a table, c the climb, h the difficult hands
-const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train", p: "place", w: "tape", o: "sol", l: "lake", e: "envelope" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
+const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train", p: "place", w: "tape", o: "sol", l: "lake", e: "envelope", f: "shake" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
 
 // the last session at a table, without the hands of the climb and the difficult ones
 const sitting = () => X && X.kind !== "climb" && !hard() && !own() ? X : read(KEY), training = () => hard() ? X : read(placeOf("hard"));
