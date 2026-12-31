@@ -25,6 +25,7 @@ const SHAPES = {
   grades: { name: "8 grades in one room", unit: "grade", how: "Every evening is a grade, from the 1st to the 8th, and every grade asks something else of you. Whoever has finished the 8th grade may take the exam." },
   boats: { name: "A seat on the boat", how: "Every evening 6 people play for the seats on the boat. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   balloon: { name: "A seat in the balloon", how: "Every evening 6 people play for the seats in the basket. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
+  hut: { name: "A seat in the blind", unit: "night", how: "Every night you all play for the seats in a blind, a hut from which you can watch birds. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   evenings: { name: "Evening by evening", how: "Every evening stands for itself: you sit down with new chips, and each time you are asked for something else." },
   exam: { name: "An exam", how: "Every hand is written beforehand. It does not count how many chips you win, only how well you decide." },
   job: { name: "A job", carry: "purse", how: "You need a sum by a certain day. Every evening you choose where you sit down, and what you risk." },
