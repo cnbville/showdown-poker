@@ -32,7 +32,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | --- | --- |
 | `site/` | The finished site |
 | `site/tales/` | The story: every written night, what the conductor says, the cards of the torn deck. Plain data, no code. `docs/world.md` says how it all hangs together. It gives the ending away |
-| `content/` | The lessons as JSON, one file per course, plus the glossary (`_glossary.json`), the order of the courses (`_syllabus.json`) and the told hands (`_watch.js`) |
+| `content/` | The lessons as JSON, one file per course, plus the glossary (`_glossary.json`), the order of the courses (`_syllabus.json`), the told hands (`_watch.js`) and Wanda's tapes (`_tapes.js` the words, `_tapes.json` the hands) |
 | `engine/` | Hand values, odds and opening charts, copied into `site/js/` by the build |
 | `tools/` | The format of the lessons (`SPEC.md`), the checker, the build step and the tests |
 | `mac/` | The Mac app |
@@ -61,6 +61,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `train.js`, `station.js` | The night train: 28 stops, each with a goal. Its pages and the conversations with the conductor |
 | `places.js`, `journey.js` | The journey: a place for every card of the torn deck, in 10 shapes, from a season to an exam. Its pages: the line on the map, a place, its people, an evening. Each place is one file in `site/tales/`. How to write one: `docs/places.md` |
 | `schemes.js`, `casebook.js` | The 52 schemes that people at the tables follow, from the blind thief to two who play together; the notebook at the table that finds them, and the book of schemes. Where they come from and how to add one: `docs/schemes.md` |
+| `tapes.js`, `wanda.js` | Wanda's tapes: 60 recorded evenings, the questions about them and the 3 hands in a chair of your own; their pages. How a tape is made: `docs/tapes.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
@@ -135,6 +136,10 @@ A person who knows only the basics is the measure for them: `tools/basics.js` pl
 
 Some people follow a scheme (`seat.ploys`): the same move again and again, a long plan, or a habit that gives them away. `schemes.js` bends the chances that their style gives them. After every hand it counts what everybody could see, and compares it with what is usual for somebody like them. The notebook (`casebook.js`) shows that next to the table, says when somebody stands out, and asks what it is. From the right answer on (`seat.out`) the coach counts with the scheme and names it. 21 of the schemes then become a task for your own play (`YOURS`, `deeds`): win with the same move yourself, without a hint and without a mistake. The people of the career keep their schemes and what you have found out about them, until they notice that you see through them and try another one. Strangers get another one every game. Measured in 96 evenings: 74 of 100 remarks point at the right scheme, and 57 of 100 schemes come out within the evening. The sources, the rules of the notes and how to add a scheme are in `docs/schemes.md`.
 
+### Wanda's tapes
+
+60 evenings that somebody recorded, each with a letter (`#tapes`). You watch 7 to 9 hands, mark the ones that tell you something, say who is up to what, and then you sit down at that table for 3 hands. Each of the 52 schemes is the answer at least once, 4 times it is nobody. The hands come from evenings that the computer players really played: `tools/tapes.js` picks the clearest one out of 500 and writes it down, so a tape stays as it is when the players change. Measured with `tools/tape-hours.js`: 6 to 9.5 minutes for a tape, 7.7 hours for all of them, everything met once.
+
 ### How the coach judges a bluff
 
 The coach has no rule such as "fold this hand after a raise". It counts how often everybody would fold, from the habits of the players at this table, the hands they can still have, the student's own cards and what the others saw of the student lately. Before the flop that is `giveUp` in `coach.js`, after it `pushed`. A raise is worth what lies in the middle as often as everybody folds, less what it loses on average when somebody stays: `COST`, measured on thousands of played hands per group of starting hands, seat and kind of raiser. So the same bluff can be the best move against one player and a mistake against another. After a change to the habits in `bots.js`, run `node tools/test-coach.js bluffs 60`: it plays every bluff that the coach praises 60 times, and compares the folds with what the coach said.
@@ -202,6 +207,8 @@ node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave, that your cards change nothing for them, and that what they say is true
 node tools/test-schemes.js all        # the schemes: texts, closed cards, how often they show, the hints of the notebook, the coach (each part alone: texts, closed, signs, notes, coach, yours; pays 9000 ids=trap: is it worth knowing?)
 node tools/t/schemes.js site          # the notebook and the book on the page: a remark, a wrong and a right answer, two who belong together, the career (also with: phone)
+node tools/test-tapes.js              # Wanda's tapes: the words, every hand, every answer, the chairs (each part alone: texts, hands, chairs)
+node tools/t/tapes.js site            # the same on the page: every letter, every hand and every answer of all 60 tapes, the duel, damaged saves (also with: phone, part=1/4)
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
 node tools/test-habits.js 50          # the habits: every expensive decision belongs to one of them, a planted habit is found, two equal months are not called different
 node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
