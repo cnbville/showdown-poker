@@ -335,7 +335,14 @@ const written = X => (X.rule.deals || {})[X.hand] || (X.rule.fix && X.rule.fix.h
    Gives back the next of them, or null when it is over and everybody plays by themselves again. take: it is played now */
 const WORD = { f: "fold", x: "check", c: "call", r: "raise", b: "raise" };
 function given(X, take) {
-  const T = X.T, w = X.so && X.so[0], L = w && !T.over && !T.todo ? Tb.legal(T) : null; if (!L) return null; if (take) { X.so = X.so.slice(1); if (!X.so.length) delete X.so; } let a = WORD[w[0]], to = 0; if (a === "raise") { if (L.raise) to = Tb.fit(T, +w.slice(1)); else a = "call"; } if (a === "check" && !L.check) a = "fold"; if (a === "fold" && L.check) a = "check"; return { a, to };
+  const T = X.T, w = X.so && X.so[0], L = w && !T.over && !T.todo ? Tb.legal(T) : null; if (!L) return take && !w ? keeps(X) : null; if (take) { X.so = X.so.slice(1); if (!X.so.length) delete X.so; } let a = WORD[w[0]], to = 0; if (a === "raise") { if (L.raise) to = Tb.fit(T, +w.slice(1)); else a = "call"; } if (a === "check" && !L.check) a = "fold"; if (a === "fold" && L.check) a = "check"; return { a, to };
+}
+/* Somebody plays before the flop exactly by what stands on their label (rule label): what is not on it goes away, what is on it stays, and where it costs nothing they always stay. The first one in raises, unless calling is all they do.
+   After the flop they play as always. So you know what they can hold, and the coach does not */
+const LISTS = {}, listed = t => LISTS[t] || (LISTS[t] = P.parseRange(t));
+function keeps(X) {
+  const T = X.T, w = T.over || T.todo || T.street || !(T.turn > me) ? null : (X.rule.label || {})[X.ids[T.turn]]; if (!w) return null; const s = T.seats[T.turn], L = Tb.legal(T), pre = T.log.filter(e => !e.s), up = pre.some(e => e.a === "raise");
+  if (!listed(up ? w.raised : w.keep).has(P.codeOf(s.cards))) return { a: L.check ? "check" : "fold", to: 0 }; return !up && L.raise && s.style !== "station" ? { a: "raise", to: Tb.fit(T, T.bb * (3 + pre.filter(e => e.a === "call").length)) } : { a: L.check ? "check" : "call", to: 0 };
 }
 const full = X => { const T = X.T; return X.fm === "night" ? X.hand >= X.len || T.seats.filter(s => s.stack).length < 2 : T.end; };
 // when a hand is over: how you played it, what it changed, and whether that was all

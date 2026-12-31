@@ -2845,6 +2845,46 @@ elspeth
 - Well. At least it stays in the house.
 ~ Wipe your feet, please. I don't care where the house is standing.
 ~ On Monday I had a hedge in my kitchen window. Now I have a truck. One gets to see things.
+ingo
++ That goes under the counter.
++ Twice a day, with a glass of water.
+- Sold out. We won't get that again before Thursday.
+- I have to ask the boss about that one.
+~ Drawer 117 is empty. I have never dared to ask why.
+~ Somebody wanted something against Mondays today. We had just run out of it.
+~ I can say acetylsalicylic acid 3 times in a row. For that alone it was worth the exam.
+imelda
++ That pays for the new dryer. The old one has started to sing.
++ I win best with wet hands. Don't ask me why.
+- I'll put it on the bill. Washing, cutting, and that.
+- Well, my dear, hair grows back.
+~ I know 11 secrets about the people at this table. 4 of them are even true.
+~ In front of a mirror people say everything. That is why there is one in front of every chair.
+~ He always says: only the tips. And then he talks about his notebooks for an hour.
+klemens
++ That confirms the theory. Which one, I will look up later.
++ Page 88. The ink is still wet.
+- An exception. I collect those, too.
+- For that I need a new column.
+~ Does anybody have a pencil? This one has seen too much.
+~ I have filled 14 notebooks. The cat has slept on all of them, so somebody has worked with them.
+~ I would like to say something about that, but it takes 4 evenings and costs a small fee.
+godwin
++ I hereby confirm the receipt.
++ Signed, in the presence of witnesses.
+- I would like to have that in writing.
+- So be it. You will get a copy.
+~ I read everything 2 times. Once for what it says, and once for what it does not say.
+~ It is a very good coat, but the pockets are small. One bottle, and that is it.
+~ People come to me when they get married, when they build a house, or when their brother wants the garden.
+zenobia
++ For me? I will write a label for it.
++ Keep in a dry place. I will.
+- It tastes bitter. That means that it works.
+- That was the full dose.
+~ At night they do not ring because of the medicine. They ring because there is a light on.
+~ Please do not lean against the wall. The drawer with the peppermint opens by itself.
+~ I have something for nearly everything in here. For sitting still there is nothing. One has to be born with it.
 bennet
 + That is 2 bags of dog food. The good one.
 - Take it. He only looks at me like that when I win.
