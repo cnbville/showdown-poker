@@ -63,6 +63,6 @@ The tests need Playwright with Chromium, and `python3 backroom/build.py` first. 
 - Vera's body and face start from the MakeHuman base mesh and its face shapes (CC0, through the package `anny`). Shape, hair, clothes, skin and movements are made for this room.
 - Sounds of cards and chips: Kenney, Casino Audio (CC0). The others are made by code.
 - The beats come from an open music model, ACE-Step 1.5 XL turbo (MIT), which its makers trained on licensed, free and synthetic music. `make/art/songs.py` has the description of every beat, `songs_wav.py` turns the model's numbers into sound, `see_song.py` draws a take as a picture, `listen.py` compares the takes with what the music should sound like (CLAP 2 by LAION with two small heads, for style and for quality, CC BY 4.0) `steady.py` takes out a stumble when the model played half a beat too much, `finish.py` makes them equally loud, and `pulse.py` finds the beat that Vera nods to. The models themselves are not in this repository.
-- Vera's voice is made with Kokoro-82M (Apache License 2.0), voice af_bella, by `make/art/voice.py`. The model itself is not in this repository.
+- Vera's voice is made with Kokoro-82M (Apache License 2.0), mixed from af_bella (.6) and af_sarah (.4), by `make/art/voice.py`, with the pronunciation rules of `../voices/make.py`. The model itself is not in this repository.
 - The room, the table, the lamp, the light and all patterns are made for this room in Blender and by code.
 - three.js (MIT, `page/lib/`), the typeface Archivo (SIL Open Font License, see `mac/fonts/OFL.txt`).
