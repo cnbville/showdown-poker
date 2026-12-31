@@ -22,7 +22,7 @@ const NIGHT = `
 One after the other they fall asleep where they are. Magnus does it sitting up. Walt snores. “Loud,” whispers Alma, “and with his ears closed.” Then she is asleep, too.
 Only Joy is still awake.`;
 
-Pl.add({ id: "saturday", final: 1, needs: "carriage", turns: "paperstreet", name: "The last Saturday", at: "above platform 1", color: "#7a4a16", color2: "#1d2a44", shape: "saturday", known: 5, after: 52, mid: 3, hints: 6, eyes: 1, f: ["night", 12], lesson: "the-complete-player-pro-review",
+Pl.add({ id: "saturday", final: 1, needs: "carriage", turns: "paperstreet", name: "The last Saturday", at: "above platform 1", color: "#7a4a16", color2: "#1d2a44", shape: "saturday", known: 5, after: 52, mid: 3, hints: 6, eyes: 1, f: ["night", 12], lesson: "pro-review",
   line: "Above platform 1 there is light behind a window, and somebody is carrying chairs up the stairs.", skill: "Sit down with everybody",
   how: "You do not need any advice tonight. Bet your good hands, let go of the bad ones, and look at the people before you look at your cards. You know all of that. Only one thing is new. When somebody tells you something in the middle of a hand, put your cards down and listen. The hand does not run away.",
   seven: ["With the liver", `Page 112 in Joy's cookbook, liver with apples. “I put it where nobody ever looks,” says Joy. “I have not cooked liver since.”

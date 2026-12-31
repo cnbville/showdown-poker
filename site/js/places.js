@@ -20,6 +20,7 @@ const SHAPES = {
   run: { name: "A run", carry: "me", how: "You keep your chips from one evening to the next, and every evening says how many you need by the end of it." },
   long: { name: "One long night", carry: "all", unit: "hour", how: "One table and one night, hour by hour. Everybody keeps their chips from one hour to the next, and every hour asks something else of you. Whoever has less than 40 chips left at the end of an hour gets 100 on credit. For you that costs a coin." },
   festival: { name: "A tournament over several days", carry: "me", unit: "day", how: "A big field that gets smaller every day. You keep your chips, and every day says how many you need to stay in." },
+  hunt: { name: "A hunt", carry: "me", unit: "day", how: "You keep your chips from day to day, but nobody here counts them. What counts is how many hands you win, and every day asks for other ones." },
   ladder: { name: "A ladder", how: "One opponent after the other, each with rules of their own." },
   boats: { name: "A seat on the boat", how: "Every evening 6 people play for the seats on the boat. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   evenings: { name: "Evening by evening", how: "Every evening stands for itself: you sit down with new chips, and each time you are asked for something else." },
@@ -46,6 +47,8 @@ const BOOK = {}, LIST = [];
 function add(p) {
   const q = p.of && BOOK[p.of]; if (q) { p = { ...Object.fromEntries(["name", "at", "color", "color2", "who", "boss", "eyes", "clean", "lesson"].filter(k => q[k] !== undefined).map(k => [k, q[k]])), people: {}, ...p }; q.more = p.id; for (const x in p.now || {}) if (p.now[x].own) p.now[x].own = Pe.one(p.now[x].own); }
   Pe.join(p.id, p.people); if (p.guests) Pe.join(p.id, p.guests); [...p.parts, p.match].forEach((n, k) => { n.k = k; n.at = p.id; }); BOOK[p.id] = p; LIST.push(p); return p; }
+// how the evenings add up, in words. On a second visit there is no card to play for
+const how = p => SHAPES[p.shape].how.replace("may play for the card", p.of ? "may play the match at the end" : "may play for the card");
 const shape = p => SHAPES[p.shape], unit = p => shape(p).unit || "evening", cardsOf = R => Object.values(R.cards).filter(x => x > 0).length, was = (R, id) => (R.pl[id] || {}).won > 0, open = (R, p) => !!R.pl[p.id] || cardsOf(R) >= p.after && (!p.of || was(R, p.of)) && (!p.needs || was(R, p.needs));
 // what is printed on the card of a place. In the end the real one turns up
 const print = (R, p) => p.shows && !(R && LIST.some(q => q.turns === p.id && was(R, q.id))) ? p.shows : p.card[0];
@@ -244,6 +247,6 @@ function buy(R, id, what, who) { const s = R.pl[id]; if (!s || s.c < 1) return f
 function again(R, id) { const s = R.pl[id], f = fresh(BOOK[id]); R.pl[id] = { ...f, did: s.did, told: s.told, won: s.won, prize: s.prize, im: s.im, n: s.n, tries: s.tries, backs: s.backs }; return R.pl[id]; }
 const clues = (R, id) => { const p = BOOK[id], s = of(R, id); return s.log.map((l, k) => p.parts[k].clue ? { k, good: l[1] || l[0] > 0 ? 1 : 0, t: p.parts[k].clue[l[1] || l[0] > 0 ? 0 : 1] } : null).filter(Boolean); };
 
-const Places = { was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, answer, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
+const Places = { was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, how, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, answer, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
 if (node) module.exports = Places; else root.Places = Places;
 })(typeof self !== "undefined" ? self : this);

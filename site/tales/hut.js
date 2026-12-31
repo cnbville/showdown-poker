@@ -5,7 +5,7 @@ const Pl = typeof module !== "undefined" && module.exports ? require("../js/plac
 // how he plays here: he never lets go of a pair, and when he bets, he bets more than the pot
 const HE = { style: "station", own: { glue: 1.6 }, ploys: { over: .85 } }, H = { hart: HE };
 
-Pl.add({ id: "hut", name: "The hut", at: "at the end of the line", color: "#56617a", color2: "#7a3b1e", shape: "ladder", known: 5, after: 40, mid: 4, hints: 4, eyes: 1, f: ["night", 20], lesson: "the-complete-player-pro-exploit",
+Pl.add({ id: "hut", name: "The hut", at: "at the end of the line", color: "#56617a", color2: "#7a3b1e", shape: "ladder", known: 5, after: 40, mid: 4, hints: 4, eyes: 1, f: ["night", 20], lesson: "pro-exploit",
   line: "Behind the last stop there is only snow, and somebody who has been waiting there for 6 weeks.", skill: "Win against somebody who never lets go",
   how: "There are people who never let go of a pair. You cannot bluff them, so do not try, not even once. That makes everything else simple. With a good hand you bet on every street, and more than feels polite. With nothing you check and save your chips for later. And do not be angry when they turn over a pair of 3s on the river. That is exactly what you are living on.",
   card: ["Ks", 6, "At 10 past 2", `Hart puts his cards down next to yours: the 10 of diamonds, the 4 of spades, the king of spades. Then he takes the envelope out of his folder, from all the way at the back. “You read it,” he says. “I cannot.”

@@ -163,7 +163,7 @@ When a hand is over, the cards of the computer players open, also of those who f
 
 Before the flop every answer to a raise is measured, because no chart says what a call against this player in this seat earns. `worth` in `coach.js` takes one raise in front of you: `CALL` and `COST` hold what a call wins and what one more raise costs when somebody stays, for 14 kinds of starting hands, by your seat and by who raised. `THINK` holds the same against a player who thinks, and an early raise has numbers of its own. `again` is for the raise that comes back at you after your own (`AGAIN`), and it asks first how often this player does that and with what (`often`). All of these numbers come from hands that were dealt again and again with the same cards for every move and played out to the end. After a change to `mind.js` or `bots.js` they have to be counted again.
 
-The same numbers give a move before the flop its price: `Coach.cost` is the difference to the coach's move in big blinds. It is null where nothing was counted, and then no page shows a price: for the first raise of a hand, for the best 4 hands, after 2 raises and with few chips.
+The same numbers give a move before the flop its price: `Coach.cost` is the difference to the coach's move in big blinds. It is null where nothing was counted, and then no page shows a price: for the best 4 hands against a raise, after 2 raises and with few chips. The first raise of a hand has a price too (`OPEN`): 210,000 hands were played out from there, at a table with all kinds of players and at one where everybody thinks. It showed that the list of hands in the lessons is careful at most of the school's tables. So a raise with a hand that is a little weaker than the list counts as fine when it earns half a big blind or more, and the coach says that this comes from the players here.
 
 ### After a hand
 
@@ -221,6 +221,7 @@ node tools/test-habits.js 50          # the habits: every expensive decision bel
 node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
 node tools/t/file.js site             # the file about the player: its pages, 45 hands at a real table, hands from before it, a new coach, no database, damaged data (also with: phone, or one part: pages table old)
 node tools/told-facts.js              # the numbers in the Expert lessons, counted again (also with the name of a course or a lesson, and all: shows every number)
+node tools/count-moves.js answer      # is the price right that the coach gives a call and a raise before the flop? Played out on every seat. By hand, with first instead of answer: the first raise of a hand
 node tools/many-hands.js bets         # the tables in the Expert lessons that need 72,000 hands. By hand after a change to the players, 5 minutes. With last instead of bets: what acting last is worth
 node tools/test-hard.js 200           # hands for the 11 difficult situations. With basics in front: what the basics give away there
 node tools/t/hard.js site             # the trainer on the page (also with: phone)
