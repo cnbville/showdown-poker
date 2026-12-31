@@ -228,6 +228,15 @@
   "lesson": "read-loose-tables"
  },
  {
+  "term": "Capped",
+  "def": "Said of a player who can hardly hold one of the very best hands any more, because those would have raised earlier.",
+  "tag": "strategy",
+  "lesson": "lc-overbet",
+  "also": [
+   "capped range"
+  ]
+ },
+ {
   "term": "Cash game",
   "def": "A game where chips are worth real money and the blinds stay the same. You can join, add chips between hands or leave when you like.",
   "tag": "basics",
@@ -738,6 +747,15 @@
   "lesson": "pre-facing-a-raise"
  },
  {
+  "term": "Overbet",
+  "def": "A bet that is bigger than the pot. It mostly means a very strong hand or nothing at all, and hardly ever something in between.",
+  "tag": "betting",
+  "lesson": "lc-overbet",
+  "also": [
+   "overbets"
+  ]
+ },
+ {
   "term": "Overcard",
   "def": "A card in your hand that ranks higher than every card on the board, or a card that ranks higher than a pair. A king on the flop is an overcard to a pair of queens.",
   "tag": "cards",
@@ -927,6 +945,15 @@
   "lesson": "start-seats"
  },
  {
+  "term": "Scare card",
+  "def": "A card on the turn or the river that makes a strong hand look possible, for example an ace or a third card of one suit.",
+  "tag": "strategy",
+  "lesson": "tc-next-card",
+  "also": [
+   "scare cards"
+  ]
+ },
+ {
   "term": "Scoop",
   "def": "To win both halves of the pot.",
   "lesson": "og-hi-lo"
@@ -1030,6 +1057,15 @@
   "lesson": "pro-spr"
  },
  {
+  "term": "Squeeze",
+  "def": "A re-raise before the flop after a raise and at least one call. The first player is caught between you and the caller.",
+  "tag": "betting",
+  "lesson": "rt-squeeze",
+  "also": [
+   "squeezing"
+  ]
+ },
+ {
   "term": "Stack",
   "def": "All the chips you have in front of you.",
   "tag": "basics",
@@ -1129,6 +1165,15 @@
   "def": "The best hand anyone could have with the cards on the board.",
   "tag": "cards",
   "lesson": "post-board-texture"
+ },
+ {
+  "term": "Thin value bet",
+  "def": "A bet with a hand that is good but not great. Worse hands call it only a little more often than better ones, so it earns a little each time.",
+  "tag": "strategy",
+  "lesson": "lc-thin",
+  "also": [
+   "thin value"
+  ]
  },
  {
   "term": "Three of a kind",

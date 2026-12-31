@@ -4,12 +4,15 @@ const fs = require("fs"), path = require("path");
 const P = require(path.join(__dirname, "..", "engine", "poker.js")), O = require(path.join(__dirname, "..", "engine", "others.js"));
 const files = process.argv.slice(2);
 if (!files.length) { console.error("usage: node validate.js <course.json> [more.json]"); process.exit(2); }
+const Td = require(path.join(__dirname, "..", "site", "js", "told.js")), TOLD = ["hero", "seat", "board", "moves", "who", "stack", "stacks", "players"], KINDS = ["mind", "tag", "lag", "station", "rock"], LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert", "Game night"], SEATS = ["UTG", "HJ", "CO", "BTN", "SB", "BB"]; // a told hand: site/js/told.js
 const WIDGETS = {
   "ten-hands": [], "name-five": [], "stronger": [], "best-five": ["hero", "board", "hint"], "rank-check": [], "hand-flow": [], "moves": [], "seats": [],
   "range-chart": ["pos"], "outs": ["hero", "board", "target"], "rule-24": ["outs"], "pot-odds": ["pot", "bet"],
   "equity": ["hero", "villain", "board"], "combos": ["hand", "dead"], "ev": ["win", "pot", "cost"], "bluff-math": ["bet"],
   "spr": ["stack", "pot"], "texture": [], "icm": ["stacks", "prizes"], "bankroll": [],
-  "omaha-five": ["hero", "board"], "pot-limit": ["pot", "bet"], "draw-five": ["cards"], "low-five": ["cards"], "dead-cards": ["at", "seen", "suit"], "swings": ["win", "evenings"]
+  "omaha-five": ["hero", "board"], "pot-limit": ["pot", "bet"], "draw-five": ["cards"], "low-five": ["cards"], "dead-cards": ["at", "seen", "suit"], "swings": ["win", "evenings"],
+  "holding": [...TOLD, "of", "notes", "both", "ask"], "next-card": TOLD, "bet-sizes": [...TOLD, "hands", "kinds", "view"],
+  "answers": ["way", "seat", "from", "who", "stack", "hand", "free"], "chip-plan": ["pot", "stack", "bet", "streets"]
 };
 const BLOCKS = {
   lead: ["text"], p: ["text"], h: ["text"], list: ["items"], steps: ["items"], callout: ["tone", "title", "text"],
@@ -127,6 +130,21 @@ for (const f of files) {
     if (b.id === "ev") { num("win", 0, 100); num("pot", 0, 1000); num("cost", 0, 1000); F(w, `EV = ${(b.win / 100 * b.pot - (1 - b.win / 100) * b.cost).toFixed(2)} (win ${b.pot} with ${b.win}%, lose ${b.cost} otherwise)`); }
     if (b.id === "bluff-math") { num("bet", 10, 300); F(w, `a bluff of ${b.bet}% pot must work ${pct(b.bet / (100 + b.bet))}; defender should continue about ${pct(100 / (100 + b.bet))}`); }
     if (b.id === "spr") { num("stack", 1, 1000); num("pot", 1, 1000); F(w, `SPR = ${(b.stack / b.pot).toFixed(1)}`); }
+    if (["holding", "next-card", "bet-sizes"].includes(b.id)) {
+      const size = b.id === "bet-sizes" ? [3, 4, 5] : b.id === "next-card" ? [3, 4] : [0, 3, 4, 5]; if (!cards(w, b.hero, [2]) || !cards(w, b.board || [], size) || !distinct(w, b.hero, b.board || [])) return;
+      for (const k of Object.values(b.who || {})) if (!KINDS.includes(k) && k !== "") E(w, `who: "${k}" is not one of ${KINDS.join(", ")}`);
+      if (b.notes) b.notes.forEach((x, i) => text(`${w}.notes[${i}]`, x, 240));
+      (b.hands || []).forEach((x, i) => cards(`${w}.hands[${i}]`, x, [2]) && distinct(`${w}.hands[${i}]`, x, b.board));
+      if (b.kinds && !b.kinds.every(k => KINDS.includes(k))) E(w, `kinds must be of ${KINDS.join(", ")}`); if (b.view && !["earn", "fold"].includes(b.view)) E(w, "view must be earn or fold");
+      try {
+        if (b.id === "next-card") { const t = Td.table(b, 99, true); if (!t.T) E(w, "the moves do not fit"); F(w, `next card after: ${b.moves}`); return; }
+        const { T, me } = Td.yours(b), of = b.of ? T.seats.findIndex(s => s.pos === b.of) : T.seats.findIndex((s, i) => i !== me && !s.fold && new RegExp(`\\b${s.pos}\\b`).test(b.moves)), n = Td.steps(b, T.seats[of].pos).length;
+        if (b.id === "holding" && b.notes && b.notes.length !== n) E(w, `has ${b.notes.length} notes for ${n} steps`);
+        for (const h of b.id === "bet-sizes" ? b.hands || [b.hero] : [b.hero]) { const t = Td.yours({ ...b, hero: h }), r = Td.read(t.T, t.me, of); F(w, `${show(h)}: ${T.seats[of].pos} has nothing ${pct(r.p[0])}, a draw ${pct(r.p[1])}, a weaker pair ${pct(r.p[2])}, one good pair ${pct(r.p[3])}, two pair or better ${pct(r.p[4])}; you win ${pct(r.E)}`); }
+      } catch (e) { E(w, `the hand cannot be told: ${e.message}`); }
+    }
+    if (b.id === "answers") { if (!["one", "call", "again"].includes(b.way)) E(w, "way must be one, call or again"); if (!SEATS.includes(b.seat) || !SEATS.includes(b.from)) E(w, "seat and from must be seats"); if (b.who && !KINDS.includes(b.who)) E(w, `who must be one of ${KINDS.join(", ")}`); if (b.hand && !/^([2-9TJQKA])(\1|[2-9TJQKA][so])$/.test(b.hand)) E(w, 'hand must look like "AKs", "AKo" or "QQ"'); (b.free || []).forEach(x => { if (!["way", "seat", "from", "who", "stack"].includes(x)) E(w, `free: there is nothing called "${x}"`); }); }
+    if (b.id === "chip-plan") { num("pot", 1, 500); num("stack", 1, 1000); num("bet", 10, 300); num("streets", 1, 3); }
     if (b.id === "icm") {
       if (!Array.isArray(b.stacks) || b.stacks.length < 2 || b.stacks.length > 6) E(w, "stacks needs 2 to 6 numbers");
       if (!Array.isArray(b.prizes) || b.prizes.length < 1 || b.prizes.length > (b.stacks || []).length) E(w, "prizes needs 1 or more numbers, no more than there are stacks");
@@ -200,7 +218,7 @@ for (const f of files) {
     keys("course", c, ["id", "title", "level", "tagline", "about", "lessons", "spots"]);
     if (!/^[a-z0-9-]+$/.test(c.id || "")) E("course", "id must be kebab-case");
     text("course.title", c.title, 40); text("course.tagline", c.tagline, 60); text("course.about", c.about, 260);
-    if (!["Beginner", "Intermediate", "Advanced", "Game night"].includes(c.level)) E("course", "level must be Beginner, Intermediate, Advanced or Game night");
+    if (!LEVELS.includes(c.level)) E("course", `level must be one of ${LEVELS.join(", ")}`);
     const usedWidgets = {};
     (c.lessons || []).forEach((l, i) => {
       const w = `lesson ${i + 1} (${l.id})`;
@@ -210,10 +228,10 @@ for (const f of files) {
       if (!(l.minutes >= 1 && l.minutes <= 15)) E(w, "minutes must be 1 to 15");
       if (!Array.isArray(l.goals) || l.goals.length < 2 || l.goals.length > 3) E(w, "needs 2 or 3 goals"); else l.goals.forEach((g, k) => text(`${w} goals[${k}]`, g, 110));
       const bl = l.blocks || [];
-      if (bl.length < 6 || bl.length > 13) E(w, `has ${bl.length} blocks, needs 6 to 13`);
+      const most = c.level === "Expert" ? 16 : 13; if (bl.length < 6 || bl.length > most) E(w, `has ${bl.length} blocks, needs 6 to ${most}`); // the hands of the last level take longer to tell
       if (bl[0] && bl[0].t !== "lead") E(w, "the first block must be a lead");
       if (!bl.some(b => ["widget", "quiz", "spot"].includes(b.t))) E(w, "needs an interactive block");
-      if (!bl.some(b => ["cards", "hand", "showdown", "formula", "spot"].includes(b.t) || (b.t === "widget" && (b.hero || b.outs || b.pot || b.stacks || b.hand || b.bet)) || b.t === "table" || (b.t === "quiz" && b.cards) || (b.t === "callout" && b.tone === "example"))) W(w, "has no cards or worked numbers");
+      if (!bl.some(b => ["cards", "hand", "showdown", "formula", "spot"].includes(b.t) || (b.t === "widget" && (b.hero || b.outs || b.pot || b.stacks || b.hand || b.bet || b.way)) || b.t === "table" || (b.t === "quiz" && b.cards) || (b.t === "callout" && b.tone === "example"))) W(w, "has no cards or worked numbers");
       bl.forEach((b, k) => { block(`${w} blocks[${k}] ${b && b.t}`, b); if (b && b.t === "widget") { const key = JSON.stringify(b); usedWidgets[key] = (usedWidgets[key] || 0) + 1; if (usedWidgets[key] > 1) W(w, `widget ${b.id} is used twice with the same props`); } });
       if (!Array.isArray(l.check) || l.check.length < 3 || l.check.length > 5) E(w, "check needs 3 to 5 questions"); else l.check.forEach((q, k) => quiz(`${w} check[${k}]`, q));
     });
