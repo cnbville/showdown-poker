@@ -2705,6 +2705,31 @@ leontes
 - Platform 4. It has just left.
 ~ Today somebody asked me where they are. I said: here. They were very grateful.
 ~ Most people ask me where the toilets are. Then they ask whether I am sure.
+gesche
++ That pays for a new tablecloth. For table 1. The other tables have time.
+- There, take it. Here it would only get dusty.
+~ Chair 43 creaks because nobody sits on it. Sometimes I do, so that it does not feel left out.
+~ In summer somebody on a bicycle stopped here and asked for the way. That was a lovely evening.
+tomke
++ Next stop: my place.
+- That was my stop. Never mind, tomorrow I come by again.
+~ This morning a deer stood at the stop. I opened the door. One is polite.
+~ At the 3rd stop I always wait for 2 minutes. They were always late there.
+eberhard
++ I accept that in the name of the village, and put it in my own pocket.
+- The council will have to talk about that. I am the council.
+~ Since spring we have a traffic light. It is green. So far it has always been green.
+~ 1 of the 4 of us is against everything. I do not say who. We wave at each other.
+samira
++ I write that down, with the time.
+- That is not in any of the 41 books. I would remember it.
+~ In book 9 it rains for 11 pages. It is very exact rain.
+~ I have read 41 books in which nothing happens. The 17th is the best one.
+balduin
++ Hm? Oh. Put it over there, please.
+- Did I sleep through that? Good.
+~ For 52 years I have been writing that nothing happened. It takes longer than one thinks.
+~ My pen is older than the bus. It only leaks on Sundays.
 `;
 let p = null, n = 0; for (const l of TEXT.trim().split("\n")) { const k = KIND[l[0]]; if (k) p[k].push({ t: l.slice(2), id: `${p.id}.${n++}` }); else { const id = l.replace("!", ""); n = 0; p = WORDS[id] = { id, only: l !== id, won: [], lost: [], talk: [] }; } }
 // the words of a seat. The big tournament has several people with one name, and a letter behind it
