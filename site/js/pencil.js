@@ -226,7 +226,7 @@ const table = {
   back: ["sketchbook", "The book"], bare: true, same: X => !X.rep && !!K.byN(X.sk), lost() { pg().go("sketchbook"); },
   begin(o) { const t = o && K.byN(o.n); return t ? { ...K.sit(o.n, Date.now() >>> 0), re: o.re ? 1 : 0, eye: t.one ? t.draw[0].of : "" } : null; },
   before(X) { if (X.eye2) { X.eye = X.eye2; delete X.eye2; } delete X.hint; X.see = []; K.before(X); X.was = X.last; X.z = K.spot(X); },
-  dealt(X) { if (X.on.tr && K.byN(X.sk).train) { train(); if (window.Looks) window.Looks.event("train"); } }, dice: () => undefined, watch() {}, given: (X, take) => Places.given(X, take),
+  dealt(X) { if (X.on.tr && K.byN(X.sk).train) { train(); if (window.Looks) window.Looks.event("train"); } }, dice: () => undefined, watch() {}, given: (X, take) => X.so ? Places.given(X, take) : null,
   sign(X, i) { const w = K.after(X, i); if (w) (X.see = X.see || []).push([X.T.log.length - 1, w.i, w.t]); return w; },
   // with what you have seen some moves are right that are wrong by the book. From the moment when you have said when, the coach knows it, too
   trust(X, m, a) {
