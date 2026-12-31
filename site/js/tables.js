@@ -258,7 +258,7 @@ function buttons(el, T, o) {
   $$("[data-act]", el).forEach(x => x.onclick = e => { byKey = !e.detail; d.go(x.dataset.act); }); return d;
 }
 // the letters in the address of a hand (class.js)
-const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p", tape: "w", sol: "o", lake: "l", envelope: "e", shake: "f" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
+const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p", tape: "w", sol: "o", lake: "l", envelope: "e", shake: "k" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
 function drawDock() {
   const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
   const mind = own(), verdict = (m, ago) => m && coach() === "each" && X.kind !== "week" ? `<div class="verdict${ago ? " past" : ""}">${ago ? past(m) : pill(m)}${judge(m)}</div>` : "";
@@ -476,7 +476,7 @@ function replay(el, item, o) {
   $("#rp-at", el).oninput = e => { stop(); go(+e.target.value); }; $$("[data-k]", el).forEach(b => b.onclick = () => { stop(); go(+b.dataset.k); }); const first = seen.find(m => m.g === "mistake") || seen.find(m => m.g === "ok") || G[0]; go(first ? first.k : 0); if (o.onMount) o.onMount(el, { at: () => k, item: { r, g: G } });
 }
 // from: s the last session at a table, c the climb, h the difficult hands
-const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train", p: "place", w: "tape", o: "sol", l: "lake", e: "envelope", f: "shake" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
+const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train", p: "place", w: "tape", o: "sol", l: "lake", e: "envelope", k: "shake" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
 
 // the last session at a table, without the hands of the climb and the difficult ones
 const sitting = () => X && X.kind !== "climb" && !hard() && !own() ? X : read(KEY), training = () => hard() ? X : read(placeOf("hard"));

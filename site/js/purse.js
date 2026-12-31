@@ -54,7 +54,7 @@ function row() { const S = D(), n = H.count(S), k = H.next(S), N = H.all().lengt
 
 /* ---------- one table ---------- */
 let X = null; // { n, t, p, re: played once more, only to try it }
-const own = () => T.own("shake"), going = n => { const x = own(); return x && !x.rep && x.n === n && !(x.done && x.T.over) ? x : null; };
+const own = () => T.own("shake"), going = n => { const x = own(); return x && !x.rep && x.hs === n && !(x.done && x.T && x.T.over) ? x : null; };
 const pile = (s, top) => `<span class="hs-pile" aria-hidden="true" style="--n:${Math.max(2, Math.round(s / top * 14))}"></span>`;
 function felt(t) {
   const top = Math.max(...t.S), seat = (name, i) => `<div class="fl-seat">${i ? face(name) : you()}<b>${esc(name)}</b>${pile(t.S[i], top)}<span class="fl-st">${num(t.S[i])}</span></div>`, pr = t.thing ? `<li><small>What it is about</small><b>${esc(t.thing)}</b></li>` : t.pr.map((x, k) => `<li><small>${NTH[k + 1]}</small><b>${num(x)}</b></li>`).join("");
@@ -162,21 +162,22 @@ function about() {
 /* ---------- playing on ---------- */
 const table = {
   back: ["handshake", "The winter"], same: X => !X.rep && !!X.p, lost() { pg().go("handshake"); },
-  begin(o) { const t = o && H.byN(o.n); if (!t || !o.p) return null; return { T: H.sit(o.n, Date.now() >>> 0, o.p), n: o.n, p: copy(o.p), re: o.re ? 1 : 0, hand: 0, name: t.t }; },
+  // hs: the number of the evening (n counts the moves at every table)
+  begin(o) { const t = o && H.byN(o.n); if (!t || !o.p) return null; return { T: H.sit(o.n, Date.now() >>> 0, o.p), hs: o.n, p: copy(o.p), re: o.re ? 1 : 0, hand: 0, name: t.t }; },
   before(X) { X.hand++; }, dealt() {}, dice: () => undefined, watch() {}, given: () => null, trust() {}, ended(X) { if (X.T.seats[me].place) X.done = true; }, hints: () => true, hint: () => true, last: X => X.done ? "It is over" : "Next hand", ready: () => true,
   head: (X, S) => { const Tt = X.T, n = Tt.seats.filter(s => !s.place).length; return `Hand ${X.hand} · <b>${n} left</b>${S(` · ${NTH[n]} place pays ${num(Tt.prizes[n - 1] || 0)}`)}`; }, top: () => "",
-  bind(X, el, redraw) { $$('[data-hs="stop"]', el).forEach(b => b.onclick = () => { const t = H.byN(X.n); if (!H.again(t, X.T)) return; H.share(t, X.p, X.T); X.done = true; X.shared = 1; table.over(null, X); }); },
+  bind(X, el, redraw) { $$('[data-hs="stop"]', el).forEach(b => b.onclick = () => { const t = H.byN(X.hs); if (!H.again(t, X.T)) return; H.share(t, X.p, X.T); X.done = true; X.shared = 1; table.over(null, X); }); },
   text(X) { const L = X.T.seats.filter((s, i) => i !== me && s.pos && s.place && (X.T.result || {}).out && X.T.result.out.includes(X.T.seats.indexOf(s))).map(s => s.name); return X.T.seats[me].place === 1 ? "You have all of the chips." : X.T.seats[me].place ? `You have no chips left. That is the ${NTH[X.T.seats[me].place]} place.` : L.length ? `${list(L)} ${L.length > 1 ? "are" : "is"} out.` : ""; }, news: () => "",
   side(X) {
-    const t = H.byN(X.n), Tt = X.T, v = H.now(Tt), L = Tt.seats.map((s, i) => [s, v[i], i]).filter(([s]) => !s.place).sort((a, b) => b[1] - a[1]), ok = H.again(t, Tt) && !X.done, save = t.save && X.p.m[0] === 1;
+    const t = H.byN(X.hs), Tt = X.T, v = H.now(Tt), L = Tt.seats.map((s, i) => [s, v[i], i]).filter(([s]) => !s.place).sort((a, b) => b[1] - a[1]), ok = H.again(t, Tt) && !X.done, save = t.save && X.p.m[0] === 1;
     return `<section class="st-glass st-panel hs-side"><h2>What the chips are worth now</h2><ul class="hs-now-list">${L.map(([s, x, i]) => `<li class="${i ? "" : "me"}">${i ? face(s.name) : you()}<span>${esc(s.name)}</span><b>${num(x)}</b></li>`).join("")}</ul><p class="note">${save ? `Only the ${num(t.save)} in the middle is left to play for. ${num(X.p.m[1])} is yours already.` : `Still to win: ${Tt.prizes.slice(0, L.length).map(num).join(", ")}.`}</p>${t.kind || t.save || t.hard ? "" : `<button type="button" class="st-btn glass small" data-hs="stop"${ok ? "" : " disabled"}>Stop the clock: ${num(H.near(v[me], H.step(t)))} for you</button><p class="note explain">${ok ? "Everybody would take what the chips are worth now." : t.who.length ? "Between 2 hands you can stop the clock once more. First they want to play for a while." : ""}</p>`}</section>`;
   },
-  note: X => { const t = H.byN(X.n); return t.kind === "swap" ? `10 of 100 of what you win go to Jonna, and you get ${X.p.m[3]} of 100 of hers. At the table you play against each other.` : "Whoever has no chips left is out and gets the prize for that place."; }, about: () => "", guessed() {}, watched: () => "from the talk about the money",
-  rule: X => { const t = H.byN(X.n); return `The last table of a small tournament, after nobody could agree on sharing the prize money. The prizes: ${X.T.prizes.map(num).join(", ")}. Every place counts, so losing all chips costs more than winning the same number of chips brings.${t.kind === "swap" ? " The student and Jonna have swapped a part of their prizes, but they play against each other as hard as against everybody else." : ""}`; }, quit: () => "Get up", go(X, b) { b.onclick = () => { location.hash = `handshake-${X.n}`; }; },
+  note: X => { const t = H.byN(X.hs); return t.kind === "swap" ? `10 of 100 of what you win go to Jonna, and you get ${X.p.m[3]} of 100 of hers. At the table you play against each other.` : "Whoever has no chips left is out and gets the prize for that place."; }, about: () => "", guessed() {}, watched: () => "from the talk about the money",
+  rule: X => { const t = H.byN(X.hs); return `The last table of a small tournament, after nobody could agree on sharing the prize money. The prizes: ${X.T.prizes.map(num).join(", ")}. Every place counts, so losing all chips costs more than winning the same number of chips brings.${t.kind === "swap" ? " The student and Jonna have swapped a part of their prizes, but they play against each other as hard as against everybody else." : ""}`; }, quit: () => "Get up", go(X, b) { b.onclick = () => { location.hash = `handshake-${X.hs}`; }; },
   over(root, x) {
-    if (x.rep) return void (location.hash = `handshake-${x.n}`); const t = H.byN(x.n), Tt = x.T, p = x.p; let theirs = 0;
+    if (x.rep) return void (location.hash = `handshake-${x.hs}`); const t = H.byN(x.hs), Tt = x.T, p = x.p; let theirs = 0;
     if (t.kind === "swap") { const i = t.who.indexOf(t.swap.who) + 1; rest_(Tt, i); theirs = Tt.prizes[Tt.seats[i].place - 1] || 0; } if (!x.shared) H.played(t, p, Tt.seats[me].place, theirs);
-    T.stop(); x.rep = 1; x.done = true; T.save(); const old = H.at(D(), x.n), xp = points(p, old); p.at = Date.now(); if (!old || !old.ok || H.marks(p) > H.marks(old)) St.tape(H.key(x.n), p, xp); shown = { n: x.n, p }; if (xp) window.UI.toastLater ? window.UI.toastLater(`+${xp} XP`) : toast(`+${xp} XP`); location.hash = `handshake-${x.n}`;
+    T.stop(); x.rep = 1; x.done = true; T.save(); const old = H.at(D(), x.hs), xp = points(p, old); p.at = Date.now(); if (!old || !old.ok || H.marks(p) > H.marks(old)) St.tape(H.key(x.hs), p, xp); shown = { n: x.hs, p }; if (xp) window.UI.toastLater ? window.UI.toastLater(`+${xp} XP`) : toast(`+${xp} XP`); location.hash = `handshake-${x.hs}`;
   }
 };
 // you are out, and the others play it to the end, because a part of it belongs to you
