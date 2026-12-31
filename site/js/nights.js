@@ -26,6 +26,9 @@ const tell = (t, R, X) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([
    price: [id, chips]: so much for whoever takes somebody's last chips. fix: { h, me, run, with: { id: cards } }: your cards, the first shared cards and what the others hold in that hand, by id or, with pos, by their place at the table (UTG, HJ, CO, BTN, SB, BB).
    deals: { 3: { pos, me, run, with }, ... }: the same for any number of hands, with your place at the table. so: moves that are played by themselves before you take over, t and x: what is said before and after the hand, by who, odd: one card is there twice on purpose, lamp: so many cards lie on the table when the light goes out, and then the hand is over and everybody takes back what they have put in (places.js, table.js). even: everybody has the same chips again before every hand. rake: so many chips of every bigger pot are gone. blinds: [small, big] (places.js)
    guests: { id: hand }: everybody plays exactly one hand with you, and then somebody else sits down (places.js, visitors). chips, in a written hand: { id: chips }, what somebody has in front of them in this hand.
+   rest: all the others sit down with so many chips, and you with what you have (for places where your chips come along).
+   twice: everybody starts again with the chips they had before the last hour (for one long night).
+   torn: the torn deck itself lies on the table, and the page says where your 2 cards come from (journey.js).
    ink: the red ink has run out, all cards are black, and hearts and diamonds can only be told apart by their shape (journey.js).
    adds: { id: chips } on top of what somebody has, where chips are carried along (places.js). mate: you play together with this person. pairs: [[id, id], ...]: these two belong together, hush: and nobody tells you who (schemes.js, pair) */
 const MASKS = ["The fox", "The owl", "The bear", "The cat", "The hare"], ord = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
@@ -33,7 +36,7 @@ const NAMES = { "7": "a 7", "2": "a 2", A: "an ace", K: "a king", Q: "a queen", 
 // the rules of a night in short lines, for the page before it and for the side of the table. n: how many hands it has
 function facts(r, hands) {
   const L = [], n = nameOf; if (!r) return L;
-  if (r.stack || r.deep) L.push(`${r.stack || CHIPS * r.deep} chips each`); if (r.mine) L.push(`${r.mine} chips for you, ${r.stack || CHIPS} for the others`); if (r.foe) L.push(`${n(r.foe[0])} brings ${r.foe[1]} chips`);
+  if (r.stack || r.deep) L.push(`${r.stack || CHIPS * r.deep} chips each`); if (r.mine) L.push(`${r.mine} chips for you, ${r.stack || CHIPS} for the others`); if (r.foe) L.push(`${n(r.foe[0])} brings ${r.foe[1]} chips`); if (r.rest) L.push(`The others have ${r.rest} chips each`); if (r.twice) L.push("Everybody starts again with the chips they had an hour ago"); if (r.torn) L.push("You play with the torn deck itself");
   if (r.blinds) L.push(`Blinds ${r.blinds[0]} and ${r.blinds[1]}`);
   if (r.seats) L.push("Everybody has a chair of their own, and one was free for you"); if (r.gap) { const [w, id] = r.gap.split(":"); L.push(w === "after" ? `Your chair is right after ${n(id)}` : `Your chair is right before ${n(id)}`); } if (r.btn) L.push(r.btn === "me" ? "You have the dealer's button in every hand" : `${n(r.btn)} has the dealer's button in every hand`);
   if (r.gone) L.push(`${n(r.gone[0])} leaves after hand ${r.gone[1]}`); if (r.come) L.push(`${n(r.come[0])} comes late, in hand ${r.come[1]}`); if (r.masks) L.push("Everybody wears a mask"); else if (r.secret) L.push(r.secret === 1 ? "Nobody tells you how they play" : `Nobody knows how ${r.secret.map(n).join(" or ")} plays`);
@@ -57,7 +60,7 @@ const seatOf = (X, id) => id === "me" ? me : X.ids.indexOf(id), had = s => s.kep
 // before the first hand
 function begin(X, spec) {
   const r = X.rule = spec.rule || {}, T = X.T, goal = a => a ? { ...a, q: 0, ok: 0 } : null; X.tale = [spec.at, spec.k]; X.aim = goal(spec.aim); if (spec.must) X.must = goal(spec.must);
-  if (r.stack || r.mine || r.foe) T.seats.forEach((s, i) => { const n = i === me && r.mine || r.foe && X.ids[i] === r.foe[0] && r.foe[1] || r.stack; if (n) s.stack = s.bought = n; });
+  if (r.stack || r.mine || r.foe || r.rest) T.seats.forEach((s, i) => { const n = i === me && r.mine || r.foe && X.ids[i] === r.foe[0] && r.foe[1] || i !== me && r.rest || r.stack; if (n) s.stack = s.bought = n; });
   if (r.come) { const s = T.seats[seatOf(X, r.come[0])]; if (s) { s.kept = s.stack; s.stack = 0; s.later = 1; } } if (r.ante) T.ante = r.ante; if (r.blinds) { T.sb = r.blinds[0]; T.bb = r.blinds[1]; }
   if (r.mate) T.seats[me].duo = "us"; if (r.pairs && !r.hush) r.pairs.flat().forEach(id => { const s = T.seats[seatOf(X, id)]; if (s && s.ploys) (s.out = s.out || {}).pair = 1; });
   (r.hot || []).forEach(id => { const s = T.seats[seatOf(X, id)]; if (s && B.UPSET[s.base] && s.style !== B.UPSET[s.base]) { s.style = B.UPSET[s.base]; s.mood = { k: "upset", left: 12 }; } });

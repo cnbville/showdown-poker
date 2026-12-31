@@ -126,9 +126,11 @@ function who(id) {
 const words = (X, t) => Nt.tell(t, run(), X).split("\n").map(x => `<span>${md(x)}</span>`).join(""), says = (who, t, cls) => `<div class="jo-slip ${cls || ""}">${CAST[who] ? S.face(who, "sm") : ""}<p>${t}</p></div>`;
 const stopButton = X => Nt.stops(X) ? '<button type="button" class="st-btn glass small" data-stop>Something is not right here</button>' : "", stopped = X => { const s = X.slip && X.slip.said && X.called === X.hand ? `<li class="${X.slip.said > 0 ? "ok" : ""} tl-ev">${S.face(X.slip.who, "lg")}<span>${words(X, X.slip.t)}</span></li>` : "", b = X.done ? "" : stopButton(X); return s + (b ? `<li class="jo-say">${b}</li>` : ""); };
 const signed = X => window.Schemes.signs(X.T).some(x => x.i === me && x.id === "pair");
+// the torn deck itself is on the table: where your 2 cards come from
+const origin = id => { const c = window.Story.cards().find(x => x.id === id), q = c && Pl.LIST.find(q => q.turns === c.at); return q ? q.seven[2] : c ? c.from || CAST[c.boss].name : ""; }, torn = X => X.rule.torn && X.T.seats[me].cards.length === 2 ? `<p class="note jo-torn">${X.T.seats[me].cards.map(id => `<span><b>${esc(P.cardName(id))}</b> ${esc(origin(id))}</span>`).join("")}</p>` : "";
 function slip(X) {
   const T = X.T, m = X.rule && X.rule.mate, i = m ? X.ids.indexOf(m) : -1, who = i > 0 ? T.seats[i].name : "", there = i > 0 && !T.seats[i].fold && T.seats[i].pos, sign = there && !T.street ? signed(X) ? `<span class="note">${esc(who)} has seen your sign.</span>` : `<button type="button" class="st-btn glass small" data-sign>Give ${esc(who)} the sign: a very good hand</button>` : "", b = stopButton(X);
-  const say = X.slip && (X.slip.said || !X.g.length); return `${say ? says(X.slip.who, words(X, X.slip.t)) : ""}${sign || b ? `<div class="jo-words">${sign}${b}</div>` : ""}`;
+  const say = X.slip && (X.slip.said || !X.g.length); return `${torn(X)}${say ? says(X.slip.who, words(X, X.slip.t)) : ""}${sign || b ? `<div class="jo-words">${sign}${b}</div>` : ""}`;
 }
 // a question about the hand that is just over
 function quiz(X) {
