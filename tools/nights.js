@@ -97,7 +97,14 @@ function night(id, k, N, q, blind, seed) {
     } out.push(y);
   } return out;
 }
-module.exports = { toward, think, dark, crank, night };
+/* Whoever has seen the cards of somebody (rack with worn, or an empty hanger), plays against them as long as nobody else is in the hand: how often do I win against that, and what does it cost? q: how sensible they are */
+function known(T, X, q, r) {
+  if (X.worn === -2 && Tb.legal(T)) { if (X.looked !== X.hand) { X.looked = X.hand; X.sees = r() < q + .2; } if (X.sees) return { a: Tb.legal(T).check ? "check" : "fold", to: 0 }; } // the hanger with the tag is empty
+  const w = X.rule && X.rule.rack, i = w && X.worn >= 0 && w.worn ? X.ids.indexOf(w.wear) : -1, L = i > 0 ? Tb.legal(T) : null; if (!L || T.seats[i].fold || !T.street && !L.call || T.seats.filter((s, k) => k && s.pos && !s.fold).length > 1 || r() > q + .15) return null;
+  const e = P.equity(T.seats[me].cards, T.seats[i].cards, T.board, { iterations: 150, rng: r }).equity, pot = Tb.pot(T); if (L.call) return e > .62 && L.raise && r() < .5 ? { a: "raise", to: Tb.fit(T, Math.max(L.min, T.bet * 3)) } : e > L.call / (pot + L.call) + .04 ? { a: "call", to: 0 } : { a: "fold", to: 0 };
+  return L.raise && (e > .58 || e < .3 && r() < .25) ? { a: "raise", to: Tb.fit(T, Math.max(L.min, Math.round(pot * .6))) } : { a: "check", to: 0 };
+}
+module.exports = { toward, think, dark, known, crank, night };
 if (require.main !== module) return;
 if (one) { console.log(JSON.stringify(night(one[0], +one[1], +one[2], +one[3], one[4] === "blind", +one[5]))); return; }
 const what = A.find(x => /^[a-z]+(:\d+)?$/.test(x) && x !== "blind") || "", num = A.filter(x => /^[\d.]+$/.test(x)).map(Number), N = num[0] || 60, q = num[1] || .8, blind = A.includes("blind"), jobs = [], res = {};
