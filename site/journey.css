@@ -66,3 +66,18 @@
 .jo-ways{display:grid;gap:18px;justify-items:center;text-align:center}.jo-way{display:contents}.jo-way h2,.jo-need,.jo-dark,.jo-until{display:none}
 /* the book of a village: a page with lines, and on each of them stands what somebody has told */
 .jo-book h3{margin:14px 0 4px;font-size:13px;letter-spacing:.04em;opacity:.7}.jo-page{list-style:none;margin:0;padding:6px 14px 8px;border-radius:10px;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:17px;line-height:28px;color:#22304f;background:#f3ecda repeating-linear-gradient(180deg,transparent 0 33px,rgba(70,90,130,.18) 33px 34px);background-size:auto}.jo-page li{padding:3px 0}.jo-page li:first-child{font-weight:600}
+
+/* ---------- the rack, where you choose your 2 cards ---------- */
+/* it hangs right below the table, so that you see it whole */
+#tb-dock:has(.jo-rack) .cx-news{order:-1}.cx-news .jo-quiz.rack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}.jo-quiz.rack > div:first-child{display:flex;gap:10px;align-items:center}
+.jo-rack{display:grid;gap:9px}.jo-rack > div{position:relative;display:flex;flex-wrap:wrap;gap:9px 8px;padding:0 4px}
+.jo-rack > div::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:9px;background:linear-gradient(#f1d9a2,#9a763c)}
+.st .jo-hang{display:grid;justify-items:center;padding:0;border:0;background:none;color:var(--fg2);font:inherit;cursor:pointer;position:relative}
+.jo-hang svg{width:42px;height:15px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round}
+.jo-hang > span{display:flex;gap:2px;margin-top:1px;min-width:56px;min-height:38px;transition:transform .16s}.jo-hang .pc,.jo-hang .pc.sm{--w:27px;box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.08)}
+.st button.jo-hang:hover{color:var(--fg)}.jo-hang:is(:hover,:focus-visible) > span{transform:translateY(3px)}
+.st .jo-hang.gone,.st .jo-hang.paid{cursor:default}.jo-hang.gone{opacity:.34}.jo-hang.paid > span{border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#2b2f3a,#4a5164 48%,#2b2f3a)}.jo-hang.paid.gone{opacity:1}.jo-hang.paid.gone > span{background:none}
+.jo-hang.paid > i{position:absolute;bottom:9px;padding:2px 5px;border-radius:4px;background:#f3e6c4;color:#3a2c12;font-size:11px;font-style:normal;font-weight:700;line-height:1.2;white-space:nowrap}
+/* only a few words on every hanger */
+.jo-rack.words > div{display:grid;grid-template-columns:repeat(auto-fill, minmax(146px, 1fr));gap:7px;padding:9px 0 0}.words .jo-hang{align-items:stretch;justify-items:stretch}.words .jo-hang svg{display:none}
+.words .jo-hang > span{display:grid;place-items:center;min-height:42px;margin:0;padding:5px 9px;border-radius:10px;background:var(--fill-2);color:var(--fg);font-size:13px;line-height:1.3;text-align:center}.words .jo-hang.gone > span{background:var(--fill-1)}.words .jo-hang.paid > i{bottom:12px;justify-self:center}

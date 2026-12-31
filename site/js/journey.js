@@ -2,7 +2,7 @@
    The table is the one of tables.js (table, further down). Class names begin with jo-. */
 (function () {
 "use strict";
-const { $, $$, esc, md, plural, noun, icon, capital, toast, say, twice } = window.UI, Pl = window.Places, Nt = window.Nights, C = window.Career, Pe = window.People, P = window.Poker, S = window.Street, Sy = window.Story, T = window.Tables, O = window.Oval;
+const { $, $$, esc, md, plural, noun, icon, capital, toast, say, twice, cards: pics } = window.UI, Pl = window.Places, Nt = window.Nights, C = window.Career, Pe = window.People, P = window.Poker, S = window.Street, Sy = window.Story, T = window.Tables, O = window.Oval;
 const { CAST, ROOMS } = Pe, { YOU, usd } = C, pages = window.PAGES = window.PAGES || [], pg = () => window.Page, view = () => pg().view, me = 0, run = () => S.run(), card = (html, cls) => S.card(html, cls), num = n => Number(n).toLocaleString("en-US"), chips = n => T.signed(n);
 const nth = n => O.nth(n), many = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1], he = id => (CAST[id] || {}).he || "they", styleOf = id => { const p = CAST[id]; return p.mind ? `Thinker: ${O.style(p.style).toLowerCase()}` : O.style(p.style); };
 // what an evening is called in this place: an evening, an hour, a day
@@ -173,8 +173,15 @@ function slip(X) {
   const say = X.slip && (X.slip.said || !X.g.length); return `${torn(X)}${say ? says(X.slip.who, words(X, X.slip.t)) : ""}${sign || b || f ? `<div class="jo-words">${f}${sign}${b}</div>` : ""}`;
 }
 // a question about the hand that is just over
+/* The rack (places.js, rack): an upper rail and a lower one, and on each hanger 2 cards or a few words. Where somebody has taken something away, the hanger is empty */
+const HOOK = '<svg viewBox="0 0 48 17" aria-hidden="true"><path d="M24 10V7.500a2.700 2.700 0 1 1 2.700-2.700M24 10 5 16h38z"/></svg>';
+function rail(z) {
+  const { of, low, paid } = z.rack, hang = ([i, k]) => k < 0 ? `<span class="jo-hang gone" aria-hidden="true">${HOOK}<span></span></span>` : `<button type="button" class="jo-hang" data-quiz="${k}">${HOOK}<span>${z.cards ? pics(z.o[k][0].split(" "), { size: "sm" }) : esc(z.o[k][0])}</span></button>`;
+  const bag = paid ? `<span class="jo-hang paid ${paid > 1 ? "gone" : ""}" role="img" aria-label="${paid > 1 ? "An empty hanger with a tag: Paid for" : "A closed bag with a tag: Paid for"}">${HOOK}<span></span><i>Paid for</i></span>` : "";
+  return `<div class="jo-rack ${z.cards ? "" : "words"}"><div>${of.slice(0, low).map(hang).join("")}${bag}</div>${low < of.length ? `<div class="low">${of.slice(low).map(hang).join("")}</div>` : ""}</div>`;
+}
 function quiz(X) {
-  const z = Pl.question(X), a = z ? X.quiz.a : -1; if (!z || !X.T.over) return ""; const o = z.o[a]; return `<li class="jo-quiz">${CAST[z.who] ? S.face(z.who, "lg") : ""}<div><p>${words(X, z.t)}</p>${o ? `<p class="jo-back ${o[1] && !z.free ? "ok" : ""}">${z.cards ? md(o[0]) : `<b>${/^\u201c/.test(o[0]) ? esc(o[0]) : `\u201c${esc(o[0])}\u201d`}</b>`} ${words(X, o[2])}</p>` : `<div class="cx-answers">${z.o.map((x, k) => `<button type="button" class="st-btn glass" data-quiz="${k}"><span>${z.cards ? md(x[0]) : esc(x[0])}</span></button>`).join("")}</div>`}</div></li>`;
+  const z = Pl.question(X), a = z ? X.quiz.a : -1; if (!z || !X.T.over) return ""; const o = z.o[a]; if (z.rack && !o) return `<li class="jo-quiz rack"><div>${CAST[z.who] ? S.face(z.who, "sm") : ""}<p>${words(X, z.t)}</p></div>${rail(z)}</li>`; return `<li class="jo-quiz">${CAST[z.who] ? S.face(z.who, "lg") : ""}<div><p>${words(X, z.t)}</p>${o ? `<p class="jo-back ${o[1] && !z.free ? "ok" : ""}">${z.cards ? md(o[0]) : `<b>${/^\u201c/.test(o[0]) ? esc(o[0]) : `\u201c${esc(o[0])}\u201d`}</b>`} ${words(X, o[2])}</p>` : `<div class="cx-answers">${z.o.map((x, k) => `<button type="button" class="st-btn glass" data-quiz="${k}"><span>${z.cards ? md(x[0]) : esc(x[0])}</span></button>`).join("")}</div>`}</div></li>`;
 }
 function bindSlip(X, el, redraw) {
   const on = (sel, f) => $$(sel, el).forEach(b => b.onclick = () => { f(b); redraw(); const x = $("#tb-dock .st-btn.primary"); if (x) x.focus({ preventScroll: true }); });
@@ -183,6 +190,8 @@ function bindSlip(X, el, redraw) {
   on("[data-crank]", () => { const a = [X.aim, X.must].find(a => a && a.k === "crank"), q = a && a.ok; if (Nt.turn(X)) { say(`The blinds go up to ${Nt.higher(X).join("/")}.`); if (a && a.ok > 0 && !q) toast("Your task: done"); } });
   on("[data-sign]", () => { if (window.Schemes.give(X.T, me)) toast("You gave the sign. Everybody could see it."); });
   on("[data-quiz]", b => { const x = Pl.answer(X, +b.dataset.quiz); if (x) say(Nt.tell(x.t, run(), X)); });
+  // whoever has chosen something to wear sits down in it at once. What is said about it stands above the next hand
+  $$(".jo-rack [data-quiz]", el).forEach(b => b.onclick = e => { Pl.answer(X, +b.dataset.quiz); redraw(); const n = $('#tb-dock [data-go="next"]'); if (n) n.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: e.detail })); });
 }
 let next = null; const key = X => `${X.hand}:${X.T.log.length}`, book = X => Pl.BOOK[X.place], state3 = a => a.ok > 0 ? "ok" : a.ok < 0 ? "miss" : "";
 const table = {
@@ -196,7 +205,7 @@ const table = {
   },
   given: (X, take) => Pl.given(X, take), top: X => Sy.clock(X) + slip(X) + S.top(X), bind(X, el, redraw) { const box = $("#table"); if (box) { box.classList.toggle("jo-black", !!X.rule.ink); box.classList.toggle("jo-out", !!(X.T.result && X.T.result.dark)); } S.bindTop(X, el, redraw); Sy.bind(X, el, redraw); bindSlip(X, el, redraw); const z = $(".jo-quiz", el); if (z && z.scrollIntoView && X.shown !== key(X)) { X.shown = key(X); z.scrollIntoView({ block: "nearest" }); } },
   hints: X => !Nt.blind(X) && (X.hints == null || X.hints > 0 || X.asked === key(X)), hint(X) { if (Nt.blind(X)) return false; if (X.hints == null || X.asked === key(X)) return true; if (X.hints <= 0) return false; X.hints--; X.asked = key(X); return true; },
-  last: X => X.done ? "See how it went" : "Next hand", shut: X => !!X.quiz && (X.quiz.q === "lineup" || X.quiz.q === "saw") && X.quiz.a < 0, veil: X => !!X.quiz && X.quiz.q === "saw" && X.quiz.a < 0, ready(X) { if (Pl.more(X)) return 0; if (!X.quiz || X.quiz.a >= 0) return true; const b = $("[data-quiz]"); toast("First the question"); if (b) b.focus(); return false; },
+  last: X => X.done ? "See how it went" : "Next hand", shut: X => !!X.quiz && (X.quiz.q === "lineup" || X.quiz.q === "saw") && X.quiz.a < 0, veil: X => !!X.quiz && X.quiz.q === "saw" && X.quiz.a < 0, ready(X) { if (Pl.more(X)) return 0; if (!X.quiz || X.quiz.a >= 0) return true; const b = $("[data-quiz]"); toast(X.quiz.q === "rack" ? "First choose what to wear" : "First the question"); if (b) b.focus(); return false; },
   text(X) { const L = (X.ev || { left: [] }).left, t = X.T; if (!t.over) return ""; if (!t.seats[me].stack && !X.rule.even) return X.match || t.seats.length < 3 ? "You have no chips left." : "You have no chips left. The others play on."; if (X.light) return "It is light outside, and there are still more people than seats. So tonight nobody gets one."; return [L.length ? `${many(L.map(i => t.seats[i].name))} ${L.length > 1 ? "have" : "has"} no chips left.` : "", t.end && X.rule.boat ? `The ${X.rule.on || "boat"} is full, and you are ${X.rule.on ? "in" : "on"} it.` : ""].filter(Boolean).join(" "); },
   news(X, brief) {
     const E = X.ev, out = [quiz(X), stopped(X)]; if (!E || !X.T.over) return ""; const turns = crank(X, brief); (E.tell || []).forEach(e => out.push(`<li class="tl-ev">${CAST[e.who] ? S.face(e.who, "lg") : ""}<span>${md(e.t)}</span></li>`)); (E.extra || []).forEach(t => out.push(`<li>${icon("cards")}<span>${esc(t)}</span></li>`));

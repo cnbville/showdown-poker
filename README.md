@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 95 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 46 places, and 44 of them write to you later and ask you to come once more. 33 more stops have no card, only a story and a game of their own. Whoever trusts you at home asks you for a favor, and when all 4 cards of a rank are yours, their people meet in the dining car for one night. That makes 1,254 written evenings and 472 more people. Whoever has all 52 cards gets to the last evening. The school has 15 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 95 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 46 places, and 44 of them write to you later and ask you to come once more. 35 more stops have no card, only a story and a game of their own. Whoever trusts you at home asks you for a favor, and when all 4 cards of a rank are yours, their people meet in the dining car for one night. That makes 1,272 written evenings and 482 more people. Whoever has all 52 cards gets to the last evening. The school has 15 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -73,6 +73,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `thursday.js`, `kitchen.js` | The envelope: 24 evenings with a secret plan of your own, while the table takes notes and guesses; its pages. The words are in `site/tales/envelopes.js`. `docs/thursday.md` |
 | `floor.js`, `jacket.js` | Floor!: one night as the person who settles every argument at a tournament, 36 calls and a book of rules; its pages. The words are in `site/tales/floor.js`. `docs/floor.md` |
 | `handshake.js`, `purse.js` | The Handshake: 24 final tables where the prize money is divided by talking; its pages. The words are in `site/tales/handshake.js`. `docs/handshake.md` |
+| `sketch.js`, `pencil.js` | The Sketchbook: 36 evenings with people whose hands do something of their own, and you find out when; its pages. The words are in `site/tales/sketchbook.js`, the hands that count and the drawings in `site/content/sketch-hands.js` and `sketch-art.js`. `docs/sketchbook.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `field.js`, `rungs.js`, `big.js` | The big tournament: 18, 60 or 120 people at many tables. Everybody in it and where they sit, the tasks of its 6 parts, and its page, its table and its end |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
@@ -187,6 +188,10 @@ One night in the black jacket (`#floor`), open from the start. 54 people play a 
 ### The Handshake
 
 One winter beside Loni, who may not speak (`#handshake`), open from the start. At 24 final tables people stop the clock and bargain about the prize money, and you do the talking: what are my chips worth, what are they doing with me, which number do I say, or do we play on? Whoever plays on sits at a real table with the same people, chips and blinds. What chips are worth is counted, what playing on brings was measured in 1,000 games per table. 2.8 hours, every table once. How it is made, how the money is counted, the sources and how to add a table: `docs/handshake.md`.
+
+### The Sketchbook
+
+36 Thursdays in a café under the railway (`#sketchbook`), open from the start. An old man draws hands, and every evening somebody else sits at the table whose hands do something of their own: a crumb, a ring, a tune on the edge of the table. When do they do it, with nothing, with a good hand, in a big pot, or whenever they like? The dots on the sheet beside the table tell it. Then come 4 hands in which the best move depends on what the hands have just said, and the coach counts with it, too. In the last chapter somebody looks at your hands. A gesture comes from the cards of the one who makes it, after the move is made, and no move at the table depends on it. 5.8 hours, every evening once. How it is made, what was measured, the sources and how to add a sheet: `docs/sketchbook.md`.
 
 ### How the coach judges a bluff
 
@@ -319,6 +324,10 @@ node tools/t/floor.js site            # the same on the page: all 36 calls with 
 node tools/test-handshake.js          # The Handshake: the words, every number counted by another way, every path through every talk, every table played to its end (each part alone: texts, money, way, play)
 node tools/t/handshake.js site        # the same on the page: every table with right and wrong answers, a deal and a game, the end (also with: phone, story, part=1/3)
 node tools/handshake.js 1000          # what playing on brings at each of these tables (behind it: only these tables)
+node tools/test-sketch.js             # The Sketchbook: the words, each of the 132 hands that count, whole evenings, the evenings in which the others look at you, saves (each part alone: texts, hands, look 40, mirror 40, kept)
+node tools/t/sketch.js site           # the same on the page: all 36 evenings with the buttons, right and wrong answers, the end (also with: phone, story, part=1/3, and ONLY=12 in front for one evening)
+node tools/sketch.js read 200         # how often somebody who looks closely has the right answer after the hands of a sheet (behind it: only these sheets). hands: looks for the hands that count. mirror 200: the last chapter
+node tools/hands.js                   # draws the 48 hands anew (look ring coin: only these, into the file that OUT names)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
 node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)

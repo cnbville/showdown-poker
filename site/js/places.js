@@ -158,6 +158,7 @@ function sit(R, id, o, rng) {
   if (N.chosen && N.n.c.look) X.worth = N.n.c.o.map((o, k) => ({ l: o.l, n: o.pays * (o.mul || N.n.mul || 1), you: o === N.chosen ? 1 : 0, s: around(R, id)[k] })); // what an evening at each of the tables is worth to somebody who decides like the coach
   Nt.begin(X, { ...N.n, at: id, k: N.k, rule: r, aim: N.aim, must: N.must }); if (X.hints != null && !X.mute) X.hints += s.ask; s.ask = 0; const put = (i, n) => { T.seats[i].stack = T.seats[i].bought = n; };
   if (p.echo && echoed(s, 1)) X.heard = WAYS[echoed(s, 1)[0]]; if (N.match && p.times) put(me, bring(p, s)); if (!N.match && cash) { if (sh.carry === "me") put(me, Math.max(20, s.purse)); const st = r.twice && s.sb || s.st; if (sh.carry === "all" && st) X.ids.forEach((x, i) => put(i, st[x] == null ? p.each || CHIPS : st[x] < POOR ? LOAN : st[x])); for (const x in r.adds || {}) { const i = X.ids.indexOf(x); if (i >= 0) put(i, T.seats[i].stack + r.adds[x]); } if (sh.carry === "purse") { X.paid = Math.min(s.purse, cost(r, N.mul)); s.purse -= X.paid; } }
+  if (r.rack) { X.rack = r.rack.of.map(() => 0); X.tone = {}; X.worn = dressing(X); const L = hangs(X); puton(X, L[suits(L.map(i => r.rack.of[i]), chairNext(X)).findIndex(x => right(x[1]))], r.rack.first); } // for the first hand somebody else has chosen
   if (N.rest.length) { const W = C.cash(N.rest.map(x => ({ ...seat(R, x), id: x })), CHIPS, rng); W.seats[me].stack = 0; X.two = { T: W, ids: [YOU, ...N.rest], q: {}, n: 0 }; } return X;
 }
 /* One more hand at the second table, with the same players and the same rules as everywhere, only that you do not sit there. True when they are through */
@@ -186,9 +187,57 @@ function welcome(X, R, rng) {
 const reason = ([won, , c, dr]) => dr > 1 && c < 2 && won > 14 && won < 56 ? 2 : c > 1 && won > 56 ? 0 : c < 2 && !dr && won < 34 ? 1 : -1;
 const toOpen = (X, q) => X.rule[q] && [X.aim, X.must].find(a => a && a.k === q && !a.ok);
 function wonder(X) {
+  if (X.rule.rack) { const z = hooks(X); if (z) X.quiz = { ...z, h: X.hand, a: -1 }; return; }
   let a = toOpen(X, "why"), z = null; if (a) { const m = X.g.filter(m => m.y && reason(m.y) >= 0 && !(a.all && a.got >> reason(m.y) & 1)).pop(); if (m) z = { q: "why", y: m.y, r: reason(m.y), n: m.to, s: m.s }; }
   if (!z && toOpen(X, "odds")) { const m = X.g.filter(m => m.price && PRICE.some(x => fair(m.price, x))).pop(); if (m) z = { q: "odds", p: m.price, a: m.a, g: m.g, s: m.s }; }
   if (!z && toOpen(X, "lineup")) z = lineup(X); if (!z && toOpen(X, "saw")) z = seen(X); if (!z && X.rule.recall) z = witness(X); if (z) X.quiz = { ...z, h: X.hand, a: -1 };
+}
+/* The rack (rule rack): the 2 cards of a hand hang on a hanger, every pair only once, and before a hand you choose which of them you want to hold. You know on which chair you will sit, so it is about which hand belongs on which chair.
+   of: the pairs, the best first. low: so many at the end of the list hang on the lower rail. ask: who asks, t: with which words. first: what is said to the first pair of the evening, which somebody else has chosen.
+   What is said to your choice: fit: it suits the chair, rest: it suits it because everything thinner is too thin, none: it is too thin, but the best that is left, much: it is too good for the chair, poor: too thin, rag: good for nothing, but it costs nothing there. {own}: what you took, {cards}: what would have been enough. Lists, or 3 lists in one: for the chairs in front, for those at the button and for the blinds. say: these words for everything, because somebody keeps it to themselves.
+   take: [id, n]: after every nth hand this person takes the best pair away, gone: with which words, saved: what is said when you take it before they can. wear: this person gets dressed from the same rack, before you, in one of the best (top) that are left. worn: with which words. Without them you have to see for yourself which hanger is empty. {n} in fit and poor: how often your cards win against that.
+   for: you choose for this person, and your own cards come out of the deck. tags: instead of the cards only a few words hang there, written here in the order of of and shown by the alphabet. again: as soon as hardly anything is left, everything hangs there once more, load: with which words.
+   paid: 1: a bag with the tag "Paid for" hangs there, too, and nobody may take it. [cards, id, [hands]]: in these hands this person wears it, nobody says so, and the hanger with the tag is empty. look: what is said after such a hand when you have lost next to nothing, when you have lost more, and when you have won.
+   X.rack: what has become of each pair, in the order of of: 0 it hangs there, 1 you have had it, 2 somebody else. X.worn: which one somebody else wears in the next hand, -1 nobody, -2 the one with the tag */
+const CHAIRS = ["UTG", "HJ", "CO", "BTN"], codeOf = c => P.codeOf(c.match(/../g)), thin = c => B.TOP[codeOf(c)], warm = (c, pos) => P.RFI[pos === "BB" ? "BTN" : pos].has(codeOf(c));
+// the first chair on which a pair is good enough to come in, by the charts of the lessons: 0 for the first one to speak, 3 for the button, 4 for none of them
+const chairOf = c => { const i = CHAIRS.findIndex(p => warm(c, p)); return i < 0 ? 4 : i; };
+const hangs = X => X.rack.map((x, i) => x ? -1 : i).filter(i => i >= 0), byThin = w => (a, b) => thin(w.of[a]) - thin(w.of[b]), dressed = X => X.rule.rack.for ? X.ids.indexOf(X.rule.rack.for) : me, sits = (X, id) => { const s = X.T.seats[X.ids.indexOf(id)]; return !!s && s.stack > 0; };
+// the chair of the next hand, for whoever you choose for
+function chairNext(X) { const T = X.T, has = s => s.stack > 0 && !s.place, n = T.seats.filter(has).length, i = dressed(X); let k = 0; for (let j = Tb.after(T, T.btn, has); j !== i && k < n - 1; j = Tb.after(T, j, has)) k++; return { pos: (Tb.POS[n] || [""])[k], n }; }
+/* Which of these pairs suit this chair? The one that comes in here for the first time: a better one would be good enough on an earlier chair, too. What is good for nothing goes where letting go costs nothing, so not into the blinds and not on the button.
+   With 2 players it is one of the best 3. win: how often each of them wins against what somebody else is wearing, then it is one of the best 4 of those. save: the best one is gone after this hand.
+   Gives back [pair, what it is there, the pair that would have been enough]. Everything but much and poor is right */
+function suits(L, { pos, n, win, save }) {
+  const by = L.slice().sort((a, b) => thin(a) - thin(b)); if (win) { const w = win.slice().sort((a, b) => b - a), least = w[Math.min(3, w.length - 1)], top = L[win.indexOf(w[0])]; return L.map((c, i) => [c, win[i] >= least ? "fit" : "poor", top]); }
+  if (n === 2) return L.map(c => [c, by.indexOf(c) < 3 ? "fit" : "poor", by[0]]);
+  const ok = L.filter(c => warm(c, pos)), last = Math.max(-1, ...ok.map(chairOf)), pick = by.filter(c => ok.includes(c) && chairOf(c) === last).pop() || by[0], blind = pos === "SB" || pos === "BB", free = !blind && pos !== "BTN";
+  return L.map(c => [c, save && c === by[0] ? "saved" : ok.includes(c) ? (chairOf(c) < last ? "much" : last >= (blind ? 2 : CHAIRS.indexOf(pos)) ? "fit" : "rest") : !ok.length && c === pick ? "none" : free && chairOf(c) > 3 ? "rag" : "poor", pick]);
+}
+const HERE = { UTG: "the first one to speak", HJ: "the second one to speak", CO: "right before the button", BTN: "on the button", SB: "in the small blind", BB: "in the big blind" }, right = k => k !== "much" && k !== "poor";
+function rack(w, z) {
+  const show = c => c.match(/../g).join(" "), L = suits(z.left.map(i => w.of[i]), z), chair = z.n > 3 && z.pos === Tb.POS[z.n][3] ? HERE.UTG : HERE[z.pos], at = L => L[z.h % L.length], row = z.pos === "SB" || z.pos === "BB" ? 2 : z.pos === "UTG" || z.pos === "HJ" ? 0 : 1;
+  const words = k => { const key = w.say ? "say" : w[k] ? k : "fit", L = Array.isArray(w[key][0]) ? w[key][row] : w[key], id = L === w[key] ? key : key + row; return [L[(z.tone[id] || 0) % L.length], id]; }; // every line once before one comes back
+  const t = [z.look ? w.look[z.look - 1] : "", z.full && w.load ? at(w.load) : "", z.lost >= 0 ? at(w.gone).replace("{cards}", show(w.of[z.lost])) : "", z.worn >= 0 && w.worn ? at(w.worn).replace("{cards}", show(w.of[z.worn])) : "", `${w.for ? `In the next hand ${CAST[w.for].name} is` : "In the next hand you are"} ${chair}. ${at(w.t)}`];
+  const order = w.of.map((c, i) => i); if (w.tags) order.sort((a, b) => w.tags[a] < w.tags[b] ? -1 : 1);
+  return { who: w.ask, free: 1, cards: w.tags ? 0 : 1, t: t.filter(Boolean).join(" "), o: L.map(([c, k, pick], i) => { const [say, id] = words(k); return [w.tags ? w.tags[z.left[i]] : show(c), right(k) ? 1 : 0, say.replace("{own}", show(c)).replace("{cards}", show(pick)).replace("{n}", z.win ? out10(z.win[i]) : ""), id]; }), rack: { of: order.map(i => [i, z.left.indexOf(i)]), low: w.of.length - (w.low || 0), paid: !w.paid ? 0 : z.worn === -2 ? 2 : 1 } };
+}
+// somebody else gets dressed from the same rack for the next hand, before you
+function dressing(X) {
+  const w = X.rule.rack, p = w.paid, L = hangs(X).sort(byThin(w)).slice(0, w.top || 3); if (p && p[2] && p[2].includes(X.hand + 1) && sits(X, p[1])) return -2; if (!w.wear || !sits(X, w.wear) || hangs(X).length < 2) return -1;
+  const i = L[Math.floor(Tb.rand(X.T) * L.length)]; X.rack[i] = 2; return i;
+}
+// after a hand: what hangs there now, on which chair you sit next, and who has been there before you
+function hooks(X) {
+  const w = X.rule.rack, p = w.paid, T = X.T, lost = T.result.net[me]; if (!T.seats[dressed(X)] || !T.seats[dressed(X)].stack) return null; let full = 0, gone = -1; if (w.again && hangs(X).length < (w.wear ? 3 : 2)) { X.rack = X.rack.map(() => 0); full = 1; }
+  if (w.take && X.hand % w.take[1] === 0 && sits(X, w.take[0]) && hangs(X).length > 1) { gone = hangs(X).sort(byThin(w))[0]; X.rack[gone] = 2; } X.worn = dressing(X); const left = hangs(X); if (!left.length) return null;
+  const his = w.worn && X.worn >= 0 ? w.of[X.worn].match(/../g) : null, r = P.seeded(Tb.mix(X.hand, X.worn + 2, 77));
+  return { q: "rack", ...chairNext(X), left, lost: gone, full, worn: X.worn, tone: { ...X.tone }, ...(his ? { win: left.map(i => Math.round(P.equity(w.of[i].match(/../g), his, [], { iterations: 500, rng: r }).equity * 100)) } : {}), ...(w.take && (X.hand + 1) % w.take[1] === 0 && sits(X, w.take[0]) ? { save: 1 } : {}), ...(p && p[2] && p[2].includes(X.hand) && w.look ? { look: lost > 0 ? 3 : lost >= -3 * T.bb ? 1 : 2 } : {}) };
+}
+// this pair is worn in the next hand, and what is said about it (t) is told when that hand begins
+function puton(X, i, t) {
+  const w = X.rule.rack, two = X.worn === -2 ? { [w.paid[1]]: w.paid[0] } : X.worn >= 0 ? { [w.wear]: w.of[X.worn] } : {}; X.rack[i] = 1; if (w.for) two[w.for] = w.of[i];
+  X.rule.deals = { ...(X.rule.deals || {}), [X.hand + 1]: { ...(w.for ? {} : { me: w.of[i] }), with: two, who: w.ask, t } };
 }
 /* What have you seen? You had let go, the others played on, and afterwards somebody asks (nights.js, saw). Only what nobody can read off the table any more: who raised first (up), how many saw the flop (many), who bet first after it (lead),
    what somebody did on a street before the last one (did), how large the first raise was (size). Everything stands in the log of the hand, which stays closed until you have answered, and the same question does not come twice in a row */
@@ -286,7 +335,14 @@ const written = X => (X.rule.deals || {})[X.hand] || (X.rule.fix && X.rule.fix.h
    Gives back the next of them, or null when it is over and everybody plays by themselves again. take: it is played now */
 const WORD = { f: "fold", x: "check", c: "call", r: "raise", b: "raise" };
 function given(X, take) {
-  const T = X.T, w = X.so && X.so[0], L = w && !T.over && !T.todo ? Tb.legal(T) : null; if (!L) return null; if (take) { X.so = X.so.slice(1); if (!X.so.length) delete X.so; } let a = WORD[w[0]], to = 0; if (a === "raise") { if (L.raise) to = Tb.fit(T, +w.slice(1)); else a = "call"; } if (a === "check" && !L.check) a = "fold"; if (a === "fold" && L.check) a = "check"; return { a, to };
+  const T = X.T, w = X.so && X.so[0], L = w && !T.over && !T.todo ? Tb.legal(T) : null; if (!L) return take && !w ? keeps(X) : null; if (take) { X.so = X.so.slice(1); if (!X.so.length) delete X.so; } let a = WORD[w[0]], to = 0; if (a === "raise") { if (L.raise) to = Tb.fit(T, +w.slice(1)); else a = "call"; } if (a === "check" && !L.check) a = "fold"; if (a === "fold" && L.check) a = "check"; return { a, to };
+}
+/* Somebody plays before the flop exactly by what stands on their label (rule label): what is not on it goes away, what is on it stays, and where it costs nothing they always stay. The first one in raises, unless calling is all they do.
+   After the flop they play as always. So you know what they can hold, and the coach does not */
+const LISTS = {}, listed = t => LISTS[t] || (LISTS[t] = P.parseRange(t));
+function keeps(X) {
+  const T = X.T, w = T.over || T.todo || T.street || !(T.turn > me) ? null : (X.rule.label || {})[X.ids[T.turn]]; if (!w) return null; const s = T.seats[T.turn], L = Tb.legal(T), pre = T.log.filter(e => !e.s), up = pre.some(e => e.a === "raise");
+  if (!listed(up ? w.raised : w.keep).has(P.codeOf(s.cards))) return { a: L.check ? "check" : "fold", to: 0 }; return !up && L.raise && s.style !== "station" ? { a: "raise", to: Tb.fit(T, T.bb * (3 + pre.filter(e => e.a === "call").length)) } : { a: L.check ? "check" : "call", to: 0 };
 }
 const full = X => { const T = X.T; return X.fm === "night" ? X.hand >= X.len || T.seats.filter(s => s.stack).length < 2 : T.end; };
 // when a hand is over: how you played it, what it changed, and whether that was all
@@ -323,8 +379,8 @@ function host(X, o) {
   if (o.calm) { const c = T.seats[X.ids.indexOf(o.calm)]; if (c && c.mood) { c.style = c.base; c.mood = null; } }
 }
 // a question about the hand that is just over. The next hand waits for the answer
-const ASK = { why, odds, lineup: guess, saw, recall, bus: stopped }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
-function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; if (X.quiz.q === "call") host(X, part(X).calls[X.quiz.c].o[X.quiz.on[k]]); else if (X.quiz.q === "bus") { if (!k) { X.home = X.quiz.k; X.done = X.full = true; } } else Nt.answered(X, !!o[1], X.quiz.r, X.quiz.q); if (X.quiz.q === "recall") { (X.book = X.book || []).push(z.line[k]); const w = X.rule.recall.pay, i = w && X.quiz.x[k] === w[0] ? X.ids.indexOf(w[0]) : -1, n = i > 0 ? Math.min(w[1], X.T.seats[i].stack) : 0; if (n) { X.T.seats[i].stack -= n; X.T.seats[me].stack += n; } } return { ok: !!o[1], t: o[2] }; }
+const ASK = { why, odds, lineup: guess, saw, recall, bus: stopped, rack }, question = X => !X.quiz ? null : X.quiz.q === "call" ? call(X) : X.quiz.q ? ASK[X.quiz.q](X.rule[X.quiz.q], X.quiz) : part(X).quiz[X.quiz.z];
+function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; if (X.quiz.q === "call") host(X, part(X).calls[X.quiz.c].o[X.quiz.on[k]]); else if (X.quiz.q === "bus") { if (!k) { X.home = X.quiz.k; X.done = X.full = true; } } else Nt.answered(X, !!o[1], X.quiz.r, X.quiz.q); if (X.quiz.q === "rack") { X.tone[o[3]] = (X.tone[o[3]] || 0) + 1; puton(X, X.quiz.left[k], o[2]); } if (X.quiz.q === "recall") { (X.book = X.book || []).push(z.line[k]); const w = X.rule.recall.pay, i = w && X.quiz.x[k] === w[0] ? X.ids.indexOf(w[0]) : -1, n = i > 0 ? Math.min(w[1], X.T.seats[i].stack) : 0; if (n) { X.T.seats[i].stack -= n; X.T.seats[me].stack += n; } } return { ok: !!o[1], t: o[2] }; }
 // you say out loud that something is not right (nights.js, stop)
 function stop(X) { const k = Nt.stop(X), a = [X.aim, X.must].find(a => a && a.k === "stop"); if (k) X.slip = { who: a.who || speaker(X), t: k > 0 ? a.r : a.x, said: k }; return k; }
 const part = X => X.match ? BOOK[X.place].match : BOOK[X.place].parts[X.part];
@@ -356,6 +412,7 @@ function heard(X) {
 }
 // the grade of your move in the light of it. Whoever does not know the habit yet, but has listened, makes no mistake
 function trust(X, R, m, a) {
+  const w = X.rule.rack, i = w && w.worn && X.worn >= 0 ? X.ids.indexOf(w.wear) : -1; if (i > 0 && !X.T.seats[i].fold) { Object.assign(m, { d: 1, o: 2, g: "ok", b: m.a, why: `You know the cards of ${CAST[w.wear].name}, and the coach does not. So nobody grades this move.` }); delete m.c; delete m.w; delete m.r; delete m.bt; return; } // what somebody took off the rack in front of you
   const h = heard(X); if (!h) return m; const same = h.a === a || h.a === "call" && a === "raise", id = X.ids[X.sign[0]], n = CAST[id].name; if (!C.of(R, id).k) { if (same && m.g === "mistake") { m.g = "ok"; m.b = m.a; delete m.c; m.why = `By the book that is too much. But you have listened to ${n}, and that can be worth more than the book.`; } return m; }
   if (same) { m.g = "best"; delete m.c; } else if (m.g === "best") m.g = "ok"; m.b = same ? m.a : h.a; m.bt = same ? 0 : h.to; m.bx = 0; m.why = h.why; return m;
 }
@@ -421,6 +478,6 @@ function buy(R, id, what, who) { const s = R.pl[id]; if (!s || s.c < 1) return f
 function again(R, id) { const s = R.pl[id], f = fresh(BOOK[id]); R.pl[id] = { ...f, did: s.did, told: s.told, won: s.won, prize: s.prize, im: s.im, n: s.n, tries: s.tries, backs: s.backs }; return R.pl[id]; }
 const clues = (R, id) => { const p = BOOK[id], s = of(R, id); return s.log.map((l, k) => p.parts[k].clue ? { k, good: l[1] || l[0] > 0 ? 1 : 0, t: p.parts[k].clue[l[1] || l[0] > 0 ? 0 : 1] } : null).filter(Boolean); };
 
-const Places = { DOOR, around, ranks, was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, how, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, why, reason, odds, lineup, PAST, WAYS, echoed, way, answer, more, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
+const Places = { DOOR, around, ranks, was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, how, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, why, reason, odds, lineup, suits, chairNext, hangs, PAST, WAYS, echoed, way, answer, more, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
 if (node) module.exports = Places; else root.Places = Places;
 })(typeof self !== "undefined" ? self : this);

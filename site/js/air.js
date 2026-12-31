@@ -49,6 +49,8 @@ const AIR = {
   boathouse: "~lap .5, ~howl .35, drips .4, creak 20-70 .45, ~gull 90-240 .2",
   steamboat: "~howl .35, ~few .35, creak 16-60 .5, glass 40-120 .3, piano 120-320 .2, bell 240-560 .15",
   wintermill: "fire .45, ~stream .35, ~howl .4, clock .3, creak 30-100 .45",
+  // the café of The Sketchbook, and the same café on the evening when every train counts
+  arch: "few .35, dishes 25-90 .4, steam 60-180 .3, clock .3, bell 200-500 .15, ~train 100-280 .4", arches: "few .35, dishes 25-90 .4, steam 60-180 .3, clock .3",
   // the places of the journey
   annes: "neon .35, vent .4, steps 40-120 .35, lift 90-240 .3, ~rain .4, phone 200-500 .15, cough 120-300 .22",
   boatshed: "~lap .8, clock .5, creak 18-60 .5, strike 150-400 .3, ~horn 150-400 .25, drips .25",
@@ -96,6 +98,7 @@ const AIR = {
   silverpass: "~howl .4, whirr 45-140 .3, clock .4, vent .35, cat 120-340 .28, creak 80-220 .25",
   moor: "fire .4, drips .3, ~horn 60-180 .25, ~breeze .3, clock .15, ~owl 90-240 .2, creak 40-120 .25",
   echo: "~breeze .45, clock .2, fire .3, ~bell 60-180 .22, ~cow 180-460 .1, creak 45-140 .28, dishes 90-240 .16, door 160-380 .16, whistle 260-520 .07",
+  tailor: "clock .34, whirr 38-110 .26, ?~rain .3, creak 45-140 .26, door 150-380 .18, ~car 90-260 .18, ~train 240-500 .22, paper 90-260 .12",
   hush: "clock .36, ~breeze .3, dishes 60-180 .24, creak 45-140 .28, paper 70-200 .2, door 160-380 .18, ~dog 200-460 .14",
   smallblind: "frogs .32, lap .3, ~breeze .35, ~horn 150-420 .2, splash 60-180 .22, creak 45-140 .28, paper 90-260 .12",
   schoolhouse: "clock .32, ~breeze .28, steps 60-180 .25, creak 45-140 .3, dishes 90-240 .2, cough 120-320 .15, door 160-380 .2, ~train 240-500 .2",
@@ -114,9 +117,9 @@ const AIR = {
   tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
   rex: "neon .22, vent .3, ~city .35, whirr 30-90 .3, paper 60-180 .22, steps 50-150 .3, door 120-320 .25, ~train 200-420 .25",
-  miramar: "~sea .45, clock .35, paper 50-150 .2, lift 120-300 .25, glass 60-170 .22, ~gull 90-260 .2, steps 80-220 .22, ~piano 100-240 .09", wintercamp: "fire .4, ~breeze .3, ~horse 80-220 .2, creak 50-150 .22, cough 120-300 .15, dishes 90-240 .18, chop 140-320 .15, ~accordion 200-420 .12, whistle 220-460 .08", duchess: "stream .32, creak 30-90 .3, glass 60-160 .2, dishes 90-240 .15, chain 140-320 .15, coin 120-300 .12, ~goose 160-340 .09, ~horn 220-460 .1", doors: "clock .3, vent .2, creak 60-170 .22, steps 90-240 .22, paper 50-150 .25, door 120-320 .2, cough 160-360 .12, train 200-420 .18, ~piano 240-480 .07", thejam: "few .26, fire .15, ding 70-190 .2, dishes 25-80 .2, creak 50-150 .25, laugh 60-180 .14, ~crickets .14, ~cow 200-420 .08, ~car 240-480 .08",
+  miramar: "~sea .45, clock .35, paper 50-150 .2, lift 120-300 .25, glass 60-170 .22, ~gull 90-260 .2, steps 80-220 .22, ~piano 100-240 .09", wintercamp: "fire .4, ~breeze .3, ~horse 80-220 .2, creak 50-150 .22, cough 120-300 .15, dishes 90-240 .18, chop 140-320 .15, ~accordion 200-420 .12, whistle 220-460 .08", duchess: "stream .32, creak 30-90 .3, glass 60-160 .2, dishes 90-240 .15, chain 140-320 .15, coin 120-300 .12, ~goose 160-340 .09, ~horn 220-460 .1", doors: "clock .3, vent .2, creak 60-170 .22, steps 90-240 .22, paper 50-150 .25, door 120-320 .2, cough 160-360 .12, train 200-420 .18, ~piano 240-480 .07", thejam: "few .26, fire .15, ding 70-190 .2, dishes 25-80 .2, creak 50-150 .25, laugh 60-180 .14, ~crickets .14, ~cow 200-420 .08, ~car 240-480 .08", nightbell: "clock .35, vent .18, bell 100-260 .16, creak 45-130 .2, glass 60-170 .2, paper 50-150 .2, ~car 90-240 .2, cough 160-360 .12, ~cat 200-460 .1, phone 300-620 .08, ?~rain .3",
   laundry: "works .22, vent .3, neon .25, fountain .15, steam 50-150 .25, coin 25-80 .3, door 80-220 .3, ~car 40-140 .25",
-  taxistand: "~rain .4, ~idle .4, crackle .12, clock .3, ~car 25-80 .35, door 70-200 .3, ~whistle 240-560 .15", onemore: "~wind .3, fire .5, clock .3, creak 40-130 .3, glass 40-140 .3, ~car 120-300 .25, door 160-420 .2", untouched: "clock .45, creak 40-130 .35, vent .25, steps 45-150 .3, ~rain .2, ~car 40-140 .2, door 160-420 .2", studio: "few .55, dishes 25-90 .4, glass 40-140 .25, vent .3, steps 30-100 .3, laugh 60-180 .3, ~hammer 90-240 .25, door 120-320 .25", exchange: "clock .4, neon .12, ~rain .16, coin 18-60 .35, paper 40-120 .3, ~train 90-260 .35, typing 70-200 .2",
+  taxistand: "~rain .4, ~idle .4, crackle .12, clock .3, ~car 25-80 .35, door 70-200 .3, ~whistle 240-560 .15", onemore: "~howl .25, fire .5, clock .3, creak 40-130 .3, glass 40-140 .3, ~car 120-300 .25, door 160-420 .2", untouched: "clock .45, creak 40-130 .35, vent .25, steps 45-150 .3, ~rain .2, ~car 40-140 .2, door 160-420 .2", studio: "few .55, dishes 25-90 .4, glass 40-140 .25, vent .3, steps 30-100 .3, laugh 60-180 .3, ~hammer 90-240 .25, door 120-320 .25", exchange: "clock .4, neon .12, ~rain .16, coin 18-60 .35, paper 40-120 .3, ~train 90-260 .35, typing 70-200 .2",
   swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
   topbank: "vent .55, ~city .5, lift 50-160 .35, clock .25, ~howl .2, ~jet 240-560 .2",
   vineyard: "crickets .5, breeze .3, drips .3, glass 60-180 .35, fire .3, ~dog 160-420 .22",
@@ -141,6 +144,7 @@ function where(hash, X, o) {
   if (h === "evening") { const p = X && X.kind === "place" && o.place(X.place); return p ? [p, 1] : null; } if ((m = h.match(/^place-([a-z0-9]+)$/))) { const p = o.place(m[1]); return p ? [p, .6] : null; } if ((m = h.match(/^person-([a-z0-9]+)$/))) { const p = o.person(m[1]); return p ? [p, .5] : null; }
   if (h === "stop") return ["train", 1]; if (h === "night-train") return ["train", .6]; if (h === "map") return ["map", .6]; if (h === "sol-game") return ["sol", 1]; if (h === "lake-table") return ["lake", 1]; if (h === "lake" || h === "lake-end") return ["lake", .6];
   if ((m = h.match(/^handshake-(\d+)(-table)?$/))) { const k = o.hall && o.hall(+m[1]); return k ? [k, m[2] ? 1 : .6] : null; }
+  if ((m = h.match(/^sketchbook(?:-(\d+|end)(-table)?)?$/))) return [o.quiet && o.quiet(+m[1]) ? "arches" : "arch", m[2] ? 1 : .6];
   if (h === "big-table") return ["arena", Math.round((.5 + .5 * o.full()) * 50) / 50]; if (h === "big") return ["arena", .4];
   if (/^chair-\d+$/.test(h)) return ["tapes", 1]; if (/^(tapes|tape-\d+|week|week-\d+|night-\d)$/.test(h)) return ["tapes", .5]; return null;
 }
@@ -191,7 +195,7 @@ function shot(C, n, l, me) {
 
 /* What the page knows about places. A second visit has the air of the first one */
 const B = () => root.Places && root.Places.BOOK, place = id => { const p = B() && B()[id], Pe = root.People; return p ? home(p, x => (Pe.ROOMS[Pe.CAST[x].room] || {}).id) : ""; };
-const facts = { place, next: () => root.Door ? root.Door.table() : "kitchen", full() { const X = root.Tables && root.Tables.own("big"), n = X && X.F && X.F.tables.length || 1; return Math.sqrt(Math.min(1, (n - 1) / 19)); }, hall: n => ((root.Handshake && root.Handshake.byN(n)) || {}).air || "", person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
+const facts = { place, next: () => root.Door ? root.Door.table() : "kitchen", full() { const X = root.Tables && root.Tables.own("big"), n = X && X.F && X.F.tables.length || 1; return Math.sqrt(Math.min(1, (n - 1) / 19)); }, quiet: n => !!((root.Sketch && root.Sketch.byN(n)) || {}).train, hall: n => ((root.Handshake && root.Handshake.byN(n)) || {}).air || "", person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
   room() { const R = root.Street && root.Street.run(), i = R && R.sn && R.ph !== "break" ? R.sn.r : R ? Math.min(R.open || 0, 5) : 0; return (root.People.ROOMS[i] || root.People.ROOMS[0]).id; } };
 // an evening at a place has a table of its own. Tables.X is the one that somebody left at a quick table
 const at = () => { const h = root.Page && root.Page.shown || location.hash.slice(1), T = root.Tables; return where(h, T && (h === "evening" ? T.own("place") : T.X), facts); };
