@@ -45,3 +45,5 @@
 .jo-letter{display:flex;gap:18px;padding:22px 24px;align-items:flex-start}.jo-letter > div{display:grid;gap:8px;min-width:0}.jo-letter small{color:var(--fg2);font-size:13px}.jo-letter .tl-text{font-style:italic}
 .jo-promise{grid-template-columns:auto minmax(0,1fr)}
 @media (max-width:640px){.jo-letter{padding:18px}.jo-promise{grid-template-columns:minmax(0,1fr);justify-items:start}}
+/* an evening without red ink: hearts and diamonds as black as the rest */
+.st .jo-black .pc.red,.jo-black .combo .red{color:var(--ink)}
