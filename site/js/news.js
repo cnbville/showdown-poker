@@ -3,11 +3,14 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.4";
 const NEW = [
+  ["place-swan", "The Swan", "A dance hall where everybody gets 4 cards, and exactly 2 of them may dance: 10 written evenings, an exam with hands chosen by the teacher, and a match. For everybody who has passed the exam of the Omaha course or has 20 cards of the torn deck", "#b0447a", ["Qh", "Jh"]],
   ["table-home", "Somebody behind your chair", "The coach is a person now, with 30 years at the cards. Play a few hands and wait for a hello. From then on you talk between hands, about this one and about older ones", "#3b2f6b", ["Ah", "8h"]],
   ["table-mixed", "Everybody has a voice", "290 people speak when you sit down with them, when they win and when they lose. The coach speaks, too, and Vera is easier to understand. How loud they are, you choose in the table settings", "#7a1f5c", ["Qc", "Kc"], "app"],
   ["map", "Every place can be heard", "Wind around the hut, a fire at the inn, the sea under the pier: each place of the journey and each room has its own sound. It steps back when somebody speaks", "#155e75", ["Tc", "9d"], "app"],
   ["table-home", "Music for the table", "The 9 beats of the back room play at every table, if you want them. Switch on Music in the table settings. When everybody is all in, they go behind a door", "#5a2a12", ["Jd", "Jh"], "app"],
   ["map", "All 52 cards of the torn deck", "The journey is complete: 46 places, 267 people and 700 evenings, each written by itself. Whoever has every card gets one more letter, and then somebody opens a door above platform 1", "#2f6b57", ["Jc", "Qc"]],
+  ["envelopes", "The envelope", "Now you are the one with a plan. 24 evenings in Wanda's kitchen: win with what stands in your envelope, while the whole table takes notes about you and guesses what it is", "#7a3d12", ["Ts", "5h"]],
+  ["floor", "Floor!", "The last night of the year, and you wear the black jacket. When people argue about chips and rules, they shout for you, and you decide: 36 calls, a book in your pocket, and somebody in the room who is not what they seem to be", "#6b1a2a", ["Js", "Tc"]],
   ["map", "They write to you", "38 places ask you to come once more. There is another story, another kind of game, and people who have changed since then: a hotel that sells every room twice, a clock that has to stop for an hour, a balloon with too few seats", "#8a4b1f", ["Kd", "Ad"]],
   ["course-omaha", "Omaha, card by card", "10 lessons for the game with 4 cards: which hands to raise, draws with 20 cards, who bets and how many, and when even the best hand is a fold. Every move in them has a price", "#8a3b12", ["Js", "Td"]],
   ["table-omaha", "Omaha", "A second game: 4 cards for everybody, exactly 2 of them count, and bets up to the size of the pot. With players of its own and a coach who plays every move out before saying anything", "#8a3b12", ["As", "Ks"]],
