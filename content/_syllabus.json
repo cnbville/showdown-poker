@@ -701,6 +701,65 @@
      "objective": "Set up an evening with several games."
     }
    ]
+  },
+  {
+   "id": "omaha",
+   "title": "Omaha, card by card",
+   "level": "Game night",
+   "tagline": "4 cards, big draws and the best hand there can be",
+   "about": "The rules of Omaha take 5 minutes. Here you learn to play it: which 4 cards to raise, how to see the best possible hand, what a draw with 20 cards is worth, and when even the best hand of the moment is a fold.",
+   "lessons": [
+    {
+     "id": "om-six-pairs",
+     "title": "4 cards are 6 pairs",
+     "objective": "Tell a good Omaha hand from a bad one."
+    },
+    {
+     "id": "om-first-raise",
+     "title": "Which hands to raise",
+     "objective": "Know which 4 cards to raise from every seat."
+    },
+    {
+     "id": "om-nuts",
+     "title": "The best hand there can be",
+     "objective": "Find the best possible hand on any board."
+    },
+    {
+     "id": "om-big-draws",
+     "title": "Draws with 20 cards",
+     "objective": "Count a big draw and the cards that are really good."
+    },
+    {
+     "id": "om-sets",
+     "title": "2 pair and 3 of a kind",
+     "objective": "Know how long 2 pair and 3 of a kind stay good."
+    },
+    {
+     "id": "om-pot-bets",
+     "title": "The pot sets the price",
+     "objective": "Plan a hand around bets as big as the pot."
+    },
+    {
+     "id": "om-crowd",
+     "title": "Who bets, and how many",
+     "objective": "Decide by who bets and how many are in."
+    },
+    {
+     "id": "om-blockers",
+     "title": "The card they need",
+     "objective": "Use a single card to bluff."
+    },
+    {
+     "id": "om-aces",
+     "title": "Aces in Omaha",
+     "objective": "Play aces before and after the flop."
+    },
+    {
+     "id": "om-one-hand",
+     "title": "One hand to the end",
+     "objective": "Play one Omaha hand from start to end."
+    }
+   ]
   }
  ]
 }
