@@ -659,10 +659,10 @@ function cost(T, me, a, to, known, o) {
 // c: what it gives away in big blinds, a, to: the move, n: the chips of a call, g: its grade, why: the reason, t: the subject, b, bt: the move that the coach likes best and its size, bx: that is all-in, s: the street
 // what a bet or a raise of yours is good for, in percent: [how often you win when somebody calls, how often everybody lets go, what you hold (0 nothing to 4 very strong), a draw (2: a good one)]
 function aims(T, me, to, known) { const o = advise(T, me, known), S = scene(T, me, known), x = Tb.legal(T).call ? lifted(T, me, S, to, o.ahead || 0) : first(T, me, S, to); return [Math.round(x.won * 100), Math.round(x.folds * 100), o.c || 0, T.street === 3 ? 0 : S.g >> 3 & 3]; }
-// y: only where somebody asks why you have bet (T.why, places.js)
+// y: only where somebody asks why you have bet (T.why, places.js). p: only where somebody asks what a call costs (T.odds): the call, the chips in the middle, and how often you win there in percent
 function judge(T, me, a, to, known) {
   const L = Tb.legal(T) || {}, g = grade(T, me, a, to, known), b = g.best, act = x => x === "raise" && L.bet ? "bet" : x, c = g.grade === "best" ? null : cost(T, me, a, to, known);
-  return { a: act(a), to: a === "raise" ? to : 0, n: a === "call" ? L.call : 0, g: g.grade, why: g.why, t: g.topic, b: act(b.a), bt: b.to, bx: b.to && b.to >= L.max && L.all ? 1 : 0, s: T.street, ...(c == null ? {} : { c: Math.round(c * 10) / 10 }), ...(T.why && T.street && !T.game && a === "raise" ? { y: aims(T, me, to, known) } : {}) };
+  return { a: act(a), to: a === "raise" ? to : 0, n: a === "call" ? L.call : 0, g: g.grade, why: g.why, t: g.topic, b: act(b.a), bt: b.to, bx: b.to && b.to >= L.max && L.all ? 1 : 0, s: T.street, ...(c == null ? {} : { c: Math.round(c * 10) / 10 }), ...(T.why && T.street && !T.game && a === "raise" ? { y: aims(T, me, to, known) } : {}), ...(T.odds && T.street && !T.game && L.call && a !== "raise" ? { p: [L.call, Tb.reach(T, me, L.call), Math.round(advise(T, me, known).E * 100)] } : {}) };
 }
 // what somebody did
 const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ? " " + chips(m.n, bb) : ""}` })[m.a] || `${m.a === "bet" ? "bet" : "raised to"} ${chips(m.to, bb)}`;

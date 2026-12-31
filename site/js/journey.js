@@ -143,7 +143,7 @@ function slip(X) {
 }
 // a question about the hand that is just over
 function quiz(X) {
-  const z = Pl.question(X), a = z ? X.quiz.a : -1; if (!z || !X.T.over) return ""; const o = z.o[a]; return `<li class="jo-quiz">${CAST[z.who] ? S.face(z.who, "lg") : ""}<div><p>${words(X, z.t)}</p>${o ? `<p class="jo-back ${o[1] ? "ok" : ""}"><b>\u201c${esc(o[0])}\u201d</b> ${words(X, o[2])}</p>` : `<div class="cx-answers">${z.o.map((x, k) => `<button type="button" class="st-btn glass" data-quiz="${k}"><span>${esc(x[0])}</span></button>`).join("")}</div>`}</div></li>`;
+  const z = Pl.question(X), a = z ? X.quiz.a : -1; if (!z || !X.T.over) return ""; const o = z.o[a]; return `<li class="jo-quiz">${CAST[z.who] ? S.face(z.who, "lg") : ""}<div><p>${words(X, z.t)}</p>${o ? `<p class="jo-back ${o[1] ? "ok" : ""}">${z.cards ? md(o[0]) : `<b>\u201c${esc(o[0])}\u201d</b>`} ${words(X, o[2])}</p>` : `<div class="cx-answers">${z.o.map((x, k) => `<button type="button" class="st-btn glass" data-quiz="${k}"><span>${z.cards ? md(x[0]) : esc(x[0])}</span></button>`).join("")}</div>`}</div></li>`;
 }
 function bindSlip(X, el, redraw) {
   const on = (sel, f) => $$(sel, el).forEach(b => b.onclick = () => { f(b); redraw(); const x = $("#tb-dock .st-btn.primary"); if (x) x.focus({ preventScroll: true }); });
