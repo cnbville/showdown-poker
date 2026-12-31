@@ -1,0 +1,17 @@
+/* The back room (js/backroom.js): its card, and the window it opens in. The picture on the card is always dark, so the words on it are light in both looks. */
+.br-card{position:relative;display:grid;align-content:center;justify-items:start;gap:20px;min-height:292px;padding:30px 34px;border-radius:var(--radius-2xl);overflow:hidden;isolation:isolate;color:#fff;background:#0b0c11;box-shadow:var(--shadow-card);text-decoration:none}
+.st a.br-card{color:#fff}
+.br-card img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:62% 38%}
+.br-card::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg, rgba(5,6,9,.93), rgba(5,6,9,.80) 34%, rgba(5,6,9,.20) 58%, transparent 70%)}
+a.br-card{transition:transform .35s var(--ease)}a.br-card:hover{transform:translateY(-4px)}
+.br-text{display:grid;gap:7px;width:min(400px, 46%)}
+.br-text small{font-size:13px;font-weight:700;color:rgba(255,255,255,.84)}
+.br-text b{font-size:clamp(26px, 3vw, 38px);line-height:1.02;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.br-text > span{font-size:15.5px;line-height:1.45;color:rgba(255,255,255,.90)}
+.st .br-card .st-btn.primary{background:#f4f5f7;color:#0b0c10}
+.br-text > .br-bar{display:block;height:6px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}.br-bar i{display:block;height:100%;border-radius:9px;background:#fff;transition:width .3s}
+@media (max-width:760px){.br-card{align-content:end;gap:14px;padding:190px 18px 18px}.br-card img{height:230px;object-position:62% 50%}.br-card::before{background:linear-gradient(180deg, transparent 60px, #0b0c11 226px)}.br-text{width:auto}}
+@media (prefers-reduced-motion:reduce){a.br-card,.br-bar i{transition:none}a.br-card:hover{transform:none}}
+#backroom-win{position:fixed;inset:0;z-index:300;background:#07080b}
+#backroom-win iframe{display:block;width:100%;height:100%;border:0}
+.in-backroom{overflow:hidden}.in-backroom body > :not(#backroom-win){visibility:hidden}

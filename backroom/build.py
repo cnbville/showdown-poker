@@ -17,7 +17,7 @@ def as_text(folder, to):
 
 def main():
     shutil.rmtree(OUT, ignore_errors=True); page = os.path.join(HERE, 'page'); shutil.copytree(page, OUT, ignore=shutil.ignore_patterns('*.bin')); as_text(os.path.join(page, 'data'), os.path.join(OUT, 'data')); shutil.copy(os.path.join(SITE, 'showtime.css'), OUT)
-    for name in ('poker', 'table', 'bots', 'pairs', 'mind', 'talk', 'coach'):
+    for name in ('poker', 'table', 'schemes', 'bots', 'pairs', 'mind', 'talk', 'coach'):
         with open(os.path.join(SITE, 'js', name + '.js'), encoding='utf-8') as f: text = f.read()
         if name == 'mind':
             if text.count(OLD) != 1: sys.exit('mind.js has changed: look for the start of first() and put the line for two players in again (build.py)')

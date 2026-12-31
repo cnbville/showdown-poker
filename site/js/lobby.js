@@ -17,6 +17,7 @@ function lobby() {
   view.innerHTML = plain(`${tableChips("play")}<header class="page-head"><h1>Play</h1></header>
     ${on || !ready ? `<a class="daily play-top" href="${again.go}"><span class="cr-text"><b>${again.h}</b><small>${again.p}</small></span>${fan(on ? G[on.kind].art : ["As", "Kd"])}<span class="st-btn primary">${again.b}</span></a>` : ""}
     <section class="stack"><h2 class="sub">Your story</h2>${window.Street.banner()}${window.Station.banner()}</section>
+    ${window.Backroom.section()}
     <section class="stack"><h2 class="sub">A quick table</h2><p class="note explain">6 players with 200 chips each, and nothing of it touches your career. Whoever has no chips left leaves, and each time the blinds double. The last one with chips wins.</p><div class="tablegrid wins">${["home", "mixed", "tough", "wild", "night"].map(k => cardOf(k, S[k] ? plural(S[k], "win") : "")).join("")}</div></section>
     <section class="stack"><h2 class="sub">Practice the hard part</h2>${window.Trainer.card()}</section>
     <section class="stack"><h2 class="sub">Find out what they are up to</h2>${window.Case.card()}</section>
