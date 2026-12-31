@@ -5,7 +5,8 @@
 .cx-face svg{display:block;width:100%;height:100%}
 .cx-face.sm{--s:34px;box-shadow:0 0 0 1.500px rgba(255,255,255,.16)}.cx-face.lg{--s:68px}.cx-face.xl{--s:124px;box-shadow:0 0 0 3px rgba(255,255,255,.2), 0 18px 40px rgba(0,0,0,.45)}.cx-face.xxl{--s:210px;box-shadow:0 0 0 4px rgba(255,255,255,.2), 0 26px 60px rgba(0,0,0,.5)}
 .cx-face.me{display:grid;place-items:center;background:#f4f5f7;color:#23252d}.cx-face.me svg{width:58%;height:58%}
-.dark .cx-face svg,.cx-face.dark svg{filter:brightness(0) opacity(.55)}
+/* somebody you have not met: the light behind them stays (the first 4 shapes), everything in front of it is black */
+:is(.dark .cx-face,.cx-face.dark) svg > :nth-child(n+5),:is(.dark .cx-face,.cx-face.dark) svg > :nth-child(n+5) *{fill:#0b0c10;stroke:#0b0c10}
 .cx-crowd{display:flex;justify-content:center;align-items:center}.cx-crowd .cx-face{margin-inline:-9px}.cx-crowd .cx-face.xl{z-index:1}.cx-crowd.small{justify-content:flex-start;padding-left:9px}
 
 /* ---------- the head of a page ---------- */
