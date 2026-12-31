@@ -118,6 +118,7 @@ function yourTurn() {
   const made = O.inWords(T.seats[me].cards, T.board), foes = T.log.slice(X.told || 0).filter(e => e.i !== me && e.i >= 0).map(e => `${T.seats[e.i].name} ${O.word(e, T.bb, true)}`); X.told = T.log.length;
   if (hard() && !X.g.length) say(`${spot().name}. ${sofar(T)}`);
   const w = talking(); say(`${foes.length ? foes.join(". ") + ". " : ""}${w ? `${window.Case.spoken(T.seats[w.i].name, w.t)} ` : ""}Your move. You have ${made}. ${L.check ? "You can check." : `${Co.chips(L.call, T.bb)} to call.`}`);
+  if (T.game) setTimeout(() => { if (X && X.T === T && T.turn === me && !T.over && root && root.isConnected) Oc.think(T, me); }, 400); // the coach already works while you think, so that nothing waits after your move
 }
 function ended() {
   const T = X.T, now = !X.fin && !skip; if (!X.fin) {

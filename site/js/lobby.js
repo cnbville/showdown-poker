@@ -10,8 +10,6 @@ const small = (href, c, c2, art, t, s, pill) => `<a class="tablecard" style="--a
 const quick = () => [small("#table-home", G.home.color, G.home.color2, G.home.art, "A quick table", "6 players, one winner, about 15 minutes"), small("#circuit", G.sng.color, G.sng.color2, G.sng.art, "A tournament", `${window.Circuit.STOPS.length} to choose from, and a new one every day`), small("#hard", "#1d3a6b", "#7c2d12", ["Qh", "Qc"], "Difficult hands", "One decision at a time, without luck"), small("#climb", "#7c2d12", "#8a6a12", ["Ad", "Ac"], "The climb", "12 months and your money: the decisions next to the table")].join("");
 // Omaha: the table and the lessons about it (omaha.js)
 const OMAHA = ["og-omaha", "og-omaha-hands", "og-pot-limit"];
-// not on the page yet: the coach's numbers are still being checked
-const OPEN = false;
 function omaha() {
   const { byId, knows } = pg(), n = St.s.table.omaha, x = T.X, on = x && x.kind === "omaha" && !x.done && x.hands && (x.hands.length || x.T.hand > 1), L = OMAHA.map(id => byId[id]).filter(Boolean), new_ = !knows(OMAHA[0]);
   return `<a class="cx-banner om-banner" style="--accent:${G.omaha.color};--accent-2:${G.omaha.color2}" href="#table-omaha">${fan(G.omaha.art)}<span class="cx-banner-text"><small>${n ? plural(n, "win") : "4 cards for everybody"}</small><b>Omaha</b><span>Exactly 2 of your 4 cards count. The hands get bigger, more people stay in, and one pair is seldom enough.</span></span><span class="st-btn ${on ? "primary" : "glass"}">${on ? "Play on" : "Sit down"}</span></a>
@@ -28,7 +26,7 @@ function lobby() {
     <section class="stack"><h2 class="sub">Your story</h2>${window.Street.banner()}${window.Journey.banner()}${window.Station.banner()}</section>
     ${window.Backroom.section()}
     <section class="stack"><h2 class="sub">A quick table</h2><p class="note explain">6 players with 200 chips each, and nothing of it touches your career. Whoever has no chips left leaves, and each time the blinds double. The last one with chips wins.</p><div class="tablegrid wins">${["home", "mixed", "tough", "wild", "night"].map(k => cardOf(k, S[k] ? plural(S[k], "win") : "")).join("")}</div></section>
-    ${OPEN ? `<section class="stack"><h2 class="sub">Another game</h2>${omaha()}</section>` : ""}
+    <section class="stack"><h2 class="sub">Another game</h2>${omaha()}</section>
     <section class="stack"><h2 class="sub">Practice the hard part</h2>${window.Trainer.card()}</section>
     <section class="stack"><h2 class="sub">Find out what they are up to</h2>${window.Wanda.banner()}${window.Case.card()}</section>
     <section class="stack"><h2 class="sub">Tournaments and events</h2><div class="tablegrid">${cardOf("sng", window.Circuit.won() ? `${window.Circuit.won()} of ${window.Circuit.STOPS.length} won` : `${window.Circuit.STOPS.length} to choose from`, x && x.kind === "sng" && !x.done ? "table-sng" : "circuit")}${cardOf("week", mine ? `${mine.score} points` : "New this week")}<a class="tablecard" style="--accent:${G.live.color};--accent-2:${G.live.color2}" href="#live">${mini}${fan(G.live.art)}<span class="tc-text"><b>${G.live.title}</b><small>${G.live.sub}</small></span>${window.Live.live().length ? '<span class="st-pill good">Live now</span>' : ""}</a></div></section>
