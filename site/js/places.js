@@ -341,7 +341,7 @@ function given(X, take) {
    After the flop they play as always. So you know what they can hold, and the coach does not */
 const LISTS = {}, listed = t => LISTS[t] || (LISTS[t] = P.parseRange(t));
 function keeps(X) {
-  const T = X.T, w = T.over || T.todo || T.street || !(T.turn > me) ? null : (X.rule.label || {})[X.ids[T.turn]]; if (!w) return null; const s = T.seats[T.turn], L = Tb.legal(T), pre = T.log.filter(e => !e.s), up = pre.some(e => e.a === "raise");
+  const T = X.T, w = T.over || T.todo || T.street || !(T.turn > me) ? null : (X.rule && X.rule.label || {})[X.ids[T.turn]]; if (!w) return null; const s = T.seats[T.turn], L = Tb.legal(T), pre = T.log.filter(e => !e.s), up = pre.some(e => e.a === "raise");
   if (!listed(up ? w.raised : w.keep).has(P.codeOf(s.cards))) return { a: L.check ? "check" : "fold", to: 0 }; return !up && L.raise && s.style !== "station" ? { a: "raise", to: Tb.fit(T, T.bb * (3 + pre.filter(e => e.a === "call").length)) } : { a: L.check ? "check" : "call", to: 0 };
 }
 const full = X => { const T = X.T; return X.fm === "night" ? X.hand >= X.len || T.seats.filter(s => s.stack).length < 2 : T.end; };
