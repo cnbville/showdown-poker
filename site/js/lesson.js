@@ -39,11 +39,22 @@ function block(b, i) {
   }
   return "";
 }
-// On a wide window a passage lies beside what it talks about (its cards, its table, its question), like the two pages of a book. On a small one these boxes do nothing (wide.css)
-const WORDS = ["lead", "p", "h", "list", "steps", "callout"];
+// On a wide window a passage lies beside what it talks about (its cards, its table, its question), like the two pages of a book. On a small one these boxes do nothing (wide.css).
+// Several pictures fill both halves: "over", with the passage on top, when their number is even, "flow", with the passage as the first of them, when it is odd. Only 2 beside a long passage share one half
+const WORDS = ["lead", "p", "h", "list", "steps", "callout"], LONG = 700;
 function spreads(blocks) {
-  const S = []; blocks.forEach((b, i) => { const words = WORDS.includes(b.t); if (!S.length || words && S[S.length - 1][1].length) S.push([[], []]); S[S.length - 1][words ? 0 : 1].push(block(b, i)); });
-  return S.map(([a, b]) => `<div class="spread${!b.length ? " only-text" : a.length ? "" : " only-art"}">${a.length ? `<div class="sp-text">${a.join("")}</div>` : ""}${b.length ? `<div class="sp-art">${b.join("")}</div>` : ""}</div>`).join("");
+  const S = []; let last = "";
+  blocks.forEach((b, i) => {
+    const words = WORDS.includes(b.t), more = b.t === "cards" && last === "cards"; last = b.t;
+    if (!S.length || words && S[S.length - 1].art.length) S.push({ text: [], art: [] });
+    const s = S[S.length - 1], html = block(b, i);
+    if (words) s.text.push(html); else if (more) s.art[s.art.length - 1].push(html); /* rows of cards stay together */ else s.art.push([html]);
+  });
+  return S.map(({ text, art }) => {
+    const n = art.length, long = text.join("").replace(/<[^>]+>/g, "").length > LONG;
+    const how = !n ? " only-text" : !text.length ? " only-art" : n === 1 || n === 2 && long ? "" : n % 2 ? " flow" : " over";
+    return `<div class="spread${how}">${text.length ? `<div class="sp-text">${text.join("")}</div>` : ""}${n ? `<div class="sp-art">${art.map(u => u.length > 1 ? `<div class="sp-cards">${u.join("")}</div>` : u[0]).join("")}</div>` : ""}</div>`;
+  }).join("");
 }
 // Words that the glossary knows open their meaning when tapped: bold ones always, others the first time a lesson uses them.
 // Words with an everyday meaning ("your turn", "set a limit") only count when they are bold.
