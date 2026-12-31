@@ -69,7 +69,7 @@ Nobody has an answer to that. Emil opens his mouth, and then he goes to look aft
 Ruth looks for her pencil. Emil wants to get up.
 “Stay where you are,” says Earl. He says it as you say it in a train, and Emil sits down again.
 Earl does not touch the cap. “We will play this to the end first,” he says. “I have never left before it got light.”`,
-      must: { k: "net", n: -30, t: "Do not lose more than 30 chips in this hour." }, aim: { k: "win", n: 1, bets: 2, show: 1, t: "Let them pay you: bet or raise on at least 2 streets after the flop, and win when the cards are shown." },
+      must: { k: "net", n: -30, t: "Do not lose more than 30 chips in this hour." }, aim: { k: "win", n: 1, bets: 2, t: "Let them pay you: win a hand in which you have bet or raised on at least 2 streets after the flop." },
       ev: [{ h: 5, who: "earl", t: "“8,400 evenings,” says Earl. “I was at home on every one of them.” “We went dancing on 1,200 of them,” says Winnie. “In the first year he counted the steps aloud. People thought that he was announcing the stops.”" }, { h: 13, who: "earl", t: `“I was at the station the next morning,” says Earl. He does not look at anybody. “I wanted to get my cap. The train came in, 4 minutes late, and you were standing on the step with a bandage on your hand, and you did not see me at all.”
 He puts his cards together until not one of them sticks out. “So I went home again. She needs one more night, I thought.” It takes him a moment. “I have thought that 8,400 times.”` }],
       w: `“And now you sit still,” says Earl. “All 3 of you. It will not take long.”
