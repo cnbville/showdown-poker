@@ -2730,6 +2730,41 @@ rainald
 - Did I sleep through that? Good.
 ~ For 52 years I have been writing that nothing happened. It takes longer than one thinks.
 ~ My pen is older than the bus. It only leaks on Sundays.
+bennet
++ That is 2 bags of dog food. The good one.
+- Take it. He only looks at me like that when I win.
+~ He can tell the time. I can't explain it either. He does not even have a clock.
+~ When it snows, I get up at 4. So it is not even worth going to bed. That is what I tell myself.
+gerlind
++ That is 40 rolls. In real life I have to get up for that.
+- That did not rise at all.
+~ I can sleep with my eyes open. I am not saying when.
+~ My dough gets more rest than I do. It is covered with a cloth and nobody talks to it.
+sibo
++ At last something that I knew.
+- That was a trick question!
+~ I have highlighted the whole book in yellow. Now nothing in it stands out.
+~ If I pass, I have to know what I want to do next. So there is no hurry.
+ortrud
++ The appeal is rejected.
+- I take note of that. In writing.
+~ In 35 years nobody ever told me that I was right. They all said: Your Honor.
+~ I have a hammer at home. I only use it for nails now. It is not the same.
+hajo
++ That goes into the stove. I mean into the wood for the stove.
+- You are allowed to do that. You are the guest.
+~ This table has been wiped so often that it is thinner in the middle.
+~ When it is quiet up here, one can hear the refrigerator. It has a very calming sound.
+marlen
++ That is 2 pillows and a slatted frame.
+- You can keep it. We do not take back anything that has been slept on.
+~ People ask me which side is the right one to sleep on. I say: the one that is free.
+~ At work I am not allowed to lie down. It would look as if I needed it.
+wenke
++ Please have your ticket ready. Thank you.
+- That is where you get off.
+~ In the middle of the mountain the 2 cars meet. For 3 seconds one is not alone.
+~ I know every tree up there. One of them waves, but only in the wind.
 `;
 let p = null, n = 0; for (const l of TEXT.trim().split("\n")) { const k = KIND[l[0]]; if (k) p[k].push({ t: l.slice(2), id: `${p.id}.${n++}` }); else { const id = l.replace("!", ""); n = 0; p = WORDS[id] = { id, only: l !== id, won: [], lost: [], talk: [] }; } }
 // the words of a seat. The big tournament has several people with one name, and a letter behind it
