@@ -207,6 +207,7 @@ node tools/test-habits.js 50          # the habits: every expensive decision bel
 node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
 node tools/t/file.js site             # the file about the player: its pages, 45 hands at a real table, hands from before it, a new coach, no database, damaged data (also with: phone, or one part: pages table old)
 node tools/told-facts.js              # the numbers in the Expert lessons, counted again (also with the name of a course or a lesson, and all: shows every number)
+node tools/count-moves.js answer      # is the price right that the coach gives a call and a raise before the flop? Played out on every seat. By hand, with first instead of answer: the first raise of a hand
 node tools/many-hands.js bets         # the tables in the Expert lessons that need 72,000 hands. By hand after a change to the players, 5 minutes. With last instead of bets: what acting last is worth
 node tools/test-hard.js 200           # hands for the 11 difficult situations. With basics in front: what the basics give away there
 node tools/t/hard.js site             # the trainer on the page (also with: phone)
