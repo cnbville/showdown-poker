@@ -22,6 +22,7 @@ const SHAPES = {
   festival: { name: "A tournament over several days", carry: "me", unit: "day", how: "A big field that gets smaller every day. You keep your chips, and every day says how many you need to stay in." },
   hunt: { name: "A hunt", carry: "me", unit: "day", how: "You keep your chips from day to day, but nobody here counts them. What counts is how many hands you win, and every day asks for other ones." },
   ladder: { name: "A ladder", how: "One opponent after the other, each with rules of their own." },
+  grades: { name: "8 grades in one room", unit: "grade", how: "Every evening is a grade, from the 1st to the 8th, and every grade asks something else of you. Whoever has finished the 8th grade may take the exam." },
   boats: { name: "A seat on the boat", how: "Every evening 6 people play for the seats on the boat. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   balloon: { name: "A seat in the balloon", how: "Every evening 6 people play for the seats in the basket. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   evenings: { name: "Evening by evening", how: "Every evening stands for itself: you sit down with new chips, and each time you are asked for something else." },
@@ -292,6 +293,8 @@ function leave(X, R, rng) {
     s.tries++; if (S.must) { S.win = 1; const new1 = p.card ? !(R.cards[p.card[0]] > 0) : !s.won; s.won = s.won || R.d; if (p.final) S.fin = 1; else if (new1) { if (p.card) { S.card = p.card[0]; R.cards[S.card] = R.d; } else S.chair = 1; s.prize = S.prize = prize(R, s); R.m += S.prize; R.top = Math.max(R.top, C.total(R)); } s.over = 1; return X.rep = S; }
     S.w = 0; lose(R, p.id, S); return X.rep = S;
   }
+  // the last name that somebody has called you (nick in nights.js) stays with you, so the texts can come back to it: {nicklag?...}, {nicktag?...}, {nickstation?...}, {nickrock?...}
+  if (X.rule.nick) { ["lag", "tag", "station", "rock"].forEach(k => { delete R.mk["nick" + k]; }); R.mk["nick" + (X.nick && X.nick.length ? X.nick[X.nick.length - 1][1] : Nt.manner(X))] = 1; }
   if (by) S.was = C.place({ t: s.t });
   if (by === "duel") { const sn = { who: p.who, k: s.k, len: p.parts.length, t: s.t, res: [] }, r = C.count(X, R, sn, p.clean || 82); Object.assign(S, { foe: r.foe, w: r.w, res: r.res, double: r.double }); pts = S.pts = sn.res[0][3]; }
   if (by === "three") { for (let i = 0; i < 400 && !beside(X, rng); i++); S.tables = triple(X, R, s, p); S.spot = S.tables[0].findIndex(x => x[0] === YOU) + 1; pts = S.pts = S.tables[0][S.spot - 1][2]; S.double = s.k === p.parts.length - 1 ? 1 : 0; }
