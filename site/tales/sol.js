@@ -277,7 +277,13 @@ talks: [
       ["Why do you do that to yourself?", `I wanted to know whether it is still there. It is. It is only full of cars. My table is space 214 now. A man asked me whether I was looking for something. “I used to work here,” I said. “In the parking garage?” “Yes.”`]] },
   { id: "chip7", arc: 7, n: "One what?", when: S => part(S, 1200, "chip6"), t: `Costa has sent me a postcard. There is a tomato on it. On the back it says: “One game, of course. What did you think?” I have been standing behind other people's chairs for a very long time.`,
     o: [["Then sit down, Sol.", `On the other side, you mean. You and I, 2 chairs, and the chip in the middle. Good. Whenever you like. You will find me on my page. I am not in a hurry. I am only a little nervous.`],
-      ["Are you any good?", `I know every mistake that you have ever made here. That is not fair, of course. I am looking forward to it. You and I, 2 chairs, and the chip in the middle. You will find me on my page, whenever you like.`]] }
+      ["Are you any good?", `I know every mistake that you have ever made here. That is not fair, of course. I am looking forward to it. You and I, 2 chairs, and the chip in the middle. You will find me on my page, whenever you like.`]] },
+  // the game itself is in the part "game" below. Afterwards
+  { id: "chip8", arc: 8, n: "What it is for", when: S => S.game.n > 0 && !!S.said.chip7 && S.n - (S.last.arc || 0) >= 20, t: `I wrote to Costa about our game. The answer has come, with another tomato on it: “Now we are even.” He says that he has crossed something out in his book. He has kept that book since the last night.`,
+    o: [["So everything is paid now?", `With Costa, yes. “5, and one game”, it said in there, and now there is a line through it. With you it is something else. We have only just begun.`],
+      ["And what about the chip?", `It goes back and forth now, between you and me. That is what it was made for. It only lay in my pocket for so long because nobody asked for it.`]] },
+  { id: "games5", n: "5 games", when: S => S.game.n >= 5, t: v => `We have played ${v.S.game.n} games now. Do you know what I like best about it? For once nobody is standing behind me.`,
+    o: [["I could stand behind you.", `And say what you see? I know what you would see. I would rather not hear it.`], ["What do you like least?", `The last hand. One of us always has to stop then.`]] }
 ],
 
 /* ---------- a few words. Several lines for each, so that none comes back soon ---------- */
@@ -326,6 +332,58 @@ pacts: {
   drop: ["Shall we agree on something for today? When you are waiting for a card and the price is good, you stay. Even if it doesn't come most of the time.", "You waited at a good price. That was right, whatever came.", "You left there, and the price was good. That was one to wait for."],
   only: ["Shall we agree on something for today? When somebody bets and you have something very good, you raise. You don't just go along.", "They bet, you had it, and you raised. That is what we said.", "They bet, you had it, and you only went along. There was more in that one."],
   force: ["Shall we agree on something for today? When somebody bets, going along is often enough. You only raise if somebody with less would pay for it.", "You just went along, and that was enough.", "You raised where going along was enough. Now only those who beat you are still in."]
+},
+
+/* ---------- one game: Sol sits across from you ---------- */
+// talk: { id, w: which hand it fits, r: 3 always, 2 most of the time, 1 now and then, t }. The letters are those of facts() and across() in js/sol.js
+game: {
+  first: ["I haven't sat on this side for a very long time. The chair is lower than I remember."],
+  yours: ["You have the chip with you? Good. Put it where I can see it.", "I want it back. Not because of the 5.", "I slept badly. That is your fault, and it is a compliment.", "You have it, and I want it. That is all there is to know about cards."],
+  mine: ["The chip is in my pocket. It is warm there. Come and get it.", "Sit down. I have wiped your side as well.", "You again. I had hoped for that.", "I have put the chip in the middle already. I trust you. I still counted it."],
+  win1: "That is it, then. Here, take it. It was worth 5 once, and the cash desk has been closed for a long time. Don't put it in a drawer. It doesn't like that.",
+  lose1: "I can still do it. I would get up now, but my knees are shaking. The chip stays in my pocket for today. Come back whenever you like. I am not nervous any more. That is a lie.",
+  win: ["The chip is with you. I think it has got used to you.", "I know you better than anybody, and it was not enough. That is the best news I have had for weeks.", "I am sitting here without a single chip, and I am proud. Both at once, that is new.", "At the Golden Carp somebody would put the chairs up now. Here nobody does. Once more?", "Agnes would say that I am out of practice. She would be right. It would have ended like this all the same.", "Put it somewhere safe. And bring it with you when you come back. I am not finished with you.", "All of them. I have looked under the table as well. All of them are yours."],
+  lose: ["The chip is in my pocket. It knows the way.", "All the chips are on my side. That looks strange from here. I always had to count them for other people.", "From now on I am your coach again. Let us look at it together. I know a few places where I was very glad.", "I won't tell you where I was afraid. Yes, I will. I am your coach. Look at the list.", "Come on, once more. I am only just warm.", "Don't tell anybody, but it is much nicer on this side.", "I should say something wise now. I would only like to do it again."],
+  talk: [
+    { id: "bluff1", r: 3, w: v => v.bluffed, t: "You had nothing. And I believed you. I know you, and I still believed you." },
+    { id: "bluff2", r: 3, w: v => v.bluffed, t: "As your coach I would be proud now. As the one who gave up, I am not." },
+    { id: "bluff3", r: 3, w: v => v.bluffed, t: "That was a story with a beginning, a middle and an end. I got up before the end." },
+    { id: "rob1", r: 3, w: v => v.robbed, t: "I had nothing. I am sorry. No, I am not. For 30 years I was not allowed to do that." },
+    { id: "rob2", r: 3, w: v => v.robbed, t: "Look at my cards. I haven't laughed like that at a table since the Duchess." },
+    { id: "rob3", r: 3, w: v => v.robbed, t: "You let me have it, and I had nothing. That stays between us." },
+    { id: "sly1", r: 3, w: v => v.sly, t: "Caught. I am out of practice. Agnes would have seen that with her eyes closed." },
+    { id: "sly2", r: 3, w: v => v.sly, t: "You didn't believe me. After everything that I have told you." },
+    { id: "lie1", r: 3, w: v => v.caught, t: "You had nothing there. I know what it looks like when you have nothing. I stand behind you all day." },
+    { id: "lie2", r: 3, w: v => v.caught, t: "I liked the story. I was only the wrong person to tell it to." },
+    { id: "good1", r: 3, w: v => v.good, t: "I was waiting for you to get that one wrong. You got it right. I would be proud if I wasn't sitting here." },
+    { id: "good2", r: 2, w: v => v.good, t: "Right again. I am going to have to think of something else." },
+    { id: "bad1", r: 3, w: v => v.bad && v.net < 0, t: "You know which line in your file that was. I say nothing. I only take the chips." },
+    { id: "bad2", r: 2, w: v => v.any && v.net < -2, t: "I saw that one coming. I am sorry. It comes with my job." },
+    { id: "river1", r: 3, w: v => v.stolen && v.right, t: "The last card was for me. You did everything right. I will tell you so again later, when you feel like hearing it." },
+    { id: "river2", r: 3, w: v => v.saved, t: "The last card was for you. I am going to look out of the window for a moment." },
+    { id: "up1", r: 2, w: v => v.net >= 20, t: "Good. I say that as your coach. I would like to say something else as well." },
+    { id: "up2", r: 2, w: v => v.net >= 20 && v.right, t: "I taught you that. I should have grown tomatoes, like Costa." },
+    { id: "up3", r: 2, w: v => v.net >= 20, t: "That was a lot of chips. They didn't even say goodbye." },
+    { id: "down1", r: 2, w: v => v.net <= -20 && v.show, t: "That was a lot. I would like to say that I am sorry. I am collecting the chips while I say it." },
+    { id: "down2", r: 2, w: v => v.net <= -20, t: "My hands are shaking. Please don't look." },
+    { id: "down3", r: 2, w: v => v.net <= -20, t: "I have pushed so many chips across to other people. I had forgotten that they can also come this way." },
+    { id: "wait1", r: 2, w: v => v.folds > 2, t: "With 2 chairs you can't wait for good cards. There is nobody else here who pays while you do." },
+    { id: "wait2", r: 1, w: v => v.folds > 1, t: "You are gone again. I am getting lonely over here." },
+    { id: "low", r: 2, w: v => v.low, t: "I am running low. I know what that looks like from above. From here it looks smaller." },
+    { id: "few", r: 2, w: v => v.few, t: "You haven't got many left. You know what to do now. I told you myself. I should have kept that to myself." },
+    { id: "leap", r: 2, w: v => v.leap && v.won, t: "All of them at once. You didn't even blink. Or I didn't see it, because I was blinking." },
+    { id: "split", r: 2, w: v => v.split && v.show, t: "Half for you, half for me. And we looked at each other so seriously." },
+    { id: "asleep", r: 2, w: v => v.asleep, t: "2 people, 5 cards, and nobody wanted anything. Costa would have put the chairs up by now." },
+    { id: "gift", r: 2, w: v => v.gift && !v.bluffed, t: "I am out. That cost me more than I want to say." },
+    { id: "walk1", r: 1, w: v => v.walk, t: "Nothing. I can do that, too." },
+    { id: "walk2", r: 1, w: v => v.walk, t: "I looked at my cards, and they looked away." },
+    { id: "price", r: 1, w: v => v.quiet && !v.walk && !v.bluffed, t: "Take it. I would have liked to know what you had. But not at that price." },
+    { id: "many", r: 1, w: v => v.h > 19, t: "{h} hands already. I had forgotten how quickly it goes when you play yourself." },
+    { id: "tea", r: 1, w: v => v.h > 12, t: "My tea has gone cold. That never happened to me at work. A dealer doesn't get any." },
+    { id: "sit", r: 1, w: v => v.h > 5, t: "My hands keep wanting to deal. I have to sit on them." },
+    { id: "fish", r: 1, w: v => v.h > 3, t: "The fish on the chip is watching us. I think it is on your side." },
+    { id: "behind", r: 1, w: v => v.h > 8, t: "There is nobody standing behind you. Does that feel strange? It does to me." }
+  ]
 },
 
 /* ---------- agreeing, counting, saying goodbye ---------- */

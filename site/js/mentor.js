@@ -14,7 +14,14 @@ const load = () => S = Sol.tidy(read()), save = () => { try { localStorage.setIt
 /* ---------- when Sol says nothing at all ---------- */
 /* The coach is off, or does not come along: evenings without a coach, against the clock, the challenge of the week, difficult hands, a match for a card. And three places where nobody from outside belongs */
 const ALONE = ["hut", "carriage", "saturday"], OWN = ["career", "train", "place"], off = () => { try { return (JSON.parse(localStorage.getItem("showdown-table-set")) || {}).coach === "off"; } catch (e) { return false; } };
-const silent = X => !S.much || off() || X.kind === "hard" || X.kind === "week" || !!X.mute || !!X.clock || !!X.match || !!X.boss || X.mode === "last" || ALONE.includes(X.place) || !!X.sol && X.sol.none === true;
+const silent = X => !S.much || off() || absent(X) || ["hard", "tape"].includes(X.kind) || !!X.clock || !!X.match || !!X.boss || X.mode === "last" || !!X.sol && X.sol.none === true;
+// where Sol is not even there: the coach has no name then. Other games than Hold'em were never Sol's
+const absent = X => !!X && (["week", "sol"].includes(X.kind) || !!X.mute && !X.rep || ALONE.includes(X.place) || !!X.T && !!X.T.game && X.T.game !== "holdem");
+// the coach has a name as soon as you two have met
+const met = () => !!S.said.hello || S.asked.hello > 0, named = (X, t) => met() && !absent(X) ? t.replace(/\b[Tt]he coach\b/g, "Sol") : t;
+// the button at the top of every page, and the head of the window it opens
+const ask = () => named(null, "Ask the coach"), head = () => met() ? `<span class="sol-head">${Pe.face("sol")}<span>Sol <small>your coach</small></span></span>` : "Ask the coach";
+function label() { const b = $(".ask-btn"), s = b && $("span", b); if (!s) return; b.setAttribute("aria-label", ask()); s.textContent = ask(); }
 // somebody else has something to say after this hand, or right before the next one: the story goes first
 function others(X) { const E = X.ev || {}, next = X.rule && (X.rule.deals || {})[X.hand + 1], fix = X.rule && X.rule.fix; return !!X.quote || (E.tell || []).length > 0 || (E.done || []).length > 0 || !!X.quiz && X.quiz.a < 0 || !!next && !!(next.t || next.x) || !!fix && fix.h === X.hand + 1 || !!X.offer; }
 
@@ -43,12 +50,12 @@ function vars(X, more) { const T = X.T, two = OWN.includes(X.kind) ? [] : T.seat
 const schemes = () => Object.values(St.s.schemes || {}).reduce((a, x) => a + (x[0] || 0), 0);
 // a new hand: the words from the last one are over. An evening on which nobody may ask the coach is an evening without Sol
 function deal(X) { const first = !X.sol; X.sol = Sol.sit(X.sol); X.sol.now = null; if (first) { X.sol.none = X.hints === 0; X.sol.sch = schemes(); } }
-/* A hand is over. o: { open: are everybody's cards open now }. This happens once for each hand, before anything is drawn */
+/* A hand is over. o: { open: are everybody's cards open now, skip: you had folded and went on to the next hand at once, so nobody would hear what is said }. This happens once for each hand, before anything is drawn */
 function after(X, o) {
   try {
     const T = X.T; if (!X.sol) deal(X); if (!T.seats[me].pos || silent(X)) { if (X.sol) X.sol.now = null; return; } load(); const now = new Date(), day = Sol.dayOf(now), away = S.seen ? Math.floor((now - S.seen) / 864e5) : 0, hits = D.hits(X), f = Sol.facts(T, { open: o.open, g: X.g, now, x: X.sol });
     X.sol = Sol.step(X.sol, f, now); Sol.meet(S, f, X.g, now); const p = Sol.pact(S, day), mine = p ? hits.filter(h => h.id === p.id) : [], hit = mine.length ? { id: p.id, bad: mine.some(h => h.bad) } : null; Sol.count(S, hit, day); const k = schemes(), found = k > (X.sol.sch || 0), done = D.closed(X); X.sol.sch = k;
-    const old = past(hits), F = D.state, it = Sol.speak(S, X.sol, f, { day, hit, past: old, work: F.work ? F.work.id : "", knows: id => pg().knows(id), other: others(X), v: vars(X, { away, found, closed: done ? H.BY[done].good : "" }) }); if (it) { Sol.heard(S, X.sol, it, day); if (it.k === "past") it.c = old.c; } X.sol.now = it; save();
+    if (o.skip) { X.sol.now = null; save(); return; } const old = past(hits), F = D.state, it = Sol.speak(S, X.sol, f, { day, hit, past: old, work: F.work ? F.work.id : "", knows: id => pg().knows(id), other: others(X), v: vars(X, { away, found, closed: done ? H.BY[done].good : "" }) }); if (it) { Sol.heard(S, X.sol, it, day); if (it.k === "past") it.c = old.c; } X.sol.now = it; save(); if (it && it.id === "hello") label();
   } catch (e) { console.warn("sol", e); }
 }
 // you agreed on the habit that the file is working on: then Sol speaks about it, and the line of the file is not needed
@@ -64,7 +71,7 @@ const html = X => { const it = now(X); return it ? `<section class="sol-say sol-
 const side = X => { const it = now(X); return it ? `<div class="sol-say sol-side${it.k === "hit" ? ` ${it.id}` : ""}">${words(it)}</div>` : hi(X); };
 function bind(X, el, redraw) { $$("[data-sol]", el).forEach(b => b.onclick = () => { const it = now(X); if (!it || it.r) return; load(); const i = +b.dataset.sol; it.a = i; it.r = Sol.answer(S, it, i, Sol.dayOf(new Date()), vars(X)); save(); redraw(); say(it.r); }); }
 // in the panel of the coach
-const title = X => X.kind === "week" || X.kind === "hard" || X.mute && !X.rep ? "Coach" : `<a class="sol-head" href="#sol">${Pe.face("sol")}<span>Sol <small>your coach</small></span></a>`;
+const title = X => absent(X) || !met() ? "Coach" : `<a class="sol-head" href="#sol">${Pe.face("sol")}<span>Sol <small>your coach</small></span></a>`;
 function hi(X) { if (silent(X) || !S.said.hello || !X.sol || X.sol.n || X.g.length || OWN.includes(X.kind)) return ""; const d = new Date(); if (!X.sol.hi) X.sol.hi = Sol.hello({ hour: d.getHours(), week: d.getDay() }); return X.sol.hi ? `<p class="sol-hi">${esc(X.sol.hi)}</p>` : ""; }
 // at the end of a table: whether you kept what you had agreed on. Looking at the report twice does not count twice
 function bye(X) {
@@ -90,5 +97,6 @@ function page() {
 // the way in from the page You
 const card = () => { load(); const n = Sol.told(S); return `<a class="courserow wide sol-card" href="#sol"><span class="sol-thumb">${Pe.face("sol")}</span><span class="cr-text"><b>Sol, your coach</b><small>${S.said.hello || S.n ? `${plural(S.n, "hand")} together, ${n} of ${K.stories.length} memories told.` : "Somebody has been standing behind your chair the whole time."}</small></span></a>`; };
 pages.push({ re: /^sol$/, tab: "you", run: page });
-window.Mentor = { deal, after, holds, line, html, side, bind, title, bye, card, silent, MUCH, get much() { return S.much; }, set much(x) { load(); S.much = +x; save(); }, get state() { return load(); }, set state(x) { S = Sol.tidy(x); save(); }, take(x) { load(); S = Sol.merge(S, x); save(); }, forget() { S = Sol.tidy(null); save(); } };
+label();
+window.Mentor = { named, ask, head, dayName, past, deal, after, holds, line, html, side, bind, title, bye, card, silent, MUCH, get much() { return S.much; }, set much(x) { load(); S.much = +x; save(); }, get state() { return load(); }, set state(x) { S = Sol.tidy(x); save(); label(); }, take(x) { load(); S = Sol.merge(S, x); save(); label(); }, forget() { S = Sol.tidy(null); save(); label(); } };
 })();

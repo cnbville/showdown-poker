@@ -54,7 +54,7 @@ const sit = o => ({ n: 0, at: 0, from: 0, low: 1e9, dry: 0, run: 0, takes: [], c
 function step(x, f, now) { const y = sit(x); y.n++; y.at = y.at || +(now || new Date()); y.from = y.from || f.start || 0; y.dry = f.fold === 0 && f.net > -1.01 ? y.dry + 1 : 0; y.run = f.won ? y.run + 1 : 0; y.takes = [...y.takes, ...(f.quiet && !f.walk ? [y.n] : [])].filter(k => y.n - k < 10); y.low = Math.min(y.low, f.stack || 1e9); y.code = f.code; y.two = y.two || f.dealt === 2; y.quiet++; return y; }
 
 /* ---------- the texts ---------- */
-const K = { places: {}, stories: [], talks: [], notes: {}, pacts: {}, hello: [], ends: {} }, BY = {};
+const K = { places: {}, stories: [], talks: [], notes: {}, pacts: {}, hello: [], ends: {}, game: {} }, BY = {};
 // from tales/sol.js. What somebody has heard hangs on the ids of the stories and the talks, so they never change
 function tells(o) { for (const k in o) { if (Array.isArray(K[k])) K[k].push(...o[k]); else Object.assign(K[k], o[k]); } [...K.stories, ...K.talks].forEach(s => { BY[s.id] = s; }); }
 // {name} and so on: what is known when it is said
@@ -73,7 +73,7 @@ function tidy(raw) {
   if (isObj(raw.pact) && K.pacts[raw.pact.id] && DAY.test(raw.pact.day)) S.pact = { id: raw.pact.id, day: raw.pact.day, n: n0(raw.pact.n), x: n0(raw.pact.x) }; if (isObj(raw.game)) S.game = { n: n0(raw.game.n), w: n0(raw.game.w) }; return S;
 }
 // two copies of it, from two devices: nothing that was told is told again
-function merge(a, b) { a = tidy(a); b = tidy(b); const o = a.seen >= b.seen ? a : b, q = o === a ? b : a; return { ...o, told: { ...q.told, ...o.told }, said: { ...q.said, ...o.said }, n: Math.max(a.n, b.n), f: a.n >= b.n ? a.f : b.f, kept: Math.max(a.kept, b.kept), met: Math.min(a.met || b.met, b.met || a.met), game: { n: Math.max(a.game.n, b.game.n), w: Math.max(a.game.w, b.game.w) }, chip: a.chip || b.chip }; }
+function merge(a, b) { a = tidy(a); b = tidy(b); const o = a.seen >= b.seen ? a : b, q = o === a ? b : a; return { ...o, told: { ...q.told, ...o.told }, said: { ...q.said, ...o.said }, n: Math.max(a.n, b.n), f: a.n >= b.n ? a.f : b.f, kept: Math.max(a.kept, b.kept), met: Math.min(a.met || b.met, b.met || a.met), game: (a.game.n > b.game.n ? a : b).game, chip: (a.game.n > b.game.n ? a : b).chip }; }
 const told = S => K.stories.filter(s => S.told[s.id]).length;
 // a hand together: what is counted of it
 function meet(S, f, g, now) { S.n++; S.met = S.met || +now; S.seen = +now; if (f.fold === 0) S.f++; for (const m of g || []) if (!m.o && !m.h) S.row = m.g === "best" ? S.row + 1 : 0; }
@@ -129,6 +129,31 @@ function goodbye(S, o, r) {
 function hello(o, r) {
   r = r || Math.random; const h = o.hour, L = K.hello.filter(([w]) => w === "any" || w === (h < 5 ? "night" : h < 11 ? "morning" : h < 18 ? "day" : "evening") || w === "sunday" && o.week === 0); return L.length ? fill(L[Math.min(L.length - 1, Math.floor(r() * L.length))][1], o) : "";
 }
-const Sol = { facts, sit, step, meet, tells, fill, tidy, merge, told, speak, heard, answer, count, pact, goodbye, hello, note, dayOf, nth, K, BY, GAP };
+/* ---------- one game ---------- */
+/* The end of the longer story: 2 chairs, CHIPS for each, the blinds go up every PER hands, and whoever has all the chips takes the chip. Sol is a player who thinks (mind.js) and who changes style against you (adapt in bots.js).
+   And Sol has stood behind your chair: what a table remembers of somebody (mem in bots.js) is there from the first hand on, taken from your last table. Closed cards are closed, for Sol too.
+   o: { seed, mem: what your last table remembers of you, hand: how many hands were played there } */
+const CHIPS = 5000, PER = 10;
+function table(o) {
+  o = o || {}; const T = Tb.create({ kind: "sng", stack: CHIPS, per: PER, seed: o.seed == null ? Date.now() >>> 0 : o.seed, seats: [{ name: "You", you: true }, { name: "Sol", style: "tag" }] });
+  Object.assign(T.seats[1], { mind: 1, base: "tag", temper: 0, gear: "", adapt: true, known: true }); T.prizes = [100];
+  if (Array.isArray(o.mem)) T.seats[me].mem = o.mem.filter(m => Array.isArray(m) && Number.isFinite(m[0]) && typeof m[1] === "string").map(([h, ...x]) => [h - n0(o.hand), ...x]).filter(([h]) => h > -30 && h <= 0); return T;
+}
+// what else can be seen of a hand when Sol sits across from you
+function across(T, f, G) {
+  const L = T.log.filter(e => e.i === 1 && e.s && (e.a === "bet" || e.a === "raise")), last = L[L.length - 1], lie = !!last && B.bluffed(T, last) === 1, s = T.seats[1];
+  return { ...f, sly: f.show && f.won && lie, gift: f.quiet && !f.walk && T.log.some(e => e.i === 1 && e.a === "fold" && e.s > 1), low: s.stack > 0 && s.stack <= 10 * T.bb && T.seats[me].stack > s.stack, few: T.seats[me].stack > 0 && T.seats[me].stack <= 10 * T.bb && s.stack > T.seats[me].stack, h: G.n, folds: G.folds };
+}
+/* What Sol says after a hand of the game. G: { n: hands, said: [ids], last: the hand in which Sol spoke, folds: hands in a row that you left before the flop }, f: from across, hits: your habits in this hand [{ id, bad }], work: the habit that your file is working on.
+   Every sentence comes once in a game, the rare ones first */
+function chat(G, f, hits, work, r) {
+  r = r || Math.random; if (f.end || f.gone || G.n - G.last < 3 && !(f.big && G.n - G.last > 1)) return ""; const h = (hits || []).find(x => x.id === work), v = { ...f, bad: !!h && h.bad, good: !!h && !h.bad, any: (hits || []).some(x => x.bad) };
+  const L = (K.game.talk || []).filter(x => !G.said.includes(x.id) && x.w(v)), top = Math.max(0, ...L.map(x => x.r)), C = L.filter(x => x.r === top); if (!C.length || r() > [0, .35, .7, 1][top]) return ""; const x = C[Math.min(C.length - 1, Math.floor(r() * C.length))]; G.said.push(x.id); G.last = G.n; return fill(x.t, v);
+}
+// a game is over: who has the chip now. Gives back what Sol says to it, and what it says before the next one
+function settle(S, won, day, r) { const first = won ? !S.game.w : S.game.n === S.game.w, k = won ? "win" : "lose", L = K.game[k], had = !!S.chip; S.game.n++; if (won) { S.game.w++; S.chip = day; } else S.chip = ""; r = r || Math.random; return { won: !!won, first, had, t: first ? K.game[k + "1"] : L[(won ? S.game.w : S.game.n - S.game.w) % L.length] }; }
+const before = S => { const L = K.game[!S.game.n ? "first" : S.chip ? "yours" : "mine"] || [""]; return L[S.game.n % L.length]; };
+
+const Sol = { table, across, chat, settle, before, CHIPS, PER, facts, sit, step, meet, tells, fill, tidy, merge, told, speak, heard, answer, count, pact, goodbye, hello, note, dayOf, nth, K, BY, GAP };
 if (node) module.exports = Sol; else root.Sol = Sol;
 })(typeof self !== "undefined" ? self : this);
