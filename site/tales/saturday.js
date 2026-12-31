@@ -1,0 +1,129 @@
+/* The last Saturday of the year: the end of the journey. What the parts of a place mean is written in js/places.js. Whoever wants to play the story should not read on: this gives all of it away. */
+(function (root) {
+"use strict";
+const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
+
+// the end of 2 evenings is the same, whether the task was done or not. Only the first words are different
+const STEP = `
+Magnus has his watch in his hand. 20 past 11. “The 7th step creaks,” he says, although nobody has asked him. “I have always wanted to do something about it.”
+Everybody looks at the door. Then the 7th step creaks.`;
+const TRAIN = `
+Down on platform 1 the night train whistles. 23:40. Alma has already got up, her legs do that by themselves. But in the door stands Hart, with her cap on his head and her lamp in his hand. The cap is far too big for him. “I know the line,” he says. “I have been to every station on it.”
+“You cannot even punch a ticket,” says Alma.
+“No,” says Hart. He looks at Joy. “I will be back for breakfast.”
+Then you all stand at the window. The last carriage goes by, and somebody is swinging a light in it.
+“He holds it too high,” says Alma.
+“He has that from me,” says Joy.`;
+const ASLEEP = `
+Edda has fallen asleep with the red pen in her hand, and somebody has put a gray jacket over her. On the bench by the window sits Alma. Her voice is gone. “I have never talked so much in one night,” she whispers. “Usually I only say: tickets, please.”`;
+const SLEEVE = ` She takes off her apron and folds it, edge on edge. “Tonight I will say it myself. Before she comes. Then nobody else has to.”
+She puts the 7 of diamonds into your hand. It is warm.`;
+const NIGHT = `
+One after the other they fall asleep where they are. Magnus does it sitting up. Walt snores. “Loud,” whispers Alma, “and with his ears closed.” Then she is asleep, too.
+Only Joy is still awake.`;
+
+Pl.add({ id: "saturday", final: 1, needs: "carriage", turns: "paperstreet", name: "The last Saturday", at: "above platform 1", color: "#7a4a16", color2: "#1d2a44", shape: "saturday", known: 5, after: 52, mid: 3, hints: 6, eyes: 1, f: ["night", 12], lesson: "the-complete-player-pro-review",
+  line: "Above platform 1 there is light behind a window, and somebody is carrying chairs up the stairs.", skill: "Sit down with everybody",
+  how: "You do not need any advice tonight. Bet your good hands, let go of the bad ones, and look at the people before you look at your cards. You know all of that. Only one thing is new. When somebody tells you something in the middle of a hand, put your cards down and listen. The hand does not run away.",
+  seven: ["With the liver", `Page 112 in Joy's cookbook, liver with apples. “I put it where nobody ever looks,” says Joy. “I have not cooked liver since.”
+It was the 10th card of that night, and for 24 years it was the only one without a number. Everybody who had counted asked about it, and everybody believed that somebody else had it.`, "Joy, page 112"],
+  letter: ["joy", `“My dear, it is time. Come on Saturday, and come at noon, because I need somebody for the potatoes. We will be 60, or 20, nobody has written back properly. Bring the deck. And come hungry. There are 7 cups. Joy”`],
+  who: ["walt", "magnus", "cleo", "vera", "joy"], people: {},
+  a: `The conductor does not ask “Where to?” this morning. It is snowing a little. She punches your ticket, twice, and looks past you, up to a window above platform 1.
+“At 23:40,” she says. “As always.” Then she gets back into the train, and for the first time she forgets to whistle.
+In Joy's kitchen the light is on. You can see a mountain of potatoes, and behind it somebody with flour on her sleeves. She opens the door before you have knocked.
+“There you are, dear,” says Joy. “Give me your coat. And the deck. No, keep the deck. Give me your coat.”`,
+  end: ["The 10th card", `{satstay?The deck lies on the table under the lamp, and nobody takes it along. Whoever comes up here may play with it. Theo has hung a sign on the door: open on Saturdays.
+|}{sathome?Everybody has found their card and put it away, into a wallet, into a hat, under the strap of a watch. Next year all 52 of them have to bring it back. Ottilie has written a list, to be on the safe side.
+|}{satplay?The deck has a few new folds, and there is soup on the queen of hearts. Nobody minds. It is a deck of cards.
+|}The 7 of diamonds has a number now, too. Alma has written it on the back, and she did not have to think about it: 10.
+The false ace lies where the 7 was, on page 112. “So that I do not forget it,” says Joy. “And if somebody wants liver?” asks Walt. “Then I have to tell them,” says Joy.`],
+  b: `At 6 o'clock the 7th step creaks. Hart has snow on his shoulders, and the cap has slipped down over his ears. “Exactly on time,” he says. He puts a bag of rolls on the table, and next to it a very small suitcase. “That was the last one,” he says.
+Joy puts an 8th cup on the table. She smooths the tablecloth with her thumb, once. There is no fold in it.
+Alma stands at the window with her shoes in her hand. “You have 23 years of vacation left,” says Cleo. “24,” says Magnus.
+“I will take one day,” says Alma. “On Monday I have to be back. Somebody always asks me if this train goes any further.”
+“And what do you say?”
+“Yes,” says Alma.
+Down on platform 1 the night train is standing in the sun. She looks at it for a while, and then she looks at you.
+“And you?” she asks. “Where to?”`,
+  parts: [
+    { t: "Potatoes", by: "joy", who: ["joy"], f: ["night", 10], a: `“60,” says Joy. “Or 20.” She gives you a knife and half a sack. For a while you only hear the peels.
+“51, and a wrong one,” she says then, without looking up. “I can count, dear. I only never look like it.”
+She dries her hands for much too long. The cookbook is the same one as back then, and it falls open at page 112 all by itself. Liver with apples. “I put it where nobody ever looks,” says Joy. “I have not cooked liver since.”
+The 7 of diamonds. The others have seen half the country, and they look like it. This one has never been further away than this shelf.`,
+      c: { t: "“Go on,” says Joy to the potatoes. “Say something.”", o: [
+        { l: "“Why?”", mk: "satwhy", r: "“Because there was a boy upstairs,” says Joy. “He was 15, and his bed had a number on it. 12. The next morning they wanted to come for it.” She cuts a potato in half that was small enough. “And he still believed that I always know what I am doing.”" },
+        { l: "“I have known it for a while”", mk: "satknow", r: "“Of course you have,” says Joy. “And you have come all the same, and you peel my potatoes.” She looks at the knife in her hand. “That is the worst thing about it, dear. That people are nice to you.”" },
+        { l: "You say nothing and take the next potato", mk: "satpeel", r: "“Thank you,” says Joy after the 3rd one. “Everybody always wants to say something right away.” Then she looks at your potato. “You cut off too much. But thank you.”" }] },
+      aim: { k: "win", n: 1, bets: 3, t: "Bet on the flop, on the turn and on the river in the same hand, and win it." },
+      ev: [{ h: 3, who: "joy", t: "“Does he know it?” asks Joy while she is dealing, very quickly. “Yes,” you say. “Since when?” “Since before he came home.” Joy sits down on the sack of potatoes. “And he still ate 3 plates?”" }, { h: 7, who: "joy", t: "Joy pulls a handkerchief out of her sleeve, and then she puts it back in. “I have had one in there ever since,” she says. “Every day. So that there is no room for anything else.”" }],
+      w: "“3 times,” says Joy. “You bet 3 times, and I paid 3 times. I cannot help it.”" + SLEEVE,
+      l: "“You let me off too early, dear,” says Joy. “I would have paid for all 3.”" + SLEEVE },
+    { t: "Not enough chairs", by: "walt", who: ["walt", "magnus", "cleo", "vera", "hart"], f: ["night", 14], rule: { secret: ["walt", "magnus", "cleo", "vera"], play: { walt: { style: "tag", own: { bold: .9 } }, magnus: { style: "lag", own: { bold: 1.3 } }, cleo: { style: "station", own: { glue: 1.3 } }, vera: { style: "rock", own: { bold: .5 } } } }, a: `At 8 o'clock the stairs to the waiting room are full. People carry up pots, benches, a heater, and a cake that was once round. Nobody here knows everybody. Nobody has to.
+Under the lamp stands the table, with 6 chairs. Nobody has taken the one that wobbles. “Sit down on mine,” says Walt and turns over a beer crate for himself.
+Hart brings the soup. Over his gray suit he is wearing an apron with cherries on it. “Not one word,” he says to you.
+“We have been talking to each other for a year now,” says Vera. “After 23 years without a word. It changes people. Watch out, you do not know us any more.”`,
+      aim: { k: "guess", n: 2, t: "They have changed. Say how 2 of them play now, and be right. After 8 hands you can do it in the list of players." },
+      ev: [{ h: 3, who: "joy", t: "Joy comes in with the bread and stands still in the middle of the room. “I have to tell you something,” she says. It gets so quiet that you can hear the heater. “There is butter, too,” says Joy, and is gone." }, { h: 6, who: "frank", t: "Frank has found his glasses. He looks at Joy through them, at her face, at her hands, at the flour on her sleeves. He opens his mouth. Then he takes a very small sip of his coffee and closes it again." }, { h: 9, who: "hart", t: "Hart looks at his cards for a very long time. Then he folds. One of them turns over by accident, and then the other one. A pair of 4s. “What was that?” asks Walt. “Nothing,” says Hart, and his ears are red. In the door stands Joy and holds on to the bread basket." }, { h: 12, who: "walt", t: "“I have turned it over,” says Walt and puts a beer mat next to your chips. It has a hole from a nail in it. On the back it says in pencil: You may be loud. But keep your ears open. “It hung there for 23 years,” says Walt. Then he does not say anything for a whole hand, and you can see how hard that is for him." }],
+      w: "“So you do know us,” says Vera. “That was quick.”" + STEP,
+      l: "“You are still playing against the people from last year,” says Vera. “Do not worry. So are we, sometimes.”" + STEP },
+    { t: "23:38", by: "alma", who: ["alma", "walt", "magnus", "cleo", "vera"], rule: { stack: 400, even: 1, seats: 1, deals: { 12: { pos: "HJ", me: "Ad7d", run: "As7sKh2hAc", with: { alma: "Ah9h", walt: "KsQh", magnus: "KdKc", cleo: "QsJs", vera: "6c3d" }, chips: { vera: 160 }, so: "r6 c c c c c x x b24 c c c c c x x b130 c c r370 c c", who: "joy",
+        t: "“23:38,” says Magnus. Everybody looks up at the lamp. It stays on. Joy has taken 12 cards out of the old deck, and this time they are the right ones. “As it should have been,” she says. “You have what I had, dear. Do with it what you want.”",
+        x: "The ace of clubs. It has taken its time. “I would have won,” says Joy. “Yes,” says Alma. “With the real one.” For a while nobody says anything. Magnus holds his watch to his ear. “24 years,” he says. “Since just now.”" } } }, a: `She stands in the door and holds on to the frame with her right hand. The cap, the lamp, the coat with the brass buttons. Everybody has got up, and nobody knows what comes next.
+“You are late,” says Joy.
+“4 minutes,” says Alma.
+Somebody laughs. You never find out who it was.
+She hangs her cap on the hook next to the door and sits down on the 6th chair. It wobbles. Without looking, she puts her left foot on the bar. “There is still nothing under that leg,” says Alma.
+Joy has picked up the cards. “I will deal,” she says. “You take my place, dear. Tonight I cannot sit on it.”`,
+      aim: { k: "hand", at: 12, n: 1, t: "In hand 12 you get the 2 cards that Joy had. You know which card comes last. Win it." },
+      ev: [{ h: 3, who: "walt", t: "Walt puts his keys down next to his chips. He does it without thinking. Alma looks at them, and then she pushes them back to him with one finger. “Put them into your pocket, Walt,” she says. “It is only a habit,” says Walt. “I know,” says Alma. “Put them into your pocket.”" }, { h: 6, who: "joy", t: "In the middle of shuffling Joy stops. “There were 2 aces of hearts,” she says to the cards. “One was hers. The other one was from Frank's shop, and it came out of my sleeve.” Nobody moves. “It was me. She only turned off the light.” On the stairs somebody puts down a tray, very slowly. Then Joy deals, because nobody knows what else to do." }, { h: 7, who: "cleo", t: "“I know,” says Cleo after the hand. “Since when?” “Since last year. Why did she turn off the light? There was only one answer. I did not want to have it.” Magnus takes off his glasses. “I told everybody that I would have won,” he says. “But you had 3 aces, Joy. We all saw it. I thought that somebody had miscounted, and that it was me.”" }, { h: 8, who: "alma", t: "“You knew it,” says Joy. “Yes,” says Alma. “And you took it all on yourself.” “Yes.” “Why did you never say anything?” Alma turns the lamp around in her hands. “Because then you would have had to say something, too,” she says. “I wanted to spare you that. That was the mistake. The rest was all right.”" }, { h: 10, who: "vera", t: "“I had nothing,” says Vera suddenly. “A 6 and a 3.” It is quiet once more. Then all of them laugh at the same time, and Alma laughs so loudly that the lamp over the table begins to swing. “What?” says Vera. “That was much harder than hers!”" }],
+      w: "Nobody says that it was not fair. In 24 years you are the first one who has won this hand." + TRAIN,
+      l: "“You let go of it,” says Joy. “2 pair. I could never have done that, dear.”" + TRAIN },
+    { t: "One hand each", by: "marta", who: ["sam"], a: `It is midnight, and Alma has a chair and no train. She does not know where to put her hands. Cleo's sister takes them and shows her 4 steps, between the benches. “You have danced before,” says Cleo's sister. “Once,” says Alma. “With the beginners.”
+Walt pours. Joy has put out 7 cups, as always, and for 23 years there was one too many. She counts. She counts once more. Then she laughs so much that she has to sit down. “One is missing,” says Joy. “For breakfast.”
+And everybody wants to play with you. Marta has given out numbers, as in the hospital. “One hand each,” she says. “The serious cases first.”`,
+      rule: { guests: {
+        sam: { me: "AsTd", him: "9c8c", run: "Tc7c2h4sKd", t: "“Number one,” says Sam and sits down. “I was the first one back then, too. Who brought you along?” He has had 4 plates of soup, and he has forgotten his money.", x: "“I knew it,” says Sam. “Afterwards.” Then he hugs you across the table, and a few chips fall down. “My discovery!” he calls out to the whole room." },
+        nico: { me: "9h9d", him: "Qs6s", run: "Kc7d4s2hJc", t: "“I have sold it,” says Nico. “The one without an engine.” “To whom?” asks Edda from the queue. “To somebody who only needs the seats.”", x: "“I was honest with him,” says Nico. “I told him that it is the quietest car I have ever had.” Edda looks at him over her glasses. “That is even true,” she says." },
+        edda: { me: "KhKd", him: "5c5s", run: "Qh8s5dJc2c", t: "Edda sits down and puts the red pen next to her chips, exactly parallel to the edge of the table. “Only so that you know it is there,” she says.", x: "Edda writes something on a napkin and pushes it over to you. It is an A, and it is as big as the napkin. “For everything together,” she says. “That one you may frame.”" },
+        gus: { me: "AcJh", him: "AdTs", run: "Ah9d4cJs6h", t: "“Half past 12,” says Gus. “At 3 I have to be in the bakery.” He thinks about it. “No. I do not.” It is closed tonight, for the first time in 30 years, and he looks as if he had left something in the oven.", x: "“Well played,” says Gus. He says that no matter who has won, and he always means it. Then he puts a loaf of bread next to your chips. It is still warm. You have no idea how he does that." },
+        lou: { me: "8d8s", him: "KcQd", run: "8h5c3sQhKs", t: "Lou has carried 60 glasses up the stairs. “Do not say anything about it,” says Lou. “They fall down when somebody says something.”{water? Next to your chips stands a glass of water. You have not seen him put it there.|}", x: "Somewhere behind Lou a glass breaks. He closes his eyes and counts to 3. “That was not mine,” he says then, and opens them again. “Did you see that? I counted.”" },
+        rita: { me: "7h2c", him: "AdKc", run: "7s2dJh9c4s", t: "Rita leans her trumpet against the table. “I have a good feeling,” she says, and she has not looked at her cards. Look at yours.", x: "And then she gets up and plays it, the slow march, all of it, with the 8 bars in which the trumpet is alone. Walt stands in the door with a towel over his shoulder and says nothing. Alma has closed her eyes. Her left foot is beating time." },
+        otis: { me: "AhQc", him: "6s6h", run: "Qd6c2s9hTh", t: "“So you are Otis,” Alma said to him on the stairs. “I only know your hand.” He has told that to 7 people already. Now he sits down, as slowly as a boat that comes in.", x: "“At a quarter to 12 the boy went over the bridge,” says Otis. “I stood up here at the window and waved. He waved back.” He thinks about it. “A little too high.”" },
+        frank: { me: "Kd9d", him: "AcAh", run: "9s5h3c7dQs", t: "“I am here for the company,” says Frank. “And for aces.” Then he turns around to Joy. “So it was you with the flour,” he says. “I still owe you $2 from that time.”", x: "Frank turns over his cards, although nobody has asked him to. 2 aces. He looks at them, and then he looks around the room, at all the people. “Now I have had both,” he says." },
+        priya: { me: "Js9s", him: "TcTd", run: "Ks8s3d4h2c", t: "Priya opens her notebook at your page. On the left it says “true”, and there are 4 pages below it. On the right there has never been anything.", x: "Priya writes something on the right side and turns the book around for you. “Also true,” it says. “I was wrong about the line in the middle,” she says. “I have crossed it out.”" },
+        nell: { me: "QhQs", him: "JdTd", run: "9d8c3hAs5c", t: "Under her arm Nell has the clock from the club, the one that always stood still. “It goes,” says Nell. “I needed 10 minutes. He watched me the whole time, and he held the lamp.”", x: "Nell goes through the hand once more, and you can see how the little wheels turn. “I was not unlucky,” she says. “And I was not wrong. Is that possible?” “It is rare,” says Edda from the wall." },
+        ivy: { me: "KsJd", him: "AdKh", run: "Kd7c4h3s9c", t: "“Your move,” says Ivy. She has the white queen in her hand, and she does not put it down.", x: "“And?” asks Ivy. “What did I want?” You tell her. She thinks about it for so long that Marta looks at the clock. Then she holds out her hand to you. “Draw,” says Ivy." },
+        omar: { me: "As5s", him: "KdJh", run: "Kh9s4s2sTc", t: "“I have driven 14 people here tonight,” says Omar. “In front of the door every one of them asked me if the woman with the bag was up here.” He puts the car key away. “Every one of them. Tonight nobody forgot it.”", x: "“The meter is off,” says Omar. “All night.” He points over your shoulder. An umbrella hangs on the back of your chair. “I have not brought one,” you say. “I know,” says Omar." },
+        yuki: { me: "Ad6h", him: "Jc8d", run: "6c3s2dTh5h", t: "Yuki pushes a note over to you. “I can talk now,” it says. Then she reads it out to you.", x: "“I had 11 pictures,” says Yuki, “and I thought that this was a lot.” She looks around the room, from one face to the next. She has no headphones on. “It is very loud,” she says. “I like it.”" },
+        marta: { me: "AhKh", him: "KcTh", run: "Ks8d3h6c2s", t: "“Number 14,” calls Marta, and sits down herself. She is brown from the sun. {half?“2 weeks,” she says. “One of them was in my shoe.”|“It did not run away,” she says. She means the sea.}", x: "Marta reaches across the table and takes your pulse. “Normal,” she says. “At half past one in the morning, in here, with these people. I do not like that at all.”" },
+        theo: { me: "5d4d", him: "AcQh", run: "Ad3c2h9sJd", t: "“In spring the excavators came,” says Theo. “3 of them. Wonderful machines! I let them turn around once, and then I sent them home. There is a tenant in the building, and she has always paid on time.” He rubs his hands. “And now show me something!”", x: "“Beautiful!” says Theo. He has looked at your cards first, and only then at his own. “You cannot buy that, you know. I have tried.” He looks around the waiting room. “I bought the whole station.”" },
+        zoe: { me: "Tc9c", him: "7d6d", run: "As9d4h3cKs", t: "On Zoe's telephone there are 52 pins now, and all of them are stuck in the same place. “The map believes that it is broken,” says Zoe. She puts the egg timer between you and her.", x: "Zoe picks up the egg timer and wants to turn it over. Then she lays it down on its side, and the sand stops. “It can do that,” she says. “Nobody ever told me.”" },
+        lasse: { me: "8h7h", him: "As9s", run: "Jh9c5s4dKd", t: "“There is a slope behind the freight station,” says Lasse. “It is 4 meters high. When it gets light, I am going down it.” “And the knee?” asks Marta. “I have not told it yet,” says Lasse.", x: "“No braking,” says Lasse and gives you his hand. “You are hanging in the hut now, next to the window, where the card was. You have your mouth open. It was the only photo that was sharp.”" }
+      } },
+      aim: { k: "win", n: 11, t: "Win 11 of these hands." },
+      w: "“Next, please!” calls Marta, and nobody gets up. She looks at your chips. “You are perfectly healthy,” she says. “You may go.”" + ASLEEP,
+      l: "“Next, please!” calls Marta, and nobody gets up. She looks at your chips. “You will live,” she says." + ASLEEP },
+    { t: "52 cards", by: "alma", f: ["night", 14], rule: { torn: 1 }, a: `At 3 o'clock only the table is still awake. “So,” says Vera. “Where is it?”
+You put the deck under the lamp. Alma pushes it together and runs her thumb over the edge. It takes her 2 seconds. “52,” she says. “Nothing is missing. And none of them is warm.” Joy goes red, and then she has to laugh.
+It is not a good deck any more. The 4 of clubs has a hole from a nail, the 6 of clubs has a thread in it, and the king of clubs is as round as a wrist.
+“Whoever brings it together decides what becomes of it,” says Alma. “That was the plan.”
+“You had a plan?” asks Magnus.
+“No,” says Alma.`,
+      c: { t: "All of them look at you. What becomes of the deck?", o: [
+        { l: "“It stays here, on this table”", mk: "satstay", r: "“In my building?” says Theo from his bench. You thought that he was asleep. “Then I can never tear it down.” He does not sound sad. He folds up his plans 4 times and pushes them under the leg of the 6th chair. It does not wobble any more, and Alma does not know what to do with her foot. “But first we play,” says Vera." },
+        { l: "“Everybody takes their card home again”", mk: "sathome", r: "“52 people,” says Cleo. “Then all of them have to come back next year, or we cannot play.” “Yes,” you say. It takes them a moment. Then Joy gets up and counts the benches. “But first we play,” says Vera." },
+        { l: "“We play with it until it falls apart”", mk: "satplay", r: "“It is a deck of cards,” says Alma slowly. She says it like somebody who tries on a coat and finds out that it fits. “It is only a deck of cards.” “Then deal,” says Walt. “What are you waiting for?”" }] },
+      aim: { k: "win", n: 1, show: 1, pot: 40, t: "Nobody hides anything any more. Win a pot of 40 chips or more with your cards on the table." },
+      ev: [{ h: 4, who: "magnus", t: "Magnus takes the ace of clubs out of the pile and looks at the 20 on its back. “One card too early,” he says to Alma. “I have thought about that for 23 years. I believed that it was part of the plan.” “I could not look at it any longer,” says Alma. “That was all.”" }, { h: 8, who: "cleo", t: "“Whenever I won a hand, I thought: that was hers,” says Cleo to Alma. “23 years long.” “And when you lost one?” “Then it was mine.” Alma squares the deck and deals. “You did not learn that from me,” she says." }, { h: 11, who: "vera", t: "“What do we do next year?” asks Vera. “The same,” says Magnus. “And what do we talk about?” For a while it is quiet. All of them are thinking, and nobody can think of anything that has not been said. “The weather,” says Walt. It sounds like the best thing that has ever happened to him." }],
+      w: "“Cards on the table,” says Vera. “It does not even hurt.”" + NIGHT,
+      l: "“You are still hiding something,” says Vera. “Good. Somebody has to.”" + NIGHT }
+  ],
+  match: { t: "One more", f: ["duel", 1000, 8], must: { k: "spot", n: 2, t: "Play one more with Joy." }, a: `It is 5 in the morning. They are asleep on benches and coats, and some of them on each other. Alma lies across 3 chairs. She has taken off her shoes, and one of her hands is on the leg of the table.
+“I am not tired, dear,” whispers Joy. “Are you?”
+She takes the old deck and shuffles so quietly that nobody wakes up. “There is nothing to win,” she says. “I only want to play one more with you. Properly.”
+Then she pushes up her sleeves, first the left one and then the right one. There is only a handkerchief.`,
+    w: "“I had a pair,” whispers Joy. “I know,” you whisper. “You always have a pair.” “I had one before that, too,” she says. “That one I folded.” You look at her. It is the 2nd time in her life. “And I am not even ill,” says Joy.",
+    l: "“A pair,” whispers Joy and shows it to you. “I never let go of one.” “I know,” you whisper. “Everybody knows that.” She pushes all the chips back into the middle, yours and hers. “And you still all come back,” says Joy. She does not mean the chips." }
+});
+})(typeof self !== "undefined" ? self : this);

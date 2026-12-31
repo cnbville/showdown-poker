@@ -43,7 +43,7 @@ function after(R, X, St) {
 
 /* ---------- the torn deck ---------- */
 // card: id, no: its number in pencil, t: title, a: what the host says when you get it
-const cards = () => Object.values(Nt.BOOK).filter(b => b.card).map(b => ({ ...b.card, at: b.id, boss: b.who[4], from: b.from || "" })).concat(window.Places.LIST.map(p => ({ id: p.card[0], no: p.card[1], t: p.card[2], a: p.card[3], at: p.id, boss: p.who[4], from: `${p.boss || nameOf(p.who[4])}, ${p.at}`, shows: p.shows || "", copy: p.copy || 0 }))), mine = R => cards().filter(c => R && R.cards[c.id] > 0), gone = R => cards().filter(c => R && R.cards[c.id] < 0);
+const cards = () => Object.values(Nt.BOOK).filter(b => b.card).map(b => ({ ...b.card, at: b.id, boss: b.who[4], from: b.from || "" })).concat(window.Places.LIST.filter(p => p.card).map(p => ({ id: p.card[0], no: p.card[1], t: p.card[2], a: p.card[3], at: p.id, boss: p.who[4], from: `${p.boss || nameOf(p.who[4])}, ${p.at}`, shows: p.shows || "", copy: p.copy || 0 }))), real = (R, c) => { const W = window.Places, p = c.shows && W.BOOK[c.at], q = p && W.print(R, p) !== p.shows && W.LIST.find(q => q.turns === p.id); return q ? { ...c, shows: "", t: q.seven[0], a: q.seven[1], from: q.seven[2] } : c; }, mine = R => cards().filter(c => R && R.cards[c.id] > 0).map(c => real(R, c)), gone = R => cards().filter(c => R && R.cards[c.id] < 0);
 const backOf = (n, cls) => `<span class="tl-back ${cls || ""}" role="img" aria-label="The back of the card, with the number ${n} in pencil"><b>${n}</b></span>`;
 function found(R, id) {
   const c = cards().find(x => x.id === id); if (!c) return ""; const n = mine(R).length;
@@ -70,5 +70,5 @@ const view = () => pg().view;
 window.PAGES.push({ re: /^torn-deck$/, tab: "play", run: deck });
 // a small card with the state of the deck, for the home page
 function strip() { const R = S.run(), L = mine(R); return `<a class="s-deck" href="${L.length ? "#torn-deck" : "#career"}"><span class="st-label">The torn deck</span><b>${L.length} of 52 cards</b><span class="pbar"><i style="width:${L.length / 52 * 100}%"></i></span><small>${L.length ? `The last one: ${esc(P.cardName(L[L.length - 1].id).replace(/^./, c => c.toLowerCase()))}` : "Somebody tore it apart 23 years ago"}</small></a>`; }
-window.Story = { text, strip, night, side, bind, clock, news, after, found, panel, mine, gone };
+window.Story = { cards, text, strip, night, side, bind, clock, news, after, found, panel, mine, gone };
 })();

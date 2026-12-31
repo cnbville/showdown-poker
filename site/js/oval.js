@@ -60,7 +60,7 @@ const nth = n => n + (["th", "st", "nd", "rd"][n] || "th"), list = a => a.length
 /* ---------- who won, in one sentence ---------- */
 // name: how a seat is called in the sentence
 function result(T, me) {
-  const r = T.result, bb = T.bb, who = i => i === me ? "You" : T.seats[i].name; let main = r.pots.filter(p => !p.back); if (!main.length) return "";
+  const r = T.result, bb = T.bb, who = i => i === me ? "You" : T.seats[i].name; let main = r.pots.filter(p => !p.back); if (r.dark) return "The light goes out. Everybody takes back what they have put in."; if (!main.length) return "";
   if (main.every(p => p.win.length === 1 && p.win[0] === main[0].win[0])) main = [{ ...main[0], size: main.reduce((a, p) => a + p.size, 0) }]; // one player wins them all
   if (!r.show) { const w = main[0].win[0]; return `${who(w)} ${w === me ? "win" : "wins"} ${chips(main[0].size, bb)}. Everybody else folded.`; }
   return main.map((p, k) => { const n = p.win.length, name = r.res[p.win[0]] ? ` with ${P.said(r.res[p.win[0]].name)}` : "", pot = main.length > 1 ? k ? "the side pot of " : "the main pot of " : ""; return n > 1 ? `${list(p.win.slice().sort((a, b) => (b === me) - (a === me)).map(who))} split ${pot}${chips(p.size, bb)}${name}.` : `${who(p.win[0])} ${p.win[0] === me ? "win" : "wins"} ${pot}${chips(p.size, bb)}${name}.`; }).join(" ");

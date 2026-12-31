@@ -18,7 +18,7 @@ const TYPICAL = { station: [.53, .03], rock: [.14, .03], lag: [.5, .3], tag: [.1
 // the share of its bets and raises after the flop that are bluffs (measured there too)
 const BLUFFS = { station: .14, rock: .05, lag: .44, tag: .28 };
 // somebody who thinks (mind.js) picks hands by the seat and bets by what the others can hold. So both kinds of them are closer together, and other words and numbers fit (measured in tools/test-mind.js)
-const MINDS = { tag: { short: "Picks hands by seat, bets the good ones and bluffs now and then", seen: [.28, .22], bluffs: .3 }, lag: { short: "Plays more hands than most and bluffs more often", seen: [.31, .25], bluffs: .35 } };
+const MINDS = { tag: { short: "Picks hands by seat, bets the good ones and bluffs now and then", seen: [.28, .22], bluffs: .3 }, lag: { short: "Plays more hands than most and bluffs more often", seen: [.33, .26], bluffs: .35 } };
 const minds = s => s.mind ? MINDS[s.style] : null, typical = s => (minds(s) || { seen: TYPICAL[s.style] }).seen, bluffy = s => (minds(s) || { bluffs: BLUFFS[s.style] }).bluffs, short = (s, k) => (s.mind && MINDS[k] || STYLES[k]).short;
 
 /* ---------- starting hands from best to worst ---------- */
@@ -225,7 +225,7 @@ function wary(p, x, t, style) {
 const preOdds = (style, q, code, why) => {
   const o = q.own, t = o ? TOP[code] / Math.sqrt(o.glue) : TOP[code]; let p = PRE[style](q, code, t); if (o && t > .1 && p[2] && p[2] < 1 && !q.jam) { const up = lean(p[2], o.bold), k = (1 - up) / (1 - p[2]); p = [p[0] * k, p[1] * k, up]; }
   if (o && o.blind && !q.raises && !q.jam) p = p.map((x, k) => x * (1 - o.blind) + (k === 2 ? o.blind : 0)); // raises that often without a look at the cards (people.js, Rita)
-  if (q.pimg && q.raises && !q.jam) p = wary(p, EAR[style] * q.pimg, TOP[code], style); if (q.s) p = Sch.pre(p, q, TOP[code], why); const last = q.n === 2 && !q.raises && q.call && q.eff <= 3, lim = (last ? (q.eff <= 2 ? 1.3 : .85) : cheap(q)) * PRICE[style], stay = lim ? soft(TOP[code], lim) : 0; if (stay <= 1 - p[0]) return p;
+  if (q.pimg && q.raises && !q.jam) p = wary(p, EAR[style] * q.pimg, TOP[code], style); if (q.s) p = Sch.pre(p, q, TOP[code], why, code); const last = q.n === 2 && !q.raises && q.call && q.eff <= 3, lim = (last ? (q.eff <= 2 ? 1.3 : .85) : cheap(q)) * PRICE[style], stay = lim ? soft(TOP[code], lim) : 0; if (stay <= 1 - p[0]) return p;
   return last ? [1 - stay, 0, stay] : [1 - stay, stay - p[2], p[2]]; // last: only two players, and one of them has next to nothing left. So the button puts it in
 };
 

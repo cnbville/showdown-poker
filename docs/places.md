@@ -24,7 +24,7 @@ A place is one card of the torn deck: about 11 evenings that are written one by 
 - Digits for every number from 2 up ("2 pair", "3 hands", "the 7th letter"), "one" for 1. The test refuses the words two to thousand.
 - Round quotation marks “ ” and a straight apostrophe. No dashes between thoughts. No big words (epic, legendary, amazing). No statistics that are not measured.
 - Paragraphs are separated by a line break inside the text. `a` has 60 to 110 words, `w` and `l` 30 to 60, an event 15 to 45, a title at most 35 letters.
-- **The story goes on either way.** `w` is told when the evening went well, `l` when it did not. Whatever has to be known later must be in `a`, in `ev`, or in both. In a season `w` means that you beat the opponent of the evening, elsewhere it means that you did what the evening asks for (`must`).
+- **The story goes on either way.** `w` is told when the evening went well, `l` when it did not. Whatever has to be known later must be in `a`, in `ev`, or in both. In a season `w` means that you beat the opponent of the evening, in a season for 3 that you had the most chips at your table, elsewhere it means that you did what the evening asks for (`must`).
 - No poker word that the lessons do not explain. Say what a hand is, not its nickname.
 - What people say at the table never tells the player what to do in this hand.
 - `{mark?This|That}` depends on an answer from before (`mk` in an answer) or on a card (`{9c?...|...}`). Start a mark with the id of your place.
@@ -32,18 +32,18 @@ A place is one card of the torn deck: about 11 evenings that are written one by 
 ## The people
 
 - 5 in `people`, the keeper last, in `who` in the order in which you meet them. Somebody who comes for one evening goes into `guests`, written in the same way.
-- Ids are first names in small letters, and nobody has the name of somebody else. Taken so far: the home town joy sam nico edda gus walt rita otis lou magnus frank priya ivy cleo omar yuki marta vera theo zoe lasse hart nell, the clubs hedwig ole milan nadja teo rolf enno caspar philippa mathilde henny tilda jost pim agnes bram wendel dorothea lotte fergus ottilie anton liv baldwin cora juno selma hanno yara bertil abel gunvor gunda sixten lova mo ria, the strangers ada bruno carla dev elif finn greta hugo ines jonas kira luca mona nils olga pavel rosa sami tara viktor, only mentioned albert karl agata renate friedrich bella tannen, and the names of all keepers in `docs/world.md`. The test finds doubles.
+- Ids are first names in small letters, and nobody has the name of somebody else. Taken so far: the home town joy sam nico edda gus walt rita otis lou magnus frank priya ivy cleo omar yuki marta vera theo zoe lasse hart nell, the clubs hedwig ole milan nadja teo rolf enno caspar philippa mathilde henny tilda jost pim agnes bram wendel dorothea lotte fergus ottilie anton liv baldwin cora juno selma hanno yara bertil abel gunvor gunda sixten lova mo ria, the diamonds hector sunniva dario cornelius dana ambros thekla placido birte ivo gerold valentin odile balthasar rufus leonie carlotta lenz nuria benno amara ruben ansgar leander wilma estrella edmund cassian adelheid clemens isolde egon irmgard anselm arno ulla quirin xenia marit bogdan cosima tilo jette quentin levin odette wanda konrad mila hilmar, the strangers ada bruno carla dev elif finn greta hugo ines jonas kira luca mona nils olga pavel rosa sami tara viktor, only mentioned albert karl agata renate friedrich bella tannen, and the names of all keepers in `docs/world.md`. The test finds doubles.
 - `he`: she, he or they. `style`: station (calls too much), rock (waits), lag (bets too much), tag (plays well). `mind: 1` makes somebody think about what you could have, only for tag and lag. At most 3 of 5 with the same style.
 - `own`: how much more or less than usual, 1 is normal: `bold` bets and bluffs (.5 to 1.5), `glue` calls (.7 to 1.6), `sly` waits with good hands (.5 to 1.8), `big` size of the bets (.8 to 1.3), `blind` defends the blinds. `temper` 0 to .8: how fast somebody gets upset.
 - `ploys` and `next`: what they are up to, see the next chapter. Everybody has a scheme.
 - `sign`: something that everybody sees or hears before a bluff (`on: "air"`) or a good hand (`on: "good"`), see Bram in `mill.js`. One person in every 2nd place at most.
 - `habit` and `beat` have to be true: what the numbers above make this person do, and what wins chips against it.
 - `first` is what somebody says when you meet them, `up` when you have won a lot from them, `down` when you have lost a lot, `seen` when they have seen you bluff, `ok` when they like you.
-- `face`: skin, hair [color, cut], top [color, kind], back (one color for the whole place). Cuts: short messy part slick crop bald crown back beanie cap buzz tied bob long tail straight curls fringe big knot. Kinds: tee shirt hood jacket roll open knit cardigan high bow vee blazer check braces. Extras: beard full thin tash goatee, glasses round square half dark, hat (color), phones, earring (color), brow up down, mouth flat smile grin, age 1 2, jaw round long wide, lips (color), cheeks, stubble, streak, tired, chain. Beanie and cap need a hat. Mix skin colors, ages and faces, and give nobody a look that fits a cliché.
+- `face`: skin, hair [color, cut], top [color, kind], back (one color for the whole place). Cuts: short messy part slick crop bald crown back beanie cap buzz tied bob long tail straight curls fringe big knot. Kinds: tee shirt hood jacket roll open knit cardigan high bow vee blazer check braces. Extras: beard full thin tash goatee, glasses round square half dark, hat (color), phones, earring (color), brow up down, mouth flat smile grin, age 1 2, jaw round long wide, lips (color), cheeks, stubble, streak, tired, chain. Beanie and cap need a hat. Somebody who never takes a mask off has only `face: { mask: "The fox" }` (fox, owl, bear, cat, hare). Mix skin colors, ages and faces, and give nobody a look that fits a cliché.
 
 ## What they are up to
 
-The habit is what everybody says about somebody. The scheme is what nobody has noticed yet, and the player finds it out at the table. Everybody gets one, `ploys: { block: .85 }`, and a list of 3 for later, `next: ["isolate", "delay", "hunter"]`: when the player knows everything about somebody and it no longer works, that person gives it up and comes back with the next one. Without `next` the game takes 3 that fit. What each of the 35 schemes does: `docs/schemes.md`.
+The habit is what everybody says about somebody. The scheme is what nobody has noticed yet, and the player finds it out at the table. Everybody gets one, `ploys: { block: .85 }`, and a list of 3 for later, `next: ["isolate", "delay", "hunter"]`: when the player knows everything about somebody and it no longer works, that person gives it up and comes back with the next one. Without `next` the game takes 3 that fit. What each of the 52 schemes does: the table "One scheme for every card" below, and `BOOK` in `site/js/schemes.js`.
 
 1. Write the habit first. Then ask what this person would be secretly proud of, or does without noticing it. The scheme must not contradict `habit` and `beat`, because both are true at the same time.
 2. It has to be unusual for the style, or nobody can notice it. The number says how hard it is to find, 1 easy, 5 hard. Clubs 1 to 3, diamonds and hearts 2 to 4, spades up to 5.
@@ -83,68 +83,68 @@ The habit is what everybody says about somebody. The scheme is what nobody has n
 
 ## One scheme for every card
 
-There are 52 schemes, and every card of the torn deck has its own: it is what the keeper has learned there, or what somebody in this place is known for in the end. At least one of the 5 people has it, best the one the story is about, and it goes with what the place asks for. The others get any other scheme that fits them. The ones marked "new" come with version 4.2 and show up on the journey for the first time. You can write their ids already. Until they are built, `test-schemes.js` says that they do not exist, and that is all.
+There are 52 schemes, and every card of the torn deck has its own: it is what the keeper has learned there, or what somebody in this place is known for in the end. At least one of the 5 people has it, best the one the story is about, and it goes with what the place asks for. The others get any other scheme that fits them. The 17 marked "new" came with version 4.2. Somebody with `lucky` can bring a number along: `luck: "7"`, from 2 to 9. Without it the number hangs on the name. Where the same scheme several times is the point of the place, the place says so: `same: "scale"` (Mirror Lake). With `score`, `price` and `lucky` a rock, a tag or a lag needs more than one evening until it can be noticed, so give it to somebody who is at the table often.
 
 | Card | Place | Scheme | What it is |
 | --- | --- | --- | --- |
-| 2♣ | The kitchen | sheriff | |
-| 3♣ | Old Mill | jam | |
-| 4♣ | The back room | bully | |
-| 5♣ | Post Office | steal | |
-| 6♣ | Foxglove | float | |
-| 7♣ | The card club | stab | |
-| 8♣ | Clay Pit | scale | |
-| 9♣ | Red Barn | checkraise | |
-| T♣ | The casino | squeeze | |
-| J♣ | Pine Street | tell | |
-| Q♣ | Halfway | pair | |
-| K♣ | The big game | barrel | |
-| A♣ | The last table | lead | |
+| 2♣ | The kitchen | sheriff | **The sheriff.** Wants to keep everybody honest. They call to the end with any pair, and sometimes with just an ace. |
+| 3♣ | Old Mill | jam | **All-in or nothing.** With few chips they put in everything before the flop, or they fold. No small raises, no calls, no decisions afterwards. |
+| 4♣ | The back room | bully | **The big stack.** Has the most chips and lets everybody feel it. They raise and bet at everybody who could go broke. |
+| 5♣ | Post Office | steal | **The blind thief.** Raises from the last seats with nearly any 2 cards, because only the blinds are left to say no. |
+| 6♣ | Foxglove | float | **Calls now, takes later.** Calls your bet on the flop with nothing at all. When you check on the turn, they bet and take the pot. |
+| 7♣ | The card club | stab | **Takes what nobody wants.** As soon as everybody has checked once, they bet. What they hold does not matter. |
+| 8♣ | Clay Pit | scale | **The size tells.** Bets big with a good hand and small with a weak one. Every time. |
+| 9♣ | Red Barn | checkraise | **Check, then raise.** Checks, lets you bet, and then raises. Sometimes with a great hand, sometimes with nothing. |
+| T♣ | The casino | squeeze | **The squeeze.** Waits until one player raises and another one only calls. Then they raise big, and both are caught in between. |
+| J♣ | Pine Street | tell | **One small movement.** Does the same small thing again and again, and it always means the same. |
+| Q♣ | Halfway | pair | **Two against the table.** 2 people secretly play together. They never hurt each other, they show each other what they have with small signs, and they push out whoever gets between them. |
+| K♣ | The big game | barrel | **Three shots.** Bets the flop, the turn and the river, with a great hand or with nothing. Each bet is bigger than the one before. |
+| A♣ | The last table | lead | **Bets into you.** You raised before the flop, so everybody expects a bet from you. They bet first, and small, with a middling hand. |
 | 2♦ | The Foundry | score, new | **Watches the score.** Ahead of where they began they guard their chips and fold nearly everything. Behind it they want everything back at once and play nearly everything |
-| 3♦ | Ironworks | stopgo | |
-| 4♦ | Nightingale | role | |
+| 3♦ | Ironworks | stopgo | **Stop and go.** Has few chips left and faces a raise. They do not go all-in at once. They call, and then go all-in on the flop, whatever it brings. |
+| 4♦ | Nightingale | role | **Plays a part.** Plays like a beginner for a long time. They call too much and say silly things. When the pots get big, somebody else is sitting there. |
 | 5♦ | St. Anne's | price, new | **Only at the right price.** Calls every small bet and folds to every big one. The cards hardly matter. So bluff big, and sell your good hands for little |
 | 6♦ | Juniper | thin, new | **Takes the small change.** Bets the last card with a middling hand, because somebody with a worse one will pay. Cannot stand a raise |
 | 7♦ | Paper Street | suits, new | **In love with a suit.** 2 cards of the same suit are too beautiful to fold, and when 2 more lie on the table, no price is too high |
 | 8♦ | Marble Hall | liar, new | **Says the opposite.** "I have nothing" means a very good hand, "I have it" means nothing. Says the same sentences as somebody who tells the truth |
-| 9♦ | Stonegate | small | |
+| 9♦ | Stonegate | small | **Many small pots.** Raises little and often, bets little and often, and never plays a big pot without a big hand. |
 | T♦ | The Morning Line | shows, new | **Shows only the good ones.** Turns over the good hands after everybody has folded, so that everybody believes the next bets. Those are the bluffs |
 | J♦ | Gate 52 | once, new | **One shot.** Bets the flop every time, and gives up when somebody calls |
-| Q♦ | The Opera House | study | |
-| K♦ | The Clock Tower | clock | |
-| A♦ | The top of the bank | block | |
+| Q♦ | The Opera House | study | **Learns you by heart.** Watches what you do and picks the plan that hurts you most. If you fold a lot, they bluff. If you call a lot, they wait for good hands. |
+| K♦ | The Clock Tower | clock | **The clock tells.** Thinks for a long time when the hand is strong, and acts at once when it is weak. They do not notice it themselves. |
+| A♦ | The top of the bank | block | **The small stopper.** Bets a little on the river with a middling hand, so that you do not bet a lot. |
 | 2♥ | Saltmarsh | visit, new | **Wants to see everything.** Only calls the big blind, with nearly anything, to see every flop. Folds or pays too much when somebody raises |
 | 3♥ | Lantern Bay | reach, new | **Reaches too early.** It is your turn, and they already reach for their chips. They want you not to bet, because they are weak. The first sign that you see before you decide |
-| 4♥ | Ferry Landing | isolate | |
+| 4♥ | Ferry Landing | isolate | **Wants you alone.** Somebody only calls the big blind. They raise to get rid of everybody else and play the pot against that one person. |
 | 5♥ | Windmere | dark, new | **Has not looked.** Says "I have not looked" and raises, and it is true: any 2 cards |
-| 6♥ | The vineyard | click | |
+| 6♥ | The vineyard | click | **The smallest raise.** Raises by the smallest amount that is allowed. It looks friendly. It is the best hand they know. |
 | 7♥ | The fair | lucky, new | **The lucky number.** Plays every hand with one certain number in it, for example a 7, for any price. Everybody has another number |
-| 8♥ | The Juliet | resteal | |
+| 8♥ | The Juliet | resteal | **Raises you back.** Sits in the blinds, sees a raise from one of the last seats, and raises again with all kinds of hands. |
 | 9♥ | Three Bridges | guard, new | **Nobody takes my blind.** Never gives up the big blind to a raise, whatever the cards are |
 | T♥ | The boat shed | gears, new | **Ebb and flood.** Folds nearly everything for 6 hands, then plays nearly everything for 6 hands, and so on |
-| J♥ | The island wedding | rush | |
-| Q♥ | The Long Pier | ladder | |
-| K♥ | The Lighthouse | limptrap | |
-| A♥ | Land's End | delay | |
+| J♥ | The island wedding | rush | **On a roll.** Has just won a pot and believes in the lucky streak. So they play the next hand, whatever the cards are. |
+| Q♥ | The Long Pier | ladder | **Waits for the prizes.** Would rather survive than win. When only a few players are left, they fold nearly everything until somebody else goes broke. |
+| K♥ | The Lighthouse | limptrap | **The quiet monster.** Holds one of the best hands there are, only calls the big blind, and waits for somebody to raise. Then comes the second raise. |
+| A♥ | Land's End | delay | **The late bet.** Raised before the flop, but checks the flop. The bet comes on the turn, when everybody thinks the pot is free. |
 | 2♠ | The last gas station | early, new | **The false first seat.** Raises from the first seats with weak hands, because everybody believes a raise from there |
-| 3♠ | Mosswood | revenge | |
-| 4♠ | The hunting lodge | hunter | |
+| 3♠ | Mosswood | revenge | **Wants it back.** Has lost a big pot to somebody. From now on they play against that one person, whatever the cards are. |
+| 4♠ | The hunting lodge | hunter | **Picks a target.** Has chosen one person at the table and plays nearly only with them. Mostly it is the one who calls too much or folds too much. |
 | 5♠ | The pass | scare, new | **The card you fear.** Quiet until an ace falls or a third card of one suit. Then they bet big, as if it had been the card they were waiting for |
-| 6♠ | The inn in the north | truth | |
-| 7♠ | Quarry Hill | needle | |
-| 8♠ | The monastery | sleeper | |
+| 6♠ | The inn in the north | truth | **Tells the truth.** Says out loud what they have. It is true, and nobody believes it. |
+| 7♠ | Quarry Hill | needle | **Gets under your skin.** Teases you after every pot you lose, until you want to teach them a lesson. Then they only bet good hands against you. |
+| 8♠ | The monastery | sleeper | **The sleeper.** Folds for a long time, until everybody believes in their good hands. Then comes one big bluff. |
 | 9♠ | Mirror Lake | mirror, new | **The size lies.** Bets big with nothing and small with a very good hand. The opposite of scale. At Mirror Lake 4 people have scale, and the one who is different has mirror: that is the evidence |
-| T♠ | The station on the ice | advert | |
-| J♠ | The border | actor | |
+| T♠ | The station on the ice | advert | **The advertisement.** Plays a silly hand on purpose and makes sure that everybody sees it. After that, they only bet good hands. |
+| J♠ | The border | actor | **The bad actor.** Sighs when the cards are great, and puffs up when they are bad. |
 | Q♠ | Silver Pass | semi, new | **Half a hand.** Bets and raises hard when one more card would make a flush or a straight, and stays calm with a finished hand |
-| K♠ | The hut at the end of the line | over | |
-| A♠ | The last carriage | trap | |
+| K♠ | The hut at the end of the line | over | **More than the pot.** Bets more than there is in the middle, mostly on the river, and mostly with a hand that cannot lose. |
+| A♠ | The last carriage | trap | **The slow trap.** Has a very strong hand and acts as if it were nothing special. They check, they call, and they wait for the last card. |
 
 ## The shapes
 
-`season` duel standings, 10 evenings, the last one counts double. `cups` standings by place. `run` you keep your chips, every evening has a `must` of the kind stack, net or top. `long` everybody keeps their chips, an evening is an hour. `ladder` one opponent after the other, every evening has a `must`. `exam` hands that are written beforehand (`rule.deals`, `rule.even`), the `must` is of the kind clean. `job` a sum by a certain day (`need`, `step`, `purse`, `mul` at the answers). `mystery` a clue every evening (`clue: [the good one, the other one]`), `liar`, `ask`, `gate`, `wrong`. `pairs` you have a partner (`rule.mate`), the `must` is of the kind team. `festival` like a run, an evening is a day.
+`season` duel standings, 10 evenings, the last one counts double. `cups` standings by place. `run` you keep your chips, every evening has a `must` of the kind stack, net or top. `long` everybody keeps their chips, an evening is an hour. `ladder` one opponent after the other, every evening has a `must`. `exam` hands that are written beforehand (`rule.deals`, `rule.even`), the `must` is of the kind clean. `job` a sum by a certain day (`need`, `step`, `purse`, `mul` at the answers). `mystery` a clue every evening (`clue: [the good one, the other one]`), `liar`, `ask`, `gate`, `wrong`. `pairs` you have a partner (`rule.mate`), the `must` is of the kind team. `festival` like a run, an evening is a day. `three` a season for 3, see below.
 
-In a season and in knockouts everybody of the 5 sits there every evening, because it counts for the standings. Elsewhere `who` can be anybody: ids, or strangers by kind: "+callers", "+rocks", "+wild", "+solid", "+mix", "+good", "+minds".
+In a season and in knockouts everybody of the 5 sits there every evening, because it counts for the standings. In a season for 3 it is 2 of them, and the other 3 play at a second table beside yours. You see how their chips go up and down. The most chips at a table bring 3 points, the second most 1, and good play brings 1 more. It takes 10 evenings of the kind `night`, so that everybody plays with everybody. The order, as places in `who`: 1 and 2, 3 and 4, 5 and 1, 2 and 3, 4 and 5, 1 and 3, 2 and 4, 3 and 5, 4 and 1, 2 and 5. An evening can change that with `who: ["a", "b"]`, but every pair should come once. Whoever is not at your table cannot be in a task or in a written hand of this evening. They can call something over from the next table (`ev`). Elsewhere `who` can be anybody: ids, or strangers by kind: "+callers", "+rocks", "+wild", "+solid", "+mix", "+good", "+minds".
 
 ## What an evening can have
 
@@ -153,12 +153,36 @@ Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look
 - **Hands written beforehand.** `rule: { seats: 1, even: 1, hints: 0, mute: 1, deals: { 3: { pos: "BTN", me: "9h9c", run: "7d4s2hJcKd", with: { BB: "AsJs" }, so: "f f f", t: "...", x: "...", who: "abel" } } }`. `pos` is your place at the table (order before the flop: UTG HJ CO BTN SB BB), `me` your cards, `run` the 5 shared cards, `with` what others hold, by their place at the table or by id. `so` are moves that are played before you take over: `f` fold, `x` check, `c` call, `r6` raise to 6, `b12` bet 12. They may be yours, too: "f r6 c f c x b12" begins on the flop. `t` is said before the hand, `x` after it, by `who`, or by whoever the evening is about. What is said before must not tell what to do.
 - `seats: 1`: everybody has a chair of their own, in the order of `who`, the first one right after you. Then a written hand can name people ("Lova raises"). `even: 1`: the same chips for everybody before every hand, so luck counts for little. `mute: 1`: no grades until the evening is over. `clock: 20`: seconds for each move.
 - **A question about a hand that is over.** `quiz: [{ h: 3, who: "abel", t: "...", o: [["answer", 1, "what comes back"], ["answer", 0, "..."]] }]`, 2 to 4 answers, one of them right (1). The task: `{ k: "quiz", n: 3 }`.
-- **Something at the table cannot be right**, and you have to say so in that hand: `{ k: "stop", at: [4, 10], n: 1, who, t, r: "you were right", x: "you were wrong" }`. `at` are the hands in which it is so, for example with the same card twice in `deals`.
+- **All cards are black** (`ink: 1`): the red ink has run out, and hearts and diamonds can only be told apart by their shape. Used in `paperstreet.js`, for one evening in the whole journey.
+- **Something at the table cannot be right**, and you have to say so in that hand: `{ k: "stop", at: [4, 10], n: 1, who, t, r: "you were right", x: "you were wrong" }`. `at` are the hands in which it is so, for example with the same card twice in `deals`. When a card is there twice only for the story, write `odd: 1` into that hand.
+- **A rule that changes during the evening.** `turns: [[8, { ante: 3 }], [15, { bomb: [1, 4] }]]`: from hand 8 on there is an ante, from hand 15 on everybody pays before every hand, and the ante is gone again. It works for blinds, ante, bomb, btn, bonus, clock, hints, rake and ink. The page only says that the rule changes and when. What changes, somebody has to say in `ev` after the hand before.
+- **Chips for the others.** `rest: 260`: all the others sit down with 260 chips, and you keep what you carry along. For a run or a festival, where `stack` would be wrong for you.
+- **The same hour once more.** `twice: 1`, for one long night: everybody sits down again with the chips they had before the last hour, not with the ones they have now.
+- **The light goes out.** `lamp: 4` in a written hand: when 4 cards lie on the table and another one would come, the hand is over and everybody takes back what they have put in. Used in `carriage.js`, for one hand in the whole journey.
 - **Before the flop.** `{ k: "often", n: 10, raise: 1 }`: come in by yourself in so many hands, here with a raise. `{ k: "few", n: 6 }`: in no more than so many. Both take `from` and `to` when only some hands count.
 - **Money and conditions.** An answer to a question before the evening can cost something and can ask for something: `purse: -40` (in a job), `coin: -1` (a wooden coin), `if: "mark"` or `if: "!mark"` (the answer is only there when the mark was set, or was not). It can also give something: `coin: 1`, `hints: 3`, `know: "ada"` (you know the habit of this person). A job can say what a chair costs: `mine: 300` in the rule, `mul` in the answer.
 - **A card that is not what it seems.** `shows: "8d"` is what is printed on it, `copy: 1` means that the real one is with Hart.
 - **A partner.** `rule: { mate: "gunda", pairs: [["mo", "sixten"], ["ria", "lova"]], hush: 1 }`, `hush` when nobody tells you who belongs together. The page draws what you 2 have together, and the button for the sign.
 - More than one keeper: `boss: "Mo and Ria"`. The last one in `who` still has to be one of them. `s` in the match says what it is about when it is not a duel.
+
+## The second visit
+
+When enough other cards are yours, somebody from a place writes a letter, and you go there once more. `site/tales/mill2.js` is the first one, read it before you write yours.
+
+```
+Pl.add({ id: "mill2", of: "mill", after: 11, shape: "mystery", mid: 3, hints: 5, lesson: "tour-bubble",
+  line, skill, how, letter: ["bram", "..."], now: { bram: { habit, beat, sign, own, first, up, down } },
+  a, b, parts: [6 evenings], match: { ... }, chair: ["title", "what the keeper says"] });
+```
+
+- Name, place, colors and people come from the first visit. It is a file of its own, `site/tales/<id>2.js`, with a line in `site/index.html` after all the first visits.
+- **The trouble grows out of the first story.** What you did there has changed something, and not everybody is happy with it. At the mill it is warm everywhere now, so nobody comes any more.
+- **It asks for more than the first visit**: another shape, another skill, and a lesson from the second half of the school (`adv-`, `pro-`, `tour-bubble`, `tour-icm`, `read-ranges` and so on). No evening has a task that the first visit had in the same form.
+- **People have changed.** Everybody comes back with a new scheme by themselves (`next`). `now` says who has a new habit. It is unknown again and has to be found out again, and whoever relies on the old one is in trouble. 1 or 2 of the 5 are enough, the keeper is a good choice.
+- 6 evenings and a match, `after` about 10 cards more than the first visit. Every clean first visit takes 1.7 hours, a second one about 1.
+- There is no card. In the end the keeper promises to come on the last Saturday of the year, to the waiting room above platform 1 (`docs/world.md`), and says why, in their own way. `chair` tells that. Nobody knows there who the woman in uniform is, but some of them guess it, and the conductor may say half a sentence in `b`.
+- New people are allowed (`people`, and then `who`), when somebody has left. The keeper stays.
+- **One hand for the last Saturday.** `last: { me: "QdQc", him: "KhJh", run: "Jd8c3s5hKs", t: "...", x: "..." }`. On that evening everybody who has come plays exactly one hand with you, only the 2 of you. Choose cards that fit the story of the place and that ask the student for the skill of the place once more. The student has to be able to win it, or to lose less than others would. `t` is said before it, `x` after it, however it ends. The woman in uniform is there that evening, so the keeper may see her.
 
 ## Finding the right number
 

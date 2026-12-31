@@ -36,5 +36,22 @@
 .jo-words{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jo-words .note{margin:0}
 .jo-quiz > div{display:grid;gap:10px;flex:1;min-width:0}.jo-quiz p{margin:0}.jo-quiz .jo-back span{display:inline}
 .jo-say{justify-content:flex-start}
+/* a season for 3: the chips at your table and at the next one */
+.jo-tables{display:grid;grid-template-columns:1fr 1fr;gap:18px}.jo-tables small{font-size:12.500px;color:var(--fg2)}.jo-tables ol{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px}
+.jo-tables li{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.500}.jo-tables li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jo-tables .me span{font-weight:700}.jo-tables b{font-variant-numeric:tabular-nums}
 /* the small words above a title: every place has a light of its own behind them, and the gray of the school is too weak on some */
 .cx-room .st-label{color:var(--fg2)}
+/* a letter, and the promise in the end of a second visit */
+.jo-letter{display:flex;gap:18px;padding:22px 24px;align-items:flex-start}.jo-letter > div{display:grid;gap:8px;min-width:0}.jo-letter small{color:var(--fg2);font-size:13px}.jo-letter .tl-text{font-style:italic}
+.jo-promise{grid-template-columns:auto minmax(0,1fr)}
+@media (max-width:640px){.jo-letter{padding:18px}.jo-promise{grid-template-columns:minmax(0,1fr);justify-items:start}}
+/* an evening without red ink: hearts and diamonds as black as the rest */
+.st .jo-black .pc.red,.jo-black .combo .red{color:var(--ink)}
+/* the light goes out in the middle of a hand (table.js, dark), and it comes back */
+.jo-out #tb-table{animation:jo-out 5.5s ease-in-out both}
+@keyframes jo-out{0%{opacity:1}5%{opacity:.03}72%{opacity:.03}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.jo-out #tb-table{animation:none;opacity:.45}}
+/* everybody who has come for one hand */
+.cx-crowd.jo-crowd{flex-wrap:wrap;row-gap:10px}
+/* the torn deck is on the table: where your 2 cards come from */
+.jo-torn{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin:0 0 8px}.jo-torn b{color:var(--text)}

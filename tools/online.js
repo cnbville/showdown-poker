@@ -34,6 +34,6 @@ module.exports = async (browser, url, o, look) => {
       if (T.over) { for (const p of P) if (await p.$("#tb-dock .dock-end")) { await once(T.end ? "the last hand is over" : p === c ? "the end of a hand" : "the end of a hand for a friend", p); break; } await c.waitForTimeout(60); }
       const p = P.find(x => x.uid === T.turn), a = p && await p.$('#tb-dock [data-act="call"]'); if (a) { await once(p === c ? "your move at the table" : "the move of a friend", p); if (T.street > 0) { await once("your move after the flop", p); const w = P.find(x => x !== p); if (!done.has("a friend thinks")) { await w.click("[data-talk]"); await once("a friend thinks", w); } } if (T.hand > 1 && !T.end) await c.click("#tb-end"); await a.click().catch(() => {}); } await c.waitForTimeout(40);
     }
-    await d.waitForFunction(() => /Game over/.test(document.querySelector("#view").textContent), null, { timeout: 20000 }); await see("the result of the game", d);
+    await d.waitForFunction(() => /Game over/.test(document.querySelector("#view").textContent), null, { timeout: 90000 }); await see("the result of the game", d);
   } finally { for (const p of [...pages]) await close(p).catch(() => {}); }
 };
