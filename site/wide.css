@@ -60,7 +60,10 @@
   .course-hero{position:sticky;top:var(--under);min-height:calc(100vh - var(--under))}
   .course-hero .hero-fan{right:auto;left:50%;top:34%;translate:-50% -50%;--fw:calc(clamp(240px, 24vw, 520px) / var(--wide))}
   .course-hero h1{font-size:clamp(46px, 5.2vw, 118px)}
+  /* in a low window the words reach up to the cards: then the cards are smaller, and behind the words it gets dark */
+  .course-hero .st-hero-copy{isolation:isolate}.course-hero .st-hero-copy::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(transparent, rgba(7,9,13,.8) 98px, rgba(7,9,13,.88) 170px);pointer-events:none}
   .course-hero + .st-wrap{padding-block:34px 60px}
+  @media (max-height:830px){.course-hero .hero-fan{top:27%;--fw:calc(clamp(190px, 17vw, 300px) / var(--wide))}}
 
   /* ---------- a lesson: its name and the way through the course on the left, passage and picture beside each other ---------- */
   .lesson-room .split{grid-template-rows:auto minmax(0,1fr)}
