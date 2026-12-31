@@ -24,7 +24,7 @@ Object.assign(Pl.FACES, {
   Engelbert: { skin: "#e2a184", hair: ["#8a5a30", "crown"], top: ["#4a3a2a", "roll"], beard: "full", age: 1, jaw: "wide", mouth: "smile", back: "#221a12" },
   Alwine: { skin: "#ecc9ae", hair: ["#d9b56a", "tied"], top: ["#c9a24a", "check"], age: 1, cheeks: 1, mouth: "smile", back: "#3a2f10" },
   Oleg: { skin: "#e7bd9d", hair: ["#6a5a4a", "buzz"], top: ["#3f5a8a", "tee"], jaw: "wide", stubble: 1, mouth: "smile", brow: "up", back: "#18233a" },
-  Friedemann: { skin: "#ecc3a4", hair: ["#f0eee9", "part"], top: ["#6a5a3a", "vee"], glasses: "round", age: 2, cheeks: 1, mouth: "smile", back: "#2a2416" },
+  Friedhelm: { skin: "#ecc3a4", hair: ["#f0eee9", "part"], top: ["#6a5a3a", "vee"], glasses: "round", age: 2, cheeks: 1, mouth: "smile", back: "#2a2416" },
   Clothilde: { skin: "#f1ccb2", hair: ["#e8e5df", "curls"], top: ["#8a5a7a", "cardigan"], age: 2, cheeks: 1, lips: "#b8434f", earring: "#f4efe6", mouth: "smile", back: "#321f2b" },
   Dietlinde: { skin: "#e2b08c", hair: ["#7c2f1b", "tied"], top: ["#8a7a6a", "knit"], mouth: "flat", brow: "up", back: "#2c2620" },
   Baltasar: { skin: "#ecc3a4", hair: ["#f4f2ee", "back"], top: ["#16171d", "shirt"], age: 2, brow: "up", mouth: "flat", jaw: "long", back: "#23242e" },
