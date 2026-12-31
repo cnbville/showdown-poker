@@ -71,7 +71,7 @@ const AIR = {
   roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
   somebody: "clock .45, ~rain .3, paper 30-110 .28, creak 50-150 .3, ~car 70-190 .3, laugh 90-240 .2, door 160-420 .25, clap 240-560 .14",
   wrongstation: "clock .5, ~neon .35, typing 25-90 .3, steps 40-120 .3, phone 200-520 .2, door 150-380 .22",
-  tollbooth: "breeze .55, ~howl .3, coin 40-130 .22, car 120-340 .2, creak 50-150 .3, press 90-240 .15",
+  tollbooth: "breeze .55, ~howl .3, coin 40-130 .22, car 120-340 .2, creak 50-150 .3, ding 90-240 .15",
   fairweather: "vent .35, ~city .45, lift 40-130 .4, steps 50-150 .3, clock .3, gong 120-300 .25, creak 90-240 .2",
   tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",

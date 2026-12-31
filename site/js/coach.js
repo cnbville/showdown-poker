@@ -662,7 +662,7 @@ function aims(T, me, to, known) { const o = advise(T, me, known), S = scene(T, m
 // y: only where somebody asks why you have bet (T.why, places.js). p: only where somebody asks what a call costs (T.odds): the call, the chips in the middle, and how often you win there in percent
 function judge(T, me, a, to, known) {
   const L = Tb.legal(T) || {}, g = grade(T, me, a, to, known), b = g.best, act = x => x === "raise" && L.bet ? "bet" : x, c = g.grade === "best" ? null : cost(T, me, a, to, known);
-  return { a: act(a), to: a === "raise" ? to : 0, n: a === "call" ? L.call : 0, g: g.grade, why: g.why, t: g.topic, b: act(b.a), bt: b.to, bx: b.to && b.to >= L.max && L.all ? 1 : 0, s: T.street, ...(c == null ? {} : { c: Math.round(c * 10) / 10 }), ...(T.why && T.street && !T.game && a === "raise" ? { y: aims(T, me, to, known) } : {}), ...(T.odds && T.street && !T.game && L.call && a !== "raise" ? { p: [L.call, Tb.reach(T, me, L.call), Math.round(advise(T, me, known).E * 100)] } : {}) };
+  return { a: act(a), to: a === "raise" ? to : 0, n: a === "call" ? L.call : 0, g: g.grade, why: g.why, t: g.topic, b: act(b.a), bt: b.to, bx: b.to && b.to >= L.max && L.all ? 1 : 0, s: T.street, ...(c == null ? {} : { c: Math.round(c * 10) / 10 }), ...(T.why && T.street && !T.game && a === "raise" ? { y: aims(T, me, to, known) } : {}), ...(T.odds && T.street && !T.game && L.call && a !== "raise" ? { price: [L.call, Tb.reach(T, me, L.call), Math.round(advise(T, me, known).E * 100)] } : {}) };
 }
 // what somebody did
 const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ? " " + chips(m.n, bb) : ""}` })[m.a] || `${m.a === "bet" ? "bet" : "raised to"} ${chips(m.to, bb)}`;

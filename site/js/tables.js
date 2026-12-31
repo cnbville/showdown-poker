@@ -33,8 +33,8 @@ let set = { coach: "each", fast: false, hide: false, ...(read(KEY + "-set") || {
    Such an owner has: begin(opt) gives the fields of a new table, same(x) is this the table that is running, before(x) and dealt(x) around the deal, dice(x), watch(x, i, a, to) before somebody moves, ended(x) when a hand is over, and what is written where: back, head, top, side, news, text, note, last, rule */
 const OWN = { career: () => window.Street.table, train: () => window.Station.table, place: () => window.Journey.table, tape: () => window.Wanda.table, sol: () => window.SolGame.table, lake: () => window.Esplanade.lake, envelope: () => window.Kitchen.table }, own = () => X && OWN[X.kind] ? OWN[X.kind]() : null, coach = () => X.mute && !X.rep ? "off" : set.coach;
 const placeOf = kind => kind === "climb" || kind === "hard" || OWN[kind] ? `${KEY}-${kind}` : KEY, save = () => keep(placeOf(X.kind), X), secret = () => (set.hide || X.mask) && X.kind !== "week" && !hard(), known = () => !secret();
-// the cards of the others (sight.js): they open only when the hand is over, so every decision counts
-const idle = () => X.T.over || X.T.seats[me].fold, sees = () => Si.open(false, X.T.over);
+// the cards of the others (sight.js): they open only when the hand is over, so every decision counts. shut: somebody asks what one of them had, so they stay closed until you have answered
+const idle = () => X.T.over || X.T.seats[me].fold, shut = () => !!(own() && own().shut && own().shut(X)), sees = () => Si.open(false, X.T.over) && !shut();
 
 /* ---------- the week of the challenge ---------- */
 // ISO week, so that it changes on Monday: { key: "2026-52", n: 52, seed }
@@ -193,7 +193,7 @@ function head() {
   return `${S(`Hand ${T.hand} · `)}${left} left · blinds ${T.sb}/${bb}${n ? ` · <b class="${gain() < 0 ? "minus" : "plus"}">${signed(gain())}${S(" " + noun(gain(), "chip"))}</b>` : ""}`;
 }
 function drawTable() {
-  const T = X.T, el = $("#tb-table", root); if (!el) return; const show = T.over && T.result && T.result.show, on = sees(), eye = $("#tb-eye", root); eye.hidden = !T.over; Si.paint(eye, on);
+  const T = X.T, el = $("#tb-table", root); if (!el) return; const show = T.over && T.result && T.result.show, on = sees(), eye = $("#tb-eye", root); eye.hidden = !T.over || shut(); Si.paint(eye, on);
   // after the hand the cards that nobody showed stand behind the plates, also of those who folded
   el.innerHTML = O.html(T, { me, tap: true, hide: secret() ? true : false, fresh, under: O.holds(T, me), hl: T.over ? O.winners(T) : null, show: i => !T.seats[i].fold && (show || T.face) || on && "peek", odds: !T.over && T.face ? Si.labels(T) : null, air: on, talk: talking() ? { [X.talk.i]: X.talk.t } : null, mark: window.Case.marks(X) }); $("#tb-head", root).innerHTML = head();
   $$("[data-seat]", el).forEach(b => b.onclick = () => about(b, +b.dataset.seat));
@@ -224,7 +224,7 @@ function changes() {
 }
 // shows the cards of the others after the hand, or not. to: one of the two ways, from the settings. The button is there only when a hand is over
 function look(to) {
-  if (to) Si.set(to); else if (!X.T.over) return; else Si.flip();
+  if (to) Si.set(to); else if (!X.T.over || shut()) return; else Si.flip();
   toast(Si.at() === "no" ? "Their cards stay hidden after the hand." : "When a hand is over, you see everybody's cards.");
   drawTable(); if (X.T.over) drawDock(); drawSide();
 }
@@ -449,7 +449,7 @@ const cost = m => m.c >= .1 && inBB() ? `\u2212${bigs(m.c).split(" ")[0]}bb` : "
 /* item: { r: record, g: grades, c: the cards of every seat, for a hand from a table against the computer }. o: { back: [href, text], title, sub, actions: html, onMount, who: the name of the friend who played it, if it was not you } */
 function replay(el, item, o) {
   document.body.classList.add("at-table");
-  const who = o.who || "", r = who ? { ...item.r, n: item.r.n.map((x, i) => i === item.r.y ? who : x) } : item.r, all = Array.isArray(item.c) && item.c.length === r.n.length ? item.c : null, G = item.g && item.g.length ? item.g : grades(r), n = r.a.length; let k = 0, auto = 0, was = -1; const mineAt = j => G.find(m => m.k === j), stop = () => { clearInterval(auto); auto = 0; };
+  const who = o.who || "", r = who ? { ...item.r, n: item.r.n.map((x, i) => i === item.r.y ? who : x) } : item.r, all = Array.isArray(item.c) && item.c.length === r.n.length && !(X && item === X.hands[0] && shut()) ? item.c : null, G = item.g && item.g.length ? item.g : grades(r), n = r.a.length; let k = 0, auto = 0, was = -1; const mineAt = j => G.find(m => m.k === j), stop = () => { clearInterval(auto); auto = 0; };
   el.innerHTML = `<header class="crumbs table-head"><a class="st-btn glass small back" href="#${o.back[0]}">${icon("left")}${esc(o.back[1])}</a><h1></h1>${window.Ranks.button}</header><div class="play-grid full"><div class="stack"><div class="tb-felt"><div id="rp-table"></div>${all ? Si.button("rp-eye", Si.review) : ""}</div><div class="rp-bar"><button type="button" class="st-icon-btn" data-rp="0" aria-label="To the start">${icon("first")}</button><button type="button" class="st-icon-btn" data-rp="-1" aria-label="One move back">${icon("left")}</button><input type="range" id="rp-at" min="0" max="${n + 1}" step="1" value="0" aria-label="Move"><button type="button" class="st-icon-btn" data-rp="1" aria-label="One move forward">${icon("right")}</button><button type="button" class="st-icon-btn" data-rp="play" aria-label="Play the hand">${icon("play")}</button></div><div id="rp-say" class="rp-say"></div><div id="rp-holds"></div></div>
     <aside class="stack"><section class="st-glass st-panel"><h2>${who ? esc(who) + "'s" : "Your"} decisions</h2><ol class="decisions">${G.map((m, j) => `<li><button type="button" data-k="${m.k}"><span class="dc-n">${j + 1}</span><b>${esc(O.STREET[m.s])}: ${m.a}${m.to ? ` ${m.a === "bet" ? "" : "to "}${Co.chips(m.to, r.bl[1])}` : ""}</b><small>${cost(m)}</small>${gradePill(m.g)}</button></li>`).join("") || `<li><p class="note">${who ? esc(who) : "You"} made no decision in this hand.</p></li>`}</ol>${lost(G)}${G.some(m => m.o) ? '<p class="note">You had their cards open in this hand, so it does not count for your score. The coach speaks as if you could not see them.</p>' : ""}</section><div class="stack" id="rp-deep"></div><section class="st-glass st-panel"><h2>All moves</h2><div id="rp-log"></div></section><div class="stack" id="rp-extra">${o.actions || ""}</div></aside></div>`;
   // what "Ask the coach" is about on this page
