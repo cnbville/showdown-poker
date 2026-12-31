@@ -768,9 +768,11 @@ function words(T, me) {
   return null;
 }
 /* How somebody who has raised looks by now, when what has come out changes the picture: "lag" for a raise with nearly anything, "rock" for one that means a very good hand, "" when it changes nothing */
-function like(T, j) {
-  const s = T.seats[j], B = Bt(); if (!s || !s.out) return ""; let k = -1; T.log.forEach((e, n) => { if (e.i === j && !e.s && up2(e)) k = n; }); if (k < 0) return ""; const q = B.askPre(T, j, k), f = q.s && open(q.s, s); if (!f) return ""; const run = x => { let a = 0; for (const c of B.CODES) a += B.preOdds(s.style, { ...q, own: null, s: x }, c)[2] * (c.length === 2 ? 6 : c[2] === "s" ? 4 : 12) / 1326; return a; }, w = run(f), u = run(null);
-  return w > .3 && w > 1.25 * u ? "lag" : w < .07 && w < .7 * u ? "rock" : "";
+function like(T, j) { const x = share(T, j); return !x ? "" : x.w > .3 && x.w > 1.25 * x.u ? "lag" : x.w < .07 && x.w < .7 * x.u ? "rock" : ""; }
+// with how many of all hands somebody made their last raise before the flop. w: with what has come out about them, u: without it. Null when nothing has come out that says something here
+function share(T, j) {
+  const s = T.seats[j], B = Bt(); if (!s || !s.out) return null; let k = -1; T.log.forEach((e, n) => { if (e.i === j && !e.s && up2(e)) k = n; }); if (k < 0) return null; const q = B.askPre(T, j, k), f = q.s && open(q.s, s); if (!f) return null;
+  const run = x => { let a = 0; for (const c of B.CODES) a += B.preOdds(s.style, { ...q, own: null, s: x }, c)[2] * (c.length === 2 ? 6 : c[2] === "s" ? 4 : 12) / 1326; return a; }; return { w: run(f), u: run(null) };
 }
 
 /* ---------- what a plan has done ---------- */
@@ -1040,6 +1042,6 @@ function guess(T, i, id) {
   const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
 }
 
-const Schemes = { luck, anew, tide, waits, waiting, LINES, NUMBERS, WAVE, AHEAD, BEHIND, give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+const Schemes = { luck, anew, tide, waits, waiting, LINES, NUMBERS, WAVE, AHEAD, BEHIND, give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, share, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
 if (node) module.exports = Schemes; else root.Schemes = Schemes;
 })(typeof self !== "undefined" ? self : this);

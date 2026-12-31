@@ -1,4 +1,4 @@
-// a student part of the way through the real courses, for screenshots: node mkstate.js > state-real.json
+// a student part of the way through the real courses, for screenshots: node mkstate.js > state-real.json. With "tapes" behind it only Wanda's tapes are written there again
 const fs = require("fs"), path = require("path"), C = path.join(__dirname, "..", "content"), day = 864e5, now = Date.now();
 const S = JSON.parse(fs.readFileSync(path.join(C, "_syllabus.json"))).courses, key = t => new Date(t).toISOString().slice(0, 10);
 const s = { v: 2, epoch: 0, name: "Cleo", board: false, last: S[2].lessons[1].id, at: { name: 1, board: 0, last: 1 }, days: {}, lessons: {}, exams: {}, certs: {}, miss: {}, drills: { winner: { n: 30, right: 24, streak: 3, best: 9 }, preflop: { n: 20, right: 13, streak: 1, best: 5 }, spots: { n: 16, right: 9, streak: 0, best: 4 } }, spots: {}, daily: {}, play: { hands: 14, net: 23, best: 22, total: 31 } };
@@ -7,4 +7,11 @@ S.slice(0, 2).forEach((c, i) => { c.lessons.forEach(l => s.lessons[l.id] = { bes
 S[2].lessons.slice(0, 2).forEach(l => s.lessons[l.id] = { best: 100, done: now - day, tries: 1 });
 s.miss[`${S[2].lessons[1].id}:0`] = { b: 0, due: key(now), at: 1 }; s.miss[`${S[1].lessons[1].id}:1`] = { b: 1, due: key(now + 2 * day), at: 3 };
 s.career = require("./story-state.js")(); // the career, half way
-console.log(JSON.stringify(s));
+s.tapes = tapes(); // 6 of Wanda's tapes are over, at one the chair is still free, one is half watched with a wrong answer
+function tapes() {
+  const Tp = require("../site/js/tapes.js"), w = { School: {} }, out = {}; new Function("window", fs.readFileSync(path.join(__dirname, "../site/content/tapes.js"), "utf8"))(w); Tp.use(w.School);
+  for (let n = 1; n < 9; n++) { const c = Tp.byN(n), p = { q: 0, by: [], no: [], e: n % 3 === 2 ? 1 : 0, h: 0, m: Tp.telling(c).slice(0, n % 3 ? 2 : 1), s: c.H.map((h, k) => k), g: n < 7 ? [1, n % 2, 1] : [] }; if (n === 8) { Object.assign(p, { s: [0, 1, 2], m: [1], e: 1 }); const r = Tp.step(c, p).right; p.no = [Tp.options(c, p).find(x => Array.isArray(r) ? !r.includes(x) : x !== r)]; } else { for (let s; !p.ok && (s = Tp.step(c, p));) Tp.answer(c, p, s.k === "who" ? s.right.find(x => !p.by.includes(x)) : s.right); p.at = 1767e9 + n * 1e6; } out[n] = p; }
+  return out;
+}
+if (process.argv.includes("tapes")) { const f = path.join(__dirname, "state-real.json"), old = JSON.parse(fs.readFileSync(f, "utf8")); old.tapes = s.tapes; fs.writeFileSync(f, JSON.stringify(old) + "\n"); } // only this part again, in its place
+else console.log(JSON.stringify(s));

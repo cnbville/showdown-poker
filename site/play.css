@@ -158,7 +158,8 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 .sg-rows{list-style:none;margin:0;padding:0;display:grid;gap:13px}.sg-rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 14px;align-items:center}
 .sg-rows b{font-size:15px;font-weight:700}.sg-rows small{grid-row:2;font-size:13px;line-height:1.35;color:var(--fg2)}.sg-rows span{grid-column:2;grid-row:1/3;font-stretch:72%;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sg-rows i{grid-column:1/-1;height:4px;margin-top:6px;border-radius:4px;background:var(--fill-2);overflow:hidden}.sg-rows i::before{content:"";display:block;width:calc(var(--p) * 1%);height:100%;border-radius:4px;background:var(--fg2)}.sg-rows .me i::before{background:var(--gold)}
-.sg-rows.slim{gap:11px}.sg-rows.slim li{grid-template-columns:54px minmax(0,1fr) auto;gap:0 10px}.sg-rows.slim b{grid-column:1;grid-row:1}.sg-rows.slim small{grid-column:2;grid-row:1}.sg-rows.slim span{grid-column:3;grid-row:1;font-size:20px}.sg-rows.slim i{margin-top:7px}
+/* the names are one column, as wide as the longest of them. A browser without subgrid takes the 78px */
+.sg-rows.slim{gap:11px 10px;grid-template-columns:minmax(54px,max-content) minmax(0,1fr) auto}.sg-rows.slim li{grid-column:1/-1;grid-template-columns:78px minmax(0,1fr) auto;grid-template-columns:subgrid;gap:0 10px}.sg-rows.slim b{grid-column:1;grid-row:1}.sg-rows.slim small{grid-column:2;grid-row:1}.sg-rows.slim span{grid-column:3;grid-row:1;font-size:20px}.sg-rows.slim i{margin-top:7px}
 #table > :is(.st-moment, .pair, .sg-panel) + *{margin-top:var(--space-5)}
 .sg-panel p{margin:0;font-size:14.500px;line-height:1.45}.sg-panel .note{font-size:13px}
 .reads .gone{opacity:.68}.reads .st-chips{padding:4px 0 10px}
@@ -191,7 +192,7 @@ button.plate:hover{background:rgba(32,34,42,.94)}
 @media (max-width:760px), (max-height:480px) and (min-width:600px){
   .cloth{inset:9% 7% 13%;border-radius:150px;box-shadow:0 0 0 9px var(--rail), 0 0 0 10px rgba(255,255,255,.08), inset 0 18px 50px rgba(0,0,0,.5), 0 20px 40px rgba(0,0,0,.4)}
   .mid{top:43%;gap:7px}.mid .hand{gap:4px}.mid .pc{--w:clamp(36px, 11.200vw, 46px)}.mid .made{font-size:13px;top:calc(100% + 5px);max-width:clamp(160px, 74cqw - 108px, 330px);line-height:1.25}.mid .pot{font-size:13px;padding-block:3px}
-  .plate{min-width:84px;max-width:104px;padding:5px 7px 6px;border-radius:13px}.pl-top b{font-size:12.500px}.pl-top{gap:4px}.pl-top i{font-size:9.500px;padding:1px 4px}.stk{font-size:17px}.plate small{font-size:11px;max-width:92px}.sp.me .plate small{max-width:120px}.sp:not(.me) .open{margin-bottom:-3px}
+  .plate{min-width:84px;max-width:104px;padding:5px 7px 6px;border-radius:13px}.pl-top b{font-size:12.500px}.pl-top .ln{font-stretch:86%}.pl-top{gap:4px}.pl-top i{font-size:9.500px;padding:1px 4px}.stk{font-size:17px}.plate small{font-size:11px;max-width:92px}.sp.me .plate small{max-width:120px}.sp:not(.me) .open{margin-bottom:-3px}
   .sp.me .plate{min-width:176px;gap:8px}
   .s0{bottom:-2px}.s1{left:13%;top:71.5%}.s2{left:13%;top:23%}.s3{top:1px}.s4{left:87%;top:23%}.s5{left:87%;top:71.5%}
   .sp.peek .open{gap:2px;margin-bottom:-28px}.sp.peek .open .pc{--w:34px}.sp.peek .pc-i{top:2px}.sp.peek .pc-i b{font-size:16px}.sp.peek .pc-i i{font-size:13.500px}.stk em{margin-left:1px}
