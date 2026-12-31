@@ -2,7 +2,7 @@
 
 > **This gives the whole story away, the ending too.** Whoever wants to play it should stop here.
 
-What is already in the game: the home town (`site/tales/home.js`), the conductor of the night train (`site/tales/train.js`). Everything else in here is the plan for the places that follow.
+What is already in the game: the home town (`site/tales/home.js`), the conductor of the night train (`site/tales/train.js`) and the places that have a file of their own in `site/tales/`. Everything else in here is the plan for the places that follow. How a place is written: `docs/places.md`.
 
 ## What happened
 
@@ -50,7 +50,7 @@ The rank says how hard it is, the suit says where it lies. "How" is the shape of
 | Card | No. | Place | Keeper | How | What it asks for | The story |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2♣ | 13 | The kitchen | Joy | Season | Get paid for good hands | In the game |
-| 3♣ | 21 | Old Mill | Bruno, a miller without a mill | Knockouts | Few chips: all-in or nothing | One heater, 6 people. He counts to 3 before every bluff. Somebody told him to count to 4 |
+| 3♣ | 21 | Old Mill | Bram, a miller without a mill | Knockouts | Few chips: all-in or nothing | One heater, 6 people. He counts to 3 before every bluff. Somebody told him to count to 4 |
 | 4♣ | 37 | The back room | Walt | Season | Stand up to loud people | In the game |
 | 5♣ | 22 | Post Office | Ottilie, 40 years behind the counter | Run | Take what is lying there, quickly | 11 letters that were never delivered. One of them smells of vanilla. It is signed Alma |
 | 6♣ | 3 | Foxglove | Henny, who sews | Season | Bluff people who wait | The card is sewn into a quilt. Each patch was a bluff that somebody believed |
@@ -72,11 +72,11 @@ The rank says how hard it is, the suit says where it lies. "How" is the shape of
 | 4♦ | 28 | Nightingale | Leonie, an actress | Ladder | Tell a bluff from the first act on | She plays a gambler every night and has never held a real hand. Halfway through they change roles |
 | 5♦ | 29 | St. Anne's | Dr. Amara, who works at night | Exam | Pay the right price, quickly | She is in one of Yuki's photos. Every few hands she is called away, and you play her chips |
 | 6♦ | 30 | Juniper | Cassian, an auctioneer | Job | Know what something is worth | The card is lot 30. You need the money by Friday, and so does Hart |
-| 7♦ | 10 | Paper Street | Mila, who prints playing cards | Mystery | See what does not fit | It is not the 7 of diamonds. It is an ace of hearts, from another deck |
+| 7♦ | 10 | Paper Street | Mila, who prints playing cards | Mystery | See what does not fit | It is not the 7 of diamonds. It is an ace of hearts, from another deck (`shows: "Ah"`) |
 | 8♦ | 31 | Marble Hall | Anselm, a night porter | Mystery | Read hands from the bets | A guest paid him with a card. Somebody has taken it out of the box for the keys. 5 guests, one of them lies |
 | 9♦ | 32 | Stonegate | Marit, who opens safes | Season | Small pots, small advantages | 5 people who make few mistakes. She opened the box in which Magnus got his money back |
 | T♦ | 33 | The Morning Line | Quentin, who writes about cards | Exam | Explain your move | He wrote the article that ruined Vera's name. He has sold the card, to a man in gray |
-| J♦ | 34 | Gate 52 | Ines, a pilot | Run | Judge strangers in 3 hands | Snow, no planes, 9 tables. You take your chips along |
+| J♦ | 34 | Gate 52 | Noemi, a pilot | Run | Judge strangers in 3 hands | Snow, no planes, 9 tables. You take your chips along |
 | Q♦ | 35 | The Opera House | Severin, who conducts | Ladder | Change how you play before they notice | Three acts. He hears when somebody repeats himself |
 | K♦ | 1 | The Clock Tower | Aurel, a watchmaker | Exam | Not one mistake | Number 1. He knows that somebody always has to get the first card |
 | A♦ | 4 | The top of the bank | Ruth, who lends money | Job | How much you may risk | She held the paper on Joy's house, and saw who paid it off |
@@ -103,7 +103,7 @@ The rank says how hard it is, the suit says where it lies. "How" is the shape of
 
 | Card | No. | Place | Keeper | How | What it asks for | The story |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2♠ | 46 | The last gas station | Rosa, 19 | Season | Truck drivers in a hurry | In one of Yuki's photos. She wants to leave. The card is her ticket |
+| 2♠ | 46 | The last gas station | Romy, 19 | Season | Truck drivers in a hurry | In one of Yuki's photos. She wants to leave. The card is her ticket |
 | 3♠ | 47 | Mosswood | Everybody in the village | Season | They think you bluff all the time | Your name is on the wall. Somebody has been here before you, in gray |
 | 4♠ | 48 | The hunting lodge | Ferdinand, the last of 9 | Festival | Win hands, not chips | He has sold the card. The hunt is for the man who bought it |
 | 5♠ | 19 | The pass | Toni, who gets people out of the snow | The long night | One night, one table, no way out | The train is stuck. The conductor deals |
@@ -152,3 +152,17 @@ The rank says how hard it is, the suit says where it lies. "How" is the shape of
 - Omar: 4 asked about the woman with the bag, one did not. Yuki: 11 pictures of cards, one is number 29, a doctor, a ferryman, a girl from a gas station. Marta: a patient, his granddaughter has an inn in the north, the card hangs in a frame. Cleo: her sister got the money after 5 weeks, in a shoe box.
 - Theo: a hotel guest gave the night porter a card. He has bought the old station, it comes down in spring. Somebody has paid the rent for the waiting room for 23 years, in cash. Zoe: 46 pins, all on the railway line. Lasse: the hut at the end of the line, a card on the window sill, Hart was there. Vera got her money back, too.
 - The conductor: one light stays on, 4 minutes late for 23 years, a kitchen that smelled of vanilla, she learned to deal in a waiting room, 52 circles on her map, "what would you do if a friend cheated?", "I held the ace of hearts once and wished it was any other card", "nobody ever misses the 7 of diamonds", the sixth chair wobbles.
+
+### In the clubs, around the home town
+
+- **Old Mill** (3♣): Bram counts to 3 before every bluff. 23 winters ago a train was stuck in the snow, and a woman in uniform from that train won the only chair at the heater on 3 evenings and gave it away every time. She told him to count to 4.
+- **Post Office** (5♣): 11 letters lay behind a cabinet. The last one smells of vanilla and is signed Alma. It is the first time that somebody on the way reads her name. That spring she sent 5 packages in brown paper from here, one of them rattled like keys. "It was never my money." "If one of them has not arrived, please go and look for it." After that spring she only waved from the train.
+- **Foxglove** (6♣): the station does not exist officially. 22 years ago a woman stood in the field with a board, a can of paint and a lamp, and the night train stopped. Since then it stops for one minute. The doctor there, Enno, is a vet. The quilt has a patch from her uniform.
+- **Clay Pit** (8♣): she bought a brick for 3 times the price and left it there. In spring she gave Teo a shoe box: keep it dry for 5 weeks, then take it to the address on the lid. A young woman opened the door (Cleo's sister). He never looked into it and never told anybody.
+- **Red Barn** (9♣): a boy named Jack, 15, had run away from home and worked there for a summer. He took the time of the horses with a yellow toy watch that does not run. In spring an envelope came for him from the railway, with money and a letter, but he was gone. Juno spent the money on her barn and has put it all back since. She has never read the letter. **You carry it now, with the watch wound around it.** He must be 38. Nobody says that Jack is Hart. The conductor looks at the envelope for a long time and says: "It is late already."
+
+### In the diamonds, the cities
+
+### In the hearts, coasts and islands
+
+### In the spades, the north, the mountains, the desert, the night

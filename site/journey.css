@@ -1,0 +1,31 @@
+/* The journey (journey.js, class names with jo-): the line with its 52 stops, a place with its evenings, and the wooden coins. What it shares with the career and the story stands in street.css */
+
+/* ---------- the line ---------- */
+.jo-next{display:grid;gap:14px}.jo-next h2{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.jo-tickets{display:grid;grid-template-columns:repeat(auto-fit, minmax(300px,1fr));gap:14px}
+.st a.jo-ticket{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;padding:18px;border-radius:var(--radius-xl);text-decoration:none;color:#fff;background:linear-gradient(120deg, color-mix(in oklab, var(--accent) 86%, #101218), color-mix(in oklab, var(--accent-2) 72%, #101218));box-shadow:var(--shadow-card)}
+.jo-ticket > span:last-child{display:grid;gap:3px;min-width:0}.jo-ticket small{font-size:12.500px;font-weight:700;color:rgba(255,255,255,.84)}.jo-ticket b{font-size:23px;line-height:1.05;font-weight:800;letter-spacing:-.01em}.jo-ticket span span{font-size:14.500px;line-height:1.35;color:rgba(255,255,255,.88)}
+.jo-suit{gap:15px;padding:20px 20px 22px}.jo-suit h2 small{font-weight:500}
+.jo-line{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(13, minmax(0,1fr));row-gap:16px}
+.jo-stop{position:relative;min-width:0}.jo-stop > *{display:grid;justify-items:center;align-content:start;gap:6px;padding:0 4px;text-align:center;text-decoration:none;color:var(--fg)}
+.jo-stop .pc,.jo-stop .tl-hole{--w:58px;width:58px;height:81px}
+.jo-dot{position:relative;width:100%;height:14px;display:grid;place-items:center}.jo-dot::before{content:"";position:absolute;left:-4px;right:-4px;top:6px;height:2px;background:var(--edge)}.jo-stop:first-child .jo-dot::before{left:50%}.jo-stop:last-child .jo-dot::before{right:50%}
+.jo-dot::after{content:"";position:relative;width:12px;height:12px;border-radius:50%;background:var(--jo-off, #3a3d48);box-shadow:inset 0 0 0 2px var(--fg3, #8d919c)}
+.jo-stop.got .jo-dot::after{background:var(--gold);box-shadow:none}.jo-stop.on .jo-dot::after{width:14px;height:14px;background:#53dd77;box-shadow:0 0 0 4px rgba(83,221,119,.24)}
+.jo-stop b{font-size:12.500px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}.jo-stop small{font-size:11.500px;line-height:1.25;color:var(--fg2)}
+.jo-stop.on .tl-hole{box-shadow:inset 0 0 0 2px #53dd77;color:var(--fg)}.jo-stop.none .tl-hole,.jo-stop.shut .tl-hole{opacity:.62}
+
+/* ---------- a place ---------- */
+.jo-track{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.jo-track li{display:grid;place-items:center}
+.jo-track i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-stretch:68%;font-weight:800;font-size:17px;background:var(--fill-2);color:var(--fg2)}.jo-track svg{width:16px;height:16px}
+.jo-track .ok i{background:#53dd77;color:#08210f}.jo-track .miss i{background:var(--fill-3, var(--fill-2));color:var(--fg)}.jo-track .now i{background:#f4f5f7;color:#0b0c10;box-shadow:0 0 0 3px color-mix(in oklab, var(--gold) 80%, transparent)}.jo-track .jo-half{margin-left:16px;position:relative}.jo-track .jo-half::before{content:"";position:absolute;left:-13px;top:5px;bottom:5px;width:2px;border-radius:2px;background:var(--edge)}.jo-track .card i{border-radius:9px}
+.jo-coins{display:flex;flex-wrap:wrap;gap:6px}.jo-coin,.jo-coins i{flex:none;display:block;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 36% 30%, #e9bf86, #b9803f 62%, #8d5b28);box-shadow:inset 0 0 0 3px rgba(80,44,12,.28), 0 2px 6px rgba(0,0,0,.3)}
+.jo-coins .gone,.jo-coin.gone{background:transparent;box-shadow:inset 0 0 0 2px var(--edge)}.tl-flag .jo-coin{width:40px;height:40px}.tl-task.coin .tl-flag{background:none}
+.jo-shop{display:grid;gap:10px;justify-items:start;border-top:1px solid var(--hair);padding-top:14px}.jo-shop .st-chips > span{font-size:13.500px;color:var(--fg2);align-self:center}
+.jo-people.cx-people{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.jo-people .cx-face.lg{--s:54px}
+.jo-clues{margin:0;padding:0;list-style:none;display:grid;gap:12px;font-size:15px;line-height:1.45}.jo-clues li{padding-left:14px;border-left:3px solid var(--edge)}.jo-clues li.ok{border-left-color:#53dd77}.jo-clues small{display:block;color:var(--fg2);font-size:12.500px}
+.jo-how .stack{padding:0 20px 20px}
+.jo-who{display:grid;grid-template-columns:repeat(auto-fit, minmax(112px,1fr));gap:10px}.st .jo-who button{display:grid;justify-items:center;gap:8px;padding:14px 8px;border:0;border-radius:var(--radius-lg);background:var(--fill-1);color:var(--fg);font-size:15px}.st .jo-who button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--gold)}
+
+@media (max-width:980px){.jo-line{grid-template-columns:repeat(7, minmax(0,1fr))}}
+@media (max-width:760px){.jo-line{grid-template-columns:repeat(4, minmax(0,1fr))}.jo-suit{padding:16px 12px 18px}.jo-tickets{grid-template-columns:minmax(0,1fr)}.st a.jo-ticket{padding:14px}.jo-ticket .cx-face.lg{--s:56px}.jo-track i{width:29px;height:29px;font-size:15px}.jo-track{gap:6px}}
