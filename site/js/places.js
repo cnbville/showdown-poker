@@ -118,8 +118,9 @@ function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz
 function stop(X) { const k = Nt.stop(X), a = [X.aim, X.must].find(a => a && a.k === "stop"); if (k) X.slip = { who: a.who || speaker(X), t: k > 0 ? a.r : a.x, said: k }; return k; }
 const part = X => X.match ? BOOK[X.place].match : BOOK[X.place].parts[X.part];
 function guessed(X, R, ok, i) { const E = X.ev = X.ev || C.news(); Nt.styled(X, i, ok); return E; }
-// the move of a computer player gets a grade, where clean play counts for the standings
-function watch(X, i, a, to) { if (i !== me && !X.match && shape(BOOK[X.place]).by === "duel") C.watch({ ...X, mode: "night" }, i, a, to); }
+// the move of a computer player gets a grade, where clean play counts for the standings. What belongs to a scheme is done on purpose and does not count, for or against them
+const planned = (T, i) => Sch.used(T).some(([j, , k]) => j === i && k === T.log.length);
+function watch(X, i, a, to) { if (i !== me && !X.match && shape(BOOK[X.place]).by === "duel" && !planned(X.T, i)) C.watch({ ...X, mode: "night" }, i, a, to); }
 // you are out, or have gone home, and the others play on. One hand each time, true when they are through
 function onward(X, rng) {
   const T = X.T, s = T.seats[me], cash = X.fm === "night"; if (!X.away) { X.away = X.hand || 1; X.mine = s.stack - s.bought; X.have = s.stack; if (!X.full) X.early = !X.broke; if (!cash && !s.place) { s.place = Tb.left(T).length; X.gave = 1; } if (!X.full) s.stack = 0; }
