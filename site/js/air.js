@@ -129,10 +129,11 @@ function layers(key, day = "") {
 const number = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
 // whose sounds a chapter has: its own, the ones it names itself (air), those of the first visit, of the room of whoever asks for a favor, or of the dining car. room(id): the room of somebody from home
 const home = (p, room) => [p.id, p.air, p.of, p.favor && room(p.favor), p.four && "diner"].find(k => k && AIR[k]) || "";
-/* Which air belongs to a page, and how near it is: 1 at a table, less on a page that only tells about the place. hash: the address of the page, X: the table, o: { place(id): the place whose recipe it has, person(id): where somebody sits, room(): the room of the career, full(): how full the hall of the big tournament is, 1 with 20 tables and 0 at the last one } */
+/* Which air belongs to a page, and how near it is: 1 at a table, less on a page that only tells about the place. hash: the address of the page, X: the table, o: { place(id): the place whose recipe it has, person(id): where somebody sits, room(): the room of the career, full(): how full the hall of the big tournament is, 1 with 20 tables and 0 at the last one, next(): the table at which the story goes on } */
 const QUICK = { home: "kitchen", mixed: "bar", tough: "club", wild: "casino", night: "bar", sng: "casino", week: "club", omaha: "club" };
 function where(hash, X, o) {
   let m; const h = String(hash || ""); if ((m = h.match(/^table-([a-z]+)$/))) return QUICK[m[1]] ? [QUICK[m[1]], 1] : null;
+  if (h === "title") return [o.next(), .5]; // the table that waits for you
   if (h === "settings") return ["kitchen", .85]; // to compare how loud it is
   if (h === "night") return [o.room(), 1]; if (h === "career" || h === "people") return [o.room(), .5]; if ((m = h.match(/^room-([a-z]+)$/))) return AIR[m[1]] ? [m[1], .6] : null;
   if (h === "evening") { const p = X && X.kind === "place" && o.place(X.place); return p ? [p, 1] : null; } if ((m = h.match(/^place-([a-z0-9]+)$/))) { const p = o.place(m[1]); return p ? [p, .6] : null; } if ((m = h.match(/^person-([a-z0-9]+)$/))) { const p = o.person(m[1]); return p ? [p, .5] : null; }
@@ -188,7 +189,7 @@ function shot(C, n, l, me) {
 
 /* What the page knows about places. A second visit has the air of the first one */
 const B = () => root.Places && root.Places.BOOK, place = id => { const p = B() && B()[id], Pe = root.People; return p ? home(p, x => (Pe.ROOMS[Pe.CAST[x].room] || {}).id) : ""; };
-const facts = { place, full() { const X = root.Tables && root.Tables.own("big"), n = X && X.F && X.F.tables.length || 1; return Math.sqrt(Math.min(1, (n - 1) / 19)); }, hall: n => ((root.Handshake && root.Handshake.byN(n)) || {}).air || "", person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
+const facts = { place, next: () => root.Door ? root.Door.table() : "kitchen", full() { const X = root.Tables && root.Tables.own("big"), n = X && X.F && X.F.tables.length || 1; return Math.sqrt(Math.min(1, (n - 1) / 19)); }, hall: n => ((root.Handshake && root.Handshake.byN(n)) || {}).air || "", person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
   room() { const R = root.Street && root.Street.run(), i = R && R.sn && R.ph !== "break" ? R.sn.r : R ? Math.min(R.open || 0, 5) : 0; return (root.People.ROOMS[i] || root.People.ROOMS[0]).id; } };
 // an evening at a place has a table of its own. Tables.X is the one that somebody left at a quick table
 const at = () => { const h = root.Page && root.Page.shown || location.hash.slice(1), T = root.Tables; return where(h, T && (h === "evening" ? T.own("place") : T.X), facts); };
