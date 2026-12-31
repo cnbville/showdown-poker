@@ -5,7 +5,7 @@ const Pl = typeof module !== "undefined" && module.exports ? require("../js/plac
 // an evening of the exam: everybody has their own chair and the same chips in every hand, nobody helps, and the hands are written. After many of them the slate says what the others had
 const exam = (deals, more) => ({ seats: 1, even: 1, hints: 0, mute: 1, ...(more || {}), deals });
 
-Pl.add({ id: "lanternbay", name: "Lantern Bay", at: "at Lantern Bay", color: "#a8543a", color2: "#2b3f6b", shape: "exam", after: 9, mid: 5, hints: 0, f: ["night", 15], lesson: "the-complete-player-pro-review",
+Pl.add({ id: "lanternbay", name: "Lantern Bay", at: "at Lantern Bay", color: "#a8543a", color2: "#2b3f6b", shape: "exam", after: 9, mid: 5, hints: 0, f: ["night", 15], lesson: "pro-review",
   line: "A fortune teller without a voice. Somebody has to say it for her.", skill: "Say what the others hold",
   how: "Nobody helps you here, and you hear only at the end of an evening how well you have decided. The hands are written beforehand, and everybody gets the same chips again before every hand. Often you take over when most of it has already happened. So look back first. Who came in, and from where? When did they bet, and how much? Then ask yourself what they would do that with. When only one person is left after the flop, you can say it out loud. And after many hands Rosalind's slate tells you what it was. It is never wrong.",
   card: ["3h", 36, "When the lanterns burn", `Rosalind pulls out the drawer under the table. In it lie 26 years of lost gloves, and the 3 of hearts.

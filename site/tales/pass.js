@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "pass", name: "The pass", at: "on the pass", color: "#3d5a73", color2: "#8a4632", shape: "long", after: 31, mid: 5, hints: 4, eyes: 1, f: ["night", 18], lesson: "the-complete-player-pro-tilt",
+Pl.add({ id: "pass", name: "The pass", at: "on the pass", color: "#3d5a73", color2: "#8a4632", shape: "long", after: 31, mid: 5, hints: 4, eyes: 1, f: ["night", 18], lesson: "pro-tilt",
   line: "Snow in front, snow behind, and 1,200 pieces of wood until the morning.", skill: "Still be there in the morning",
   how: "Nobody can leave tonight, and nobody can win a whole night in one hour. So after a bad hand do not try to get everything back at once. Play the next one as if the night began with it. Throw away at 4 in the morning what you would throw away at 9 in the evening. And look at your chips once an hour, not after every hand. Whoever is still there when it gets light has done most of it right.",
   card: ["5s", 19, "Put aside", `“22 winters ago it was my first night up here,” says Toni. “38 people, and I brought them all down. In the valley I asked who had counted them. She had. So I went up again. She was sitting in the last carriage, in the dark, with this card in her hand. You forgot yourself, I said. No, she said. I did not count myself.”
