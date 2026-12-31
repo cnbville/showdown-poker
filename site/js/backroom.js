@@ -44,7 +44,9 @@ function enter() {
     const at = Date.now(), since = t => (Date.now() - t) / 1000; let seen = 0, sat = 0, beat = 0; const look = setInterval(() => {
       const r = w.room; if (!win || win.firstChild !== f) return clearInterval(look); if (!r || !r.stage) return; if (!seen) { seen = 1; note(`ready after ${since(at).toFixed(1)} seconds`); }
       if (w.document.body.classList.contains("at-title")) return; if (!sat) sat = Date.now(); if (!beat && r.sound.radio && r.sound.radio.now) beat = since(sat) || .1; if (since(sat) < (beat ? 14 : 30)) return; clearInterval(look);
-      note(`${r.rate} pictures a second, ${r.stage.W} x ${r.stage.H} dots, sound ${r.sound.c ? r.sound.c.state : "missing"}, ${beat ? `music after ${beat.toFixed(1)} seconds` : "no music"}, ${Object.keys(r.voice.files).length} lines of her voice, ${r.game.brain.w ? "a worker thinks" : "the page thinks"}`);
+      // how bright the last picture is, from 0 to 255. Asked of the drawing itself, because some Macs of GitHub show no drawings on their screen
+      let light = -1; try { const g = r.stage.r.getContext(), W = g.drawingBufferWidth, H = g.drawingBufferHeight, px = new w.Uint8Array(W * 4); let sum = 0; r.stage.draw(0); for (let k = 1; k < 7; k++) { g.readPixels(0, Math.floor(H * k / 7), W, 1, g.RGBA, g.UNSIGNED_BYTE, px); for (let i = 0; i < px.length; i++) if (i % 4 < 3) sum += px[i]; } light = Math.round(sum / W / 18); } catch (e) {}
+      note(`${r.rate} pictures a second, ${r.stage.W} x ${r.stage.H} dots, light ${light} of 255, sound ${r.sound.c ? r.sound.c.state : "missing"}, ${beat ? `music after ${beat.toFixed(1)} seconds` : "no music"}, ${Object.keys(r.voice.files).length} lines of her voice, ${r.game.brain.w ? "a worker thinks" : "the page thinks"}`);
     }, 250);
     w.addEventListener("error", e => note(`${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})`)); w.addEventListener("unhandledrejection", e => note(e.reason && e.reason.message || e.reason));
   };
