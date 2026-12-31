@@ -83,6 +83,20 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `backroom.js` | The door to the back room: the card on the Play page and the window it opens in |
 | `app.js` | Pages, navigation, Home, Courses, Library, You |
 
+### How a page lies on a big screen
+
+On a computer nobody wants a phone in the middle of the screen. From 1200 pixels on every page lies on its side: a column on the left with the way back, the title and the menu, and a stage over the rest of the window. Everything about it is in `site/wide.css`, the last style sheet. Below 1200 pixels nothing in there counts, and a page is one column.
+
+A page gets this by itself when it is drawn through `Page.room` or `Page.plain` (`app.js`). They put what stands at the top (the way back, the title, the chips that lead to other pages) into the box `.side` and the rest into `.stage`. On a small window both boxes do nothing. A table has no such column, there everything is for the table.
+
+- What a page shows belongs into columns, not one below the other: a new page gets its rule in `wide.css`, for 1200 pixels, and for 1700 when there is room for one more.
+- In a lesson a passage and what it talks about are the two pages of a book. `spreads` in `lesson.js` sorts them.
+- A question with a picture (`.qa.pic`) has the picture on the left, the words and the answers on the right.
+- What stands beside a table is in two halves (`.wing`). They lie next to each other on a big monitor and one below the other on a MacBook.
+- The table is measured by its own width (`cqw`), so cards, chips and names grow with it.
+
+`node tools/t/wide.js site` walks through every page and says which one still stands in a narrow column. It runs with every `npm test`.
+
 ### How the games end
 
 | Table | Rule |
@@ -338,6 +352,7 @@ node tools/t/buttons.js http://localhost:8098 dark    # the words on every butto
 node tools/t/contrast.js site dark    # how well every text on every page stands out from what is painted behind it (also: light). With --clicks=200: after random clicks
 node tools/t/clicks.js 50 1 boxes     # random clicks and typing all over the school, and after each one a look whether every text fits (also with: phone small)
 node tools/t/rules.js site webkit     # does this engine know every rule of the look? What it does not know it leaves out without a word (also: chromium). PLAYWRIGHT=<folder of 1.48.2> asks the Safari of October 2024
+node tools/t/wide.js site             # does every page use the width of a big screen and of a MacBook, and does nothing stick out of the column on the left?
 node tools/t/boxes.js http://localhost:8098 phone    # text that does not fit its box, on every page (also: desk air window tablet half narrow small, or --size=390x664)
 xvfb-run -a python3 tools/safari.py 393x660    # the same in the engine of Safari and of the Mac app, on Linux. With a page and a file name behind it: a picture of that page
 xvfb-run -a python3 tools/walk.py out/walk    # the walk of Painted (see below) in that engine: a page that stands still, an error in a script, a text that is not on the screen

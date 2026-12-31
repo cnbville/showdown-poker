@@ -30,8 +30,16 @@ const SAVED = () => St.kept ? "Your progress is saved on this device." : "This b
 let retry = ""; // the exam to go back to after a review round
 const hours = m => m < 90 ? `${m} min` : `${num(Math.round(m / 30) / 2)} hours`, minutes = c => c.lessons.reduce((a, l) => a + l.minutes, 0);
 const view = $("#view");
-const room = (inner, cls) => `<div class="st-room ${cls || ""}"><i></i><i></i><i></i><div class="st-wrap"><div class="inner stack">${inner}</div></div></div>`;
-const plain = inner => `<div class="st-wrap"><div class="inner stack plain-page">${inner}</div></div>`;
+// a window on a Mac is wide, not tall: from 1200 px on the head of a page (its name, its menu, the way back) stands on the left and everything else beside it. How it looks is in wide.css.
+// On a small screen the two boxes do nothing, and the page is one column. A page whose head is one line across keeps it
+const HEAD = ".crumbs:not(:has(h1)), .st-chips, .page-head, .you-head, .cx-top, .lesson-head, .findbar", MORE = ".page-head ~ :is(.note, .st-actions)"; // a note and buttons right below the head belong to it when something else follows
+const halves = (inner, cls, own) => {
+  const t = document.createElement("template"); t.innerHTML = inner; const all = [...t.content.children], upto = q => { const k = all.findIndex(x => !x.matches(q)); return k < 0 ? all.length : k; }, m = upto(`${HEAD}, ${MORE}`), n = m < all.length ? m : upto(HEAD), head = all.slice(0, n);
+  if (/table-room/.test(cls) || !head.some(x => x.matches("nav") || $("h1", x))) return `<div class="inner stack ${own}">${inner}</div>`;
+  const [side, stage] = ["side", "stage stack"].map(c => Object.assign(document.createElement("div"), { className: c })); side.append(...head); stage.append(...all.slice(n)); return `<div class="inner stack split ${own}">${side.outerHTML}${stage.outerHTML}</div>`;
+};
+const room = (inner, cls) => `<div class="st-room ${cls || ""}"><i></i><i></i><i></i><div class="st-wrap">${halves(inner, cls || "", "")}</div></div>`;
+const plain = (inner, cls) => `<div class="st-wrap">${halves(inner, cls || "", `plain-page ${cls || ""}`)}</div>`;
 const light = (a, b) => { const s = document.documentElement.style; s.setProperty("--accent", a); s.setProperty("--accent-2", b); };
 const back = (href, text) => `<a class="st-btn glass small back" href="#${href}">${icon("left")}${esc(text)}</a>`;
 
@@ -59,21 +67,23 @@ function home() {
   // whoever knows how a hand works goes on with the story, and the next lesson is the second button
   const story = !fresh && (knows("start-one-hand") || St.s.table.hands > 0 || !!window.Street.run()), next = l ? { href: "#lesson-" + l.id, t: l.title, s: `Course ${c.n}, lesson ${l.n} of ${c.lessons.length}` } : s ? { href: "#exam-" + c.id, t: "Final exam", s: `Course ${c.n}: ${c.title}` } : { href: "#library", t: "The library", s: "Every exam is passed" };
   if (story) { const i = window.Street.now().room; light(i.color, i.color2); } else light(c.color, c.color2);
-  view.innerHTML = `${story ? window.Street.hero(`<a class="st-btn glass" href="${next.href}">${s ? "Next lesson" : "Library"}</a>`) : `<section class="st-hero home-hero"><div class="st-hero-art"></div><span class="st-outline" aria-hidden="true">${fresh ? 1 : c.n}</span>${fan(c.art, "hero-fan")}
+  // the picture and what goes with it: on a wide window they share the first screen
+  view.innerHTML = `<div class="home-top">${story ? window.Street.hero(`<a class="st-btn glass" href="${next.href}">${s ? "Next lesson" : "Library"}</a>`) : `<section class="st-hero home-hero"><div class="st-hero-art"></div><span class="st-outline" aria-hidden="true">${fresh ? 1 : c.n}</span>${fan(c.art, "hero-fan")}
     <div class="st-hero-copy st-wrap"><div class="inner stack tight">
       <div class="st-hero-meta"><span class="st-pill">${H.pill}</span><span>${esc(H.meta)}</span></div>
       <h1>${esc(H.h)}</h1>
       <p class="st-hero-line">${esc(H.line)}</p>
       <div class="st-actions"><a class="st-btn primary" href="${H.go[0]}">${icon("play")}${esc(H.go[1])}</a>${fresh ? '<a class="st-btn glass" href="#placement">I already play</a>' : !ready ? (knows("start-how-you-win") ? '<a class="st-btn glass" href="#drill-name">Name your hand</a>' : knows("start-ten-hands") ? '<a class="st-btn glass" href="#drill-ranks">Practice the ten hands</a>' : '<a class="st-btn glass" href="#courses">All courses</a>') : today == null ? '<a class="st-btn glass" href="#daily">Play today\'s five</a>' : '<a class="st-btn glass" href="#drill-table">Practice table</a>'}</div>
     </div></div></section>`}
-  <div class="st-wrap"><div class="inner stack loose">
-    ${story ? "" : `<section class="stack">${window.Street.banner(true)}</section>`}
+  <div class="st-wrap home-beside"><div class="inner stack loose">
+    ${story ? "" : `<section class="stack home-story">${window.Street.banner(true)}</section>`}
     <section class="strip four">
       ${window.Story.strip()}
       <a class="s-next" href="${next.href}"><span class="st-label">${s ? "Your next lesson" : "Look something up"}</span><b>${esc(next.t)}</b><span class="pbar"><i style="width:${d / total * 100}%"></i></span><small>${esc(next.s)}</small></a>
       <a class="s-daily" href="#daily"><span class="st-label">Today's five</span><b>${today == null ? "Ready to play" : `${num(today)} out of 5`}</b><small>${today != null ? "New questions tomorrow" : knows("start-ten-hands") ? "Five quick questions on what you have learned" : "Five quick questions. Best after your first lesson"}</small></a>
       <div class="s-week"><span class="st-label">${St.streak() ? `${plural(St.streak(), "day")} in a row` : "This week"}</span>${weekDots()}<small>${St.weekXp()} XP this week</small></div>
-    </section>
+    </section></div></div></div>
+  <div class="st-wrap home-rest"><div class="inner stack loose">
     ${story ? `<section class="stack"><h2 class="sub">A quick game</h2><div class="tablegrid four">${window.Lobby.quick()}</div></section>` : ""}
     <section id="home-plan" class="stack"></section>
     ${shelf("Courses", `${d} of ${total} lessons done`, C.map(poster).join(""), "rail-courses")}
@@ -150,13 +160,13 @@ function lesson(id) {
   const idx = LESSONS.indexOf(l), nx = LESSONS[idx + 1], told = window.Watch.forLesson(id), last = l.n === c.lessons.length;
   view.innerHTML = room(`<div class="crumbs lesson-crumbs">${back("course-" + c.id, c.title)}<button type="button" class="st-btn glass small" id="listen" hidden>${icon("sound")}<span>Listen</span><small></small></button><span class="count"><i>Lesson </i>${l.n} of ${c.lessons.length}</span></div>
     <header class="lesson-head"><span class="st-outline" aria-hidden="true">${l.n}</span><h1>${esc(l.title)}</h1><p>${esc(l.summary)}</p></header>
-    <div class="lesson-grid"><article class="blocks">${l.blocks.map(window.Lesson.block).join("")}
+    <div class="lesson-grid"><article class="blocks">${window.Lesson.spreads(l.blocks)}
       ${told ? `<a class="w-link" href="#watch-${told.id}">${fan(told.art)}<span class="cr-text"><small>Watch it in a hand, ${told.min} min</small><b>${esc(told.title)}</b><small>${esc(told.line)}</small></span><span class="wc-play">${icon("play")}</span></a>` : ""}
       <section class="checkbox" id="check"><div class="st-glass st-panel"><h2>Lesson check <small>${plural(l.check.length, "question")}</small></h2><p class="q">Ready? Get 70% to pass the lesson.</p><div class="st-actions"><button type="button" class="st-btn primary" id="start-check">Start the check</button></div></div></section>
       ${useCard(id)}
       ${window.Ask.state === "off" ? "" : `<p class="note unclear">Something still unclear? <button type="button" class="linkish" data-ask="">${window.Mentor.ask()} about this lesson</button></p>`}
       <nav class="lesson-nav" aria-label="Lessons">${idx ? `<a class="st-btn glass" href="#lesson-${LESSONS[idx - 1].id}">${icon("left")}Previous</a>` : "<span></span>"}${last && !complete(c) ? `<a class="st-btn glass" href="#exam-${c.id}">Final exam${icon("right")}</a>` : nx ? `<a class="st-btn glass" href="#lesson-${nx.id}">Next lesson${icon("right")}</a>` : ""}</nav></article>
-    <aside class="lesson-side"><div class="st-glass st-panel"><h2>After this lesson</h2><ul class="goals">${l.goals.map(g => `<li>${md(g)}</li>`).join("")}</ul></div><div class="st-glass st-panel"><h2>${esc(c.title)}</h2><ol class="st-feed side-feed">${c.lessons.map((x, i) => `<li class="${x.id === id ? "now" : St.passed(x.id) ? "" : "future"}"><a href="#lesson-${x.id}" ${x.id === id ? 'aria-current="page"' : ""}><span class="n">${i + 1}</span><b>${esc(x.title)}</b>${St.passed(x.id) ? icon("check") : ""}</a></li>`).join("")}</ol></div></aside></div>`, "page-room");
+    <aside class="lesson-side"><div class="st-glass st-panel"><h2>After this lesson</h2><ul class="goals">${l.goals.map(g => `<li>${md(g)}</li>`).join("")}</ul></div><div class="st-glass st-panel"><h2>${esc(c.title)}</h2><ol class="st-feed side-feed">${c.lessons.map((x, i) => `<li class="${x.id === id ? "now" : St.passed(x.id) ? "" : "future"}"><a href="#lesson-${x.id}" ${x.id === id ? 'aria-current="page"' : ""}><span class="n">${i + 1}</span><b>${esc(x.title)}</b>${St.passed(x.id) ? icon("check") : ""}</a></li>`).join("")}</ol></div></aside></div>`, "page-room lesson-room");
   window.Lesson.mountBlocks(view, l.blocks, c.level === "Beginner"); window.Listen.button($("#listen"), id, $(".blocks", view), l.blocks);
   const box = $("#check"), start = () => { box.innerHTML = '<section class="st-glass st-panel"></section>'; window.Lesson.check(box.firstChild, l, (score, right, n, missed) => {
     if (score >= 70) window.Feel.sting("learned"); const r = St.lesson(id, score), pass = score >= 70, still = complete(c) ? [] : c.lessons.filter(x => !St.passed(x.id)), exam = !still.length && !complete(c), gaps = last && still.length, toExam = ["Take the final exam", () => { location.hash = "exam-" + c.id; }];
