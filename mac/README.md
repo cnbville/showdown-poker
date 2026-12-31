@@ -24,7 +24,7 @@ The app is a window with the Mac's own web engine around the site, and an update
 
 ## Rooms: pictures, sounds and 3D
 
-A room is a page of its own with big files, such as the back room (`backroom/`). `"rooms"` in `school.json` names it and the script that puts it together. In the app it lies at `backroom/index.html`, in a browser it is not there. A room can also be nothing but files: `voices/` holds what Sol and the people at the tables say aloud, and the tables play it.
+A room is a page of its own with big files, such as the back room (`backroom/`). `"rooms"` in `school.json` names it and the script that puts it together. In the app it lies at `backroom/index.html`, in a browser it is not there. A room can also be nothing but files: `voices/` holds what Sol and the people at the tables say aloud, `air/` what can be heard at every place, and the tables play both.
 
 - `build.py` puts the small files of a room into `school.pack` like every other page. A big one (over 64 KB, or over 256 KB when it is text) stays outside. The pack only has its path, its size and its SHA-256, under `big`.
 - The file itself lies in `out/files/`, named by its SHA-256, and at GitHub in the release `files`. That one is marked as a prerelease, so it is never the newest one. A push adds what is not there yet and nothing else. `update.json` says where it is (`"files"`).
@@ -32,7 +32,7 @@ A room is a page of its own with big files, such as the back room (`backroom/`).
 - An app that has everything keeps everything. It takes a new version only together with the big files that are new in it. An app that is still missing some takes a new version at once, and the files follow.
 - More than 5 MB are not fetched over a phone or where the Mac has to save data, unless somebody presses the button for it.
 - A big file that no version on this Mac needs is deleted after two weeks.
-- A page of the school has to run in an app that knows nothing of all this (level 1 and 2). So big files are only for rooms, and `site/js/backroom.js` asks how far the files are before it opens the door. `site/js/speak.js` does the same before it says a word.
+- A page of the school has to run in an app that knows nothing of all this (level 1 and 2). So big files are only for rooms, and `site/js/backroom.js` asks how far the files are before it opens the door. `site/js/speak.js` and `site/js/air.js` do the same before anything of theirs is heard.
 
 ## What must never change
 

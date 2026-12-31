@@ -39,7 +39,7 @@ window.addEventListener("load", () => setTimeout(() => {
     const go = Element.prototype.animate; let moves = 0, slow = .1; Element.prototype.animate = function (...a) { const x = go.apply(this, a); if (this.closest(".tbl")) { moves++; x.playbackRate = slow; } return x; };
     location.hash = "table-home"; setTimeout(async () => { Tables.stop(); tell("note VERSION at a table"); await Feel.load(); setTimeout(() => {
       slow = 1; location.hash = "play"; setTimeout(() => { location.hash = "table-home"; const act = setInterval(() => { const b = document.querySelector('#tb-dock [data-act="call"], #tb-dock [data-go="next"]'); if (b) b.click(); }, 700);
-        setTimeout(() => { clearInterval(act); Tables.stop(); setTimeout(() => { const f = Feel.about(); tell(`note VERSION a hand: sound ${f.state}, its file begins after ${f.zero.toFixed(3)} seconds, ${f.heard.length} sounds, ${moves} movements, ${document.querySelectorAll(".feel .g").length} left over`); }, 1500); }, 14000); }, 300); }, 8000); }, 60); }
+        setTimeout(() => { clearInterval(act); const P = Air.now; tell(`note VERSION the place: ${Air.here() ? P ? `${P.key}, ${P.layers} go on, heard ${[...new Set(Air.heard)].join(" ")}` : "silent" : "its files are not here"}`); Tables.stop(); setTimeout(() => { const f = Feel.about(); tell(`note VERSION a hand: sound ${f.state}, its file begins after ${f.zero.toFixed(3)} seconds, ${f.heard.length} sounds, ${moves} movements, ${document.querySelectorAll(".feel .g").length} left over`); }, 1500); }, 14000); }, 300); }, 8000); }, 60); }
 }, 300));
 """
 
