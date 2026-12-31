@@ -251,6 +251,6 @@ function marks() {
   const { x, C, first, s } = V, A = C.open ? against(x, 0, worth(x, V.plan).S) : null; $$(".fu-row", V.el).forEach(el => { const i = +el.dataset.g, c = first.a.reduce((y, p) => y + p[i], 0); $$("u", el).forEach((u, k) => { u.hidden = false; u.style.setProperty("--at", x.best[k][i]); }); $$("[data-v]", el).forEach(b => b.classList.toggle("good", x.best[0][i] === +b.dataset.v)); $(".fu-off", el).textContent = `${A ? `wins ${of100(A[i])} of 100` : ""}${c >= .3 ? `${A ? ", " : ""}costs ${chips(c)}` : ""}`; el.classList.toggle("off", c >= .3); });
 }
 const card = () => { const n = count(); return `<a class="courserow wide" href="#faceup"><span class="cr-text"><b>Face up</b><small>${n.n ? `${n.n} of ${n.all} plans made, ${n.stars} of ${n.all * 3} stars.` : "A plan for all the hands that you could have on the last card, and somebody who reads it."}</small></span><span class="st-btn glass small">Open</span></a>`; };
-pages.push({ re: /^faceup(?:-([ctbfw]\d+))?$/, tab: "train", run: m => m[1] ? one(m[1]) : page() });
+pages.push({ re: /^faceup(?:-([ctbfw]\d+))?$/, tab: "play", run: m => m[1] ? one(m[1]) : page() });
 Object.assign(Faceup, { count, card }); root.Faceup = Faceup;
 })(typeof self !== "undefined" ? self : this);

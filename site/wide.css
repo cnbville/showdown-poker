@@ -12,7 +12,7 @@
   .stage{display:grid}
   .plain-page{padding-block:28px 40px}.page-room{padding-block:28px 72px;min-height:calc(100vh - var(--under))}#say{top:0}.cx-room .st-wrap{padding-block:0 30px}
   /* their bar is hidden in one way in each browser, never in two (school.css) */
-  :is(.side,.lesson-side)::-webkit-scrollbar{display:none}@supports selector(::-webkit-scrollbar){.side,.lesson-room .lesson-side{scrollbar-width:auto}}
+  :is(.side,.lesson-side)::-webkit-scrollbar{display:none}@supports selector(::-webkit-scrollbar){.side{scrollbar-width:auto}}@supports not selector(::-webkit-scrollbar){.lesson-side{scrollbar-width:none}}
   /* the head of a page, one below the other */
   .side :is(.page-head,.you-head,.cx-title,.lesson-head) h1{font-size:clamp(30px, 2.36vw, 49px);line-height:.98;overflow-wrap:break-word}
   .side :is(.page-head,.you-head,.cx-title,.lesson-head) p{font-size:15.5px;line-height:1.45}
@@ -82,7 +82,7 @@
   .lesson-room .side{position:static;max-height:none;overflow:visible;padding-bottom:22px;-webkit-mask-image:none;mask-image:none}
   .lesson-room :is(.stage,.lesson-grid){display:contents}
   .lesson-room .blocks{grid-area:1/2/3/3;gap:clamp(34px, 3vw, 60px)}
-  .lesson-room .lesson-side{grid-area:2/1;position:sticky;top:calc(var(--under) + 20px);gap:14px;max-height:calc(100vh - var(--under) - 34px);overflow-y:auto;scrollbar-width:none;border-radius:var(--radius-2xl)}
+  .lesson-room .lesson-side{grid-area:2/1;position:sticky;top:calc(var(--under) + 20px);gap:14px;max-height:calc(100vh - var(--under) - 34px);overflow-y:auto;border-radius:var(--radius-2xl)}
   .lesson-room .lesson-crumbs{flex-wrap:wrap}
   .lesson-head .st-outline{display:none}
   .spread{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:26px var(--lane);align-items:start}
