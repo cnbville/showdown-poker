@@ -48,6 +48,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
 | `mind.js`, `pairs.js` | Players who think: what everybody can hold after all the moves, and what follows from it; how often each starting hand beats each other one (made by `tools/pairs.js`) |
+| `omaha.js`, `omaha-bots.js`, `omaha-coach.js` | The table with 4 cards: what a hand is worth on a board and in words; the players there; the coach, who plays every move out before saying anything |
 | `hard.js`, `trainer.js` | Difficult hands: the 11 situations, the search for a hand and the price of every move; the page around them |
 | `habits.js`, `dossier.js` | The file about the player: 24 habits, the facts of a decision and the sums over days; the hands on the device, the pages, the word at the table and "Your hands again" |
 | `told.js`, `widgets-read.js` | A hand that a lesson tells: its table, every move so far and what everybody can hold after it. The tools of the Expert courses that show it: what they hold, every next card, every size of a bet, your answer to a raise, a plan for the chips |
@@ -196,6 +197,16 @@ Four courses with 26 lessons go on where Advanced ends: raises before the flop, 
 
 Every decision in these courses is also a test: `tools/coach-spots.js` tells the hand to the coach and compares the grade of every option (`node tools/test-coach.js lessons`). And every number in the texts that comes from a tool or from the coach is counted again by `node tools/told-facts.js`. When it says OUT OF DATE, the players or the coach have changed, and the text has to follow.
 
+### Omaha
+
+A second game with its own table on the Play page: 4 cards for everybody, exactly 2 of them count, and nobody can bet or raise more than the pot. `table.js` knows both games. `T.game` is `"omaha"` there, and everything that is only made for 2 cards (the schemes, the file about the player, the opening charts, "What could they hold?" as a square of hands) looks at it and stays out.
+
+The players have the same four styles, with numbers of their own (`PRE`, `POST` in `omaha-bots.js`). What a bet says depends on who makes it, on the street and on how many people are in the pot (`READ`, `MANY`). Both are counted on real bets: `node tools/omaha-check.js reads` compares what they believe with what comes.
+
+After the flop the coach has no charts. It gives everybody hands that fit what they did, lets the other cards fall, and plays each of your moves on to the end about 2,000 times with the same cards. It starts while you still think (`think`), so nothing waits for it. Before the flop there are tables (`BEFORE` in `omaha-coach.js`): what a call and a raise earn, by situation, by the place of your hand among all hands and by the chips behind it. They come from `tools/omaha-rates.js` and `tools/omaha-fit.js`.
+
+After any change to one of the three files: `node tools/test-omaha.js` (parts: rules, words, play), then `node tools/omaha-check.js` (does the coach promise what comes?) and `PRE=1 node tools/omaha-check.js`. After a change to the players the tables have to be counted again, about an hour. `node tools/omaha-games.js` plays whole games.
+
 ## Change a lesson
 
 1. Edit `content/<course>.json`. The format is described in `tools/SPEC.md`.
@@ -223,6 +234,10 @@ node tools/test-week.js               # the last week: the words, every hand, ev
 node tools/t/week.js site             # the same on the page: every tape with wrong and right answers, the wall, the report and the table by the lake (also with: phone, story, part=1/3)
 node tools/test-thursday.js           # the envelopes: the words, the way through them, whole evenings, closed cards (each part alone: texts, way, evenings 6 1/3, closed)
 node tools/t/thursday.js site         # the same on the page: all 24 evenings played with the buttons of the table, the tin, the riddle (also with: phone, story, part=1/3)
+node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
+node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
+node tools/omaha-games.js 200 coach   # Omaha: whole games. How often somebody who follows the coach wins (also: new, tag, lag, rock, station)
+node tools/t/omaha.js site 30         # the Omaha table on 4 screens: every card can be read, the hint, the walk, the review, the notebook, a reload, the report
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
 node tools/test-habits.js 50          # the habits: every expensive decision belongs to one of them, a planted habit is found, two equal months are not called different
 node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
@@ -240,7 +255,7 @@ node tools/t/gen.js 1500              # every drill, 1,500 questions each
 node tools/t/ranks.js site            # the ten hands: the list beside every page, the exercises
 node tools/t/newcomer.js site         # the first day: words, seats, the walk around the table, today's five, the hand of a friend
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
-node tools/t/whole.js site 2          # whole games: whoever has no chips left leaves, the chips add up, somebody wins (also one part of it: home mixed tough old climb week duel)
+node tools/t/whole.js site 2          # whole games: whoever has no chips left leaves, the chips add up, somebody wins (also one part of it: home mixed tough omaha old climb week duel)
 node tools/t/sight.js site            # the opponents' cards after the hand: closed during it, everybody's after it, the bluffs and your chances right, everything counts (also with: phone hands=100)
 node tools/t/feel.js site             # every move has its sound, nothing waits for a card in the air, both switches, the same hands with and without it take the same time
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out

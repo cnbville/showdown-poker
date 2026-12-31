@@ -2,6 +2,7 @@
    And what somebody can hold after each of those moves, name by name. No drawing here, so it also runs in Node.
    A hand: { hero: ["Ah", "Kd"], seat: "BTN", board: ["Kh", "8s", "5s"], moves: "BTN r2.5, BB c, BB k", who: { BB: "mind" }, stack: 100, players: 6 }
    Moves: f fold, k check, c call, b2 a bet of 2 big blinds, r6.5 a raise to 6.5, all everything. Seats that are not named fold, and after the flop they check.
+   game: "omaha" for a hand with 4 cards each, and there p is a bet or a raise of the whole pot.
    who: how somebody plays. mind (works out what you can hold), tag, lag, station, rock, or "" for somebody you know nothing about. Without it everybody is "mind". */
 (function (root) {
 "use strict";
@@ -11,13 +12,13 @@ const seatOf = (h, p) => { const w = h.who && p in h.who ? h.who[p] : "mind"; re
 /* The table after the first n moves (all of them without n), and the next one is up. stay: the next shared card stays in the deck, so that the hand can be looked at right after the last move.
    Closed cards are drawn from a fixed deck: nobody looks at them */
 function table(h, n, stay) {
-  const L = list(h).slice(0, n == null ? 99 : n), pos = Tb.POS[h.players || 6], used = new Set([...h.hero, ...h.board]), rest = P.shuffle(P.fullDeck().filter(c => !used.has(c)), P.seeded(4)), cards = pos.map(p => p === h.seat ? h.hero : [rest.pop(), rest.pop()]), run = [...h.board]; while (run.length < 5) run.push(rest.pop());
-  const T = Tb.create({ kind: "cash", stack: (h.stack || 100) * BB, sb: 1, bb: BB, seed: 1, btn: pos.indexOf("BTN"), seats: pos.map(p => ({ name: p === h.seat ? "You" : p, you: p === h.seat, stack: (h.stacks && h.stacks[p] || h.stack || 100) * BB, style: p === h.seat ? "" : seatOf(h, p).style })) });
+  const L = list(h).slice(0, n == null ? 99 : n), pos = Tb.POS[h.players || 6], used = new Set([...h.hero, ...h.board]), rest = P.shuffle(P.fullDeck().filter(c => !used.has(c)), P.seeded(4)), four = h.game === "omaha", cards = pos.map(p => p === h.seat ? h.hero : [rest.pop(), rest.pop(), ...(four ? [rest.pop(), rest.pop()] : [])]), run = [...h.board]; while (run.length < 5) run.push(rest.pop());
+  const T = Tb.create({ ...(four ? { game: "omaha" } : {}), kind: "cash", stack: (h.stack || 100) * BB, sb: 1, bb: BB, seed: 1, btn: pos.indexOf("BTN"), seats: pos.map(p => ({ name: p === h.seat ? "You" : p, you: p === h.seat, stack: (h.stacks && h.stacks[p] || h.stack || 100) * BB, style: p === h.seat ? "" : seatOf(h, p).style })) });
   Tb.deal(T, { btn: pos.indexOf("BTN"), cards, run }); T.seats.forEach(s => { if (!s.you && seatOf(h, s.pos).mind) s.mind = 1; });
   const go = () => { while (T.todo === "street") Tb.step(T); }, at = []; go();
   for (const m of L) {
     const [p, a] = m.split(" "); let guard = 0; while (T.turn >= 0 && T.seats[T.turn].pos !== p && guard++ < 6) { Tb.act(T, T.street ? "check" : "fold"); go(); } if (T.turn < 0) throw new Error("nobody can act any more at: " + m); at.push(T.log.length);
-    Tb.act(T, a === "f" ? "fold" : a === "c" ? "call" : a === "k" ? "check" : "raise", a === "all" ? 1e9 : +a.slice(1) * BB || 0); if (!stay || m !== L[L.length - 1] || at.length < L.length) go();
+    Tb.act(T, a === "f" ? "fold" : a === "c" ? "call" : a === "k" ? "check" : "raise", a === "all" || a === "p" ? 1e9 : +a.slice(1) * BB || 0); if (!stay || m !== L[L.length - 1] || at.length < L.length) go();
   }
   return { T, me: T.seats.findIndex(s => s.you), bb: BB, at };
 }
