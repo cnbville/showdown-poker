@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "favorotis", favor: "otis", name: "The place under the bridge", shape: "long", hints: 4, f: ["night", 16], lesson: "odds-implied",
+Pl.add({ id: "favorotis", favor: "otis", air: "lake", name: "The place under the bridge", shape: "long", hints: 4, f: ["night", 16], lesson: "odds-implied",
   line: "Otis stands at your door with wet boots, and he says nothing. With him you have to wait for that.", skill: "Pay little to wait, and take a lot when it bites",
   how: "Waiting is not free. Every card costs something, and most of the time nothing comes. It is worth it when 3 things fit together: the price is small, what you are waiting for is so big that nobody can beat it, and the other one still has enough chips and cannot let go. With a small pair you see 3 of a kind on the flop about 1 time in 8 or 9. So this one time has to pay for all the others. Hinnerk is the right person for that. He has never let go of anything that was once on his line.",
   who: ["lou", "rita", "walt", "otis", "hinnerk"],
