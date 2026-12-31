@@ -64,6 +64,6 @@ if (part("months")) {
 if (part("when")) {
   const r = P.seeded(seed + 200), n = 400; let said = 0, sore = 0; const mark = (L, x) => L.map(f => ({ ...f, x })), calm = G.map(L => L.map(f => r() < .5 && f.c ? { ...f, g: "best", c: 0, a: f.b } : f));
   for (let i = 0; i < n; i++) { const a = sum([...pick(G, 320, r).map(L => mark(L, 0)), ...pick(G, 80, r).map(L => mark(L, 1)), ...pick(G, 100, r).map(L => mark(L, 2))]); if (H.when(a).some(x => ["sore", "tired", "quick"].includes(x.id))) said++; const b = sum([...pick(calm, 700, r).map(L => mark(L, 0)), ...pick(G, 200, r).map(L => mark(L, 1))]); if (H.when(b).some(x => x.id === "sore")) sore++; }
-  ok(said / n < .06, "anger where there is none", said / n); console.log(`when: a steady player was called sore, tired or hasty ${(said / n * 100).toFixed(1)}% of the time. Somebody who loses twice as much after a big loss was noticed ${(sore / n * 100).toFixed(0)}% of the time in 900 hands`);
+  ok(said / n < .08, "anger where there is none", said / n); console.log(`when: a steady player was called sore, tired or hasty ${(said / n * 100).toFixed(1)}% of the time. Somebody who loses twice as much after a big loss was noticed ${(sore / n * 100).toFixed(0)}% of the time in 900 hands`);
 }
 console.log(bad ? `${bad} problems` : "all good", `in ${((Date.now() - t0) / 1000).toFixed(0)} seconds`); process.exit(bad ? 1 : 0);

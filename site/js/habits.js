@@ -1,5 +1,5 @@
 /* What your decisions say about you. Every decision that the coach did not like belongs to one habit, and every habit has a price: the big blinds that it gives away.
-   Here are the habits, the short facts that are kept of a decision, and the sums over days. Nothing is drawn or saved here, so it also runs in Node. The pages and the keeping are in file.js. */
+   Here are the habits, the short facts that are kept of a decision, and the sums over days. Nothing is drawn or saved here, so it also runs in Node. The pages and the keeping are in dossier.js. */
 (function (root) {
 "use strict";
 const node = typeof module !== "undefined" && module.exports, Tb = node ? require("./table.js") : root.Table, Co = node ? require("./coach.js") : root.Coach;
@@ -16,7 +16,7 @@ const open = a => { const f = {}; KEYS.forEach((k, i) => { const x = a[i]; f[k] 
 function facts(T, me, m, { secs, known, x } = {}) {
   const L = Tb.legal(T) || {}, pot = Tb.pot(T), late = T.log.filter(e => e.s === T.street && (e.a === "bet" || e.a === "raise")), last = late.length ? late[late.length - 1].i : -1, foes = T.seats.map((s, i) => i).filter(i => i !== me && T.seats[i].pos && !T.seats[i].fold), one = last >= 0 && last !== me ? last : foes.length === 1 ? foes[0] : -1, s = T.seats[me];
   const see = !!known, o = T.street ? Co.advise(T, me, see) : null, bets = x => x === "bet" || x === "raise", eff = Math.min(s.stack + s.in, Math.max(0, ...foes.map(i => T.seats[i].stack + T.seats[i].in))) / T.bb;
-  return { k: m.k, s: T.street, a: m.a, b: m.b, c: Math.max(0, m.c || 0), g: m.g, h: o ? o.c : 0, foes: foes.length, who: one >= 0 && see ? T.seats[one].mind ? "mind" : T.seats[one].style || "" : "", f: L.call ? Math.min(999, Math.round(L.call / Math.max(1, pot) * 100)) : 0,
+  return { k: m.k, s: T.street, a: m.a, b: m.b, c: Math.max(0, m.c || 0), g: m.g, h: o ? o.c : 0, foes: foes.length, who: one >= 0 && see ? T.seats[one].mind ? "mind" : T.seats[one].style || "" : "", f: L.call ? Math.max(1, Math.min(999, Math.round(L.call / Math.max(1, pot) * 100))) : 0,
     z: bets(m.a) && bets(m.b) && m.bt && m.g !== "best" ? Math.sign(m.to - m.bt) : 0, t: Math.max(0, Math.min(99, Math.round(secs || 0))), v: late.length, fl: (eff <= 13 ? 1 : 0) + (foes.length && Tb.lastToAct(T, me) ? 2 : 0), p: { CO: 1, BTN: 1, SB: 2, BB: 3 }[s.pos] || 0, x: x || 0 };
 }
 // a decision was expensive when the coach calls it a mistake, or when it gave away more than a quarter of a big blind
@@ -144,12 +144,12 @@ const WHEN = [
   { id: "station", is: f => f.who === "station" }, { id: "rock", is: f => f.who === "rock" }, { id: "lag", is: f => f.who === "lag" }, { id: "tag", is: f => f.who === "tag" }, { id: "mind", is: f => f.who === "mind" }, { id: "crowd", is: f => f.foes > 1 }
 ];
 const put = (o, k, v) => { const a = o[k] = o[k] || v.map(() => 0); v.forEach((x, i) => { a[i] = one(a[i] + x); }); };
-// the decisions of one hand, added to a day
+/* The decisions of one hand, added to a day. The squares are those of a whole hand: one wrong turn often leads to the next and dearer one, so the decisions of a hand say less than as many from different hands */
 function add(day, list) {
-  day.n++; for (const f of list) {
-    const c = dear(f) ? Math.min(MOST, f.c) : 0; day.d++; day.c = one(day.c + c); day.q = one(day.q + c * c); for (const { id, bad } of read(f)) put(day.h, id, bad ? [1, 1, c, c * c] : [1, 0, 0, 0]);
-    if (f.s) { put(day.w, "all", [1, c, c * c]); for (const w of WHEN) if (w.is(f)) put(day.w, w.id, [1, c, c * c]); else if (w.not && w.not(f)) put(day.w, w.id + "-", [1, c, c * c]); }
-  } return day;
+  const H = {}, W = {}, w_ = (k, c) => put(W, k, [1, c]); let sum = 0; for (const f of list) {
+    const c = dear(f) ? Math.min(MOST, f.c) : 0; sum += c; for (const { id, bad } of read(f)) put(H, id, bad ? [1, 1, c] : [1, 0, 0]);
+    if (f.s) { w_("all", c); for (const w of WHEN) if (w.is(f)) w_(w.id, c); else if (w.not && w.not(f)) w_(w.id + "-", c); }
+  } day.n++; day.d += list.length; day.c = one(day.c + sum); day.q = one(day.q + sum * sum); for (const k in H) put(day.h, k, [...H[k], H[k][2] * H[k][2]]); for (const k in W) put(day.w, k, [...W[k], W[k][1] * W[k][1]]); return day;
 }
 const total = days => days.reduce((a, d) => { for (const k of ["n", "d", "c", "q"]) a[k] = one(a[k] + (d[k] || 0)); for (const o of ["h", "w"]) for (const k in d[o] || {}) put(a[o], k, d[o][k]); return a; }, none());
 // what all decisions, or one habit, give away in 100 hands, and how far that number can be off by chance
@@ -173,7 +173,7 @@ function when(s) {
   const all = s.w.all; if (!all) return []; return WHEN.map(w => {
     const a = s.w[w.id], b = w.not ? s.w[w.id + "-"] : a && [all[0] - a[0], all[1] - a[1], all[2] - a[2]]; if (!a || !b || a[0] < 25 || b[0] < 25) return null;
     const v = a[1] / a[0], o = b[1] / b[0], se = Math.sqrt(a[2]) / a[0], so = Math.sqrt(Math.max(0, b[2])) / b[0]; return { id: w.id, n: a[0], v, o, z: (v - o) / (Math.sqrt(se * se + so * so) || 1) };
-  }).filter(x => x && x.z > 2 && x.v > 1.4 * x.o && x.v - x.o > .3).sort((a, b) => b.z - a.z);
+  }).filter(x => x && x.z > 1.85 && x.v > 1.4 * x.o && x.v - x.o > .3).sort((a, b) => b.z - a.z);
 }
 
 const Habits = { LIST, BY, ids, MOST, KEYS, FEW, LEAST, WHEN, facts, pack, open, dear, read, slip, none, add, total, rate, compare, rank, well, when };
