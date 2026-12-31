@@ -1055,28 +1055,28 @@
      "rows": [
       [
        "Somebody wild",
-       "29%",
+       "28%",
        "35%"
       ],
       [
        "Somebody who thinks",
        "12%",
-       "40%"
+       "41%"
       ],
       [
        "A steady player",
-       "8%",
-       "58%"
+       "9%",
+       "59%"
       ],
       [
        "Somebody who calls a lot",
        "2%",
-       "81%"
+       "80%"
       ],
       [
        "Somebody careful",
        "Almost never",
-       "80%"
+       "84%"
       ]
      ],
      "caption": "Bets of 60% of the pot or more on the last card, counted in 72,000 hands of the school's players. The rest are single pairs."
@@ -1237,7 +1237,7 @@
       "They want to know where they stand"
      ],
      "answer": 0,
-     "why": "Careful players bet 3 times with hands they are happy to show. 8 of 10 such bets were 2 pair or better."
+     "why": "Careful players bet 3 times with hands they are happy to show. More than 8 of 10 such bets were 2 pair or better."
     },
     {
      "q": "Why does a good king call and a pair of nines fold, although both only beat weak hands?",
@@ -1287,21 +1287,21 @@
      "rows": [
       [
        "On the flop",
-       "30%",
-       "36%",
+       "25%",
+       "32%",
        "17%"
       ],
       [
        "On the turn",
        "55%",
-       "59%",
-       "35%"
+       "58%",
+       "36%"
       ],
       [
        "On the last card",
+       "83%",
        "84%",
-       "80%",
-       "55%"
+       "51%"
       ]
      ],
      "caption": "Counted in 72,000 hands. On the flop a raise can be a draw. On the last card no draw is left."

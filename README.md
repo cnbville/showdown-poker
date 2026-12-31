@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, and a deck of cards that somebody tore apart. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -207,6 +207,7 @@ node tools/test-habits.js 50          # the habits: every expensive decision bel
 node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
 node tools/t/file.js site             # the file about the player: its pages, 45 hands at a real table, hands from before it, a new coach, no database, damaged data (also with: phone, or one part: pages table old)
 node tools/told-facts.js              # the numbers in the Expert lessons, counted again (also with the name of a course or a lesson, and all: shows every number)
+node tools/many-hands.js bets         # the tables in the Expert lessons that need 72,000 hands. By hand after a change to the players, 5 minutes. With last instead of bets: what acting last is worth
 node tools/test-hard.js 200           # hands for the 11 difficult situations. With basics in front: what the basics give away there
 node tools/t/hard.js site             # the trainer on the page (also with: phone)
 node tools/t/reading.js site          # the tools of the Expert lessons: every button in every lesson, on a phone and on a computer

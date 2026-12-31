@@ -306,7 +306,7 @@ const talk = (X, what) => window.Ask.state === "off" || !X.hands.length ? "" : `
 // hands to look at again, and the subjects of your decisions
 function lookBack(X, letter) {
   const bad = T.worst(X.hands).slice(0, 4), rows = T.topicRows(T.tally(X.hands)), weak = rows.find(r => r.n >= 2 && r.share < .85), t = pg().byId;
-  return `<div class="cx-two">${card(`<h2>Hands worth a second look</h2>${bad.length ? `<div class="st-rows">${bad.map(({ h, m }) => T.handRow({ ...h, kind: X.kind }, `#hand-${letter}${h.no}`, m)).join("")}</div>` : `<p class="note">${X.moves ? "None. Every decision was the coach's best move." : "You had nothing to decide without help."}</p>`}`)}
+  return `<div class="cx-two">${card(`<h2>${bad.length ? T.second() : "Hands worth a second look"}</h2>${bad.length ? `<div class="st-rows">${bad.map(({ h, m }) => T.handRow({ ...h, kind: X.kind }, `#hand-${letter}${h.no}`, m)).join("")}</div>` : `<p class="note">${X.moves ? "None. Every decision was the coach's best move." : "You had nothing to decide without help."}</p>`}`)}
     ${card(`<h2>Your decisions by topic <small>matched the coach</small></h2>${rows.length ? `<div class="st-meters">${rows.slice(0, 6).map(r => window.UI.meter(r.name, r.share, Math.round(r.share * 100) + "%")).join("")}</div>` : '<p class="note">No decision was made without help.</p>'}${weak ? `<p class="note">Work on this next: ${lessonLink(weak.lesson, (t[weak.lesson] || {}).title || weak.name)}</p>` : ""}`)}</div>${window.Case.report(X)}${X.T.kind === "cash" ? window.Skill.session(X.sum) : ""}`;
 }
 function askReport(X, what, rule) {
