@@ -744,7 +744,7 @@ const learns = s => { const m = s.plot || {}, L = Object.keys(s.who && now(s.who
 /* What stays when the evening is over and you meet this person again another day: { out, book, plot, more, old }, small and without seats and numbers of hands, which mean nothing at the next table.
    more: how often they have tried something new, old: what they have given up, fresh: they come back with something new and you do not know it yet */
 function keep(s) {
-  if (learns(s)) return { more: (s.more || 0) + 1, old: [...(s.old || []), ...Object.keys(now(s.who, s))], fresh: 1, book: { h: (s.book || {}).h || 0 } };
+  if (learns(s)) return { more: (s.more || 0) + 1, old: [...(s.old || []), ...Object.keys(now(s.who, s))], fresh: 1, book: { h: 0 } };
   const o = {}, b = s.book, m = s.plot; if (s.out) o.out = { ...s.out }; if (s.more) { o.more = s.more; o.old = s.old || []; }
   // once there is nothing left to find out, the counting is over, and only the hands stay
   if (b && s.ploys && !hidden(s).length) o.book = { h: b.h || 0 }; else if (b) {
