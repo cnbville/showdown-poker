@@ -1,0 +1,35 @@
+// node holds.js <site folder> [hands] : what the others could hold, move by move, beside a hand that is played back (holds.js), and the price of every decision there.
+// Hands of the school's own players, on a computer and on a phone. Nothing may be undefined or too wide, the shares are all of it, and closed cards change nothing as long as nobody opens them
+const path = require("path"), { chromium } = require("playwright"), dir = process.argv[2], N = +process.argv[3] || 10, J = f => require(path.join(__dirname, "../../site/js", f)); let bad = 0; const ok = (c, name, info) => { if (!c) { bad++; if (bad < 20) console.log("BAD ", name, info === undefined ? "" : JSON.stringify(info).slice(0, 300)); } };
+const P = J("poker.js"), Tb = J("table.js"), B = J("bots.js"), Co = J("coach.js"), rng = P.seeded(77);
+// one hand: the coach sits on your seat and does something else now and then. kinds: who else is there
+function hand(kinds, need) {
+  for (let t = 0; t < 900; t++) {
+    const T = Tb.create({ kind: "cash", stack: 200, sb: 1, bb: 2, seed: Math.floor(rng() * 4e9), btn: Math.floor(rng() * (kinds.length + 1)), seats: [{ name: "You", you: true, stack: 200, style: "" }, ...kinds.map((k, i) => ({ name: ["Nora", "Rosa", "Felix", "Vince", "Walter"][i], style: k === "mind" ? "tag" : k, stack: 200 }))] }), g = []; T.seats.forEach((s, i) => { if (kinds[i - 1] === "mind") s.mind = 1; }); Tb.deal(T);
+    while (!T.over) { const i = T.turn; if (T.todo || i < 0) { Tb.step(T); continue; } let m; if (i) m = B.decide(T, i, rng); else { const L = Tb.legal(T), o = Co.advise(T, 0, true).best; m = rng() < .7 ? o : { a: L.check ? "check" : rng() < .8 ? "call" : "fold" }; g.push({ k: T.log.filter(e => e.pot && e.i >= 0).length, p: Tb.pot(T) / 2, h: 0, ...Co.judge(T, 0, m.a, m.to || 0, true) }); } Tb.act(T, m.a, m.to); }
+    if (g.length && T.board.length >= need && T.log.some(e => e.i > 0 && ["call", "raise"].includes(e.a))) return { r: Tb.record(T, 0), g, c: T.seats.map(s => s.cards.join("")) };
+  } throw new Error("no such hand");
+}
+// the same hand, and the others hold something else
+function other(x) { const mine = new Set([...x.r.c[0].match(/../g), ...(x.r.m.match(/../g) || [])]), rest = P.shuffle(P.fullDeck().filter(c => !mine.has(c)), rng), c = x.c.map((y, i) => i ? rest.pop() + rest.pop() : y); return { ...x, c, r: { ...x.r, c: x.r.c.map((y, i) => i && y ? c[i] : y) } }; }
+const HOLES = /undefined|NaN|null|\[object/, L = Array.from({ length: N }, (_, k) => hand([["mind", "station", "mind", "lag", "rock"], ["tag", "rock", "lag"], ["mind"], ["station", "", "lag", "tag", "mind"]][k % 4], k % 3 ? 5 : 3));
+(async () => {
+  const site = await require("../serve.js")(dir), b = await chromium.launch(), says = {};
+  await Promise.all([[1280, 900], [390, 844]].map(async ([w, h]) => {
+    const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: "reduce" }), errs = []; p.on("pageerror", e => errs.push(e.message)); await p.goto(site.url); await p.waitForSelector("h1"); await p.evaluate(() => { window.Page.knows = () => true; });
+    const open = (x, eye, who) => p.evaluate(([x, eye, who]) => { window.Sight.review = eye; const v = document.querySelector("#view"); v.innerHTML = window.Page.room('<div id="t-hand"></div>'); window.Tables.replay(document.querySelector("#t-hand"), x, { back: ["play", "All tables"], title: "A hand", who }); }, [x, eye, who]);
+    // every step for every player: the words, the shares, the ring, how wide it is
+    const walk = () => p.evaluate(() => { const out = [], at = document.querySelector("#rp-at"), box = document.querySelector(".hl-panel"), n = +at.max; if (!box) return null; const V = [...box.querySelectorAll("[data-j]")], one = j => { for (let k = 0; k <= n; k++) { at.value = k; at.dispatchEvent(new Event("input", { bubbles: true })); const s = [...box.querySelectorAll(".rd-list span")].map(x => parseInt(x.textContent)), c = box.querySelector(".rd-count b"), g = [...box.querySelectorAll(".rd-chart button")].map(x => +x.style.getPropertyValue("--p")).reduce((a, y) => a + y, 0); out.push({ j, k, t: box.innerText.replace(/\s+/g, " "), say: box.querySelector(".hl-say").innerText, sum: s.length ? s.reduce((a, y) => a + y, 0) : null, all: c ? parseInt(c.textContent) : null, had: box.querySelectorAll(".rd-chart .had").length, open: !box.querySelector(".hl-had").hidden, squares: g, wide: document.documentElement.scrollWidth - innerWidth }); } };
+      if (!V.length) one(99); else for (let q = 0; q < V.length; q++) { V[q].click(); one(+V[q].dataset.j); } return out; });
+    for (let q = 0; q < L.length; q++) { const x = L[q], name = `${w} hand ${q}`; await open(x, false); const A = await walk(); ok(A && A.length, name + ": the panel is there"); if (!A) continue;
+      for (const s of A) { const at = `${name}, seat ${s.j}, move ${s.k}`; ok(!HOLES.test(s.t), at + ": a hole", s.t.slice(0, 200)); ok(s.sum == null ? s.all >= 1 && s.all <= 100 : Math.abs(s.sum - 100) <= 3, at + ": the shares are all of it", [s.sum, s.all]); ok(!s.had && !s.open, at + ": closed cards are marked"); ok(s.squares > 0, at + ": no hand is left"); ok(s.wide <= 0, at + ": wider than the page", s.wide); ok(s.say.length > 6, at + ": no words"); }
+      ok(A.filter(s => s.k === 0 && s.j).every(s => s.all === 100), name + ": before the first move everything is possible"); (says[q] = says[q] || []).push(A.map(s => s.say).join("|"));
+      await open(other(x), false); const Z = await walk(); ok(JSON.stringify(A.map(s => s.t)) === JSON.stringify(Z.map(s => s.t)), name + ": closed cards change something", A.map((s, i) => s.t === Z[i].t ? "" : s.t + " / " + Z[i].t).find(Boolean));
+      await open(x, true); const O = await walk(); ok(O.every(s => s.j ? s.had === 1 && s.open : !s.had && !s.open), name + ": the real hand has a ring", O.filter(s => s.j && s.had !== 1).slice(0, 2)); ok(O.every((s, i) => s.say === A[i].say && s.sum === A[i].sum), name + ": open cards change the count");
+      const D = await p.evaluate(() => ({ c: [...document.querySelectorAll(".decisions small")].map(x => x.textContent), note: (document.querySelector(".decisions + .note") || {}).textContent || "" })), want = x.g.filter(m => m.c >= .1); ok(D.c.filter(Boolean).length === want.length && D.c.every(t => !t || /^\u2212[\d.]+bb$/.test(t)), name + ": every price is in the list", [D, want.map(m => m.c)]); ok(!!D.note === want.length > 1, name + ": the prices together", D.note);
+      if (q < 3) { await open({ ...x, c: undefined, g: undefined }, true, "Kim"); const F = await walk(); ok(F && F.every(s => !HOLES.test(s.t) && !/\b[Yy]ou\b(?! see)/.test(s.say)), name + ": a hand of a friend", F && (F.find(s => /\b[Yy]ou\b(?! see)/.test(s.say)) || {}).say); } }
+    ok(!errs.length, w + ": errors on the page", errs.slice(0, 3)); await p.close();
+  }));
+  // nobody but you did anything: then there is nothing to read
+  ok(L.length === N, "all hands"); console.log(`${N} hands, ${Object.values(says).flat().join("|").split("|").length} steps`, bad ? `${bad} problems` : "clean"); await b.close(); site.close(); process.exit(bad ? 1 : 0);
+})();
