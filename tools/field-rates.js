@@ -5,14 +5,17 @@
      node tools/field-rates.js fear middle 40            who folds more shortly before the prizes begin
      node tools/field-rates.js tasks middle 40 .6        how often each task of rungs.js is asked, and how often it is done
    Everything runs on all cores of the computer. */
-const os = require("os"), { spawn } = require("child_process"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), Fi = js("field.js"), Co = js("coach.js"), B = js("bots.js"), Ru = js("rungs.js"), A = process.argv.slice(2);
+const os = require("os"), { spawn } = require("child_process"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), Fi = js("field.js"), Co = js("coach.js"), B = js("bots.js"), Ru = js("rungs.js"), Talk = js("talk.js"), A = process.argv.slice(2);
+// seconds: a decision before the flop and after it, a look at a hand that you have folded and at one that you have played. The same as in tools/hours.js, because no program can measure it. How long the others think is measured (talk.js)
+const SEC = { before: 4, after: 9, folded: 4, played: 11 };
 const sum = a => a.reduce((x, y) => x + y, 0), mean = a => a.length ? sum(a) / a.length : 0;
 // one tournament from the start to the place of the student. q: how often like the coach, otherwise like somebody who bets good hands. chips: the prizes do not count
 function game(id, seed, q, o) {
-  const F = Fi.open(id, seed), r = P.seeded(seed ^ 77), stat = { hands: 0, moved: 0, new: 0, moves: 0, ms: 0 }; let T = Fi.table(F, Fi.mine(F)), N;
+  const F = Fi.open(id, seed), r = P.seeded(seed ^ 77), stat = { hands: 0, moved: 0, new: 0, moves: 0, ms: 0, sec: 45 }; let T = Fi.table(F, Fi.mine(F)), N;
   while (!F.P[0].place) {
-    const G = []; Tb.deal(T); let n = 0; while (!T.over && n++ < 400) { if (T.todo) { Tb.step(T); continue; } if (T.turn) { const m = B.decide(T, T.turn); Tb.act(T, m.a, m.to); continue; }
-      stat.moves++; if (r() < q) { const S = o && o.chips ? { ...T, kind: "cash", rest: undefined } : T, b = Co.advise(S, 0, true).best, a = { a: b.a === "bet" ? "raise" : b.a, to: b.to || 0 }; if (o && o.look) G.push(Co.judge(T, 0, a.a, a.to, true)); Tb.act(T, a.a, a.to); } else { T.seats[0].style = "tag"; const m = B.decide(T, 0); T.seats[0].style = ""; if (o && o.look) G.push(Co.judge(T, 0, m.a, m.to, true)); Tb.act(T, m.a, m.to); } }
+    const G = []; Tb.deal(T); let n = 0; while (!T.over && n++ < 400) { if (T.todo) { Tb.step(T); continue; } if (T.turn) { stat.sec += T.seats[0].fold ? .3 : Talk.think(T) / 1000; const m = B.decide(T, T.turn); Tb.act(T, m.a, m.to); continue; }
+      stat.moves++; stat.sec += T.street ? SEC.after : SEC.before; if (r() < q) { const S = o && o.chips ? { ...T, kind: "cash", rest: undefined } : T, b = Co.advise(S, 0, true).best, a = { a: b.a === "bet" ? "raise" : b.a, to: b.to || 0 }; if (o && o.look) G.push(Co.judge(T, 0, a.a, a.to, true)); Tb.act(T, a.a, a.to); } else { T.seats[0].style = "tag"; const m = B.decide(T, 0); T.seats[0].style = ""; if (o && o.look) G.push(Co.judge(T, 0, m.a, m.to, true)); Tb.act(T, m.a, m.to); } }
+    stat.sec += (T.board.length > 2 ? .52 * (T.board.length - 2) : 0) + .42 + (T.seats[0].fold && !T.log.some(e => e.i === 0 && e.s) ? SEC.folded : SEC.played);
     const t0 = Date.now(); N = Fi.round(F, T); stat.ms = Math.max(stat.ms, Date.now() - t0); stat.hands++; stat.moved += N.moved ? 1 : 0; stat.new += N.came.length; if (o && o.check) check(F, T); if (o && o.look) o.look(F, T, N, G); if (!F.P[0].place) T = Fi.next(F, T, N);
   }
   return { F, stat, place: F.P[0].place };
@@ -57,6 +60,6 @@ if (A[0] === "run") {
   for (let k = 0; k < cpus; k++) { const c = spawn(process.execPath, [__filename, "part", id, Math.ceil(+n / cpus), q, k, chips || ""], { stdio: ["ignore", "pipe", "inherit"] }); let t = ""; c.stdout.on("data", x => { t += x; }); c.on("close", () => { try { res.push(...JSON.parse(t)); } catch (e) { console.log("a part has failed"); } if (--open) return;
     const F = { id }, pts = res.map(x => Fi.points(F, x.place)), se = Math.sqrt(mean(pts.map(x => (x - mean(pts)) ** 2)) / pts.length), all = res.filter(x => x.all).map(x => x.all).sort((a, b) => a - b);
     console.log(`${z.name}, ${res.length} times, like the coach ${q}${chips ? ", without a thought about the prizes" : ""}: points ${mean(pts).toFixed(1)} ± ${se.toFixed(1)} (10 is what everybody gets on average), prizes ${(100 * mean(res.map(x => x.place <= z.prizes.length ? 1 : 0))).toFixed(0)}% (${(100 * z.prizes.length / z.n).toFixed(0)}% on average), won ${(100 * mean(res.map(x => x.place === 1 ? 1 : 0))).toFixed(1)}% (${(100 / z.n).toFixed(1)}%)`);
-    console.log(`  hands of the student ${mean(res.map(x => x.hands)).toFixed(0)}, a whole tournament ${all[0]} to ${all[all.length - 1]}, new tables ${mean(res.map(x => x.moved)).toFixed(1)}, new people at the own table ${mean(res.map(x => x.new)).toFixed(1)}, longest wait for the other tables ${Math.max(...res.map(x => x.ms))} ms, ${((Date.now() - t0) / 1000).toFixed(0)}s`); }); }
+    console.log(`  hands of the student ${mean(res.map(x => x.hands)).toFixed(0)}, a whole tournament ${all[0]} to ${all[all.length - 1]}, new tables ${mean(res.map(x => x.moved)).toFixed(1)}, new people at the own table ${mean(res.map(x => x.new)).toFixed(1)}, longest wait for the other tables ${Math.max(...res.map(x => x.ms))} ms, minutes ${(mean(res.map(x => x.sec)) / 60).toFixed(0)}${res.some(x => x.place < 3) ? `, and for the first two places ${(mean(res.filter(x => x.place < 3).map(x => x.sec)) / 60).toFixed(0)}` : ""}, ${((Date.now() - t0) / 1000).toFixed(0)}s`); }); }
 }
 module.exports = { game };

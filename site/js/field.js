@@ -1,6 +1,6 @@
 /* A tournament with many tables. Everybody in it really plays: with every hand of yours one hand is played at each of the other tables (bots.js). Chips move, people go out, tables break up, and whoever sat there gets a chair somewhere else.
    Nothing is drawn or saved here, so it also runs in Node (tools/field-rates.js). The page and the table are in big.js, the tasks in rungs.js.
-   F, the field: P: everybody, you are number 0. { id: who it is (CROWD), c: chips, place: when they are out, met: what you have seen of them }. tables: [{ no, s: the six chairs, each with a number from P or -1, b: the chair with the button }]. At your table you have the first chair. h: hands played */
+   F, the field: P: everybody, you are number 0. { id: who it is (CROWD), c: chips, place: when they are out, met: what you have seen of them, w: they have sat with you in this tournament }. tables: [{ no, s: the six chairs, each with a number from P or -1, b: the chair with the button }]. At your table you have the first chair. h: hands played */
 (function (root) {
 "use strict";
 const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots, Co = node ? require("./coach.js") : root.Coach;
@@ -77,7 +77,7 @@ function round(F, T) {
   N.last = tabs > 1 && F.tables.length === 1; if (T) F.log.push([F.P[0].c, Math.round(average(F)), Math.round(10 * value(F)) / 10]); return N;
 }
 // what you have seen of the people at your table stays with you
-const keep = (F, T) => T.seats.forEach((s, j) => { const i = F.tables[mine(F)].s[j]; if (i > 0 && s.pos) F.P[i].met = { ...s.seen }; });
+const keep = (F, T) => T.seats.forEach((s, j) => { const i = F.tables[mine(F)].s[j]; if (i > 0 && s.pos) { F.P[i].met = { ...s.seen }; F.P[i].w = 1; } });
 // as few tables as possible, and nowhere two people fewer than somewhere else. The table with the fewest people breaks up
 function seats(F, N) {
   const r = P.seeded(Tb.mix(F.seed, F.h, 977)), pick = a => a[Math.floor(r() * a.length)], few = () => F.tables.slice().sort((a, b) => sits(a) - sits(b) || a.no - b.no), put = (i, t) => { t.s[pick(t.s.map((x, j) => x < 0 ? j : -1).filter(j => j >= 0))] = i; };
