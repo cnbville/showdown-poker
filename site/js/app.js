@@ -138,8 +138,9 @@ function course(id) {
 // the page where you use a lesson at once. For a drill the list of drills says which lesson it belongs to
 const USE = {
   "start-hand-rankings": "drill-ranks", "start-first-hands": "drill-table", "post-board-texture": "drill-texture", "adv-blockers": "drill-nuts",
-  "read-player-types": "table-mixed", "read-loose-tables": "table-home", "adv-defending": "table-tough", "tour-push-or-fold": "table-sng",
+  "read-player-types": "table-mixed", "read-loose-tables": "table-home", "adv-defending": "table-tough",
   "pre-early-seats": ["my-charts", "Practice it", "Your charts", "Box by box, until you know which hands open from which seat.", ["Ah", "Jh"]],
+  "pre-big-blind": ["replies", "Practice it", "After a raise", "The chart of the big blind against a raise from every seat, and how it changes with the person who raised.", ["Kd", "Td"]], "tour-push-or-fold": ["replies", "Practice it", "All-in or fold", "With 4 to 12 big blinds: which hands go all-in from which seat, and against whom.", ["5h", "5c"]],
   "home-bankroll": ["nights", "For your own evenings", "Game nights", "Note what you put in and what you took home, and see how it adds up.", ["Td", "Tc"]],
   "tour-home-tournament": ["clock", "For your own evening", "Tournament clock", "Blinds, breaks, chips for each player and prizes, worked out for your group.", ["As", "Ah"]],
   "og-your-night": ["choice", "For your next evening", "Dealer's choice", "Rule cards for eleven games. Pick one, or let the deck decide.", ["As", "Kh"]],
