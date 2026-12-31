@@ -19,7 +19,7 @@ def main():
     import torch; from transformers import WhisperForConditionalGeneration, WhisperProcessor
     torch.set_num_threads(int(arg.get('threads', 2))); book = json.load(open(TAPES + '/' + os.path.basename(sys.argv[1]), encoding='utf-8')); L = json.load(open(sys.argv[1], encoding='utf-8')); L = [x for x in (L['lines'] if isinstance(L, dict) else L) if (x.get('key') or x['mark']) in book['lines']][k - 1::n]; tape = {}; clips = []
     for x in L:
-        t, a, m = book['lines'][x.get('key') or x['mark']]; name = book['tapes'][t]
+        t, a, m = book['lines'][x.get('key') or x['mark']][:3]; name = book['tapes'][t]
         if name not in tape: tape[name] = open(f'{TAPES}/{name}.mp3', 'rb').read()
         piece = tape[name][a * book['frame']:(a + m) * book['frame']]; clips.append(np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'mp3', '-i', '-', '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], input=piece, capture_output=True, check=True).stdout, np.float32))
     p = WhisperProcessor.from_pretrained(sys.argv[2]); net = WhisperForConditionalGeneration.from_pretrained(sys.argv[2]).eval(); heard = [''] * len(L); order = sorted(range(len(L)), key=lambda i: len(clips[i]))
