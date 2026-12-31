@@ -4,6 +4,7 @@
      node tools/field-rates.js run middle 40 .6
      node tools/field-rates.js fear middle 40            who folds more shortly before the prizes begin
      node tools/field-rates.js tasks middle 40 .6        how often each task of rungs.js is asked, and how often it is done
+     node tools/field-rates.js all small 24 .6           24 students: how many tournaments and hours until each of them has had every task once, two in a part when the first is done early
    Everything runs on all cores of the computer. */
 const os = require("os"), { spawn } = require("child_process"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), Fi = js("field.js"), Co = js("coach.js"), B = js("bots.js"), Ru = js("rungs.js"), Talk = js("talk.js"), A = process.argv.slice(2);
 // seconds: a decision before the flop and after it, a look at a hand that you have folded and at one that you have played. The same as in tools/hours.js, because no program can measure it. How long the others think is measured (talk.js)
@@ -53,6 +54,16 @@ if (A[0] === "tasks") {
   for (let k = 0; k < cpus; k++) { const c = spawn(process.execPath, [__filename, "taskpart", id, Math.ceil(+n / cpus), q, k], { stdio: ["ignore", "pipe", "inherit"] }); let t = ""; c.stdout.on("data", x => { t += x; }); c.on("close", () => { try { const [a, b] = JSON.parse(t); for (const i in a) { S[i] = S[i] || [0, 0]; S[i][0] += a[i][0]; S[i][1] += a[i][1]; } for (const f of ["games", "asked", "done"]) all[f] += b[f]; for (const p in b.parts) all.parts[p] = (all.parts[p] || 0) + b.parts[p]; } catch (e) { console.log("a part has failed"); } if (--open) return;
     console.log(`${Fi.size(id).name}, ${all.games} times, like the coach ${q}: ${(all.asked / all.games).toFixed(1)} tasks in each, ${(100 * all.done / all.asked).toFixed(0)}% of them done, ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     for (const p of Ru.PARTS) if (all.parts[p.id]) console.log(`  ${p.name} (${all.parts[p.id]}): ${p.list.map(x => `${x.id} ${S[x.id] ? `${S[x.id][1]}/${S[x.id][0]}` : "-"}`).join(", ")}`); }); }
+}
+if (A[0] === "allpart") {
+  const [, id, n, q, k] = A, out = [], every = Ru.parts(id).flatMap(p => p.list).filter(x => !x.min || x.min <= Fi.size(id).prizes.length).length; for (let i = 0; i < +n; i++) { const had = {}, r = P.seeded(700 + 90 * +k + i); let games = 0, sec = 0, got = 0; const ids = new Set();
+    while (Object.keys(had).length < every && games < 60) { let t = null, part = "", c = 0; const give = F => { t = Ru.begin(Ru.draw(part, had, r, F.left), F.P[0].c); (had[t.id] = had[t.id] || [0, 0])[0]++; c++; }, start = F => { const st = Ru.part(F); if (st === part) return false; part = st; c = 0; give(F); return true; }, seed = 100000 * (+k + 1) + 1000 * i + games; start(Fi.open(id, seed));
+      const g = game(id, seed, +q, { look(F, T, N, G) { const h = Ru.after(F, T, N, G), was = t.ok; Ru.count(t, h); const next = F.P[0].place ? "" : Ru.part(F); if (next !== part) Ru.close(t, h); if (was < 1 && t.ok > 0) ids.add(t.id); if (F.P[0].place) return; if (!start(F) && was < 1 && t.ok > 0 && c < 2) give(F); } }); games++; sec += g.stat.sec; }
+    out.push([games, sec / 3600, ids.size, every]); } console.log(JSON.stringify(out)); process.exit(0);
+}
+if (A[0] === "all") {
+  const [, id, n, q] = A, cpus = os.cpus().length, res = []; let open = cpus; for (let k = 0; k < cpus; k++) { const c = spawn(process.execPath, [__filename, "allpart", id, Math.ceil(+n / cpus), q, k], { stdio: ["ignore", "pipe", "inherit"] }); let t = ""; c.stdout.on("data", x => { t += x; }); c.on("close", () => { try { res.push(...JSON.parse(t)); } catch (e) { console.log("a part has failed"); } if (--open) return;
+    const g = res.map(x => x[0]).sort((a, b) => a - b); console.log(`${Fi.size(id).name}, ${res.length} students like the coach ${q}: ${mean(g).toFixed(0)} tournaments (${g[0]} to ${g[g.length - 1]}) and ${mean(res.map(x => x[1])).toFixed(1)} hours until every one of the ${res[0][3]} tasks for so many people was there once, ${mean(res.map(x => x[2])).toFixed(0)} of them done by then`); }); }
 }
 if (A[0] === "part") { const [, id, n, q, k, chips] = A, out = []; for (let i = 0; i < +n; i++) { const g = game(id, 1000 * (+k + 1) + i, +q, { chips: chips === "chips" }), whole = JSON.parse(JSON.stringify(g.stat)); const h0 = g.F.h; if (i < 6) Fi.finish(g.F); out.push({ ...whole, place: g.place, all: i < 6 ? g.F.h : 0, from: h0 }); } console.log(JSON.stringify(out)); process.exit(0); }
 if (A[0] === "run") {

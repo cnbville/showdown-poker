@@ -67,6 +67,8 @@ const calm = h => h.slip ? "no" : 1, PARTS = [
 const PART = Object.fromEntries(PARTS.map(p => [p.id, p])), ALL = PARTS.flatMap(p => p.list.map(x => ({ ...x, part: p.id }))), BY = Object.fromEntries(ALL.map(x => [x.id, x]));
 /* Which part of the tournament it is (field.js, stage). At one table the prizes can still be some places away: then that is what counts, so there it is close to the prizes from the first hand on */
 // A part that is over does not come again, also when the average grows faster than the blinds for a while (F.part)
+// The parts of a size: with 3 tables the prizes begin at the last table, so nobody is in the prizes at another one
+const parts = id => PARTS.filter(p => p.id !== "paid" || Fi.size(id).prizes.length > 6);
 const ORDER = PARTS.map(p => p.id), part = F => { let s = Fi.stage(F); if (s !== "near" && s !== "two" && F.tables.length === 1 && F.left > Fi.places(F)) s = "near"; if (ORDER.indexOf(s) > ORDER.indexOf(F.part)) F.part = s; return F.part; };
 // the next task of a part: one that you have had least often. had: { id: [how often you have had it, how often it was done] }, left: how many people are left, because some tasks need more of them
 function draw(id, had, rng, left) { const L = PART[id].list.filter(x => !x.min || left >= x.min), n = x => (had[x.id] || [0])[0], low = Math.min(...L.map(n)), M = L.filter(x => n(x) === low); return M[Math.floor(rng() * M.length)].id; }
@@ -78,6 +80,6 @@ function count(a, h) { const x = BY[a.id]; if (a.ok || !x.f) return a; const v =
 // the part is over, or the tournament. h: { c, avg, paid: you are in the prizes, last: at the last table, place }
 function close(a, h) { const x = BY[a.id]; if (!a.ok) a.ok = x.end && x.end({ ...h, c0: a.c0 }) ? 1 : -1; return a; }
 const far = a => { const x = BY[a.id]; return a.ok > 0 ? "done" : a.ok < 0 ? "not this time" : x.n > 1 ? `${Math.min(a.q, x.n)} of ${x.n}` : x.end ? "decided when this part is over" : "not yet"; };
-const Rungs = { PARTS, PART, ALL, BY, look, after, part, draw, begin, count, close, far };
+const Rungs = { PARTS, PART, ALL, BY, look, after, part, parts, draw, begin, count, close, far };
 if (node) module.exports = Rungs; else root.Rungs = Rungs;
 })(typeof window === "undefined" ? globalThis : window);
