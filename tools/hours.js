@@ -19,7 +19,7 @@ function evening(id, k, q, r) {
   s = 0; live = true; Ev.evening(R, id, q, r, false, hand); live = false; return t + s;
 }
 // what is read around the evenings of a place: the way there and back, the card, and who lives there
-const around = p => read(p.line, p.how, p.a, p.b, ...(p.final ? [p.letter[1], ...p.seven, ...p.end] : p.of ? [p.letter[1], ...p.chair] : p.card.slice(2)), ...Object.values(p.people).flatMap(c => [c.who, c.habit, c.beat, c.first]));
+const around = p => read(p.line, p.how, p.a, p.b, ...(p.final ? [p.letter[1], ...p.seven, ...p.end] : p.of ? [p.letter[1], ...p.chair] : p.extra ? p.chair : p.card.slice(2)), ...Object.values(p.people).flatMap(c => [c.who, c.habit, c.beat, c.first]));
 const ONLY = process.argv[2] === "part" ? process.argv[7] || "" : process.argv[4] || "", JOBS = []; for (const b of Object.values(Nt.BOOK)) b.nights.forEach((_, k) => JOBS.push(["night", b.id, k])); for (let i = 0; i < 6; i++) JOBS.push(["match", i]); Tr.STOPS.forEach(x => JOBS.push(["stop", x.id])); if (ONLY) JOBS.length = 0; Pl.LIST.filter(p => !ONLY || p.id === ONLY).forEach(p => { for (let k = 0; k <= p.parts.length; k++) JOBS.push(["place", p.id, k]); });
 function one([kind, a, k], q, r) {
   if (kind === "place") return evening(a, k, q, r) + (k ? 0 : around(Pl.BOOK[a]));

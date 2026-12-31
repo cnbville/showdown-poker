@@ -3,6 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.3";
 const NEW = [
+  ["place-swan", "The Swan", "A dance hall where everybody gets 4 cards, and exactly 2 of them may dance: 10 written evenings, an exam with hands chosen by the teacher, and a match. For everybody who has passed the exam of the Omaha course or has 20 cards of the torn deck", "#b0447a", ["Qh", "Jh"]],
   ["course-omaha", "Omaha, card by card", "10 lessons for the game with 4 cards: which hands to raise, draws with 20 cards, who bets and how many, and when even the best hand is a fold. Every move in them has a price", "#8a3b12", ["Js", "Td"]],
   ["table-omaha", "Omaha", "A second game: 4 cards for everybody, exactly 2 of them count, and bets up to the size of the pot. With players of its own and a coach who plays every move out before saying anything", "#8a3b12", ["As", "Ks"]],
   ["map", "35 places, and a card in every one", "170 new people and 379 evenings, each written by itself: a ferry, a fair, an opera, an airport in the snow. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],

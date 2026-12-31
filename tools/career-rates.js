@@ -31,7 +31,7 @@ function attempt(T, ids, r) {
   if (has("lou2") && c > 1 && last && T.seats[last.i].style === "lag" && L.call <= pot * .5) return { a: "call" }; if (has("ivy2") && c === 1 && r() < .4) return bet(1); return null;
 }
 // what somebody would say the last opponent holds: the likeliest group, or a guess
-function guess(T, q, r, known) { const L = Hd.holds(T, known); if (!L.length) return null; const x = L[0], p = [x.p[0], x.p[1], x.p[2] + x.p[3], x.p[4]], v = r() < q ? p.indexOf(Math.max(...p)) : Math.floor(r() * 4); return { i: x.i, s: T.street, v }; }
+function guess(T, q, r, known) { if (T.game) { const i = T.seats.findIndex((s, i) => i !== me && !s.fold && s.pos); return i < 0 ? null : { i, s: T.street, v: r() < .5 ? Ms.truth(T, i, T.street)[0] : Math.floor(r() * 4) }; } const L = Hd.holds(T, known); if (!L.length) return null; const x = L[0], p = [x.p[0], x.p[1], x.p[2] + x.p[3], x.p[4]], v = r() < q ? p.indexOf(Math.max(...p)) : Math.floor(r() * 4); return { i: x.i, s: T.street, v }; }
 /* One table from the first hand to the last. X: the table, o: { q, r, go: the missions to go for, ended(X): what happens after a hand } */
 function play(X, o) {
   const { q, r } = o, Z = { n: 0, p: 0, net: 0, sq: 0, by: {}, hands: 0 }; X.n = 0; X.moves = 0; X.guessed = {}; const known = !X.mask;

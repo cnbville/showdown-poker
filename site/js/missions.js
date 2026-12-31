@@ -6,18 +6,26 @@ const node = typeof module !== "undefined" && module.exports, P = node ? require
 const { ID, rank } = Tb;
 
 /* ---------- a finished hand, as the missions see it ---------- */
-const look = (T, i, st) => { const c = T.seats[i].cards; return B.group(ID[c[0]], ID[c[1]], B.boardInfo(T.board.slice(0, st + 2).map(x => ID[x]))); };
-const worth = (T, i, st) => rank([...T.seats[i].cards, ...T.board.slice(0, st + 2)].map(x => ID[x]));
+// the best hand there can be on this board: only at the Omaha table, where it is what counts
+const nuts = T => !!T.game && T.board.length > 2 && four().O.rivals(T.seats[0].cards, T.board).nuts;
+// with 4 cards the same numbers, only that a draw is a big one (omaha-coach.js, partOf)
+const four = () => node ? { C: require("./omaha-coach.js"), O: require("./omaha.js") } : { C: root.OmahaCoach, O: root.Omaha };
+function look4(T, i, st) {
+  const b = T.board.slice(0, st + 2), h = T.seats[i].cards, x = h.map(c => ID[c]), y = b.map(c => ID[c]), g = Math.min(4, [0, 1, 2, 4, 4][four().C.partOf(h, b)]), cat = Tb.rank4(x, y) >> 20; let n = 0;
+  if (st < 3 && cat < 4) for (let c = 0; c < 52; c++) if (!x.includes(c) && !y.includes(c) && Tb.rank4(x, [...y, c]) >> 20 > 3) n++; return cat << 8 | (n > 7 ? 1 : 0) << 3 | g;
+}
+const look = (T, i, st) => { if (T.game) return look4(T, i, st); const c = T.seats[i].cards; return B.group(ID[c[0]], ID[c[1]], B.boardInfo(T.board.slice(0, st + 2).map(x => ID[x]))); };
+const worth = (T, i, st) => T.game ? Tb.rank4(T.seats[i].cards.map(x => ID[x]), T.board.slice(0, st + 2).map(x => ID[x])) : rank([...T.seats[i].cards, ...T.board.slice(0, st + 2)].map(x => ID[x]));
 /* T: the table when the hand is over, G: your decisions with their grades (tables.js, X.g), me: your seat. Amounts are in chips.
    my: your moves, g: what you held then (0 nothing, 1 a draw, 2 a weaker pair, 3 one good pair, 4 two pair or better), air: was it a bluff, by: whose bet it answered, k: its place in the log */
 function sum(T, G, me) {
   const r = T.result, s = T.seats[me], H = { T, G: G.filter(m => !m.h && !m.o), me, dealt: !!s.pos, net: r.net[me], win: r.pots.some(p => !p.back && p.win.includes(me)), show: r.show && !s.fold && !!s.pos, fold: s.fold, pot: r.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0), flop: T.board.length > 0 };
   let by = -1, st = 0; H.my = []; T.log.forEach((e, k) => { if (e.s !== st) { st = e.s; by = -1; } if (e.i === me && e.pot) { const g = e.s ? look(T, me, e.s) : 0; H.my.push({ ...e, k, g: e.s ? g & 7 : -1, cat: g >> 8, by, air: B.bluffed(T, e) }); } if (e.a === "bet" || e.a === "raise") by = e.i; });
-  H.end = T.board.length === 5 && s.cards.length === 2 ? look(T, me, 3) : 0; H.told = (r.told || []).filter(x => x.i === me).map(x => x.k); return H;
+  H.end = T.board.length === 5 && s.cards.length === Tb.need(T) ? look(T, me, 3) : 0; H.told = (r.told || []).filter(x => x.i === me).map(x => x.k); return H;
 }
 const up = e => e.a === "bet" || e.a === "raise", bet = (H, st) => H.my.some(e => e.s === st && up(e)), who = (H, id) => H.T.seats.findIndex(s => s.who === id), seat = (H, i) => H.T.seats[i] || {};
 // you folded after the flop, and the one who bet had the better hand at that moment. least: what you gave up at least
-const right = (H, least) => { const e = H.my.find(e => e.a === "fold" && e.s); if (!e || e.g < least || e.by < 0 || seat(H, e.by).cards.length !== 2) return null; return worth(H.T, e.by, e.s) > worth(H.T, H.me, e.s) ? e : null; };
+const right = (H, least) => { const e = H.my.find(e => e.a === "fold" && e.s); if (!e || e.g < least || e.by < 0 || seat(H, e.by).cards.length !== Tb.need(H.T)) return null; return worth(H.T, e.by, e.s) > worth(H.T, H.me, e.s) ? e : null; };
 // somebody folded a better hand to your last bet
 const pushed = (H, ok) => H.T.log.some((e, k) => { if (e.a !== "fold" || !e.s || e.i === H.me || !ok(seat(H, e.i))) return false; const b = H.my.filter(x => up(x) && x.k < k && x.s === e.s).pop(); return !!b && !H.T.log.slice(b.k + 1, k).some(x => up(x)) && worth(H.T, e.i, e.s) > worth(H.T, H.me, e.s); });
 const clean = (list, q) => list.reduce((a, m) => m.g === "mistake" ? 0 : a + 1, q);
@@ -76,7 +84,7 @@ const PAY = [.25, .4];
 const HOLDS = [["Nothing"], ["A draw"], ["A pair"], ["Two pair or better"]];
 /* What is right for seat i on street st. Sometimes two answers fit: a pair with a draw beside it, or a pair of one's own next to one that lies on the table */
 function truth(T, i, st) {
-  const x = look(T, i, st), g = x & 7, d = x >> 3 & 3, cat = x >> 8, ok = g === 4 ? [3] : g > 1 ? [2] : g === 1 ? [1] : [0]; if (st < 3 && (g === 2 || g === 3) && d) ok.push(1); if ((g === 2 || g === 3) && cat > 1) ok.push(3); if (st < 3 && g === 0 && d) ok.push(1); if (g === 1 && cat === 1 && B.boardInfo(T.board.slice(0, st + 2).map(c => ID[c])).cat === 0) ok.push(2); return ok;
+  const x = look(T, i, st), g = x & 7, d = x >> 3 & 3, cat = x >> 8, ok = g === 4 ? [3] : g > 1 ? [2] : g === 1 ? [1] : [0]; if (T.game) { if (d && g !== 1) ok.push(1); if (g === 1 && cat === 1) ok.push(2); return ok; } if (st < 3 && (g === 2 || g === 3) && d) ok.push(1); if ((g === 2 || g === 3) && cat > 1) ok.push(3); if (st < 3 && g === 0 && d) ok.push(1); if (g === 1 && cat === 1 && B.boardInfo(T.board.slice(0, st + 2).map(c => ID[c])).cat === 0) ok.push(2); return ok;
 }
 
 /* ---------- side bets on the next flop ---------- */
@@ -101,6 +109,6 @@ function offer(who, unit, rng) {
 }
 const need = o => o.a / (o.a + o.b), comes = (o, run) => FLOPS[o.id][1](run.slice(0, 3).map(c => ID[c]));
 
-const Missions = { LIST, byId, of, PAY, sum, right, truth, HOLDS, FLOPS, BOOKIES, chance, offer, need, comes, look, worth };
+const Missions = { LIST, byId, of, PAY, sum, right, truth, nuts, HOLDS, FLOPS, BOOKIES, chance, offer, need, comes, look, worth };
 if (node) module.exports = Missions; else root.Missions = Missions;
 })(typeof self !== "undefined" ? self : this);

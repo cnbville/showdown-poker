@@ -170,6 +170,7 @@ Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look
 - More than one keeper: `boss: "Mo and Ria"`. The last one in `who` still has to be one of them. `s` in the match says what it is about when it is not a duel.
 
 - **Thick and thin ice.** `rule: { ice: 1 }`: the first 3 cards of every hand never go well together. `ice: 2`: they always do. It is the dry and the wet flop from the lessons (`texture` in `poker.js`), and an evening with only one of them teaches the difference in an hour. It can change in the middle of an evening (`turns: [[8, { ice: 2 }]]`). `stamp: "aksel"`: this person says after every hand which of the two it was. A task can ask for it, too: `{ k: "win", ice: 1 }`, `{ k: "brake", ice: 2 }`. Used in `mirrorlake2.js`.
+- **4 cards for everybody** (`rule: { four: 1 }`): the game of the Omaha table. Exactly 2 of the 4 count, and no raise is bigger than the pot. Everything else works as always: written hands (then `me` and `with` have 4 cards each), `ice`, `bomb`, the match, the tasks. `four: 0` says that it is 2 cards tonight, for an evening that goes back and forth: `rule: { four: 0, turns: [[7, { four: 1 }], [13, { four: 0 }]] }`. 2 tasks are made for it: `{ k: "win", nuts: 1 }`, win with the best hand that anybody could have, and `{ k: "lay", cat: 2 }`, fold 2 pair or better (3: three of a kind, 4: a straight) when it is beaten. Nobody at such a table has a scheme (`ploys`), because all of them are about 2 cards. The coach thinks for a quarter of a second after the flop there, so measuring takes longer. Used in `swan.js`.
 - **Tasks that came later.** `brake`: no single hand costs more than n chips. `cool`: after a hand that has cost you a lot, the next one without a mistake. `stay`: how many of 100 bets after the flop you answer. `all`: at the end everybody at the table still has chips. `most`: win more hands than the others, however small. `lay` with `own: 1`: you had bet yourself before you folded the pair. All of them are explained in `site/js/nights.js`.
 
 ## The second visit
@@ -190,6 +191,19 @@ Pl.add({ id: "mill2", of: "mill", after: 11, shape: "mystery", mid: 3, hints: 5,
 - There is no card. In the end the keeper promises to come on the last Saturday of the year, to the waiting room above platform 1 (`docs/world.md`), and says why, in their own way. `chair` tells that. Nobody knows there who the woman in uniform is, but some of them guess it, and the conductor may say half a sentence in `b`.
 - New people are allowed (`people`, and then `who`), when somebody has left. The keeper stays.
 - **One hand for the last Saturday.** `last: { me: "QdQc", him: "KhJh", run: "Jd8c3s5hKs", t: "...", x: "..." }`. On that evening everybody who has come plays exactly one hand with you, only the 2 of you. Choose cards that fit the story of the place and that ask the student for the skill of the place once more. The student has to be able to win it, or to lose less than others would. `t` is said before it, `x` after it, however it ends. The woman in uniform is there that evening, so the keeper may see her.
+
+## A stop without a card
+
+A place beside the line: `site/tales/swan.js`. It has people, evenings and a match like every place, but no card, no second visit and no seat on the last Saturday, so nothing changes about the 52 cards. Somebody can finish the whole journey without it.
+
+```
+Pl.add({ id: "swan", extra: 1, course: "omaha", after: 20, why: "Everybody gets 4 cards there, and the course explains how that works.",
+  done: "Both swans are lit", chair: ["title", "what you take along"], ... });
+```
+
+- It opens with so many cards (`after`), or as soon as the course (`course`) is finished, also for somebody who has no card yet. `why` says on the closed page what the course has to do with it.
+- `chair` is told after the match, in the place of the card. `done` is what the line says about the place from then on. The keeper promises nothing.
+- It needs a reason why there is no card, in the first text. At the Swan the conductor has never been inside.
 
 ## Finding the right number
 

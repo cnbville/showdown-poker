@@ -204,6 +204,8 @@ After the flop the coach has no charts. It gives everybody hands that fit what t
 
 The course "Omaha, card by card" (`content/omaha.json`, 10 lessons) teaches how to play it. Its 6 tools are in `widgets-omaha.js`. Every decision in it is one of the coach's: `node tools/validate.js content/omaha.json` says when they no longer agree, and `node tools/omaha-facts.js` counts the other numbers in the texts again.
 
+Written evenings can be played with 4 cards, too (rule `four` in `nights.js`). The Swan (`site/tales/swan.js`) is a stop of the night train where every evening is like that. It has no card and opens after the course or with 20 cards: `docs/places.md`, "A stop without a card".
+
 After any change to one of the three files: `node tools/test-omaha.js` (parts: rules, words, play), then `node tools/omaha-check.js` (does the coach promise what comes?) and `PRE=1 node tools/omaha-check.js`. After a change to the players the tables have to be counted again, about an hour. `node tools/omaha-games.js` plays whole games.
 
 ## Change a lesson
