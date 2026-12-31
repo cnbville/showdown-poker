@@ -2775,6 +2775,31 @@ aziza!
 ~ The wind. The wind.
 ~ Late. Late.
 ~ Did somebody say something? Something.
+marius
++ That pays for 3 boxes. The ones at the bottom.
+- Everything I have gets soft today.
+~ Can you smell that? That is June, and it is leaving.
+~ If anybody would like strawberries, now is a good time. In an hour it is a bad one.
+wilfred
++ Did I do that right? I looked in the mirror first.
+- I think I was in the wrong gear.
+~ My feet know all 3 pedals. They only disagree about the order.
+~ My turn signal has been on since Tuesday. I didn't want to be rude and take it back.
+melina
++ First look over your shoulder, then take the pot. That is the right order.
+- That is exactly what I tell everybody not to do.
+~ In my car I have a brake on my side, too. I keep looking for it under this table.
+~ In the book it says that a lesson lasts 45 minutes. The book has never been here.
+rodrigo
++ Slowly, and nothing falls over. That goes for chips, too.
+- I have lost whole chimneys. I can take that.
+~ People ask me what is the heaviest thing in a house. It is the piano that nobody plays.
+~ I never say out loud how long it takes. A house hears that, and then it gets stuck.
+elspeth
++ Put it on the mantelpiece, dear. There is still room.
+- Well. At least it stays in the house.
+~ Wipe your feet, please. I don't care where the house is standing.
+~ This morning I had a cornfield in the kitchen window. Now I have a truck. One gets to see things.
 bennet
 + That is 2 bags of dog food. The good one.
 - Take it. He only looks at me like that when I win.
