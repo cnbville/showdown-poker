@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "ferry2", of: "ferry", shape: "mystery", after: 20, mid: 3, hints: 4, f: ["night", 18], lesson: "the-complete-player-pro-bluff-catching",
+Pl.add({ id: "ferry2", of: "ferry", shape: "mystery", after: 20, mid: 3, hints: 4, f: ["night", 18], lesson: "pro-bluff-catching",
   line: "The boat is full, the bridge is empty, and in the middle of it stands a goat.", skill: "Call when their story has a hole",
   how: "The first time you learned not to wait. This time you learn when to stay. When somebody bets on the last card, they have something good, or they have nothing and want you to go. So tell yourself their story from the beginning. Does this bet fit what they did on the flop and on the 4th card? If it does, fold. If there is a hole in it, call, even with a pair that you do not like. When they bet as much as there is in the pot, you only have to be right 1 time in 3.",
   letter: ["kolya", `The boat is full and the bridge is empty. That was not the idea.
