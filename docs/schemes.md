@@ -51,7 +51,7 @@ All 35 were looked up outside: books, columns and interviews of players, and pok
 - **What everybody can see.** `signs` holds the words and small movements of a hand. Most mean nothing. With `actor`, `truth`, `clock`, `tell` and `pair` they do.
 - **The notes.** After every hand `watch` counts, for everybody, the moves in `LOOK`. `RATE` says how often people with the scheme do it and how often everybody else does. The difference is what a note is worth.
 - **A remark.** "Something about Nils stands out" comes from `stands`. It knows the truth: where there is something, little proof is enough, everywhere else chance has to look like a scheme for a long time. In a test with 96 evenings 79 of 100 remarks pointed at the right scheme, 16 at the right person with another one, and 53 of 100 schemes came out within the evening.
-- **Found out.** A right answer sets `seat.out`. From then on the coach counts with the scheme and says so (`words`), and the players who think count with it as well. It goes into the book (`St.s.schemes`), and a person of the career stays found out (`keep`).
+- **Found out.** A right answer sets `seat.out`. From then on the coach counts with the scheme and says so (`words`), and the players who think count with it as well. It goes into the book (`St.s.schemes`), and a person of the career stays found out (`keep`). Somebody who plays steadily, with a tournament every 4th evening, had half of the book after about 15 evenings and all 35 after 150 to 320 (`node tools/test-schemes.js book`). The last ones were those that only exist in tournaments.
 - **It wears off.** A scheme that has failed against you twice in a short time rests for 10 hands.
 
 ## To add one
