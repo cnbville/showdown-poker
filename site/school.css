@@ -163,6 +163,8 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .st-rail .drillcard .fan{--fw:46px;top:14px}
 .drillcard b{font-size:19px;font-weight:800;font-stretch:108%}.drillcard small{font-size:13px;color:rgba(255,255,255,.85)}
 .drillcard .st-pill{position:absolute;left:14px;top:14px;background:rgba(0,0,0,.42);color:#fff}
+/* the cards of what is new say more than the others: their words begin below the pill and the cards, and all are as high as the longest */
+#rail-news .drillcard{width:292px;aspect-ratio:auto;padding-top:78px}#rail-news .drillcard .fan{--fw:52px}
 .st-row-num{color:var(--fg)}
 
 /* ---------- plain pages ---------- */
