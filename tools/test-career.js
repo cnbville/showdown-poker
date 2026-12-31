@@ -50,7 +50,9 @@ function nights() {
     ok(X.T.seats.length === 6 && X.ids.length === 6 && X.ids.slice(1).every(id => b.who.includes(id)), w + ": 6 at the table", X.ids); played(X, R, { q: .7, r, toward: T => r() < .9 && Ng.toward(T, X, r) }); ok(X.done && X.hand <= Nt.HANDS, w + ": it comes to an end", X.hand); ok(X.aim.ok !== 0 || !!Nt.KINDS[X.aim.k].end, w + ": the task is decided", X.aim);
     const S = C.leave(X, R, r); ok(S.tale && S.tale.k === k && [0, 1].includes(S.tale.ok), w + ": the report knows the story", S.tale); ok(R.wn[b.id][0] === k + 1 && !!(R.wn[b.id][1] >> k & 1) === !!S.tale.ok, w + ": it counts", R.wn[b.id]); const y = Nt.done(R, b.id); ok(y.told === k + 1 && y.did === S.tale.ok, w + ": the count of the place", y); ok(R.at === null && R.out === 0, w + ": nothing is left on the table", [R.at, R.out]);
     if (x.back && S.tale.ok) ok(R.cards[x.back] === undefined || R.cards[x.back] > 0, w + ": the card comes back", R.cards); for (const f of ["w", "l", "a"]) { const t = Nt.tell(x[f], R); ok(!/[{}|]/.test(t), w + ": the marks are gone when it is told", t); }
-  } }); console.log(`nights: ${n} checks`);
+  } });
+  // somebody goes home in the middle of the evening, but not when only one player would be left at the table
+  const few = { rule: { gone: ["gus", 8] }, hand: 9, ids: ["you", "gus", "joy"], T: { seats: [{ stack: 9 }, { stack: 9 }, { stack: 0 }] } }, gus = few.T.seats[1]; Nt.stage(few); ok(gus.stack === 9, "the last one to play with stays", gus); few.T.seats[2].stack = 9; Nt.stage(few); ok(gus.stack === 0 && gus.kept === 9, "with 3 at the table somebody can go home", gus); console.log(`nights: ${n} checks`);
 }
 /* Careers: every night adds up */
 function careers() {

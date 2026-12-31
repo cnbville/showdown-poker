@@ -48,7 +48,7 @@ The foreman is called Teo. He asks you if your chair is all right, if you are wa
     { t: "The brick with the star", by: "teo", a: `On the shelf above the table stands a single brick. Somebody has pressed a star into it. “That one is not for sale,” says Teo. “It is sold already. A lady from the railway bought it, 23 years ago.”
 “Tell them what she paid,” says Hedwig.
 “I told her the price,” says Teo, “and then I told her that she could have it for half. She paid 3 times as much. I ran after her with the change. She said: you have something good there, and you apologize for it.”`,
-      must: { k: "net", n: 0, t: "Do not lose any chips in this hour." }, aim: { k: "win", n: 1, bets: 3, show: 1, t: "Bet on the flop, on the turn and on the river, and win with your cards on the table." },
+      must: { k: "net", n: 0, t: "Do not lose any chips in this hour." }, aim: { k: "win", n: 1, bets: 2, show: 1, t: "Bet on 2 of the 3 streets after the deal, and win with your cards on the table." },
       ev: [{ h: 8, who: "teo", t: "Teo wins a big pot and says that he is sorry. Then he offers everybody a potato." }],
       w: "“You bet, and then you bet again, and then once more,” says Teo. “Were you not afraid that they would all go away?” “They have come because they want to pay,” says Hedwig. “You only have to let them.”",
       l: "“With a good hand you whisper,” says Hedwig. “You are like Teo. People here are hard of hearing. It is the machines.”" },
@@ -69,7 +69,7 @@ Down in the yard the lamps go out. The fire hums. In this hour Teo has got up 3 
 “The gas,” she says very quietly. “For 3 months. They turn it off tomorrow, at 6 in the morning.” She puts the letter back and hangs the jacket over the box, exactly as it was.
 Then Teo comes back. “Did I miss anything?” he asks.`,
       c: { t: "Everybody looks at their cards. Only Milan looks at you.", o: [{ l: "“No,” you say", r: "“Good,” says Teo. He does not sound as if he thought that it was good." }, { l: "“Your jacket fell down,” you say", mk: "letter", r: "Teo puts his hand on the pocket. The letter is still there. “Thank you,” he says. He looks around, from one to the other, and nobody knows anything. Everybody knows nothing at the same time. It is very loud." }] },
-      rule: { play: { teo: { style: "station", own: { glue: 1.25 } } } }, must: { k: "net", n: 0, t: "Do not lose any chips in this hour." }, aim: { k: "win", n: 1, over: "teo", show: 1, t: "Win a hand with your cards on the table in which Teo has bet or raised." },
+      rule: { play: { teo: { style: "station", own: { glue: 1.25 } } } }, must: { k: "net", n: 0, t: "Do not lose any chips in this hour." }, aim: { k: "win", n: 1, over: "teo", t: "Win a hand in which Teo has bet or raised." },
       ev: [{ h: 6, who: "teo", t: "Teo calls. It takes him a moment to notice that he has not looked at his cards yet." }, { h: 14, who: "hedwig", t: "Hedwig puts her hand on the floor, flat, as you do it with a child that has a fever." }],
       w: "At midnight the siren sounds in the yard. You have more chips than an hour ago. Nobody says “well played”. Everybody listens to the fire, and it sounds the same as always.",
       l: "At midnight the siren sounds in the yard. You have not paid attention, but nobody has. Everybody listens to the fire, and it sounds the same as always." },
@@ -77,7 +77,7 @@ Then Teo comes back. “Did I miss anything?” he asks.`,
 Teo gets up and goes out. When he comes back, he has both hands full. He puts 14 brown envelopes on the table, next to his chips, edge on edge, as if he was building a wall. 20 chips for each of them.
 “I would like to play a little more now,” he says. “If it is not too much trouble.”
 Nobody says anything. The fire hums.`,
-      must: { k: "take", who: "teo", n: 1, t: "Win chips from Teo in this hour, all hands together." }, aim: { k: "take", who: "teo", n: 50, t: "Win 50 chips from Teo, all hands together." },
+      must: { k: "take", who: "teo", n: 1, t: "Win chips from Teo in this hour, all hands together." }, aim: { k: "take", who: "teo", n: 30, t: "Win 30 chips from Teo, all hands together." },
       ev: [{ h: 5, who: "milan", t: "“That one on the left,” says Milan and stops. On the envelope stands a name. It is his own last name." }, { h: 12, who: "teo", t: "“I only need to double it,” says Teo to his cards. “Then I put everything back, and nobody has to know anything.” He has not noticed that he has said it out loud." }],
       w: "The chips that you have won from Teo lie in front of you, and you do not know where to put your hands. “Keep them for now,” says Nadja. She has written it down. “20 of them are Karl's. 20 are Agata's. I know all 14.”",
       l: "Teo has won. His wall has become a little higher, and he looks as if somebody had taken something away from him. “You see,” he says. “It works.” Nadja puts her pencil down." },
@@ -85,7 +85,7 @@ Nobody says anything. The fire hums.`,
 “If he loses it to the wrong people, it is gone,” says Nadja. “We are the right people.”
 “Then we win it from him,” says Hedwig, “every chip, and in the morning everybody gets their envelope.” Ole nods. Milan has not said anything for an hour.
 “And he must not notice it,” says Nadja. The door opens. “Did I miss anything?” asks Teo with 6 cups in his hands. “No,” say 5 people.`,
-      must: { k: "take", who: "teo", n: 20, t: "Win 20 chips from Teo, all hands together." }, aim: { k: "win", n: 1, lost: ["teo", 40], t: "Win a hand in which Teo loses 40 chips or more." },
+      must: { k: "guard", who: "teo", n: 10, t: "Do not lose more than 10 chips to Teo, all hands together." }, aim: { k: "take", who: "teo", n: 15, t: "Win 15 chips from Teo, all hands together." },
       ev: [{ h: 6, who: "ole", t: "Ole raises. Everybody folds, only Teo calls. “Sorry,” says Ole when he turns over his cards. It is not clear which of the 2 is more surprised." }, { h: 13, who: "teo", t: "“You are all so quiet,” says Teo. “It is late,” says Nadja. “It is always late here,” says Teo." }],
       w: "“2 more envelopes,” whispers Nadja when Teo pours the coffee. She pushes them under the table with her foot. In her book she crosses out a name, and then another one.",
       l: "Teo pays little for bad hands and a lot for good ones, and in this hour he had the good ones. “A big bet is a good hand with him,” whispers Nadja. “It has always been like that. He cannot lie, he can only be silent.”" },
@@ -121,9 +121,9 @@ Nadja counts. “40 chips are missing,” she says. Then she looks at Rolf, who 
       w: "At 3 minutes to 6 Nadja counts once more. It is enough. Rolf writes a receipt, in his best handwriting, and only at the last line he stops. “Wait a moment,” he says. “Those were mine.” “Thank you very much,” says Teo. He does not say that he is sorry.",
       l: "At 3 minutes to 6 Nadja counts once more, and 12 chips are missing. It becomes quiet. Then Rolf reaches into his own pocket. “I have not seen that,” he says and writes a receipt. “I am not here yet.”" }
   ],
-  match: { t: "What it is worth", f: ["duel", 1500, 8], a: `The siren sounds, the early shift comes, and the fire hums as if nothing had happened. The others have gone to sleep, or to work. Teo takes the brick with the star from the shelf and puts it in the middle of the table.
+  match: { t: "What it is worth", f: ["duel", 1900, 8], a: `The siren sounds, the early shift comes, and the fire hums as if nothing had happened. The others have gone to sleep, or to work. Teo takes the brick with the star from the shelf and puts it in the middle of the table.
 “She said that I should give it to somebody who asks for what it is worth,” he says. “I have waited 23 years for somebody to ask.” You ask what it costs.
-“Everything,” says Teo. He is surprised how easy it is. Each of your chips counts 4 times now, and Teo has 1,500. The blinds go up every 8 hands. Whoever has everything wins.`,
+“Everything,” says Teo. He is surprised how easy it is. Each of your chips counts 4 times now, and Teo has 1,900. The blinds go up every 8 hands. Whoever has everything wins.`,
     w: "Teo looks at the empty table in front of him, and then he begins to laugh. “I have asked for everything,” he says, “and you have taken everything.” He does not apologize, not even to the table. Then he takes the brick in both hands.",
     l: "“That was worth it,” says Teo and pushes your chips together. For the first time tonight he does not say that he is sorry. “The price stays the same. Come back when you have it.”" }
 });

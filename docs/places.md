@@ -50,34 +50,95 @@ The habit is what everybody says about somebody. The scheme is what nobody has n
 
 | Style | What fits |
 | --- | --- |
-| all | rush 2, click 2, actor 2, truth 3, clock 3, tell 4 |
-| station | lead 1, checkraise 1, sheriff 1, stab 2, revenge 2, delay 3, block 3, scale 3 |
-| rock | steal 1, isolate 1, checkraise 1, lead 1, sheriff 1, resteal 2, squeeze 2, over 2, stab 2, bully 2, limptrap 3, float 3, delay 3, block 3, scale 3 |
-| lag | sheriff 1, resteal 2, squeeze 2, barrel 2, over 2, revenge 2, trap 3, scale 3, needle 3, small 4, advert 4, hunter 4, sleeper 5 |
+| all | rush 2, click 2, actor 2, dark 2, truth 3, liar 3, clock 3, reach 3, score 3, tell 4, gears 4 |
+| station | lead 1, checkraise 1, sheriff 1, stab 2, revenge 2, once 2, delay 3, block 3, scale 3, price 3, scare 3, semi 3, mirror 4, thin 4 |
+| rock | steal 1, isolate 1, checkraise 1, lead 1, sheriff 1, resteal 2, squeeze 2, over 2, stab 2, bully 2, limptrap 3, float 3, delay 3, block 3, scale 3, visit 1, guard 2, early 2, once 2, suits 2, price 3, lucky 3, scare 3, semi 3, mirror 4, shows 4, thin 4 |
+| lag | sheriff 1, resteal 2, squeeze 2, barrel 2, over 2, revenge 2, trap 3, scale 3, needle 3, small 4, advert 4, hunter 4, sleeper 5, visit 1, guard 2, once 2, suits 2, price 3, lucky 3, mirror 4 |
 | tag | everything that rock has except lead, and barrel 2, revenge 2, trap 3, needle 3, small 4, advert 4, hunter 4, sleeper 5 |
-| tag or lag with `mind` | checkraise 1, lead 1, squeeze 2, barrel 2, over 2, stab 2, bully 2, limptrap 3, trap 3, float 3, delay 3, block 3, needle 3, small 4, hunter 4, sleeper 5, study 5 |
+| tag or lag with `mind` | checkraise 1, lead 1, squeeze 2, barrel 2, over 2, stab 2, bully 2, limptrap 3, trap 3, float 3, delay 3, block 3, needle 3, small 4, hunter 4, sleeper 5, study 5, guard 2, early 2, once 2, scare 3, semi 3, lucky 3, shows 4, thin 4 |
 
 3. 5 people, 5 different schemes. One each is enough. A second one only for a keeper, or for somebody who is at the table every evening.
 
 | Somebody who | could have |
 | --- | --- |
-| waits, says little, is never in a hurry | limptrap, click, trap, over |
-| cannot wait, is always first | lead, squeeze, clock, barrel |
-| cannot lie | truth, scale, actor, tell |
-| looks more harmless than they are | actor, trap, click, sleeper |
-| counts every coin, does not like a risk | block, small, delay |
+| waits, says little, is never in a hurry | limptrap, click, trap, over, thin |
+| cannot wait, is always first | lead, squeeze, clock, barrel, early, once |
+| cannot lie | truth, scale, actor, tell, reach |
+| looks more harmless than they are | actor, trap, click, sleeper, liar, mirror |
+| counts every coin, does not like a risk | block, small, delay, price, score |
 | takes what lies around | steal, stab, float |
 | is used to giving orders | bully, isolate, squeeze, resteal |
-| cannot lose, or never forgets | revenge, needle |
-| is happy, and shows it | rush, advert |
-| wants to know, does not trust anybody | sheriff, lead, checkraise |
-| watches people, by trade or by nature | hunter, float, study (only with `mind`) |
+| cannot lose, or never forgets | revenge, needle, score, guard |
+| is happy, and shows it | rush, advert, dark |
+| wants to know, is afraid to miss something | sheriff, lead, checkraise, visit |
+| dreams, believes in signs, has a weakness | lucky, suits, semi, dark |
+| is proud of what people think of them | shows, advert, guard |
+| watches people, by trade or by nature | hunter, float, scare, study (only with `mind`) |
 
-4. Never in one person: trap with checkraise, over, scale or barrel. small with barrel, over, scale or bully. delay with barrel. scale with block or over. lead with checkraise. sheriff with small or block. revenge with hunter. Only one of actor, truth, clock and tell. sleeper only with something quiet. pair and role always alone. Somebody with a `sign` gets none of actor, truth, clock and tell.
+4. Never in one person: trap with checkraise, over, scale or barrel. small with barrel, over, scale or bully. delay with barrel. scale with block or over. lead with checkraise. sheriff with small or block. revenge with hunter. Only one of actor, truth, liar, clock, tell, reach and dark. sleeper and gears only with something quiet. pair and role always alone. Somebody with a `sign` gets none of the seven. mirror with scale, block or over. once with barrel or delay. visit with steal, early or small. price with sheriff.
 5. jam 1, ladder 2 (station, lag) and stopgo 3 need few chips: only in knockout games.
 6. `role` 5 is for somebody who is not who they seem to be: `style: "station"`, `ploys: { role: .9 }, turn: { style: "tag", mind: 1, at: 10 }`. After 10 hands somebody else sits there. `habit` and `beat` describe the part, the last evening tells the truth. Once in every suit at most.
 7. 2 people who secretly play together are a rule of the evening, not a scheme: `rule: { pairs: [["ada", "ben"]], hush: 1 }`.
 8. The texts never name the scheme before the player can have noticed it. Somebody at the table may wonder about it late in the place.
+
+## One scheme for every card
+
+There are 52 schemes, and every card of the torn deck has its own: it is what the keeper has learned there, or what somebody in this place is known for in the end. At least one of the 5 people has it, best the one the story is about, and it goes with what the place asks for. The others get any other scheme that fits them. The ones marked "new" come with version 4.2 and show up on the journey for the first time. You can write their ids already. Until they are built, `test-schemes.js` says that they do not exist, and that is all.
+
+| Card | Place | Scheme | What it is |
+| --- | --- | --- | --- |
+| 2♣ | The kitchen | sheriff | |
+| 3♣ | Old Mill | jam | |
+| 4♣ | The back room | bully | |
+| 5♣ | Post Office | steal | |
+| 6♣ | Foxglove | float | |
+| 7♣ | The card club | stab | |
+| 8♣ | Clay Pit | scale | |
+| 9♣ | Red Barn | checkraise | |
+| T♣ | The casino | squeeze | |
+| J♣ | Pine Street | tell | |
+| Q♣ | Halfway | pair | |
+| K♣ | The big game | barrel | |
+| A♣ | The last table | lead | |
+| 2♦ | The Foundry | score, new | **Watches the score.** Ahead of where they began they guard their chips and fold nearly everything. Behind it they want everything back at once and play nearly everything |
+| 3♦ | Ironworks | stopgo | |
+| 4♦ | Nightingale | role | |
+| 5♦ | St. Anne's | price, new | **Only at the right price.** Calls every small bet and folds to every big one. The cards hardly matter. So bluff big, and sell your good hands for little |
+| 6♦ | Juniper | thin, new | **Takes the small change.** Bets the last card with a middling hand, because somebody with a worse one will pay. Cannot stand a raise |
+| 7♦ | Paper Street | suits, new | **In love with a suit.** 2 cards of the same suit are too beautiful to fold, and when 2 more lie on the table, no price is too high |
+| 8♦ | Marble Hall | liar, new | **Says the opposite.** "I have nothing" means a very good hand, "I have it" means nothing. Says the same sentences as somebody who tells the truth |
+| 9♦ | Stonegate | small | |
+| T♦ | The Morning Line | shows, new | **Shows only the good ones.** Turns over the good hands after everybody has folded, so that everybody believes the next bets. Those are the bluffs |
+| J♦ | Gate 52 | once, new | **One shot.** Bets the flop every time, and gives up when somebody calls |
+| Q♦ | The Opera House | study | |
+| K♦ | The Clock Tower | clock | |
+| A♦ | The top of the bank | block | |
+| 2♥ | Saltmarsh | visit, new | **Wants to see everything.** Only calls the big blind, with nearly anything, to see every flop. Folds or pays too much when somebody raises |
+| 3♥ | Lantern Bay | reach, new | **Reaches too early.** It is your turn, and they already reach for their chips. They want you not to bet, because they are weak. The first sign that you see before you decide |
+| 4♥ | Ferry Landing | isolate | |
+| 5♥ | Windmere | dark, new | **Has not looked.** Says "I have not looked" and raises, and it is true: any 2 cards |
+| 6♥ | The vineyard | click | |
+| 7♥ | The fair | lucky, new | **The lucky number.** Plays every hand with one certain number in it, for example a 7, for any price. Everybody has another number |
+| 8♥ | The Juliet | resteal | |
+| 9♥ | Three Bridges | guard, new | **Nobody takes my blind.** Never gives up the big blind to a raise, whatever the cards are |
+| T♥ | The boat shed | gears, new | **Ebb and flood.** Folds nearly everything for 6 hands, then plays nearly everything for 6 hands, and so on |
+| J♥ | The island wedding | rush | |
+| Q♥ | The Long Pier | ladder | |
+| K♥ | The Lighthouse | limptrap | |
+| A♥ | Land's End | delay | |
+| 2♠ | The last gas station | early, new | **The false first seat.** Raises from the first seats with weak hands, because everybody believes a raise from there |
+| 3♠ | Mosswood | revenge | |
+| 4♠ | The hunting lodge | hunter | |
+| 5♠ | The pass | scare, new | **The card you fear.** Quiet until an ace falls or a third card of one suit. Then they bet big, as if it had been the card they were waiting for |
+| 6♠ | The inn in the north | truth | |
+| 7♠ | Quarry Hill | needle | |
+| 8♠ | The monastery | sleeper | |
+| 9♠ | Mirror Lake | mirror, new | **The size lies.** Bets big with nothing and small with a very good hand. The opposite of scale. At Mirror Lake 4 people have scale, and the one who is different has mirror: that is the evidence |
+| T♠ | The station on the ice | advert | |
+| J♠ | The border | actor | |
+| Q♠ | Silver Pass | semi, new | **Half a hand.** Bets and raises hard when one more card would make a flush or a straight, and stays calm with a finished hand |
+| K♠ | The hut at the end of the line | over | |
+| A♠ | The last carriage | trap | |
 
 ## The shapes
 

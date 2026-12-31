@@ -62,7 +62,7 @@ const nameOf = (N, id) => id === YOU ? "You" : CAST[id] ? CAST[id].name : (N.foe
 function tonight(R, id) {
   const p = BOOK[id], s = of(R, id), match = s.k >= p.parts.length, n = match ? p.match : p.parts[s.k], o = n.c && s.ch && s.ch[0] === s.k ? n.c.o[s.ch[1]] : null, rule = { ...(n.rule || {}), ...(o && o.rule || {}) }, f = o && o.f || n.f || p.f || ["night", HANDS];
   const g = P.seeded(Tb.mix(R.seed, LIST.indexOf(p) + 1, s.k, 17)), taken = new Set([...Object.values(CAST).map(x => x.name), "Sami"]), foes = (o && o.who || n.who || (match && f[0] === "duel" ? [p.who[4]] : p.who)).map((x, i) => x[0] === "+" ? { ...stranger(x.slice(1), g, taken), id: "new" + i } : { ...seat(R, x), id: x });
-  return { id, k: s.k, match, n, chosen: o, rule, kind: f[0], f, foes: Nt.dress(foes.length > 2 ? P.shuffle(foes, g) : foes, rule), foe: match ? p.who[4] : shape(p).by === "duel" ? p.who[s.k % 5] : foes.length === 1 ? foes[0].id : "", mul: o && o.mul || n.mul || 1, must: o && o.must || n.must || (match ? { k: "spot", n: 1, t: "Win the match" } : null), aim: o && o.aim || n.aim || null, last: s.k === p.parts.length - 1 };
+  return { id, k: s.k, match, n, chosen: o, rule, kind: f[0], f, foes: Nt.dress(foes.length > 2 && !rule.seats ? P.shuffle(foes, g) : foes, rule), foe: match ? p.who[4] : shape(p).by === "duel" ? p.who[s.k % 5] : foes.length === 1 ? foes[0].id : "", mul: o && o.mul || n.mul || 1, must: o && o.must || n.must || (match ? { k: "spot", n: 1, t: "Win the match" } : null), aim: o && o.aim || n.aim || null, last: s.k === p.parts.length - 1 };
 }
 // what a chair costs where you play for a sum: the chips you sit down with, so many times as each of them is worth there
 const cost = (rule, mul) => ((rule || {}).mine || (rule || {}).stack || CHIPS) * (mul || 1);
@@ -118,8 +118,9 @@ function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz
 function stop(X) { const k = Nt.stop(X), a = [X.aim, X.must].find(a => a && a.k === "stop"); if (k) X.slip = { who: a.who || speaker(X), t: k > 0 ? a.r : a.x, said: k }; return k; }
 const part = X => X.match ? BOOK[X.place].match : BOOK[X.place].parts[X.part];
 function guessed(X, R, ok, i) { const E = X.ev = X.ev || C.news(); Nt.styled(X, i, ok); return E; }
-// the move of a computer player gets a grade, where clean play counts for the standings
-function watch(X, i, a, to) { if (i !== me && !X.match && shape(BOOK[X.place]).by === "duel") C.watch({ ...X, mode: "night" }, i, a, to); }
+// the move of a computer player gets a grade, where clean play counts for the standings. What belongs to a scheme is done on purpose and does not count, for or against them
+const planned = (T, i) => Sch.used(T).some(([j, , k]) => j === i && k === T.log.length);
+function watch(X, i, a, to) { if (i !== me && !X.match && shape(BOOK[X.place]).by === "duel" && !planned(X.T, i)) C.watch({ ...X, mode: "night" }, i, a, to); }
 // you are out, or have gone home, and the others play on. One hand each time, true when they are through
 function onward(X, rng) {
   const T = X.T, s = T.seats[me], cash = X.fm === "night"; if (!X.away) { X.away = X.hand || 1; X.mine = s.stack - s.bought; X.have = s.stack; if (!X.full) X.early = !X.broke; if (!cash && !s.place) { s.place = Tb.left(T).length; X.gave = 1; } if (!X.full) s.stack = 0; }
