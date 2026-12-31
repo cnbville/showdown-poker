@@ -37,7 +37,7 @@
 .jo-slip{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--fill-1)}.jo-slip .cx-face{--s:34px;flex:none}.jo-slip p{margin:0;font-size:15px;line-height:1.4}.jo-slip p > span,.jo-quiz p > span{display:block}.jo-slip p > span + span,.jo-quiz p > span + span{margin-top:6px}
 .jo-words{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jo-words .note{margin:0}
 .jo-quiz > div{display:grid;gap:10px;flex:1;min-width:0}.jo-quiz p{margin:0}.jo-quiz .jo-back > span{display:inline}
-.jo-say{justify-content:flex-start}
+.jo-say{justify-content:flex-start}.jo-crank{flex-wrap:wrap}.jo-crank .note{flex:1 1 17rem;margin:0}
 /* a season for 3: the chips at your table and at the next one */
 /* 4 people have exchanged their plans: what stood on the slips, and who has whose */
 .jo-slips{display:grid;gap:4px;margin:10px 0 2px;font-size:13px;line-height:1.4;color:var(--fg2)}.jo-slips > span{display:block}.tl-task.slim .jo-slips b,.tl-task.slim .jo-whose b{display:inline;font-size:13px;color:var(--fg)}.jo-whose{display:grid;gap:10px;margin-top:12px}.jo-whose > span{display:block}

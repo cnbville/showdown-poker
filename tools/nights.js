@@ -79,6 +79,11 @@ function think(X, r) {
   deal(X, r); const a = X.aim, T = X.T; if (!a || a.ok) return; if (a.k === "guess" && X.hand >= 8) { const i = a.who ? X.ids.indexOf(a.who) : T.seats.findIndex((s, i) => i && !X.guessed[i] && s.seen.n >= 8), s = T.seats[i]; if (!s || s.seen.n < 8 || X.guessed[i]) return; const [v, u] = share(s), k = Object.entries(USUAL).sort(([, x], [, y]) => Math.hypot(x[0] - v, (x[1] - u) * 1.5) - Math.hypot(y[0] - v, (y[1] - u) * 1.5))[0][0]; X.guessed[i] = k; s.known = true; Nt.styled(X, i, s.style === k || s.base === k || !!s.mind && /ag/.test(k)); }
   if (a.k === "who") { const out = ((X.tale && Nt.night(...X.tale) || {}).ev || []).filter(e => e.h <= X.hand).flatMap(e => [...e.t.matchAll(/\{@(\w+)\}/g)].map(m => m[1])), L = T.seats.map((s, i) => i).filter(i => i && (!a.among || a.among.includes(X.ids[i])) && !out.includes(X.ids[i])), off = i => { const [v, u] = share(T.seats[i]), x = a.among ? USUAL[Pe.CAST[X.ids[i]].style] : USUAL[Pe.CAST[a.of].style], d = Math.hypot(v - x[0], (u - x[1]) * 1.5); return a.among ? -d : d; }; X.pick = L.sort((x, y) => off(x) - off(y))[0]; }
 }
+/* You have the crank (rule crank), and a hand is over. Turn it when a task counts it, sooner when it gets light early, and else when you have clearly more chips than most. A round table of so many chips is nearly over when the big blind is a 20th of them */
+function crank(X, r) {
+  if (!Nt.turning(X)) return; const T = X.T, n = X.hand - X.crank.h, L = Tb.left(T), all = L.reduce((a, s) => a + s.stack, 0), mine = T.seats[me].stack, a = [X.must, X.aim].find(a => a && a.k === "crank" && !a.ok), when = [X.must, X.aim].find(a => a && a.k === "when"), rest = (X.rule.dawn || 0) - X.hand, need = Tb.LEVELS.findIndex(x => x[1] >= all / 20) - T.level;
+  if (when ? X.hand >= when.from && n > 1 : a && Nt.KINDS.crank.counts(X, a) ? r() < .7 : X.rule.dawn ? need > 0 && n >= Math.max(1, rest / (need + 1)) : mine * L.length > 1.3 * all && n > 2 && r() < .4) Nt.turn(X);
+}
 // one night, as often as it is asked for
 function night(id, k, N, q, blind, seed) {
   const n = Nt.night(id, k), b = Nt.BOOK[id], room = Pe.ROOMS.findIndex(x => x.id === id), r = P.seeded(seed), o = n.c ? n.c.o.map((_, i) => i) : [-1], out = [];
@@ -91,7 +96,7 @@ function night(id, k, N, q, blind, seed) {
     } out.push(y);
   } return out;
 }
-module.exports = { toward, think, dark, night };
+module.exports = { toward, think, dark, crank, night };
 if (require.main !== module) return;
 if (one) { console.log(JSON.stringify(night(one[0], +one[1], +one[2], +one[3], one[4] === "blind", +one[5]))); return; }
 const what = A.find(x => /^[a-z]+(:\d+)?$/.test(x) && x !== "blind") || "", num = A.filter(x => /^[\d.]+$/.test(x)).map(Number), N = num[0] || 60, q = num[1] || .8, blind = A.includes("blind"), jobs = [], res = {};
