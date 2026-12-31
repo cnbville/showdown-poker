@@ -149,6 +149,8 @@
 @media (min-width:1200px) and (max-width:1699px){.jo-tickets:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child){grid-template-columns:repeat(6, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child) > *{grid-column:span 2}.jo-tickets:has(> :nth-child(5):last-child) > :nth-child(n+4){grid-column:span 3}}
 @media (min-width:1200px) and (max-width:1399px){.spread .felt{padding-inline:clamp(12px, 1.8vw, 24px)}.spread .stepper{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1400px){
+  /* people of a room and the schemes of a part of the book: 5 in a row leave nobody alone in the last one */
+  .stage .cs-book,.stage .cx-asks .cx-people.wide{grid-template-columns:repeat(5, minmax(0,1fr))}
   .stage .st-rows:has(> .rank-row){grid-template-rows:repeat(5, auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px 16px}
   .stage > .stack:has(> section > .st-table){grid-template-columns:repeat(2, minmax(0,1fr));gap:34px var(--lane);align-items:start}
   .you-room .cols{grid-template-columns:repeat(3, minmax(0,1fr));grid-template-rows:auto minmax(0,1fr)}.you-room .cols > .stack:first-child{display:contents}
