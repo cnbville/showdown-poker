@@ -3,6 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.3";
 const NEW = [
+  ["table-omaha", "Omaha", "A second game: 4 cards for everybody, exactly 2 of them count, and bets up to the size of the pot. With players of its own and a coach who plays every move out before saying anything", "#8a3b12", ["As", "Ks"]],
   ["map", "35 places, and a card in every one", "170 new people and 379 evenings, each written by itself: a ferry, a fair, an opera, an airport in the snow. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
   ["tapes", "Wanda's tapes", "60 recorded evenings, each with a letter. Watch the hands, say who is up to what, and then take a chair at that table. The letters are not always right", "#4c1d95", ["9h", "9s"]],
   ["file", "Your file", "The habits that cost you the most, each with its price. One of them is the next to work on, and your own hands come back to be played again", "#0f766e", ["Kh", "9h"]],

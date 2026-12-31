@@ -71,9 +71,9 @@ function look(board, lite) {
   const ways = []; if (!come) ways.push([]); else if (come === 1) P.shuffle(deck.slice(), rng).slice(0, lite ? 22 : WAYS[4]).forEach(x => ways.push([x])); else { const d = P.shuffle(deck.slice(), rng), m = d.length; for (let k = 0; ways.length < WAYS[3]; k++) ways.push([d[k % m], d[(k * 17 + 7 + (k / m | 0) * 5) % m]].sort((a, b) => a - b)); }
   const H = deal(SAMPLE, board, rng), B = { board, come, R, H, ways: ways.filter(w => w.length < 2 || w[0] !== w[1]).map(add => ({ add, R: come ? pairs([...board, ...add]) : R })) }, at = (Q, k) => best(Q, H[k * 4], H[k * 4 + 1], H[k * 4 + 2], H[k * 4 + 3]);
   const today = Array.from({ length: SAMPLE }, (_, k) => at(R, k)); B.ref = sorted(today); B.ways.forEach(w => { const [x, y] = w.add; w.all = Array.from({ length: SAMPLE }, (_, k) => { const i = k * 4; for (let j = i; j < i + 4; j++) if (H[j] === x || H[j] === y) return -1; return at(w.R, k); }); w.ref = sorted(w.all.filter(v => v >= 0)); });
-  // the better third and the best ninth, by what they are and what they can become
+  // the better third and the best ninth, by what they are and what they can become. When both of the last aces come on a board with 2 aces, none of the best hands is left, and the next ones take their place
   const W = today.map((_, k) => worth(read(B, H[k * 4], H[k * 4 + 1], H[k * 4 + 2], H[k * 4 + 3], true), come)), by = W.map((v, k) => k).sort((a, b) => W[b] - W[a]); B.W = Float64Array.from(W).sort();
-  B.ways.forEach(w => { w.good = sorted(by.slice(0, SAMPLE / 3 | 0).map(k => w.all[k]).filter(v => v >= 0)); w.great = sorted(by.slice(0, SAMPLE / 9 | 0).map(k => w.all[k]).filter(v => v >= 0)); }); kept.set(key, B); return B;
+  B.ways.forEach(w => { w.good = sorted(by.slice(0, SAMPLE / 3 | 0).map(k => w.all[k]).filter(v => v >= 0)); w.great = sorted(by.slice(0, SAMPLE / 9 | 0).map(k => w.all[k]).filter(v => v >= 0)); if (!w.good.length) w.good = w.ref; if (!w.great.length) w.great = w.good; }); kept.set(key, B); return B;
 }
 function read(B, a, b, c, d, first) {
   const o = { now: below(B.ref, best(B.R, a, b, c, d)), e: 0, s: 0, t: 0, top: 0, z: 0 }; let n = 0;
