@@ -139,7 +139,8 @@ const signed = X => window.Schemes.signs(X.T).some(x => x.i === me && x.id === "
 const origin = id => { const c = window.Story.cards().find(x => x.id === id), q = c && Pl.LIST.find(q => q.turns === c.at); return q ? q.seven[2] : c ? c.from || CAST[c.boss].name : ""; }, torn = X => X.rule.torn && X.T.seats[me].cards.length === 2 ? `<p class="note jo-torn">${X.T.seats[me].cards.map(id => `<span><b>${esc(P.cardName(id))}</b> ${esc(origin(id))}</span>`).join("")}</p>` : "";
 function slip(X) {
   const T = X.T, m = X.rule && X.rule.mate, i = m ? X.ids.indexOf(m) : -1, who = i > 0 ? T.seats[i].name : "", there = i > 0 && !T.seats[i].fold && T.seats[i].pos, sign = there && !T.street ? signed(X) ? `<span class="note">${esc(who)} has seen your sign.</span>` : `<button type="button" class="st-btn glass small" data-sign>Give ${esc(who)} the sign: a very good hand</button>` : "", b = stopButton(X);
-  const say = X.slip && (X.slip.said || !X.g.length); return `${torn(X)}${say ? says(X.slip.who, words(X, X.slip.t)) : ""}${sign || b ? `<div class="jo-words">${sign}${b}</div>` : ""}`;
+  const f = !Nt.blind(X) ? "" : X.dark > 0 ? `<button type="button" class="st-btn glass small" data-bean>Feel your cards <small>${X.dark} ${X.dark > 1 ? "beans" : "bean"} left</small></button>` : '<span class="note">No beans left. You play without your cards.</span>';
+  const say = X.slip && (X.slip.said || !X.g.length); return `${torn(X)}${say ? says(X.slip.who, words(X, X.slip.t)) : ""}${sign || b || f ? `<div class="jo-words">${f}${sign}${b}</div>` : ""}`;
 }
 // a question about the hand that is just over
 function quiz(X) {
@@ -148,6 +149,7 @@ function quiz(X) {
 function bindSlip(X, el, redraw) {
   const on = (sel, f) => $$(sel, el).forEach(b => b.onclick = () => { f(b); redraw(); const x = $("#tb-dock .st-btn.primary"); if (x) x.focus({ preventScroll: true }); });
   on("[data-stop]", () => { const k = Pl.stop(X); if (k) { say(Nt.tell(X.slip.t, run(), X)); toast(k > 0 ? "You are right" : "Nobody else sees it"); } });
+  on("[data-bean]", () => { if (Nt.feel(X)) say(`You have ${window.Oval.inWords(X.T.seats[me].cards, X.T.board)}. ${X.dark ? `${X.dark} ${X.dark > 1 ? "beans" : "bean"} left.` : "No beans left."}`); });
   on("[data-sign]", () => { if (window.Schemes.give(X.T, me)) toast("You gave the sign. Everybody could see it."); });
   on("[data-quiz]", b => { const x = Pl.answer(X, +b.dataset.quiz); if (x) say(Nt.tell(x.t, run(), X)); });
 }
@@ -156,13 +158,13 @@ const table = {
   get back() { const X = T.own("place"), p = X && Pl.BOOK[X.place]; return p ? [`place-${p.id}`, p.name] : ["map", "The line"]; },
   begin(o) { const R = run(); if (!R || !o.place || !Pl.BOOK[o.place]) return null; const X = Pl.sit(R, o.place, o); S.keep(R); return X; },
   same(X) { const R = run(); return !!R && !!R.pl[X.place] && X.tag === Pl.tagOf(X.place, R.pl[X.place]); }, lost() { pg().go("map"); },
-  before(X) { Pl.before(X, run()); }, dealt() {}, dice: () => undefined, watch(X, i, a, to) { Pl.watch(X, i, a, to); }, sign: (X, i) => Pl.sign(X, i), heard: X => { const R = run(), h = Pl.heard(X); return h && R && C.of(R, X.ids[X.sign[0]]).k ? h : null; }, trust(X, m, a) { const R = run(); if (R) Pl.trust(X, R, m, a); }, ended(X) { const R = run(); Pl.ended(X, R); S.keep(R); },
+  before(X) { Pl.before(X, run()); }, dealt() {}, dice: () => undefined, watch(X, i, a, to) { Pl.watch(X, i, a, to); }, sign: (X, i) => Pl.sign(X, i), heard: X => { const R = run(), h = Pl.heard(X); return h && R && C.of(R, X.ids[X.sign[0]]).k ? h : null; }, blind: X => Nt.blind(X), trust(X, m, a) { if (Nt.blind(X)) { Object.assign(m, { d: 1, o: 2, g: "ok", b: m.a, why: "You did not know your cards, so nobody grades this move." }); delete m.c; delete m.w; delete m.r; delete m.bt; return; } const R = run(); if (R) Pl.trust(X, R, m, a); }, ended(X) { const R = run(); Pl.ended(X, R); S.keep(R); },
   head(X, H) {
     const t = X.T, y = t.seats[me], n = y.stack + (t.over ? 0 : y.all) - y.bought, him = t.seats[X.ids.indexOf(X.foe)], b = (k, x) => `<b class="${x < 0 ? "minus" : "plus"}">${H(k + " ")}${chips(x)}</b>`; if (X.fm !== "night") return `${H("Blinds ")}${num(t.sb)}/${num(t.bb)} · ${window.Table.left(t).length} left${t.per ? ` · ${H("level ")}up in ${plural(t.per - (t.hand - 1) % t.per, "hand")}` : ""}`;
     return `Hand ${X.hand}${H(` of ${X.len}`)} · ${b("You", n)}${him && !X.masks && t.seats.length > 2 ? ` · ${esc(him.name)} ${`<b class="${him.stack + (t.over ? 0 : him.all) - him.bought < 0 ? "minus" : "plus"}">${chips(him.stack + (t.over ? 0 : him.all) - him.bought)}</b>`}` : ""}`;
   },
   given: (X, take) => Pl.given(X, take), top: X => Sy.clock(X) + slip(X) + S.top(X), bind(X, el, redraw) { const box = $("#table"); if (box) { box.classList.toggle("jo-black", !!X.rule.ink); box.classList.toggle("jo-out", !!(X.T.result && X.T.result.dark)); } S.bindTop(X, el, redraw); Sy.bind(X, el, redraw); bindSlip(X, el, redraw); const z = $(".jo-quiz", el); if (z && z.scrollIntoView && X.shown !== key(X)) { X.shown = key(X); z.scrollIntoView({ block: "nearest" }); } },
-  hints: X => X.hints == null || X.hints > 0 || X.asked === key(X), hint(X) { if (X.hints == null || X.asked === key(X)) return true; if (X.hints <= 0) return false; X.hints--; X.asked = key(X); return true; },
+  hints: X => !Nt.blind(X) && (X.hints == null || X.hints > 0 || X.asked === key(X)), hint(X) { if (Nt.blind(X)) return false; if (X.hints == null || X.asked === key(X)) return true; if (X.hints <= 0) return false; X.hints--; X.asked = key(X); return true; },
   last: X => X.done ? "See how it went" : "Next hand", ready(X) { if (!X.quiz || X.quiz.a >= 0) return true; const b = $("[data-quiz]"); toast("First the question"); if (b) b.focus(); return false; },
   text(X) { const L = (X.ev || { left: [] }).left, t = X.T; if (!t.over) return ""; if (!t.seats[me].stack && !X.rule.even) return X.match || t.seats.length < 3 ? "You have no chips left." : "You have no chips left. The others play on."; return [L.length ? `${many(L.map(i => t.seats[i].name))} ${L.length > 1 ? "have" : "has"} no chips left.` : "", t.end && X.rule.boat ? `The ${X.rule.on || "boat"} is full, and you are ${X.rule.on ? "in" : "on"} it.` : ""].filter(Boolean).join(" "); },
   news(X) {
