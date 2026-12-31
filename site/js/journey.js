@@ -148,7 +148,7 @@ const table = {
     const t = X.T, y = t.seats[me], n = y.stack + (t.over ? 0 : y.all) - y.bought, him = t.seats[X.ids.indexOf(X.foe)], b = (k, x) => `<b class="${x < 0 ? "minus" : "plus"}">${H(k + " ")}${chips(x)}</b>`; if (X.fm !== "night") return `${H("Blinds ")}${num(t.sb)}/${num(t.bb)} · ${window.Table.left(t).length} left${t.per ? ` · ${H("level ")}up in ${plural(t.per - (t.hand - 1) % t.per, "hand")}` : ""}`;
     return `Hand ${X.hand}${H(` of ${X.len}`)} · ${b("You", n)}${him && !X.masks && t.seats.length > 2 ? ` · ${esc(him.name)} ${`<b class="${him.stack + (t.over ? 0 : him.all) - him.bought < 0 ? "minus" : "plus"}">${chips(him.stack + (t.over ? 0 : him.all) - him.bought)}</b>`}` : ""}`;
   },
-  given: (X, take) => Pl.given(X, take), top: X => Sy.clock(X) + slip(X) + S.top(X), bind(X, el, redraw) { S.bindTop(X, el, redraw); Sy.bind(X, el, redraw); bindSlip(X, el, redraw); const z = $(".jo-quiz", el); if (z && z.scrollIntoView && X.shown !== key(X)) { X.shown = key(X); z.scrollIntoView({ block: "nearest" }); } },
+  given: (X, take) => Pl.given(X, take), top: X => Sy.clock(X) + slip(X) + S.top(X), bind(X, el, redraw) { const box = $("#table"); if (box) box.classList.toggle("jo-black", !!X.rule.ink); S.bindTop(X, el, redraw); Sy.bind(X, el, redraw); bindSlip(X, el, redraw); const z = $(".jo-quiz", el); if (z && z.scrollIntoView && X.shown !== key(X)) { X.shown = key(X); z.scrollIntoView({ block: "nearest" }); } },
   hints: X => X.hints == null || X.hints > 0 || X.asked === key(X), hint(X) { if (X.hints == null || X.asked === key(X)) return true; if (X.hints <= 0) return false; X.hints--; X.asked = key(X); return true; },
   last: X => X.done ? "See how it went" : "Next hand", ready(X) { if (!X.quiz || X.quiz.a >= 0) return true; const b = $("[data-quiz]"); toast("First the question"); if (b) b.focus(); return false; },
   text(X) { const L = (X.ev || { left: [] }).left, t = X.T; if (!t.over) return ""; if (!t.seats[me].stack && !X.rule.even) return X.match || t.seats.length < 3 ? "You have no chips left." : "You have no chips left. The others play on."; return L.length ? `${many(L.map(i => t.seats[i].name))} ${L.length > 1 ? "have" : "has"} no chips left.` : ""; },
@@ -186,7 +186,7 @@ function report(root, X) {
 
 /* ---------- on other pages ---------- */
 // for the Play page: the line, as soon as you have a card
-const waiting = R => Pl.LIST.filter(p => Pl.open(R, p) && !Pl.of(R, p.id).over);
+const waiting = R => Pl.LIST.filter(p => Pl.open(R, p) && !Pl.of(R, p.id).over).sort((a, b) => !!R.pl[b.id] - !!R.pl[a.id] || a.after - b.after);
 function banner() {
   const R = run(), n = R ? Pl.cardsOf(R) : 0; if (!n) return ""; const L = waiting(R);
   return `<a class="cx-banner" style="--accent:#23306b;--accent-2:#3a1420" href="#map">${S.face("conductor", "xl")}<span class="cx-banner-text"><small>The line</small><b>${n} of 52 cards</b><span>${L.length ? `The night train stops for you at ${plural(L.length, "place")}: ${esc(many(L.slice(0, 3).map(p => p.name)))}${L.length > 3 ? ` and ${L.length - 3} more` : ""}.` : "You have been everywhere the train goes so far."}</span></span><span class="st-btn glass">Look at the line</span></a>`;

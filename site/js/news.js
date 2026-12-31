@@ -1,12 +1,14 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.1";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.2";
 const NEW = [
+  ["schemes", "A whole deck of schemes", "17 new ones: somebody who has not looked at the cards, somebody who always says the opposite, a lucky number, and people who play in waves. Now there is one for every card", "#1e4d7a", ["Qd", "3h"]],
+  ["backroom", "The back room", "A table in 3D under one lamp, and Vera across from you. She talks, she has her own music, and all of it works without internet", "#5a2a12", ["As", "Jh"]],
   ["map", "The train stops for you", "7 places along the line, 35 new people and 74 evenings, each written by itself. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
   ["career", "Your story begins", "$100, a free chair in a kitchen, and 5 doors that lead up. 45 nights, each with its own story, rule and task", "#0e6b45", ["2c", "2d"]],
-  ["schemes", "What are they up to?", "35 schemes from real poker, from the slow trap to two who play together. Notice one, give it its name, and beat it", "#4c1d95", ["Jc", "9c"]],
-  ["schemes", "Now it is your turn", "What you have found out, you can use yourself: 18 tasks for your own play. And whoever notices that you see through them comes back with something new", "#5b21b6", ["9s", "4d"]],
+  ["schemes", "What are they up to?", "52 schemes from real poker, from the slow trap to two who play together. Notice one, give it its name, and beat it", "#4c1d95", ["Jc", "9c"]],
+  ["schemes", "Now it is your turn", "What you have found out, you can use yourself: 21 tasks for your own play. And whoever notices that you see through them comes back with something new", "#5b21b6", ["9s", "4d"]],
   ["torn-deck", "The torn deck", "52 cards, 52 people, and one night 23 years ago. The first card is closer than you think", "#3a1420", ["Ah", "7d"]],
   ["people", "21 people who remember you", "They want something from you, they tell you things about the others, and they speak up for you. Or they don't", "#5b21b6", ["Qd", "Jc"]],
   ["night-train", "The night train", "28 stops with other rules, 14 things to find, and a conductor who knows more than she says", "#23306b", ["9s", "9h"]],
@@ -33,8 +35,8 @@ const NEW = [
   ["climb", "The climb", "A year as a poker player: from the kitchen table to the big game", "#8a3b12", ["Kh", "Qh"]],
 ];
 const off = () => { try { return localStorage.getItem(KEY) === ID; } catch (e) { return false; } };
-// a card only leads to something that is there
-const there = h => { const m = h.match(/^(course|drill)-(.+)$/); return h.startsWith("lesson-") ? true : !m ? (window.PAGES || []).some(p => p.re.test(h)) : m[1] === "course" ? window.School.courses.some(c => c.id === m[2]) : window.Drills.LIST.some(d => d.id === m[2]); };
+// a card only leads to something that is there. The back room is only in the Mac app
+const there = h => { const m = h.match(/^(course|drill)-(.+)$/); return h.startsWith("lesson-") ? true : h === "backroom" ? !!window.Update : !m ? (window.PAGES || []).some(p => p.re.test(h)) : m[1] === "course" ? window.School.courses.some(c => c.id === m[2]) : window.Drills.LIST.some(d => d.id === m[2]); };
 // the lesson that comes next, if there is a voice to read it
 const nextLesson = () => { const L = window.Page.LESSONS; return window.Voice.kind ? "lesson-" + (L.find(l => !window.Store.passed(l.id)) || L[0]).id : ""; };
 const shelf = () => {

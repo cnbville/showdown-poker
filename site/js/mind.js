@@ -85,9 +85,13 @@ function kinds(s) {
   const l = B.KINDS.map(k => { const [a, b] = B.TYPICAL[k]; return Math.log(PRIOR[k]) + v * Math.log(a) + (n - v) * Math.log(1 - a) + r * Math.log(b) + (n - r) * Math.log(1 - b); }), m = Math.max(...l), w = l.map(x => Math.exp(x - m)), sum = w.reduce((a, b) => a + b, 0); return B.KINDS.map((k, i) => [k, w[i] / sum]).filter(x => x[1] > .04);
 }
 const memo = new Map(), once = (key, f) => { let x = memo.get(key); if (x === undefined) { if (memo.size > 900) memo.clear(); x = f(); memo.set(key, x); } return x; };
-const ODD = .004, loose = p => p * (1 - 2 * ODD) + ODD; // people do odd things now and then
+const ODD = .004, loose = (p, odd = ODD) => p * (1 - 2 * odd) + odd; // people do odd things now and then
 const byCode = f => { const v = B.CODES.map(f), out = new Float32Array(N); for (let k = 0; k < N; k++) out[k] = v[CODE[k]]; return out; };
 const byGroup = (X, f) => { const v = new Map(), out = new Float32Array(N); for (const k of X.live) { const g = X.g[k]; let x = v.get(g); if (x === undefined) v.set(g, x = f(g)); out[k] = x; } return out; };
+// a bet of a person as a mix of small, normal and big. Without steps between them: nobody plays a bet of 43% of the pot in another way than one of 41%
+const sizing = f => { const a = clamp((f - .33) / .2, 0, 1), b = clamp((f - .66) / .28, 0, 1); return [1 - a, a - b, b]; };
+// far more than the pot (all of it from three pots on): people do that with a very strong hand, now and then with nothing, and hardly ever with one pair. By group, against a big bet
+const GIANT = [.35, .4, .12, .3, 1], giant = (f, c) => 1 - clamp(Math.log2(f / 1.2) / 1.3, 0, 1) * (1 - GIANT[c]);
 // what a seat is up to (schemes.js) counts only once it has come out
 const known = (q, s) => { if (q.own && !B.read(s)) q.own = null; if (q.s) q.s = Sch.open(q.s, s); return q; };
 /* What seat j can hold in front of entry k: weights over the pairs, one list per kind of player that fits (w), and their sum. Every move counts by how likely each pair makes it */
@@ -97,10 +101,11 @@ function holds(T, j, k) {
   return once("h" + sign(T, m + 1) + ":" + j, () => {
     const was = holds(T, j, m), e = T.log[m], a = SLOT[e.a]; let w;
     if (s.mind) { const p = plan(T, j, m), z = a === 2 && p.sizes ? p.sizes.reduce((x, y) => Math.abs(y.to - e.to) < Math.abs(x.to - e.to) ? y : x) : null, f = z ? z.j || z.p : a === 2 ? p.raise : a === 1 ? p.stay : p.fold; w = [was.w[0].map((x, i) => x && x * loose(f[i]))]; }
-    else if (!e.s) { const q = known(B.askPre(T, j, m), s); w = was.ks.map(([kind], n) => { const f = byCode(c => loose(B.preOdds(kind, q, c)[a])); return was.w[n].map((x, i) => x * f[i]); }); }
+    else if (!e.s) { const q = known(B.askPre(T, j, m), s); // one more raise by somebody who raised before is not always one of the four best hands: people also do it to push somebody out
+      const odd = a === 2 && q.raises > 1 && q.mine && B.person(s) ? .015 : ODD; w = was.ks.map(([kind], n) => { const f = byCode(c => loose(B.preOdds(kind, q, c)[a], odd)); return was.w[n].map((x, i) => x * f[i]); }); }
     else {
-      const X = prep(T.board.slice(0, e.s + 2).map(c => ID[c])), q = known(B.askPost(T, j, m), s), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : -1, z = f < 0 ? -1 : f <= .42 ? 0 : f <= .8 ? 1 : 2, im = B.person(s) && B.image(T, j) || null, d = im ? im.doubt : 0, sly = im ? Math.min(.7, .16 + .25 * im.c.S) : 0; // sly: a strong hand checks now and then, and more often with somebody who has shown a trap
-      w = was.ks.map(([kind], n) => { const p = byGroup(X, g => { const c = g & 7; let x = B.post(kind, q, g)[a]; if (a === 2 && c < 2 && d) x *= d > 0 ? 1 + 1.6 * d : 1 + .7 * d; if (im && e.a === "check" && c > 2) x = x + (1 - x) * (c === 4 ? sly : sly / 3); return loose(Math.min(1, x)) * (z < 0 ? 1 : .04 + .9 * B.sizes(kind, q, c)[z]); }); return was.w[n].map((x, i) => x * p[i]); });
+      const X = prep(T.board.slice(0, e.s + 2).map(c => ID[c])), q = known(B.askPost(T, j, m), s), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : -1, over = !B.person(s) || a !== 2 ? 0 : e.a === "bet" ? f : (e.n - q.call) / Math.max(1, e.pot + q.call), z = f < 0 ? null : B.person(s) ? sizing(f) : f <= .42 ? [1, 0, 0] : f <= .8 ? [0, 1, 0] : [0, 0, 1], im = B.person(s) && B.image(T, j) || null, d = im ? im.doubt : 0, sly = im ? Math.min(.7, .16 + .25 * im.c.S) : 0; // sly: a strong hand checks now and then, and more often with somebody who has shown a trap
+      w = was.ks.map(([kind], n) => { const p = byGroup(X, g => { const c = g & 7; let x = B.post(kind, q, g)[a]; if (a === 2 && c < 2 && d) x *= d > 0 ? 1 + 1.6 * d : 1 + .7 * d; if (im && e.a === "check" && c > 2) x = x + (1 - x) * (c === 4 ? sly : sly / 3); return loose(Math.min(1, x)) * (z ? .04 + .9 * B.sizes(kind, q, c).reduce((v, p, l) => v + p * z[l], 0) : 1) * (over > 1.2 ? giant(over, c) : 1); }); return was.w[n].map((x, i) => x * p[i]); });
     }
     // a word or a movement that means something, once the table knows what
     if (s.out && e.s) { const y = [0, 1, 2, 3, 4].map(c => Sch.weight(T, j, m, c)); if (y.some(v => v !== 1)) { const X = prep(T.board.slice(0, e.s + 2).map(c => ID[c])); w.forEach(W => { for (const h of X.live) W[h] *= y[X.g[h] & 7]; }); } }
@@ -138,7 +143,7 @@ const bare = (T, i, k) => once("p" + sign(T, k) + ":" + i, () => T.log.slice(0, 
 const REP = new Int16Array(169).fill(-1); for (let h = 0; h < N; h++) if (REP[CODE[h]] < 0) REP[CODE[h]] = h;
 const plan = (T, i, k) => { const s = T.seats[i], b = bare(T, i, k); if (!s.ploys || !s.out) return b; return once("o" + sign(T, k) + ":" + i, () => bent(T, i, k, b, Sch.open(Sch.facts(T, i, k), s))); };
 function bent(T, i, k, b, f) {
-  if (!f) return b; const q = { ...b.q, s: f }; if (!b.E) { const p = Array.from(REP, (h, n) => Sch.pre([b.fold[h], b.stay[h], b.raise[h]], q, B.TOP[B.CODES[n]])); return { q, fold: wide(p.map(x => x[0])), stay: wide(p.map(x => x[1])), raise: wide(p.map(x => x[2])) }; }
+  if (!f) return b; const q = { ...b.q, s: f }; if (!b.E) { const p = Array.from(REP, (h, n) => Sch.pre([b.fold[h], b.stay[h], b.raise[h]], q, B.TOP[B.CODES[n]], null, B.CODES[n])); return { q, fold: wide(p.map(x => x[0])), stay: wide(p.map(x => x[1])), raise: wide(p.map(x => x[2])) }; }
   const S = at(T, k), X = prep(S.ids), G = X.g, fold = new Float32Array(N), stay = new Float32Array(N), raise = new Float32Array(N), W = [0, 1, 2, 3, 4].map(c => q.call ? null : Sch.wants(q, c)), sizes = b.sizes && b.sizes.map(z => ({ ...z, j: new Float32Array(N) }));
   // a plan with a size of its own needs a bet of that size to choose from
   if (sizes && !q.call) for (const w of W) if (w && w.from) { const to = Math.min(S.inn[i] + S.st[i], Math.max(T.bb, S.pot * (w.from + w.to) / 2)); if (!sizes.some(z => Math.abs(z.to - to) < .06 * S.pot)) sizes.push({ to, F: sizes[0].F, p: new Float32Array(N), w: 1e-3, j: new Float32Array(N), own: true }); }
@@ -176,6 +181,7 @@ function versus(w) { const out = new Float64Array(169); for (let x = 0; x < 169;
 // the names by strength, and the best part of a range
 const RANKED = B.CODES.map((c, k) => k).sort((x, y) => B.TOP[B.CODES[x]] - B.TOP[B.CODES[y]]);
 function best(w, part) { const out = new Float64Array(169); let sum = 0, x = 0; w.forEach((v, c) => { sum += v * COMBOS[c]; }); for (const c of RANKED) { const v = w[c] * COMBOS[c], room = part * sum - x; if (room <= 0) break; out[c] = v <= room ? w[c] : w[c] * room / v; x += v; } return out; }
+const SHOVES = { QQ: .4, AKs: .45, AKo: .4, A5s: .35, A4s: .35 };
 // a chance for each move from what it is worth in big blinds
 const pick = (v, tau) => { const m = Math.max(...v), e = v.map(x => Math.exp((x - m) / tau)), s = e.reduce((a, b) => a + b, 0); return e.map(x => x / s); };
 /* Before the flop. Nobody in yet: the opening charts, and from the last seats every hand with which the blinds fold often enough. After a raise: how often each hand wins against
@@ -185,18 +191,28 @@ function first(T, i, k) {
   if (q.raises && q.eff > 0) {
     const foe = st.last, W = byName(holds(T, foe, k).sum), E = versus(W), pot = q.pot, need = q.call / (pot + q.call), rest = S.gone.filter((x, j) => !x && j !== i && j !== foe && S.st[j] > 0 && !st.call.includes(j)).length, mine = byName(holds(T, i, k).sum);
     st.call.forEach(j => { if (j !== i && !S.gone[j]) { const e = versus(byName(holds(T, j, k).sum)); for (let c = 0; c < 169; c++) E[c] *= .35 + .65 * e[c]; } });
-    if (q.jam || !L.raise) { const lose = C.edge(t, i, foe) + .012 * rest + .008; p = B.CODES.map((x, c) => { const y = lift((E[c] - need - lose) / .012); return [1 - y, y, 0]; }); }
+    if (q.jam || !L.raise) {
+      const lose = C.edge(t, i, foe) + .012 * rest + .008, stay = d => B.CODES.map((x, c) => lift((E[c] - need - lose + d) / .012)); let d = 0;
+      // a person could go all-in with any two cards against somebody who raises a lot and then gives up. So whoever raised stays with so many hands that this does not pay, fewer against somebody who hardly ever raises
+      if (q.jam && q.mine && !rest && B.person(T.seats[foe])) {
+        const put = T.log.slice(0, k).filter(e => e.i === foe).pop().n, risk = Math.min(put, S.inn[i] + S.st[i] - S.inn[foe] + put) / bb, was = pot - put / bb, pay = Math.max(0, risk - .32 * (was + risk + q.call)), x = T.seats[foe].seen, shy = x && x.n >= 20 && x.r / x.n < .1 ? .6 : 1, least = .95 * shy * was / (was + pay);
+        const on = d => { const y = stay(d); let a = 0, b = 0; mine.forEach((w, c) => { b += w * COMBOS[c]; a += w * COMBOS[c] * y[c]; }); return b ? a / b : 1; }; if (on(0) < least) { let lo = 0, hi = .3; for (let n = 0; n < 12; n++) { d = (lo + hi) / 2; if (on(d) < least) lo = d; else hi = d; } }
+      }
+      p = stay(d).map(y => [1 - y, y, 0]);
+    }
     else {
       // a re-raise: how often everybody folds, and how the hands that stay do against each name
-      let to = q.to * (q.raises > 1 ? 2.3 : q.last ? 3.1 : 4.2) + q.callers * q.to; const top = q.eff + (S.inn[i] / bb); if (to > top * .42 || q.eff < 16) to = top; const who = T.seats[foe], thinks = !!who.mind, habit = clear(t, i, Tb.fit(t, Math.max(L.min, to * bb))), out = thinks ? (q.raises > 1 ? .46 : q.last ? .44 : .47) * .94 ** rest : habit;
+      let to = q.to * (q.raises > 1 ? 2.3 : q.last ? 3.1 : 4.2) + q.callers * q.to; const top = q.eff + (S.inn[i] / bb); if (to > top * (q.raises > 2 ? .3 : .42) || q.eff < 16) to = top; const who = T.seats[foe], thinks = !!who.mind, habit = clear(t, i, Tb.fit(t, Math.max(L.min, to * bb))), out = thinks ? (q.raises > 1 ? .46 : q.last ? .44 : .47) * .94 ** rest : habit;
       const stay = thinks ? best(W, .47) : (() => { const c = JSON.parse(JSON.stringify(t)); Tb.act(c, "raise", Tb.fit(t, Math.max(L.min, to * bb))); while (c.turn >= 0 && c.turn !== foe && !c.todo) Tb.act(c, "fold"); if (c.turn !== foe) return best(W, .47); const y = known(B.askPre(c, foe), who), ks = kinds(who); return W.map((w, n) => w * ks.reduce((a, [kind, z]) => a + z * (1 - B.preOdds(kind, y, B.CODES[n])[0]), 0)); })();
       const Es = versus(stay), put = to - S.inn[i] / bb, all = to >= top, play = c => (q.last ? .74 : .56) + .2 * EASE[c], v = B.CODES.map((x, c) => {
         const call = E[c] * play(c) * (pot + q.call) - q.call - (q.last || q.pos === "BB" ? .06 : .16) * rest * Math.max(1, q.call / 2.5) - (q.pos === "SB" && q.n > 2 && q.raises < 2 ? .25 : 0), up = out * pot + (1 - out) * (Es[c] * (all ? 1 : Math.min(1, play(c) + .1)) * (pot + put + to - q.to) - put) - (all ? 0 : .12 * (1 - out) * put * (Es[c] > .5 ? 0 : 1)); return [0, call + .08 * loose, up + .06 * loose + .15 * bold]; });
       const tau = .12 + .05 * q.call; p = v.map((x, c) => B.CHART.best.has(B.CODES[c]) && q.raises < 2 ? [0, .1, .9] : pick(x, tau));
       // not more bluffs than fit the good hands
       let good = 0, air = 0; p.forEach((x, c) => { const w = mine[c] * COMBOS[c] * x[2]; if (Es[c] >= .47) good += w; else air += w; }); const lim = (q.raises > 1 ? .5 : ["CO", "BTN", "SB"].includes(q.opener) || q.n < 4 ? 1 : .6) * (1 + .3 * loose), cut = air > lim * good ? lim * good / air : 1; if (cut < 1) p = p.map((x, c) => { if (Es[c] >= .47) return x; const y = x[2] * (1 - cut), z = x[0] + x[1]; return z > 1e-6 ? [x[0] + y * x[0] / z, x[1] + y * x[1] / z, x[2] * cut] : [y, 0, x[2] * cut]; });
-      // somebody who thinks cannot be pushed out by raising every hand
-      const least = (q.mine ? q.last ? .45 : .38 : q.pos === "BB" ? q.to > 3.6 ? .15 : { UTG: .2, HJ: .24, CO: .32, BTN: .42, SB: .5 }[q.opener] || .4 : 0) + .05 * loose; if (least) { const on = d => { let a = 0, b = 0; v.forEach((x, c) => { const w = mine[c] * COMBOS[c], y = pick([0, x[1] + d, -99], tau); b += w; a += w * (p[c][2] + (1 - p[c][2]) * y[1]); }); return a / b; }; if (on(0) < least) { let a = 0, b = 9; for (let n = 0; n < 12; n++) { const d = (a + b) / 2; if (on(d) < least) a = d; else b = d; } p = p.map((x, c) => { const y = pick([0, v[c][1] + b, -99], tau); return [(1 - x[2]) * y[0], (1 - x[2]) * y[1], x[2]]; }); } }
+      // one more raise after their own: an all-in shows more than aces and kings, otherwise a raise as a bluff would never cost much
+      if (q.mine && q.raises > 2 && all) p = p.map((x, c) => { const y = SHOVES[B.CODES[c]] || 0, z = x[0] + x[1]; return x[2] < y && z > 0 ? [x[0] * (1 - y) / z, x[1] * (1 - y) / z, y] : x; });
+      // somebody who thinks cannot be pushed out by raising every hand. After their own re-raise they stay even more often, because one more raise is small then, compared with the pot. Not when two others raised each other after them: then it is no longer their job to stop bluffs
+      const least = (q.mine ? q.raises > 2 ? st.who[st.who.length - 2] === i ? .62 : .12 : q.last ? .5 : .42 : q.pos === "BB" ? q.to > 3.6 ? .15 : { UTG: .2, HJ: .24, CO: .32, BTN: .42, SB: .5 }[q.opener] || .4 : 0) + .05 * loose; if (least) { const on = d => { let a = 0, b = 0; v.forEach((x, c) => { const w = mine[c] * COMBOS[c], y = pick([0, x[1] + d, -99], tau); b += w; a += w * (p[c][2] + (1 - p[c][2]) * y[1]); }); return a / b; }; if (on(0) < least) { let a = 0, b = 9; for (let n = 0; n < 12; n++) { const d = (a + b) / 2; if (on(d) < least) a = d; else b = d; } p = p.map((x, c) => { const y = pick([0, v[c][1] + b, -99], tau); return [(1 - x[2]) * y[0], (1 - x[2]) * y[1], x[2]]; }); } }
     }
   } else if (!q.raises && !q.limp && q.eff > 12.5 && L.raise && q.pos !== "BB") {
     const chart = B.openChart(q.pos, q.n), more = loose && B.openChart({ UTG: "HJ", HJ: "CO", CO: "BTN" }[q.pos] || q.pos, q.n), others = S.gone.map((x, j) => x || j === i ? -1 : j).filter(j => j >= 0), steal = others.length < 4 && others.some(j => !T.seats[j].mind) && C.COST.first[q.n === 2 ? "BTN" : q.pos]; if (steal) F = clear(t, i, Tb.fit(t, 2.5 * bb)) * .9 ** others.filter(j => T.seats[j].mind).length;
@@ -234,8 +250,10 @@ function later(T, i, k) {
   // somebody bet. need: how often a call has to win
   const call = Math.min(q.call, S.st[i]), need = call / (q.pot + call), end = river || call >= S.st[i] || !foes.some(j => S.st[j] > 0), behind = Math.max(0, Math.min(S.st[i] - call, Math.max(0, ...foes.map(j => S.st[j])))), deep = Math.min(3, behind / (pot + call)), m = new Float32Array(N), real = h => { const c = G[h] & 7; return end ? E[h] : E[h] * KEEP.call[side][c] + (c === 1 ? .035 * deep + .01 : (G[h] >> 3 & 3) === 1 ? .02 * deep : c === 4 ? .05 : 0); };
   let sum = 0; for (const h of X.live) { m[h] = real(h) - need; sum += mine[h]; }
-  // nobody who thinks can be pushed out of every pot: at least so many hands stay, however strong the other one looks
-  const before = Math.max(1, q.pot - call), fond = own.glue || 1, least = (q.agg > 1 ? .5 : LEAST[S.street]) * fond ** .25 * clamp(before / (before + call), 0, 1) / foes.length ** .7, stayAt = d => { let x = 0; for (const h of X.live) x += mine[h] * lift((m[h] + d) / .03); return x / sum; }; let d = .05 * Math.log(fond); if (sum && stayAt(d) < least) { let a = d, b = .6; for (let n = 0; n < 12; n++) { d = (a + b) / 2; if (stayAt(d) < least) a = d; else b = d; } }
+  // nobody who thinks can be pushed out of every pot: at least so many hands stay, however strong the other one looks, and a few more once the pot was raised twice before the flop
+  const before = Math.max(1, q.pot - call), fond = own.glue || 1, swollen = Tb.story(T, k).raises > 1 && foes.some(j => B.person(T.seats[j])), least = (q.agg > 1 ? .5 : LEAST[S.street]) * (swollen ? 1.36 : 1) * fond ** .25 * clamp(before / (before + call), 0, 1) / foes.length ** .7, stayAt = d => { let x = 0; for (const h of X.live) x += mine[h] * lift((m[h] + d) / .03); return x / sum; }; let d = .05 * Math.log(fond); if (sum && stayAt(d) < least) { let a = d, b = .6; for (let n = 0; n < 12; n++) { d = (a + b) / 2; if (stayAt(d) < least) a = d; else b = d; } }
+  // and nobody who thinks pays off a giant bet with every pair that could be good: not many more hands than it takes to stop bluffs. Hands that are far ahead of the price stay
+  const far = call / before, most = far > 1.2 ? 1 - clamp((far - 1.2) / .8, 0, 1) * (1 - Math.min(1, 1.3 * fond ** .25 * (1 + .8 * Math.max(0, q.img || 0)) * before / (before + call) / foes.length ** .5)) : 1; if (sum && stayAt(d) > Math.max(most, least)) { let a = d - .16, b = d; for (let n = 0; n < 12; n++) { d = (a + b) / 2; if (stayAt(d) < Math.max(most, least)) a = d; else b = d; } }
   const fold = new Float32Array(N), stay = new Float32Array(N), raise = new Float32Array(N); for (const h of X.live) stay[h] = lift((m[h] + d) / .03);
   let sizes = null; const can = max > S.bet && s.acted !== -2 && S.st[i] > call && foes.some(j => S.st[j] > 0) && !(now && !Tb.legal(T).raise);
   if (can) {
@@ -248,7 +266,7 @@ function later(T, i, k) {
 
 /* ---------- a move ---------- */
 // before the flop: the chances for [fold, call or check, raise] with the own two cards. bots.js draws the move and its size
-const chance = (T, i, why) => { const s = T.seats[i], b = bare(T, i, T.log.length), h = pairOf(s.cards), p = [b.fold[h], b.stay[h], b.raise[h]]; return s.ploys ? Sch.pre(p, { ...b.q, s: Sch.facts(T, i) }, B.TOP[B.CODES[CODE[h]]], why) : p; };
+const chance = (T, i, why) => { const s = T.seats[i], b = bare(T, i, T.log.length), h = pairOf(s.cards), p = [b.fold[h], b.stay[h], b.raise[h]]; return s.ploys ? Sch.pre(p, { ...b.q, s: Sch.facts(T, i) }, B.TOP[B.CODES[CODE[h]]], why, B.CODES[CODE[h]]) : p; };
 const aim = (T, L, to, r) => to >= L.max ? L.max : Tb.fit(T, Math.max(L.min, B.nice(to * (.94 + .12 * r()), T)));
 // after the flop: the move and its size. The size comes from what fits all hands together, never from the own cards
 function decide(T, i, r, why) {

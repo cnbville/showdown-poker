@@ -1,0 +1,5 @@
+// Asks the rules in a worker, so that the picture never waits. Without a worker (or in a test) the page answers itself.
+export class Brain {
+  constructor(alone) { this.n = 0; this.open = new Map(); this.w = null; if (alone) return; try { const w = new Worker(new URL('rules/brain.js', document.baseURI)); w.onmessage = e => { const { id, ok, no } = e.data; if (!id) { this.w = w; return; } const q = this.open.get(id); if (!q) return; this.open.delete(id); if (no) { console.log('brain', no); q.self(); } else q.ok(ok); }; w.onerror = e => { e.preventDefault && e.preventDefault(); this.w = null; for (const q of this.open.values()) q.self(); this.open.clear(); }; } catch { /* then without */ } }
+  ask(what, T, ...a) { const self = () => window.Answers[what](T, ...a); if (!this.w) return new Promise((ok, no) => { try { ok(self()); } catch (e) { no(e); } }); const id = ++this.n; return new Promise((ok, no) => { const q = { ok, self: () => { try { ok(self()); } catch (e) { no(e); } } }; this.open.set(id, q); try { this.w.postMessage({ id, what, T, a }); } catch { this.open.delete(id); q.self(); } }); }
+}

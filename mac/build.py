@@ -5,7 +5,10 @@
   python3 mac/build.py pack    only out/school.pack, the site as the app carries it (on any computer)
 
 All that belongs to this school is in school.json. VERSION holds the first two numbers of the version. The third one counts up from the newest release on
-GitHub. Installed apps fetch a new school.pack every time, and the whole app only when "level" in school.json has gone up."""
+GitHub. Installed apps fetch a new school.pack every time, and the whole app only when "level" in school.json has gone up.
+
+A school can have rooms ("rooms" in school.json: the name of a folder in the app, and the script that fills it). Their pictures, sounds and 3D are too big to
+come again with every version. They lie one by one in out/files/, each named by its fingerprint, and an app only fetches those it does not have yet."""
 import datetime, hashlib, json, os, plistlib, re, shutil, subprocess, sys, time, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = os.path.join(ROOT, 'out')
@@ -15,14 +18,16 @@ def read(*path, mode='r'):
     with open(os.path.join(*path), mode, **({} if 'b' in mode else {'encoding': 'utf-8'})) as f: return f.read()
 def run(*command, **more): return subprocess.run(command, check=True, **more)
 
-SCHOOL = json.loads(read(HERE, 'school.json')); NAME = SCHOOL['name']; FILE = NAME.replace(' ', '-'); RELEASES = f"https://github.com/{SCHOOL['repository']}/releases"
+def fingerprint(data): return hashlib.sha256(data).hexdigest()
+
+SCHOOL = json.loads(read(HERE, 'school.json')); NAME = SCHOOL['name']; FILE = NAME.replace(' ', '-'); RELEASES = f"https://github.com/{SCHOOL['repository']}/releases"; ROOMS = SCHOOL.get('rooms', {})
 
 
 # ---------- the site in one file ----------
 def site():
-    """Every file of the site by its path, with the font inside instead of on the network."""
+    """Every file of the site and of its rooms by its path, with the font inside instead of on the network."""
     files = {}
-    for base, inside in ((os.path.join(ROOT, 'site'), ''), (os.path.join(HERE, 'fonts'), 'fonts/')):
+    for base, inside in ((os.path.join(ROOT, 'site'), ''), (os.path.join(HERE, 'fonts'), 'fonts/'), *((room(name), name + '/') for name in ROOMS)):
         for folder, _, names in os.walk(base):
             for n in names:
                 if not n.startswith('.'): files[inside + os.path.relpath(os.path.join(folder, n), base).replace(os.sep, '/')] = read(folder, n, mode='rb')
@@ -32,10 +37,31 @@ def site():
     files['index.html'] = b''.join(l for l in files['index.html'].splitlines(True) if b'fonts.googleapis.com' not in l and b'fonts.gstatic.com' not in l)
     return files
 
+made = {}
+def room(name):
+    """The folder of a room, filled once by its own script."""
+    if name not in made:
+        made[name] = os.path.join(OUT, 'rooms', name); run(sys.executable, os.path.join(ROOT, ROOMS[name]), made[name], stdout=subprocess.DEVNULL)
+        for sheet in [n for n in os.listdir(made[name]) if n.endswith('.css')]:   # a room brings its font along
+            css = re.sub(r'@import url\("https://fonts\.googleapis\.com[^;]*;', '', read(made[name], sheet))
+            with open(os.path.join(made[name], sheet), 'w', encoding='utf-8') as f: f.write(css)
+    return made[name]
+
+def big(files):
+    """The files that are too big for the pack. Only a room has such files: the school itself has to run in older apps too, and they know nothing but the pack."""
+    return {path: data for path, data in files.items() if path.split('/')[0] in ROOMS and len(data) > (256 if path.endswith(('.html', '.css', '.js', '.json', '.txt')) else 64) * 1024}
+
 def pack(files, version, date):
-    """One version of the school as the app reads it: a property list, compressed."""
-    c = zlib.compressobj(9, zlib.DEFLATED, -15)
-    return c.compress(plistlib.dumps({'version': version, 'date': date, 'menu': SCHOOL['menu'], 'files': files}, fmt=plistlib.FMT_BINARY)) + c.flush()
+    """One version of the school as the app reads it: a property list, compressed. Of the big files it only has the fingerprints."""
+    c = zlib.compressobj(9, zlib.DEFLATED, -15); large = big(files); school = {'version': version, 'date': date, 'menu': SCHOOL['menu'], 'files': {path: data for path, data in files.items() if path not in large}}
+    if large: school['big'] = {path: {'sha256': fingerprint(data), 'size': len(data)} for path, data in large.items()}
+    return c.compress(plistlib.dumps(school, fmt=plistlib.FMT_BINARY)) + c.flush()
+
+def lay(files, folder):
+    """Puts the big files into a folder, each under its fingerprint, and nothing else."""
+    shutil.rmtree(folder, ignore_errors=True); os.makedirs(folder)
+    for data in big(files).values():
+        with open(os.path.join(folder, fingerprint(data)), 'wb') as f: f.write(data)
 
 
 # ---------- numbers ----------
@@ -48,7 +74,7 @@ def newest():
 
 def numbers(last):
     """The version and the level for this build, and a fingerprint of everything the app itself is made of."""
-    first = read(ROOT, 'VERSION').strip(); level = SCHOOL.get('level', 1); ours = {k: v for k, v in SCHOOL.items() if k not in ('menu', 'level')}
+    first = read(ROOT, 'VERSION').strip(); level = SCHOOL.get('level', 1); ours = {k: v for k, v in SCHOOL.items() if k not in ('menu', 'level', 'rooms')}
     if not re.fullmatch(r'\d+\.\d+', first): sys.exit('VERSION has to hold two numbers, such as 3.7')
     made_of = hashlib.sha256(json.dumps(ours, sort_keys=True).encode() + b''.join(read(HERE, f, mode='rb') for f in ('main.m', 'build.py', 'icon.png'))).hexdigest()
     if not last: return first + '.0', level, made_of
@@ -76,6 +102,10 @@ def app(version, level, packed, out):
             'SchoolAddress': SCHOOL['address'], 'SchoolFeed': RELEASES + '/latest/download/update.json', 'SchoolDownload': f'{RELEASES}/latest/download/{FILE}.dmg', 'SchoolLevel': level}, f)
     sign(path); return path
 
+def stock(path, files):
+    """Puts the big files into the app. The one in the disk image has them, so it is complete without internet. The one that installed apps fetch does not: they have theirs."""
+    if big(files): lay(files, path + '/Contents/Resources/files'); sign(path)
+
 def sign(path):
     run('codesign', '--force', '--sign', '-', path); run('codesign', '--verify', '--deep', '--strict', path)
 
@@ -94,16 +124,17 @@ def image(path, file):
     shutil.rmtree(stage)
 
 def part(file, address):
-    data = read(file, mode='rb'); return {'file': address, 'size': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+    data = read(file, mode='rb'); return {'file': address, 'size': len(data), 'sha256': fingerprint(data)}
 
 
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); version, level, made_of = numbers(newest()); date = datetime.date.today().isoformat(); packed = pack(site(), version, date); its = os.path.join(OUT, 'school.pack')
+    os.makedirs(OUT, exist_ok=True); version, level, made_of = numbers(newest()); date = datetime.date.today().isoformat(); files = site(); packed = pack(files, version, date); its = os.path.join(OUT, 'school.pack')
     with open(its, 'wb') as f: f.write(packed)
+    if big(files): lay(files, OUT + '/files')
     if sys.argv[1:] != ['pack']:
-        path = app(version, level, packed, OUT); zipped(path, f'{OUT}/{FILE}.zip'); image(path, f'{OUT}/{FILE}.dmg')
-        # addresses are seen from releases/latest/download/, where the apps read this file; the parts always belong to exactly this release
+        path = app(version, level, packed, OUT); zipped(path, f'{OUT}/{FILE}.zip'); stock(path, files); image(path, f'{OUT}/{FILE}.dmg')
+        # addresses are seen from releases/latest/download/, where the apps read this file; the parts always belong to exactly this release. The big files have a release of their own, called "files": every version uses it
         there = f'../../download/v{version}/'
         with open(os.path.join(OUT, 'update.json'), 'w') as f:
-            json.dump({'version': version, 'date': date, 'pack': part(its, there + 'school.pack'), 'app': {'level': level, 'made_of': made_of, **part(f'{OUT}/{FILE}.zip', there + FILE + '.zip')}}, f, indent=1)
+            json.dump({'version': version, 'date': date, 'pack': part(its, there + 'school.pack'), 'app': {'level': level, 'made_of': made_of, **part(f'{OUT}/{FILE}.zip', there + FILE + '.zip')}, **({'files': '../../download/files/'} if big(files) else {})}, f, indent=1)
     print(version)
