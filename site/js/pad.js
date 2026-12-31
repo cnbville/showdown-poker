@@ -80,7 +80,7 @@ function back(d) {
   const was = count(); key(d, "Escape"); if (count() !== was) return; if ($("#tb-dock")) return;   // a table is only left by its own button, or by the small one in the middle
   home();
 }
-function home() { const a = $("#view a.back"); if (a) a.click(); else if (!/^#?(home)?$/.test(location.hash)) location.hash = "home"; }
+function home() { const a = $("#view a.back"); if (a) a.click(); else if (!/^#?(home)?$/.test(location.hash)) location.hash = "home"; else if (window.Door && window.Door.at === "title") location.hash = "title"; }
 // one more or one less, or the next one of the sizes beside the slider
 function size(d, m, way) {
   if (!m.raise) return; if (way === "up" || way === "down") { if (d === document && d.activeElement !== d.body) d.activeElement.blur(); return key(d, way === "up" ? "ArrowUp" : "ArrowDown"); }
