@@ -1,5 +1,5 @@
 // Every page of the school, one list for all tests. It runs in the page: await p.evaluate(require("../pages.js"))
-module.exports = () => ["home", "courses", "play", "train", "library", "you", "class", "plan", "nights", "settings", "title", "clock", "choice", "deck", "my-charts", "replies", "notebook", "file", "habit-pay", "again", "sol", "sol-game", "watch", "climb", "circuit", "big", "hard", "hard-mix", "career", "night", "people", "torn-deck", "map", "night-train", "stop", "tapes", "tape-1", "tape-7", "tape-8", "tape-9", "chair-1", "week", "night-3", "night-4", "week-66", "week-73", "week-74", "envelopes", "envelope-1", "envelope-6", "envelope-7", "envelope-7-table", "floor", "floor-1", "floor-5", "floor-8", "floor-9", "sketchbook", "sketchbook-1", "sketchbook-7", "sketchbook-12", "sketchbook-end", "handshake", "handshake-3", "handshake-6", "handshake-10", "live", "check", "search", "sprint", "placement", "daily",
+module.exports = () => ["home", "courses", "play", "train", "library", "you", "class", "plan", "nights", "settings", "title", "clock", "choice", "deck", "my-charts", "replies", "faceup", "faceup-c1", "faceup-b5", "faceup-w1", "notebook", "file", "habit-pay", "again", "sol", "sol-game", "watch", "climb", "circuit", "big", "hard", "hard-mix", "career", "night", "people", "torn-deck", "map", "night-train", "stop", "tapes", "tape-1", "tape-7", "tape-8", "tape-9", "chair-1", "week", "night-3", "night-4", "week-66", "week-73", "week-74", "envelopes", "envelope-1", "envelope-6", "envelope-7", "envelope-7-table", "floor", "floor-1", "floor-5", "floor-8", "floor-9", "sketchbook", "sketchbook-1", "sketchbook-7", "sketchbook-12", "sketchbook-end", "handshake", "handshake-3", "handshake-6", "handshake-10", "live", "check", "search", "sprint", "placement", "daily",
   ...["home", "mixed", "tough", "wild", "night", "sng", "week"].map(x => "table-" + x), ...window.People.ROOMS.map(r => "room-" + r.id), ...window.People.IDS.map(id => "person-" + id), ...window.Places.LIST.map(p => "place-" + p.id), ...window.Places.LIST.slice(0, 4).map(p => "person-" + p.who[4]), ...["hands", "charts", "odds", "tools", "glossary"].map(x => "library-" + x), ...window.School.watch.map(w => "watch-" + w.id), ...window.Drills.LIST.map(d => "drill-" + d.id),
   ...window.School.courses.flatMap(c => ["course-" + c.id, "exam-" + c.id, "decisions-" + c.id, ...c.lessons.map(l => "lesson-" + l.id)])];
 // Things that open on a click, for the walk on a Mac (mac/painted.py): a name, the page, and what to press there, one after the other.
@@ -39,6 +39,9 @@ module.exports.opens = [
   ["chart", "library-charts", "[data-h='A8s']"],
   ["reply", "replies", "[data-h='KTs']"],
   ["replied", "replies", "[data-go='mixed']", ".ans-ask [data-i]"],
+  ["called-plan", "faceup-c2", "[data-g='2'] [data-v='1']", "[data-fu='show']"],
+  ["bet-plan", "faceup-b1", "[data-g='4'] .fu-name", "[data-fu='show']", 600, "[data-fu='best']"],
+  ["whole-plan", "faceup-w1", "[data-fu='show']"],
   ["memory", "sol", "?.sol-talk summary"],
   ["certificate", "you", ".cert", 2500],
   ["card", "deck", ".dk-c"]

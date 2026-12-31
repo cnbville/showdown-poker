@@ -147,7 +147,7 @@ const USE = {
   "pro-tilt": ["climb", "Play it", "The climb", "A year of poker with $300. The bad weeks come too.", ["Kh", "Qh"]],
   // the lessons of the Expert courses go on with a situation of the difficult hands
   "rt-commit": "hard-bigpot", "af-first-bet": "hard-flopbet", "af-they-checked": "hard-checked", "af-blinds": "hard-blinds", "af-crowd": "hard-crowd", "tc-second-bet": "hard-second", "tc-they-bet-again": "hard-again", "tc-raised": "hard-raised",
-  "lc-thin": "hard-onepair", "lc-missed": "hard-missed", "lc-big-bet": "hard-bigbet",
+  "lc-thin": "hard-onepair", "lc-missed": "hard-missed", "lc-big-bet": "hard-bigbet", "lc-raised": ["faceup", "Practice it", "Face up", "The whole course at once: a plan for all the hands you could have on the last card, and somebody who reads it.", ["Qs", "Qd"]],
   // and so do those about Omaha
   "om-nuts": "hard-omasecond", "om-big-draws": "hard-omadraw", "om-sets": "hard-omaturn", "om-pot-bets": "hard-omaraised", "om-crowd": "hard-omacrowd", "om-blockers": "hard-omamissed", "om-aces": "hard-omaaces", "om-one-hand": "table-omaha", "og-pot-limit": "table-omaha",
   "pro-review": ["check", "With your own hands", "Check a hand", "Put in a hand from a real evening. The coach goes through every decision.", ["Ad", "Qs"]]
@@ -217,7 +217,7 @@ function train() {
   light("#1f4fbf", "#0e6b45"); const t = St.s.daily[St.dayKey()], sp = window.Drills.spots(), seen = sp.filter(s => St.s.spots[s.id]).length;
   view.innerHTML = plain(`${window.Page.tableChips("train")}<header class="page-head"><h1>Drills</h1><p>Short rounds with instant feedback. Little and often beats one long session.</p></header>
     <a class="daily" href="#daily"><span class="cr-text"><b>Today's five</b><small>${t == null ? "Five mixed questions on what you have learned so far. Friends on the same course get the same ones." : `You scored ${num(t)} out of 5. New questions tomorrow.`}</small></span>${fan(["Td", "Jd", "Qd", "Kd", "Ad"])}<span class="st-btn primary">${t == null ? "Play" : "Play again"}</span></a>
-    <div class="pair">${window.MyCharts.card()}${window.Sprint.card()}</div>
+    <div class="pair">${window.MyCharts.card()}${window.Sprint.card()}</div><div class="pair">${window.Replies.card()}${window.Faceup.card()}</div>
     <div class="drillgrid">${drills().map(drillCard).join("")}</div><p class="note">${window.Drills.LIST.some(d => d.from && !knows(d.from)) ? "A course number on a card shows which course teaches its ideas. " : ""}${seen} of ${sp.length} decisions seen so far.</p>`);
 }
 function drill(id, courseId) {
