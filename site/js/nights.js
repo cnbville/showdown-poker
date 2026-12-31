@@ -31,7 +31,7 @@ const tell = (t, R, X) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([
    rest: all the others sit down with so many chips, and you with what you have (for places where your chips come along).
    twice: everybody starts again with the chips they had before the last hour (for one long night).
    boat: for a knockout game: it is over as soon as only so many people have chips, and all of them are on the boat. on: when it is something else than a boat, "basket" or "elevator". bring: { me: chips, id: chips }: everybody begins with a different number of chips. fame: "wild" or "tame", what the table believes of you from the first hand on: that you bluff all the time, or that you never do.
-   fresh: 1: whoever plays differently tonight (play) does so with somebody else's plan. What you have found out about them belongs to another evening, so your notes begin on an empty page, and afterwards the old ones are back (dress, and leave in places.js).
+   fresh: 1: whoever plays differently tonight (play) does so with somebody else's plan. What you have found out about them belongs to another evening, so your notes begin on an empty page, and afterwards the old ones are back (dress, and leave in places.js). 2: the same where everybody has a new part every evening. told: 1 in play: they have told you what they are going to do, so it is in your notes already.
    torn: the torn deck itself lies on the table, and the page says where your 2 cards come from (journey.js).
    ink: the red ink has run out, all cards are black, and hearts and diamonds can only be told apart by their shape (journey.js).
    four: 4 cards for everybody, exactly 2 of them count, and no raise is bigger than the pot: the game of the Omaha table (omaha.js). 0: 2 cards as always, for a night that goes back and forth between both (turns). Nobody there has a scheme, because all of them are about 2 cards.
@@ -49,7 +49,7 @@ function facts(r, hands) {
   if (r.blinds) L.push(`Blinds ${r.blinds[0]} and ${r.blinds[1]}`);
   if (r.seats) L.push("Everybody has a chair of their own, and one was free for you"); if (r.gap) { const [w, id] = r.gap.split(":"); L.push(w === "after" ? `Your chair is right after ${n(id)}` : `Your chair is right before ${n(id)}`); } if (r.btn) L.push(r.btn === "me" ? "You have the dealer's button in every hand" : `${n(r.btn)} has the dealer's button in every hand`);
   if (r.gone) L.push(`${n(r.gone[0])} leaves after hand ${r.gone[1]}`); if (r.come) L.push(`${n(r.come[0])} comes late, in hand ${r.come[1]}`); if (r.masks) L.push("Everybody wears a mask"); else if (r.secret) L.push(r.secret === 1 ? "Nobody tells you how they play" : `Nobody knows how ${r.secret.length > 2 ? `${r.secret.slice(0, -1).map(n).join(", ")} or ${n(r.secret[r.secret.length - 1])}` : r.secret.map(n).join(" or ")} plays`);
-  if (r.fresh) L.push("Your notes about them begin on an empty page tonight, and afterwards the old ones are back");
+  if (r.fresh) L.push(Object.values(r.play || {}).some(p => p.told) ? "What each of them plays tonight is in your notes already" : r.fresh > 1 ? "Nobody plays the same part as last time, so your notes begin on an empty page" : "Your notes about them begin on an empty page tonight, and afterwards the old ones are back");
   if (r.mate) L.push(`You play together with ${n(r.mate)}: what counts is what you two have won together`); if (r.pairs) L.push(...(r.hush ? ["The others play in pairs, too, and nobody tells you who belongs together"] : r.pairs.map(([a, b]) => `${n(a)} and ${n(b)} play together`))); for (const id in r.adds || {}) L.push(`${n(id)} puts ${r.adds[id]} more chips on the table`);
   if (r.clock) L.push(`${r.clock} seconds for each move`); if (r.bomb) L.push(`${r.bomb[0] === 1 ? "In every" : `Every ${ord(r.bomb[0])}`} hand everybody puts in ${r.bomb[1]} chips before the deal, and the betting begins on the flop`); if (r.ante) L.push(`The big blind puts in ${r.ante} more ${r.ante === 1 ? "chip" : "chips"} in every hand`);
   if (r.bonus) L.push(`Whoever wins with ${[...r.bonus.card].map(c => NAMES[c]).join(" and ")} gets ${r.bonus.pay} chips from everybody else`); if (r.jar) L.push("1 chip of every pot goes into the jar. Whoever wins the last hand gets it"); if (r.price) L.push(`${r.price[1]} chips for whoever takes the last chips of ${n(r.price[0])}`);
@@ -60,7 +60,7 @@ function facts(r, hands) {
 }
 // the people of tonight, with what is different about them. L: the seats, as career.js makes them
 function dress(L, r) {
-  if (r.play) L = L.map(f => { const p = r.play[f.id]; return p ? { ...f, ...(p.style ? { style: p.style, base: p.style } : {}), own: { bold: 1, glue: 1, sly: 1, big: 1, at: 10000, ...(p.own || {}) }, mind: p.mind || 0, adapt: false, ploys: p.ploys || null, ...(r.fresh ? { notes: null } : {}), ...(p.duo ? { duo: p.duo } : {}), ...(p.turn ? { turn: p.turn } : {}) } : f; });
+  if (r.play) L = L.map(f => { const p = r.play[f.id]; return p ? { ...f, ...(p.style ? { style: p.style, base: p.style } : {}), own: { bold: 1, glue: 1, sly: 1, big: 1, at: 10000, ...(p.own || {}) }, mind: p.mind || 0, adapt: false, ploys: p.ploys && Object.keys(p.ploys).length ? p.ploys : null, ...(r.fresh ? { notes: p.told ? { out: Object.fromEntries(Object.keys(p.ploys || {}).map(k => [k, 1])) } : null } : {}), ...(p.duo ? { duo: p.duo } : {}), ...(p.turn ? { turn: p.turn } : {}) } : f; });
   const duo = r.mate ? { [r.mate]: "us" } : {}; (r.pairs || []).forEach((p, k) => p.forEach(id => { duo[id] = "p" + k; })); if (r.mate || r.pairs) L = L.map(f => duo[f.id] ? { ...f, ploys: { ...(f.ploys || {}), pair: 1 }, duo: duo[f.id] } : f);
   if (r.secret) L = L.map(f => r.secret === 1 || r.secret.includes(f.id) ? { ...f, veil: 1, ...(f.own ? { own: { ...f.own, at: 10000 + Math.abs(f.own.at) % 5 } } : {}) } : f); return r.masks ? L.map((f, i) => ({ ...f, name: MASKS[i], veil: 1, who: "", ...(f.own ? { own: { ...f.own, at: 10000 + Math.abs(f.own.at) % 5 } } : {}) })) : L;
 }
@@ -154,7 +154,8 @@ const KINDS = {
   // which seat is it? You say it next to the table (X.pick)
   who: { end: (X, a) => X.pick > 0 && X.ids[X.pick] === a.of, far: X => X.pick > 0 ? `you say: ${X.T.seats[X.pick].name}` : "you have not said anything yet" },
   /* 4 people have exchanged their plans, and nobody has their own. Who has whose? You lay it down next to the table, until the last hand is over (X.whose, in the order of of).
-     of: the people, plan: the scheme that each of them is known for, slip: the same in a few words, is: whose plan each of them has tonight. need: how many have to be right */
+     of: the people, plan: the scheme that each of them is known for, slip: the same in a few words, is: whose plan each of them has tonight. need: how many have to be right.
+     parts: [[scheme, name, in a few words], ...]: instead of that these parts lie on the table, and is says which one each of them plays. "none" as the scheme: no part at all. twice: 1: the same part may be there more than once. head, verb: other words above the parts and between the name and the buttons */
   whose: { end: (X, a) => a.of.filter((_, k) => (X.whose || [])[k] === a.is[k]).length >= (a.need || a.of.length), far: (X, a) => { const n = a.of.filter((_, k) => (X.whose || [])[k]).length; return n ? `${n} of ${a.of.length} laid down` : "you have not said anything yet"; } },
   net: { end: (X, a, N) => N.net >= a.n, far: (X, a) => `${sg(mineNow(X))}, ${a.n > 0 ? `${sg(a.n)} is the goal` : a.n < 0 ? `${sg(a.n)} is the limit` : "0 is enough"}` },
   top: { end: (X, a) => place(X) <= a.n, far: X => `you are ${ord(place(X))}` },
@@ -185,7 +186,7 @@ const KINDS = {
     far: (X, a) => a.all && a.q && a.ok <= 0 ? `${a.q} of ${a.n}: ${WHY.filter((_, k) => a.got >> k & 1).join(", ")}` : count(a) + wrongs(a) },
   // odds: how often a call has to work, lineup: which of 3 hands somebody had
   odds: live("odds"), lineup: live("lineup"),
-  // something at the table cannot be right, and you say so in that hand. One wrong word, and nobody listens any more. at: the hands in which it is so, n: how often you have to see it
+  // something at the table cannot be right, and you say so in that hand. One wrong word, and nobody listens any more. at: the hands in which it is so, n: how often you have to see it. b: what stands on the button. see: it is about this person, who puts down a part in the middle of the evening (role in schemes.js), and at begins right after that
   stop: { hand(H, a, X) { if (!a.ok && a.q + a.at.filter(h => h > X.hand).length < (a.n || 1)) a.ok = -1; }, far: (X, a) => a.ok > 0 ? "done" : (a.n || 1) > 1 ? `${a.q} of ${a.n}` : "say it as soon as you see it" },
   // one hand that everybody waits for
   hand: { hand(H, a, X) { if (X.hand === a.at) { a.q = H.net; a.ok = H.net >= a.n ? 1 : -1; } }, far: (X, a) => a.ok ? sg(a.q) : `comes in hand ${a.at}` },
