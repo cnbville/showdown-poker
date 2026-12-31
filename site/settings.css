@@ -1,7 +1,7 @@
 /* The page Settings (js/settings.js). It uses the parts and the tokens of showtime.css. Everything here starts with se- */
 /* a row: what it is on the left, what can be chosen on the right */
 .se-panel{gap:0}.se-panel > h2{margin-bottom:8px;font-size:19px;letter-spacing:-.01em}
-.se-panel .choice{grid-template-columns:minmax(170px,1fr) auto;gap:10px 20px;align-items:center;padding:13px 0;font-size:15px;color:var(--fg)}
+.se-panel .choice{grid-template-columns:minmax(140px,1fr) auto;gap:10px 20px;align-items:center;padding:13px 0;font-size:15px;color:var(--fg)}
 .se-panel .choice ~ .choice,.se-panel #se-sol .choice{border-top:1px solid var(--hair)}
 .se-panel .choice small{display:block;margin-top:3px;font-size:13px;font-weight:400;line-height:1.35;color:var(--fg2)}
 .se-panel .choice .st-chips{justify-content:flex-end}
