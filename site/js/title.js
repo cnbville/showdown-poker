@@ -28,7 +28,7 @@ function ways() {
   return L;
 }
 const said = id => { const w = window.Words && window.Words.WORDS[id], L = w ? w.talk.filter(x => x.t[0] !== "*") : []; return L.length ? L[Math.floor(Math.random() * L.length)].t : ""; };
-const stack = (n, c, x, y) => `<span class="ti-stack" style="--c:${c};left:${x}%;top:${y}%">${Array.from({ length: n }, (_, k) => `<i style="--k:${k}"></i>`).join("")}</span>`;
+const stack = (n, c, x, y) => `<span class="ti-stack" style="--c:${c};left:${x}%;top:${y}%">${Array.from({ length: n }, (_, k) => `<i style="--nth:${k}"></i>`).join("")}</span>`;
 function scene(w) {
   const el = document.createElement("div"), at = window.Looks.mode === "green" ? "sol" : w.at; el.className = `ti-scene${w.at === "mole" ? " unlit" : ""}`; // in The Mole it is completely dark
   const face = w.who ? Pe.face(w.who, 0, "", [-.5, .5]) : "";

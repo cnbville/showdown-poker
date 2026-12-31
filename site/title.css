@@ -29,7 +29,7 @@ body:has(.ti) main{padding:0}
 .ti-stack{position:absolute;width:calc(var(--u) * 7.4);height:calc(var(--u) * 7.4);transform-style:preserve-3d}
 /* the shadow that a stack throws, away from the lamp */
 .ti-stack::before{content:"";position:absolute;inset:-4% -34% -22% 6%;border-radius:50%;background:radial-gradient(closest-side, rgba(0,0,0,.55), transparent)}
-.ti-stack i{position:absolute;inset:0;border-radius:50%;transform:translateZ(calc(var(--k) * var(--u) * 1.02)) rotate(calc(var(--k) * 23deg));background:radial-gradient(circle, color-mix(in srgb, var(--c) 82%, #f4efe4) 0 44%, #f4efe4 45% 50%, transparent 51%), repeating-conic-gradient(#f4efe4 0 18deg, var(--c) 18deg 60deg);box-shadow:0 0 0 1px rgba(0,0,0,.35);filter:brightness(.72)}
+.ti-stack i{position:absolute;inset:0;border-radius:50%;transform:translateZ(calc(var(--nth) * var(--u) * 1.02)) rotate(calc(var(--nth) * 23deg));background:radial-gradient(circle, color-mix(in srgb, var(--c) 82%, #f4efe4) 0 44%, #f4efe4 45% 50%, transparent 51%), repeating-conic-gradient(#f4efe4 0 18deg, var(--c) 18deg 60deg);box-shadow:0 0 0 1px rgba(0,0,0,.35);filter:brightness(.72)}
 .ti-stack i:nth-child(2n){filter:brightness(.6)}
 .ti-stack i:last-child{box-shadow:0 0 0 1px rgba(255,255,255,.22);filter:none}
 .ti-in{display:flex;flex-direction:column;justify-content:center;gap:clamp(18px, 4.4vh, 46px);padding:5vh 4vw;max-width:min(720px, 60vw)}
