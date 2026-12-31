@@ -1,0 +1,54 @@
+/* The file about the player (js/dossier.js). It uses the parts and the tokens of showtime.css. Everything here starts with pf- */
+/* what to work on next: the habit on the left, its price on the right */
+.pf-next{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px 40px;align-items:center;padding:30px 34px;border-radius:var(--radius-xl);background:linear-gradient(110deg, #0d5a54, #123f4c 48%, #1b2f6b);box-shadow:var(--shadow-card);overflow:hidden;--fg:#f4f5f7;--fg2:rgba(244,245,247,.8);--fg3:rgba(244,245,247,.66);--on-fg:#08090c;--fill-1:rgba(255,255,255,.08);--fill-2:rgba(255,255,255,.14);--fill-3:rgba(255,255,255,.22);--hair:rgba(255,255,255,.18);--good:#30d158;color:var(--fg)}
+.pf-next.thin{grid-template-columns:minmax(0,1fr)}
+.pf-main{display:grid;gap:14px;min-width:0;justify-items:start}
+.pf-main h2{font-size:clamp(26px, 3.6vw, 44px);font-weight:800;line-height:1.02;letter-spacing:-.025em;max-width:20ch;text-wrap:balance}
+.pf-main p{font-size:16px;line-height:1.5;color:var(--fg2);max-width:62ch}.pf-main p b{color:var(--fg)}
+.pf-main .pbar{width:min(100%, 420px)}
+.pf-rule{padding:13px 16px;border-radius:var(--radius-lg);background:var(--fill-1)}.pf-rule b{display:block;font-size:13px;margin-bottom:3px}
+.pf-price{display:grid;justify-items:end;gap:14px;text-align:right}
+.pf-price .st-outline{font-size:clamp(96px, 15vw, 190px);-webkit-text-stroke:2.5px rgba(255,255,255,.62)}
+.pf-price small{font-size:14px;color:var(--fg2);max-width:12ch;line-height:1.3}
+.pf-since{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:14.500px;color:var(--fg2)}
+.pf-dots{display:inline-flex;gap:6px}.pf-dots i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--fg3)}.pf-dots i.ok{background:var(--good);box-shadow:none}
+/* the picture: a column for each day, week or month */
+.pf-chart{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:168px;align-items:stretch}
+.pf-chart button{position:relative;display:grid;grid-template-rows:minmax(0,1fr) 22px;padding:0;border:0;background:none;color:inherit;font:inherit;min-width:0;border-radius:var(--radius-sm)}
+.pf-chart i{align-self:end;justify-self:center;width:min(100%, 44px);height:calc(3px + var(--h) * (100% - 3px));border-radius:4px 4px 0 0;background:var(--fill-3);transition:background .2s}
+.pf-chart button:hover i{background:var(--fg3)}.pf-chart button[aria-pressed="true"] i{background:var(--fg)}
+.pf-chart .thin i{opacity:.45}
+.pf-chart small{align-self:end;font-size:12px;color:var(--fg2);white-space:nowrap;text-align:center;overflow:visible;justify-self:center}
+.pf-chart button::after{content:"";position:absolute;left:-3px;right:-3px;bottom:21px;height:1px;background:var(--hair)}
+/* one habit: every time that the choice came up, the newest on the right */
+.pf-strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,26px);gap:4px;height:132px;border-bottom:1px solid var(--hair)}
+.pf-strip button{display:grid;align-items:end;justify-items:center;padding:0;border:0;background:none;min-width:0;border-radius:6px 6px 0 0}
+.pf-strip i{width:min(100%, 14px);height:calc(var(--h) * 100%);border-radius:4px 4px 0 0;background:var(--fg2)}.pf-strip .ok i{width:min(100%, 9px);height:auto;aspect-ratio:1;border-radius:50%;margin-bottom:6px;background:var(--good)}
+.pf-strip button:hover{background:var(--fill-1)}.pf-strip button[aria-pressed="true"]{background:var(--fill-2)}.pf-strip button[aria-pressed="true"]:not(.ok) i{background:var(--fg)}
+.pf-says{font-size:14px;color:var(--fg2);min-height:1.5em}.pf-cmp{font-size:15px;line-height:1.5}
+.pf-one{display:flex;align-items:center;gap:22px}.pf-one .st-outline{font-size:104px}
+.pf-good{list-style:none;margin:0;padding:0;display:grid;gap:12px}.pf-good li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start}.pf-good svg{width:20px;height:20px;color:var(--good)}.pf-good .back svg{color:var(--gold)}
+.pf-good b{display:block;font-size:15.500px;line-height:1.35}.pf-good small{font-size:13px;color:var(--fg2)}
+/* the habits, dearest first */
+.pf-rows,.pf-hands{display:grid;gap:8px}
+.pf-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(60px,1fr) 132px 52px;gap:18px;align-items:center;padding:13px 16px;border-radius:var(--radius-lg);background:var(--fill-1);transition:background .2s}
+.st a.pf-row,.st a.pf-hand{color:inherit;text-decoration:none}.pf-row:hover,.pf-hand:hover{background:var(--fill-2)}
+.pf-name b{display:block;font-size:16px;line-height:1.3}.pf-name small,.pf-what small{font-size:13px;color:var(--fg2)}
+.pf-bar{height:10px;border-radius:9px;background:var(--fill-2);overflow:hidden}.pf-bar i{display:block;height:100%;border-radius:9px;background:var(--fg)}
+.pf-tag{justify-self:start}.pf-num{font-stretch:75%;font-weight:800;font-size:24px;text-align:right;font-variant-numeric:tabular-nums}
+.pf-more{margin-top:8px}.pf-more summary{cursor:pointer;font-size:14px;color:var(--fg2);padding:8px 2px}.pf-more[open] summary{margin-bottom:6px}
+.pf-when{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));gap:12px}.pf-when > div{display:grid;gap:8px;align-content:start;padding:16px;border-radius:var(--radius-lg);background:var(--fill-1)}.pf-when > div > b{font-size:16px}.pf-when p{line-height:1.45}
+/* one habit */
+.pf-tiles b{font-size:40px}.pf-do{background:linear-gradient(135deg, color-mix(in oklab, var(--accent) 34%, transparent), transparent 80%),var(--fill-1)}.pf-do p{font-size:18px;line-height:1.45}
+.pf-hand{display:grid;grid-template-columns:auto 190px minmax(0,1fr) auto;gap:18px;align-items:center;padding:10px 16px 10px 12px;border-radius:var(--radius-lg);background:var(--fill-1);transition:background .2s}
+.pf-what b{display:block;font-size:15.500px;line-height:1.35}.pf-board small{font-size:13px;color:var(--fg2)}
+/* the word at the table, and the way in from the page You */
+.pf-line{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;line-height:1.45;color:var(--fg2)}.pf-line b{color:var(--fg)}.pf-line .st-pill{flex:none;margin-top:1px}
+.pf-mini{display:grid;justify-items:end;gap:2px;text-align:right}.pf-mini b{font-stretch:68%;font-weight:900;font-size:52px;line-height:.9}.pf-mini small{font-size:12.500px;color:var(--fg2);max-width:12ch;line-height:1.25}.pf-mini.thin b{font-size:36px}
+.pf-busy{padding:12px 16px;border-radius:var(--radius-lg);background:var(--fill-1);max-width:none}
+@media (max-width:760px){
+  .pf-next{grid-template-columns:minmax(0,1fr);padding:24px 20px}.pf-price{grid-template-columns:auto auto;justify-content:start;align-items:end;justify-items:start;text-align:left;order:-1}.pf-price .st-outline{font-size:92px}
+  .pf-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}.pf-row .pf-bar{grid-column:1/-1;order:3}.pf-tag{order:4;grid-column:1/-1}.pf-tag:empty{display:none}
+  .pf-hand{grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px}.pf-hand .pf-board{order:3;grid-column:1/-1}.pf-hand .pf-board small{display:none}
+  .pf-tiles b{font-size:32px}.pf-main .st-actions,.pf-main .st-actions .st-btn{width:100%}
+}
