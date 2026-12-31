@@ -14,8 +14,7 @@
   .four .b0{left:calc(50% + 26px + 2 * clamp(44px, 13.4vw, 56px))}
 }
 /* on a low phone the people beside you sit a little higher. Otherwise a plate lies on the corner of your first card, where its name stands */
-@media (max-width:374px), (max-width:479px) and (max-height:739px){.four .s1,.four .s5{top:67%}.four .b1,.four .b5{top:calc(67% - 52px)}}
-@media (max-width:479px) and (max-height:620px){.four .s1,.four .s5{top:62.5%}.four .b1,.four .b5{top:calc(62.5% - 52px)}}
+@media (max-width:374px), (max-width:479px) and (max-height:739px){.four .s1,.four .s5{top:min(67%, calc(100% - 143px))}.four .b1,.four .b5{top:calc(min(67%, calc(100% - 143px)) - 52px)}}
 @media (max-width:374px){.tb-felt .four .sp:not(.me) .open .pc{--w:20px}.four .sp:not(.me) .open .pc-i b{font-size:12.5px}.four .sp:not(.me) .open .pc-i i{font-size:9px}}
 /* the way to the table on the Play page */
 .om-banner .fan{--fw:58px;padding:12px 38px 0 30px;margin-bottom:-10px}.om-lessons{margin-top:-4px}
