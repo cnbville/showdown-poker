@@ -119,9 +119,7 @@
   /* a place that is still closed: the people in the dark across the whole stage, and below them every way in */
   .side .jo-shut .cx-title{justify-items:start;text-align:left;gap:8px;padding-top:0}.side .jo-shut .cx-title h1{letter-spacing:-.03em}.side .jo-shut .cx-title p{color:var(--fg2)}
   .jo-dark{display:grid;justify-items:center;align-content:center;gap:22px;padding:clamp(26px, 2.6vw, 56px);border-radius:var(--radius-2xl);background:radial-gradient(70% 120% at 50% 110%, color-mix(in oklab, var(--accent) 88%, #101218), color-mix(in oklab, var(--accent-2) 40%, #0b0c10) 74%);box-shadow:var(--shadow-card);color:#fff}
-  .jo-dark .cx-face{--s:clamp(140px, 11vw, 250px)}.jo-dark .cx-crowd .cx-face{margin-inline:-1.1vw}
-  /* a face in the dark: the light behind it stays, everything in front of it is black */
-  .jo-dark .cx-face.dark svg{filter:none}.jo-dark .cx-face.dark svg > :nth-child(n+5),.jo-dark .cx-face.dark svg > :nth-child(n+5) *{fill:#0b0c10;stroke:#0b0c10}.jo-dark > span{font-size:16px;font-weight:700;color:rgba(255,255,255,.86)}
+  .jo-dark .cx-face{--s:clamp(140px, 11vw, 250px)}.jo-dark .cx-crowd .cx-face{margin-inline:-1.1vw}.jo-dark > span{font-size:16px;font-weight:700;color:rgba(255,255,255,.86)}
   .jo-ways{grid-template-columns:repeat(auto-fit, minmax(420px,1fr));justify-items:stretch;align-items:stretch;text-align:left;gap:16px}.jo-way{display:grid;align-content:start;gap:14px;padding:clamp(20px, 1.5vw, 32px)}.jo-way h2{display:flex}.jo-until{display:grid}.jo-way p{font-size:16px;line-height:1.45;max-width:62ch}
   .jo-need{display:block;margin-top:4px}.jo-hand{display:grid;grid-template-columns:repeat(var(--n), minmax(0,clamp(76px, 6vw, 132px)));gap:clamp(6px, .5vw, 12px)}
   .jo-need > .courserow{background:rgba(7,8,11,.74)}
