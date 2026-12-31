@@ -3,7 +3,7 @@
 In the Mac app you can hear Sol, the coach, and the people at the tables. What they always say in the same words has been read aloud once and lies here. A text with a name or a number in it is only written, because nobody can read it before it is known. In a browser there are no voices.
 
 - **Sol** has a voice of their own and reads nearly everything in `site/tales/sol.js`.
-- **The people at the tables** share 14 voices. Each voice has read every remark that can be made at a table (`site/js/talk.js`, `site/js/schemes.js`). Somebody with a name keeps one voice for good, a little higher or lower than recorded, so 2 people with the same voice still sound different. With it they have also read their own sentences: what they say when you come in, before a match and after it. Who has which voice stands in `people.js`.
+- **The people at the tables** share 14 voices. Each voice has read every remark that can be made at a table (`site/js/talk.js`, `site/js/schemes.js`). Somebody with a name keeps one voice for good, a little higher or lower than recorded, so 2 people with the same voice still sound different. With it they have also read their own sentences: what they say when you come in, before a match and after it, and what they say at the table in words of their own (`site/js/words.js`). Who has which voice stands in `people.js`.
 
 ## What lies here
 
