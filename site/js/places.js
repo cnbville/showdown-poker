@@ -49,6 +49,7 @@ const TRIO = [[0, 1], [2, 3], [4, 0], [1, 2], [3, 4], [0, 2], [1, 3], [2, 4], [3
    A night in the dining car: { id: "four7", four: "7", ... } with everything that a favor has. It opens when all 4 cards of that rank are yours: their 4 keepers and one more person, the kicker, sit at the long table for one night.
    A stop without a card: { id: "swan", extra: 1, after, course: "omaha", chair: [title, what you take along from there], done: what the line says when it is over } and the rest as in every place. It opens with so many cards, or as soon as that course is finished or the test at the start has put somebody behind it (DOOR), if it has one. There is no card in it and nobody promises anything, so nothing changes about the 52 cards and the last Saturday.
    An evening: a night of nights.js (t, a, rule, aim, ev, c, w, l), and besides f: ["night", hands], ["cup", chips, how many hands the blinds stay the same] or ["duel", chips, hands]. who: who sits there, ids or "+callers" for a stranger of that kind. must: what the evening asks for, like a task.
+   c.look: before you answer you watch every table for so many hands (around), and every answer has who (the people at this table) and pays: how many chips somebody who decides like the coach takes home there on average. tools/tables.js counts it, the task { k: "seat" } asks for the best one, and in the end you see all of them.
    quiz: [{ h: after which hand, who, t, o: [[answer, 1 for right or 0, what comes back], ...] }]: a question before the next hand. clue: [the good one, the other one]. mul: how much a chip is worth in a job. by: whose face stands next to the title. duel and cup end when somebody has everything. w is told when the evening went well, l when it did not */
 const BOOK = {}, LIST = [];
 function add(p) {
@@ -108,6 +109,21 @@ function can(R, id, k) { const p = BOOK[id], s = of(R, id), n = p.parts[s.k], o 
 // the cheapest way into an evening of a job. Whoever has less gets it on credit
 function least(p, k) { const n = p.parts[k]; if (!n) return 0; const own = cost(n.rule, n.mul), L = n.c ? n.c.o.filter(o => !o.if).map(o => cost({ ...(n.rule || {}), ...(o.rule || {}) }, o.mul || n.mul) - (o.purse || 0)) : []; return !L.length ? own : n.c.if ? Math.max(own, Math.min(...L)) : Math.min(...L); }
 const asks = (R, id) => { const N = tonight(R, id); return !!N.n.c && !N.chosen && (!N.n.c.if || Nt.knows(R, N.n.c.if)); };
+/* Look around before you sit down (look: 30 at a question). Every table that you can choose has played so many hands without you, for real and with the same rules as everywhere, and you see what one sees from the door. For each answer: of: how many people sit there, flop: how many of them stay in for the first 3 cards, up: in how many of 10 hands somebody raises before them, pot: the chips in the middle of a usual hand. Nobody says who plays well */
+const LOOKED = new Map();
+function around(R, id) {
+  const p = BOOK[id], s = of(R, id), n = p.parts[s.k], look = n && n.c && n.c.look; if (!look) return null; const tag = [R.seed, id, s.k].join(); if (LOOKED.has(tag)) return LOOKED.get(tag);
+  const L = n.c.o.map((o, k) => {
+    const N = tonight({ ...R, pl: { ...R.pl, [id]: { ...s, ch: [s.k, k] } } }, id), r = P.seeded(Tb.mix(R.seed, LIST.indexOf(p) + 1, s.k, 31 + k)), all = N.rule.stack || CHIPS, T = C.cash(N.foes, all, r), pots = []; let seen = 0, flops = 0, up = 0; T.seats[me].stack = 0; if (N.rule.blinds) { T.sb = N.rule.blinds[0]; T.bb = N.rule.blinds[1]; }
+    for (let h = 0; h < look; h++) {
+      T.seats.forEach((x, i) => { if (i !== me) { x.bought += all - x.stack; x.stack = all; } }); Tb.deal(T); let raised = 0, pot = 0, on = 0;
+      while (!T.over) { if (T.todo) { Tb.step(T); if (!on && T.board.length > 2) { on = 1; flops++; seen += T.seats.filter(x => !x.fold).length; } continue; } const i = T.turn, m = B.decide(T, i, r); if (!T.street && m.a === "raise") raised = 1; Tb.act(T, m.a, m.to); const a = T.seats.map(x => x.all).sort((x, y) => y - x); pot = T.dead + a.reduce((x, y) => x + y, 0) - a[0] + a[1]; }
+      up += raised; pots.push(pot);
+    }
+    pots.sort((a, b) => a - b); return { of: N.foes.length, flop: flops ? Math.round(seen / flops * 10) / 10 : 0, up: Math.round(up / look * 10), pot: pots[look >> 1] };
+  });
+  LOOKED.set(tag, L); return L;
+}
 // what an answer changes besides the evening itself
 function decide(R, id, k) { const N = tonight(R, id), s = R.pl[id], o = N.n.c && N.n.c.o[k]; if (!s || !o || N.chosen || can(R, id, k) < 1) return null; s.ch = [s.k, k]; if (o.purse) s.purse += o.purse; if (o.mk) R.mk[o.mk] = 1; if (o.un) delete R.mk[o.un]; if (o.know) C.person(R, o.know).k = 1; if (o.hints) s.ask += o.hints; if (o.coin) s.c = clamp(s.c + o.coin, 0, MOST); return o; }
 
@@ -121,6 +137,7 @@ function sit(R, id, o, rng) {
   const X = { mode: "place", place: id, part: N.k, match: N.match ? 1 : 0, fm: N.kind, tag: tagOf(id, s), hand: 0, count: 0, late: 0, cost: 0, tail: 0, slips: 0, wrong: 0, line: [], hints: p.hints === undefined ? 5 : p.hints, name: N.n.t, q: {}, used: {}, perks: [], mul: N.mul, foe: N.foe };
   const T = X.T = cash ? C.cash(list, r.stack || (p.each || CHIPS) * (r.deep || 1), rng) : C.knock(list, N.f[1], N.f[2], rng); if (!cash && N.f[3] != null) T.anteAt = N.f[3]; X.ids = [YOU, ...list.map(f => f.id)]; if (r.guests) { X.guests = r.guests; X.foe = r.guests[0]; } if (cash) X.len = N.f[1]; else T.prizes = r.boat ? Array(r.boat).fill(Math.round(100 / r.boat)) : [100]; if (r.raft) { T.prizes = Array(r.raft).fill(Math.round(100 / r.raft)); T.icm = 1; } if (p.eyes) T.eyes = p.eyes; if (s.im.length) T.seats[me].mem = copy(s.im);
   if (list.length > 1 && set < 0 && !r.masks && cash) { X.chair = C.chairs(N.foes)[gap]; const top = N.foes.reduce((a, b) => C.loud(b) > C.loud(a) ? b : a); X.loud = list[list.length - 1] === top ? 1 : list[0] === top ? -1 : 0; }
+  if (N.chosen && N.n.c.look) X.worth = N.n.c.o.map(o => ({ l: o.l, n: o.pays * (o.mul || N.n.mul || 1), you: o === N.chosen ? 1 : 0 })); // what an evening at each of the tables is worth to somebody who decides like the coach
   Nt.begin(X, { ...N.n, at: id, k: N.k, rule: r, aim: N.aim, must: N.must }); if (X.hints != null && !X.mute) X.hints += s.ask; s.ask = 0; const put = (i, n) => { T.seats[i].stack = T.seats[i].bought = n; };
   if (N.match && p.times) put(me, bring(p, s)); if (!N.match && cash) { if (sh.carry === "me") put(me, Math.max(20, s.purse)); const st = r.twice && s.sb || s.st; if (sh.carry === "all" && st) X.ids.forEach((x, i) => put(i, st[x] == null ? p.each || CHIPS : st[x] < POOR ? LOAN : st[x])); for (const x in r.adds || {}) { const i = X.ids.indexOf(x); if (i >= 0) put(i, T.seats[i].stack + r.adds[x]); } if (sh.carry === "purse") { X.paid = Math.min(s.purse, cost(r, N.mul)); s.purse -= X.paid; } }
   if (N.rest.length) { const W = C.cash(N.rest.map(x => ({ ...seat(R, x), id: x })), CHIPS, rng); W.seats[me].stack = 0; X.two = { T: W, ids: [YOU, ...N.rest], q: {}, n: 0 }; } return X;
@@ -327,6 +344,6 @@ function buy(R, id, what, who) { const s = R.pl[id]; if (!s || s.c < 1) return f
 function again(R, id) { const s = R.pl[id], f = fresh(BOOK[id]); R.pl[id] = { ...f, did: s.did, told: s.told, won: s.won, prize: s.prize, im: s.im, n: s.n, tries: s.tries, backs: s.backs }; return R.pl[id]; }
 const clues = (R, id) => { const p = BOOK[id], s = of(R, id); return s.log.map((l, k) => p.parts[k].clue ? { k, good: l[1] || l[0] > 0 ? 1 : 0, t: p.parts[k].clue[l[1] || l[0] > 0 ? 0 : 1] } : null).filter(Boolean); };
 
-const Places = { DOOR, ranks, was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, how, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, why, reason, odds, lineup, answer, more, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
+const Places = { DOOR, around, ranks, was, coming, visitors, print, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, how, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, why, reason, odds, lineup, answer, more, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
 if (node) module.exports = Places; else root.Places = Places;
 })(typeof self !== "undefined" ? self : this);

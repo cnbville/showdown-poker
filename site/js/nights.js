@@ -175,6 +175,8 @@ const KINDS = {
      of: the people, plan: the scheme that each of them is known for, slip: the same in a few words, is: whose plan each of them has tonight. need: how many have to be right.
      parts: [[scheme, name, in a few words], ...]: instead of that these parts lie on the table, and is says which one each of them plays. "none" as the scheme: no part at all. twice: 1: the same part may be there more than once. head, verb: other words above the parts and between the name and the buttons */
   whose: { end: (X, a) => a.of.filter((_, k) => (X.whose || [])[k] === a.is[k]).length >= (a.need || a.of.length), far: (X, a) => { const n = a.of.filter((_, k) => (X.whose || [])[k]).length; return n ? `${n} of ${a.of.length} laid down` : "you have not said anything yet"; } },
+  // sit down at the table that is worth the most (look and pays at a question, places.js). It is decided before the first hand, and you hear it in the end
+  seat: { end: X => !!X.worth && X.worth.every(w => w.n <= X.worth.find(x => x.you).n), far: () => "you hear it at the end" },
   net: { end: (X, a, N) => N.net >= a.n, far: (X, a) => `${sg(mineNow(X))}, ${a.n > 0 ? `${sg(a.n)} is the goal` : a.n < 0 ? `${sg(a.n)} is the limit` : "0 is enough"}` },
   top: { end: (X, a) => place(X) <= a.n, far: X => `you are ${ord(place(X))}` },
   // win more hands than the others, however small: be one of the first n. A pot that is split counts for everybody who gets a part of it, and with equally many hands you are ahead
