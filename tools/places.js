@@ -27,7 +27,7 @@ function whole(id, q, r, most) {
 module.exports = { evening, whole };
 if (require.main !== module) return;
 if (one) { const [id, N, q, seed] = one, r = P.seeded(+seed), out = []; for (let i = 0; i < +N; i++) out.push(whole(id, +q, r)); console.log(JSON.stringify(out)); return; }
-const what = A.filter(x => /^[a-z]+2?$/.test(x)), num = A.filter(x => /^[\d.]+$/.test(x)).map(Number), N = num[0] || 24, q = num[1] || .6, jobs = [], res = {}, cpus = os.cpus().length;
+const what = A.filter(x => /^[a-z]+\d?$/.test(x)), num = A.filter(x => /^[\d.]+$/.test(x)).map(Number), N = num[0] || 24, q = num[1] || .6, jobs = [], res = {}, cpus = os.cpus().length;
 Pl.LIST.filter(p => !what.length || what.includes(p.id)).forEach(p => { const parts = Math.max(cpus, Math.ceil(N / 10)); for (let k = 0; k < parts; k++) jobs.push([p.id, Math.ceil(N / parts), q, 7919 * (k + 1) + p.id.length * 31 + Math.round(q * 1000)]); });
 let run = 0; (function next() {
   while (run < cpus && jobs.length) { const j = jobs.shift(), c = spawn(process.execPath, [__filename, "one", ...j.map(String)], { stdio: ["ignore", "pipe", "inherit"] }); let t = ""; run++; c.stdout.on("data", x => { t += x; }); c.on("close", () => { run--; try { (res[j[0]] = res[j[0]] || []).push(...JSON.parse(t)); } catch (e) { console.log("failed:", j.join(" "), t.slice(0, 200)); } next(); }); }
