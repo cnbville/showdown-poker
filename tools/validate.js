@@ -4,6 +4,7 @@ const fs = require("fs"), path = require("path");
 const P = require(path.join(__dirname, "..", "engine", "poker.js")), O = require(path.join(__dirname, "..", "engine", "others.js"));
 const files = process.argv.slice(2);
 if (!files.length) { console.error("usage: node validate.js <course.json> [more.json]"); process.exit(2); }
+const J = f => require(path.join(__dirname, "..", "site", "js", f)), Tb = J("table.js"), Om = J("omaha.js"), Oc = J("omaha-coach.js");
 const Td = require(path.join(__dirname, "..", "site", "js", "told.js")), TOLD = ["hero", "seat", "board", "moves", "who", "stack", "stacks", "players"], KINDS = ["mind", "tag", "lag", "station", "rock"], LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert", "Game night"], SEATS = ["UTG", "HJ", "CO", "BTN", "SB", "BB"]; // a told hand: site/js/told.js
 const WIDGETS = {
   "ten-hands": [], "name-five": [], "stronger": [], "best-five": ["hero", "board", "hint"], "rank-check": [], "hand-flow": [], "moves": [], "seats": [],
@@ -12,7 +13,8 @@ const WIDGETS = {
   "spr": ["stack", "pot"], "texture": [], "icm": ["stacks", "prizes"], "bankroll": [],
   "omaha-five": ["hero", "board"], "pot-limit": ["pot", "bet"], "draw-five": ["cards"], "low-five": ["cards"], "dead-cards": ["at", "seen", "suit"], "swings": ["win", "evenings"],
   "holding": [...TOLD, "of", "notes", "both", "ask"], "next-card": TOLD, "bet-sizes": [...TOLD, "hands", "kinds", "view"],
-  "answers": ["way", "seat", "from", "who", "stack", "hand", "free"], "chip-plan": ["pot", "stack", "bet", "streets"]
+  "answers": ["way", "seat", "from", "who", "stack", "hand", "free"], "chip-plan": ["pot", "stack", "bet", "streets"],
+  "omaha-four": ["hero"], "omaha-nuts": ["board"], "omaha-outs": ["hero", "board"], "omaha-crowd": ["hero", "board", "others"], "omaha-first": ["hands", "seat"], "omaha-play": [...TOLD, "of", "kinds", "why", "best"]
 };
 const BLOCKS = {
   lead: ["text"], p: ["text"], h: ["text"], list: ["items"], steps: ["items"], callout: ["tone", "title", "text"],
@@ -111,6 +113,15 @@ for (const f of files) {
       }
     }
     if (b.id === "omaha-five" && cards(w, b.hero, [4]) && cards(w, b.board, [5]) && distinct(w, b.hero, b.board)) F(w, `omaha: ${O.omaha(b.hero, b.board).name}, any nine cards: ${P.best([...b.hero, ...b.board]).name}`);
+    // the tools of Omaha: what they show, counted with the coach of the Omaha table
+    if (b.id === "omaha-four" && b.hero && cards(w, b.hero, [4]) && distinct(w, b.hero)) F(w, `about ${Math.round(Om.start(b.hero.map(c => Tb.ID[c])) * 100)} of 100 hands are better`);
+    if (b.id === "omaha-nuts" && b.board) cards(w, b.board, [3, 4, 5]);
+    if (["omaha-outs", "omaha-crowd"].includes(b.id) && b.hero && cards(w, b.hero, [4]) && cards(w, b.board, b.id === "omaha-outs" ? [3, 4] : [5]) && distinct(w, b.hero, b.board)) { const o = Om.outs(b.hero, b.board); F(w, `you have ${Om.tell(b.hero, b.board)}${o.left ? `, ${o.any} of ${o.left} cards help and ${o.best} give the best hand` : ""}`); if (b.others != null) num("others", 1, 8); }
+    if (b.id === "omaha-first") { if (!Array.isArray(b.hands) || b.hands.length < 3 || b.hands.length > 8) E(w, "hands needs 3 to 8 hands"); else b.hands.forEach((h, i) => cards(`${w}.hands[${i}]`, h, [4]) && distinct(`${w}.hands[${i}]`, h)); }
+    if (b.id === "omaha-play") {
+      if (!cards(w, b.hero, [4]) || !cards(w, b.board || [], [0, 3, 4, 5]) || !distinct(w, b.hero, b.board || [])) return; text(w + ".why", b.why, 420, false); const kinds = [...Object.values(b.who || {}), ...(b.kinds || [])]; if (kinds.some(k => k && (k === "mind" || !KINDS.includes(k)))) E(w, "nobody thinks at the Omaha table yet: who and kinds must be tag, lag, station or rock");
+      try { const of = b.of || Object.keys(b.who || {})[0]; (b.kinds || [null]).forEach((k, i) => { const { T, me } = Td.yours({ ...b, who: k ? { ...b.who, [of]: k } : b.who || {}, game: "omaha" }), good = Oc.worth(T, me, 0, true).filter(m => !m.c).map(m => m.a), want = [].concat(b.best || [])[i]; F(w, `${k ? k + ": " : ""}best: ${[...new Set(good)].join(" or ")}`); if (want && !good.includes(want)) E(w, `the lesson counts on ${want}${k ? " against " + k : ""}, the coach says ${good.join(" or ")}`); }); } catch (e) { E(w, `the hand cannot be told: ${e.message}`); }
+    }
     if (b.id === "swings") { num("win", -10, 40); num("evenings", 1, 104); }
     if (b.id === "low-five" && cards(w, b.cards, [7]) && distinct(w, b.cards)) F(w, `best low: ${O.low(b.cards).name}`);
     if (b.id === "draw-five" && cards(w, b.cards, [5]) && distinct(w, b.cards)) F(w, `dealt: ${P.best(b.cards).name}`);
