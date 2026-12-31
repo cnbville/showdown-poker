@@ -60,7 +60,7 @@ function deal(T, fixed) {
   if (T.up) [T.sb, T.bb] = blinds(T);
   const has = s => s.stack > 0 && !s.place; if (!(fixed && fixed.btn != null)) T.btn = after(T, T.btn, has); else T.btn = fixed.btn;
   const n = T.seats.filter(has).length, deck = fixed && !fixed.shuffle ? null : P.newDeck(() => rand(T));
-  Object.assign(T, { board: [], street: 0, bet: T.bb, step: T.bb, raises: 0, dead: 0, todo: "", over: false, log: [], result: null, face: false, bomb: fixed && fixed.bomb || 0 });
+  Object.assign(T, { board: [], street: 0, bet: T.bb, step: T.bb, raises: 0, dead: 0, todo: "", over: false, log: [], result: null, face: false, bomb: fixed && fixed.bomb || 0, lamp: fixed && fixed.lamp || 0 });
   T.seats.forEach(s => Object.assign(s, { pos: "", cards: [], in: 0, all: 0, fold: !has(s), done: false, acted: -1, from: s.stack }));
   for (let k = 0, i = T.btn; k < n; k++, i = after(T, i, has)) T.seats[i].pos = POS[n][k];
   // the shared cards are set aside at the deal: the same seed gives the same cards, whatever people do
@@ -104,11 +104,15 @@ function act(T, a, to) {
 }
 // one stage forward when nobody is to act: the next shared card or the end of the hand
 function step(T) {
-  const t = T.todo; T.todo = ""; if (t === "end") return finish(T); if (t !== "street") return T;
+  const t = T.todo; T.todo = ""; if (T.lamp && t && T.board.length >= T.lamp && T.seats.filter(s => !s.fold).length > 1) return dark(T); if (t === "end") return finish(T); if (t !== "street") return T;
   T.street++; const cards = T.run.slice(T.street === 1 ? 0 : T.street + 1, T.street + 2); T.board.push(...cards); T.bet = 0; T.step = T.bb; T.raises = 0;
   T.seats.forEach(s => { s.in = 0; s.done = false; s.acted = -1; }); T.log.push({ s: T.street, i: -1, a: "deal", cards }); seek(T, T.btn); return T;
 }
 const settle = T => { while (T.todo) step(T); return T; };
+// the light goes out before the next card (places.js, lamp): nobody wins, and everybody takes back what they have put in
+function dark(T) {
+  const e = T.log.find(e => e.a === "ante"); if (e && T.dead) T.seats[e.i].stack += T.dead; T.seats.forEach(s => { s.stack += s.all; s.in = 0; }); T.over = true; T.turn = -1; T.result = { show: false, res: {}, pots: [], net: T.seats.map(() => 0), out: [], dark: 1 }; return T;
+}
 // main pot and side pots, from what everyone put in
 function pots(T) {
   const lv = [...new Set(T.seats.filter(s => !s.fold).map(s => s.all))].sort((a, b) => a - b), out = []; let from = 0;
