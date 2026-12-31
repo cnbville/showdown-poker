@@ -23,9 +23,10 @@ def pids(): return [int(p) for p in subprocess.run(['pgrep', '-f', APP + '/Conte
 
 def start(name, *lines, seconds=60, feed=None, during=None):
     """Opens the app and waits until its log has all these lines. feed: another address than GitHub's. during: what somebody does meanwhile, with the log at hand."""
-    log = f'{HOME}/{name}.txt'; open(log, 'w').close(); build.run('open', '-n', '-F', '--stderr', log, APP, *(['--args', '-feed', feed] if feed else [])); end = time.time() + seconds
+    log = f'{HOME}/{name}.txt'; open(log, 'w').close(); build.run('open', '-n', '-F', '--stderr', log, APP, *(['--args', '-feed', feed] if feed else []))
     missing = lambda: [l for l in lines if not re.search(re.escape(l) + r'\b', build.read(log))]
     if during: during(lambda: build.read(log))
+    end = time.time() + seconds
     while missing() and time.time() < end: time.sleep(.2)
     print(f'--- {name}\n{build.read(log)}', flush=True)
     for pid in pids(): os.kill(pid, signal.SIGTERM)

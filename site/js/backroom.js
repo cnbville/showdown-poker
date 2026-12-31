@@ -40,11 +40,12 @@ function enter() {
   win = document.createElement("div"); win.id = "backroom-win"; win.innerHTML = '<iframe title="The back room" src="backroom/index.html?school"></iframe>'; const f = win.firstChild;
   f.onload = () => {
     const w = f.contentWindow, b = w.document.getElementById("b-back"); if (b) { b.hidden = false; b.onclick = leave; } f.focus(); w.focus();
-    const at = Date.now(); let seen = 0, sat = 0; const look = setInterval(() => {   // two lines for the log of the app: that the room is there, and how it runs
-      const r = w.room; if (!win || win.firstChild !== f) return clearInterval(look); if (!r) return; if (!seen) { seen = 1; note(`ready after ${((Date.now() - at) / 1000).toFixed(1)} seconds`); }
-      if (w.document.body.classList.contains("at-title")) return; if (!sat) sat = Date.now(); if (Date.now() - sat < 9000) return; clearInterval(look);
-      note(`${r.rate} pictures a second, ${r.stage.W} x ${r.stage.H} dots, sound ${r.sound.c ? r.sound.c.state : "missing"}, ${r.sound.radio && r.sound.radio.now ? "music" : "no music"}, ${r.game.brain.w ? "a worker thinks" : "the page thinks"}`);
-    }, 500);
+    // two lines for the log of the app: that the room is there, and a while after somebody has sat down, how it runs. Until the room is there, "room" is only its canvas
+    const at = Date.now(), since = t => (Date.now() - t) / 1000; let seen = 0, sat = 0, beat = 0; const look = setInterval(() => {
+      const r = w.room; if (!win || win.firstChild !== f) return clearInterval(look); if (!r || !r.stage) return; if (!seen) { seen = 1; note(`ready after ${since(at).toFixed(1)} seconds`); }
+      if (w.document.body.classList.contains("at-title")) return; if (!sat) sat = Date.now(); if (!beat && r.sound.radio && r.sound.radio.now) beat = since(sat) || .1; if (since(sat) < (beat ? 14 : 30)) return; clearInterval(look);
+      note(`${r.rate} pictures a second, ${r.stage.W} x ${r.stage.H} dots, sound ${r.sound.c ? r.sound.c.state : "missing"}, ${beat ? `music after ${beat.toFixed(1)} seconds` : "no music"}, ${Object.keys(r.voice.files).length} lines of her voice, ${r.game.brain.w ? "a worker thinks" : "the page thinks"}`);
+    }, 250);
     w.addEventListener("error", e => note(`${e.message} (${(e.filename || "").split("/").pop()}:${e.lineno})`)); w.addEventListener("unhandledrejection", e => note(e.reason && e.reason.message || e.reason));
   };
   document.body.append(win); document.documentElement.classList.add("in-backroom");

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Does an app that is already installed get what was built here, before anybody else gets it? Puts the newest release into Applications, the way a person does it,
 and offers it the new version from a little server on this Mac that is laid out like GitHub. The app has to show it, replace itself if it has to, and fetch the big
-files of the rooms. After that everything has to work without a network.
+files of the rooms. After that it has to start without a network.
 
-  python3 mac/ahead.py [--cut] [4.0.0]     --cut: takes the network away from this Mac for the last part. 4.0.0: the same with this older release
+  python3 mac/ahead.py [--cut] [4.0.0]     --cut: this whole Mac has no network for the last part, and somebody goes into the rooms then. 4.0.0: the same with this older release
 
 Run python3 mac/build.py first. Only for GitHub's Macs, because it uses the real app and the place where it keeps the progress."""
 import json, os, shutil, subprocess, sys, time
@@ -31,7 +31,7 @@ def visit(name):
         wait('started ', 30); time.sleep(4)
         for title, page in [(e[0], e[1]) for group in build.SCHOOL['menu'] for e in group if e[1] in build.ROOMS]:
             says(f'tell application "System Events" to tell process "{build.NAME}" to click menu item "{title}" of menu 1 of menu bar item "Go" of menu bar 1')
-            if wait('ready after', 60): time.sleep(3); test.picture(f'{name}, the door'); test.key(36); wait('pictures a second', 40); test.picture(f'{name}, at the table')
+            if wait('ready after', 60): time.sleep(3); test.picture(f'{name}, the door'); test.key(36); wait('pictures a second', 60); test.picture(f'{name}, at the table')
             else: test.picture(f'{name}, no room')
     return during
 
@@ -46,7 +46,7 @@ class Cut:
 if __name__ == '__main__':
     if not os.environ.get('CI'): sys.exit("This is for GitHub's Macs. It would use the school that is installed here.")
     cut, older = '--cut' in sys.argv, [a for a in sys.argv[1:] if not a.startswith('-')]; new = json.loads(build.read(build.OUT, 'update.json')); v, last = new['version'], new['app']['level']; old = older[0] if older else build.newest()['version']
-    arrive.install(old); whole = arrive.level() < last; print(f'{old} is installed, {v} was built here{", and the app has to replace itself" if whole else ""}', flush=True); served(new); room = ['back room: ready after', 'pictures a second'] if build.ROOMS else []
+    arrive.install(old); whole = arrive.level() < last; print(f'{old} is installed, {v} was built here{", and the app has to replace itself" if whole else ""}', flush=True); served(new); room = ['back room: ready after', 'pictures a second'] if cut and build.ROOMS else []
     with test.Server():
         feed = f'http://localhost:{test.Server.port}/releases/latest/download/update.json'
         arrive.start('first start', f'shows {old}', f'newest {v}', f'kept {v}', f'started {v}', *([f'app {last} is in its place'] if whole else []), feed=feed)
