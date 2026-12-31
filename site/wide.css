@@ -28,6 +28,9 @@
   /* the other charts: what has happened, the chart and the reasons side by side. On a narrow window the reasons go under the chart, so that its boxes stay big enough */
   .ans-main{grid-template-columns:minmax(312px, .8fr) minmax(0, 1.12fr) minmax(300px, .96fr);gap:clamp(16px, 1.3vw, 28px)}
   .ans-pick{gap:11px}.ans-grid td{height:34px}.ans-grid{border-spacing:3px}.ans-seats button{min-height:34px}
+  /* face up: the table, your plan and the other one side by side. What they take from you stands under the table. The chapters lie in 2 columns, on a big screen in 3 */
+  .fu-main{grid-template-columns:minmax(330px, .95fr) minmax(0, 1.2fr) minmax(290px, .85fr);grid-template-rows:auto 1fr;gap:clamp(14px, 1.2vw, 26px)}.fu-tell{grid-area:1/1}.fu-say{grid-area:2/1}.laid .fu-tell :is(.q,dl){display:none}.fu-mine{grid-area:1/2/3/3}.fu-theirs{grid-area:1/3/3/4}.fu-tell .felt .pc{--w:clamp(46px, 4.1vw, 76px)}
+  .fu-chaps{grid-template-columns:repeat(2, minmax(0,1fr))}
 
   /* ---------- home: the lesson and the story side by side ---------- */
   .home-top{display:grid;grid-template-columns:minmax(0,1fr) clamp(430px, 37vw, 900px);position:relative}
@@ -176,7 +179,7 @@
   .you-room .cols{grid-template-columns:repeat(3, minmax(0,1fr));grid-template-rows:auto minmax(0,1fr)}.you-room .cols > .stack:first-child{display:contents}
   .you-room .cols > .stack:first-child > :nth-child(1){grid-area:1/1}.you-room .cols > .stack:first-child > :nth-child(2){grid-area:1/2/3/3}.you-room .cols > .stack:first-child > :nth-child(3){grid-area:2/1;align-self:start}.you-room .cols > .stack:last-child{grid-area:1/3/3/4}
 }
-@media (min-width:1700px){
+@media (min-width:1700px){.fu-chaps{grid-template-columns:repeat(3, minmax(0,1fr))}
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(3, minmax(0,1fr))}
   .stage > .stack:has(> section > .st-table){grid-template-columns:repeat(3, minmax(0,1fr))}
   .settings-room .cols{grid-template-columns:repeat(6, minmax(0,1fr))}.settings-room .se-lot{grid-area:1/5/2/7}.settings-room .se-lot:first-child{grid-area:1/1/2/3}.settings-room .cols > .stack:last-child > :first-child{grid-area:1/3/2/5}

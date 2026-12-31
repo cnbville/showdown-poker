@@ -10,6 +10,8 @@ const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: 
   table: { hands: 0, net: 0, n: 0, p: 0, topics: {}, sng: 0, won: 0, paid: 0, guess: 0, right: 0, home: 0, mixed: 0, tough: 0, wild: 0, night: 0, omaha: 0, k: 0, res: 0, luck: 0, ai: 0 }, week: {}, watch: {},
   // hands at the edge of the opening charts [asked, right, right in a row, day]; the 60-second sprint; cards of the deck with the time they were earned
   cells: {}, sprint: { best: 0, n: 0, at: 0 }, cards: {},
+  // plans laid on the table (faceup.js), by situation: [plans, the lowest price of a first plan, the last one, day], prices in tenths of a chip
+  faceup: {},
   // the climb: years finished, the most money at the end of one, the best room (1 to 5); the year that is being played, and when it was changed
   climb: { n: 0, best: 0, top: 0, run: null, at: 0 },
   // the tournaments (circuit.js): how many were open beyond the first when they still had to be opened one by one, the best place and the wins at each, by its id
@@ -53,6 +55,7 @@ function clean(raw) {
   if (isObj(raw.week)) for (const k in raw.week) { const w = raw.week[k]; if (isWeek(k) && isObj(w)) s.week[k] = { score: n(w.score), net: n(w.net), at: n(w.at), ...(Array.isArray(w.h) ? { h: w.h.slice(0, 10).filter(Array.isArray).map(x => [n(x[0]), n(x[1])]) } : {}) }; }
   if (isObj(raw.watch)) for (const k in raw.watch) s.watch[k] = n(raw.watch[k]);
   if (isObj(raw.cells)) for (const k in raw.cells) { const c = raw.cells[k]; if (/^(UTG|HJ|CO|BTN|SB)-[AKQJT2-9]{2}[so]?$|^(HJ|CO|BTN|SB|BB)[<!](UTG|HJ|CO|BTN|SB)$|^(UTG|HJ|CO|BTN|SB)!$/.test(k) && Array.isArray(c)) s.cells[k] = [n(c[0]), n(c[1]), n(c[2]), n(c[3])]; }
+  if (isObj(raw.faceup)) for (const k in raw.faceup) { const c = raw.faceup[k]; if (/^[ctbfw]\d{1,2}$/.test(k) && Array.isArray(c) && n(c[0]) > 0) s.faceup[k] = [0, 1, 2, 3].map(j => Math.max(0, Math.round(n(c[j])))); }
   if (isObj(raw.sprint)) for (const k in s.sprint) s.sprint[k] = n(raw.sprint[k]);
   if (isObj(raw.cards)) for (const k in raw.cards) if (/^[A2-9TJQK][shdc]$/.test(k) && n(raw.cards[k])) s.cards[k] = n(raw.cards[k]);
   if (isObj(raw.circuit)) { const c = raw.circuit, id = k => /^[a-z]{2,12}$/.test(k); s.circuit.top = Math.max(0, Math.min(20, Math.round(n(c.top)))); for (const f of ["best", "won"]) if (isObj(c[f])) for (const k in c[f]) if (id(k) && n(c[f][k]) > 0) s.circuit[f][k] = Math.round(n(c[f][k])); if (isObj(c.today) && isDay(c.today.day)) s.circuit.today = { day: c.today.day, best: Math.max(0, Math.round(n(c.today.best))) }; }
@@ -98,6 +101,7 @@ function merge(a, b) {
   for (const k in b.week) { const x = m.week[k], y = b.week[k]; if (!x || y.at < x.at) m.week[k] = { ...y }; } // the first try is the one that counts
   for (const k in b.watch) m.watch[k] = m.watch[k] ? Math.min(m.watch[k], b.watch[k]) : b.watch[k];
   for (const k in b.cells) { const x = m.cells[k], y = b.cells[k]; if (!x || (y[0] - x[0] || y[3] - x[3] || y[1] - x[1] || y[2] - x[2]) > 0) m.cells[k] = y.slice(); } // the copy with more answers
+  for (const k in b.faceup) { const x = m.faceup[k], y = b.faceup[k]; m.faceup[k] = x ? [Math.max(x[0], y[0]), Math.min(x[1], y[1]), (y[3] > x[3] ? y : x)[2], Math.max(x[3], y[3])] : y.slice(); }
   for (const k in m.sprint) m.sprint[k] = Math.max(a.sprint[k], b.sprint[k]);
   for (const k in b.cards) m.cards[k] = m.cards[k] ? Math.min(m.cards[k], b.cards[k]) : b.cards[k];
   { const x = a.climb, y = b.climb, late = y.at > x.at ? y : x; m.climb = { n: Math.max(x.n, y.n), best: Math.max(x.best, y.best), top: Math.max(x.top, y.top), at: late.at, run: late.run ? JSON.parse(JSON.stringify(late.run)) : null }; }
@@ -241,6 +245,7 @@ const api = {
   watched(id) { if (S.watch[id]) return false; S.watch[id] = Date.now(); addXp(10); changed(); return true; },
   // an answer about one hand at the edge of an opening chart, such as "CO-A9o"
   square(key, ok) { const c = S.cells[key] || (S.cells[key] = [0, 0, 0, 0]); c[0]++; if (ok) { c[1]++; c[2]++; } else c[2] = 0; c[3] = dayNo(); changed(true); },
+  faceup(id, cost) { const v = Math.round(cost * 10), c = S.faceup[id]; S.faceup[id] = c ? [c[0] + 1, Math.min(c[1], v), v, dayNo()] : [1, v, v, dayNo()]; addXp(c ? 3 : 10); changed(true); },
   sprint(score) { const s = S.sprint; s.n++; if (score > s.best) { s.best = score; s.at = Date.now(); } addXp(score >= 15 ? 10 : 5); changed(); return s.best; },
   earn(ids) { ids.forEach(id => { if (!S.cards[id]) S.cards[id] = Date.now(); }); changed(true); },
   // the year that is being played, or null. done: [money, room] when a year is over
