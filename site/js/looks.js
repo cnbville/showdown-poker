@@ -21,7 +21,7 @@ const LOOK = {
   bakery: "canvas #5e4a30 #4a3422 #d8c090 #fdeccc kiln", townhall: "velvet #3a1f4a #4a3320 #c8a450 #fbe8c8 candles", oldman: "wood #523420 #2c3a48 #94a4b0 #fdd0a0 fire", cloakroom: "velvet #641e30 #2a1a24 #d8b460 #fde4bc stage",
   threebrooks: "wood #62281f #4a3a1c #c0a05c #fdd8a0 lamp", skittles: "parquet #4a3a22 #2a3a2c #c8a86a #fde4b4 lamp", grandhotel: "marble #3a3a58 #5a4a2c #d8c48a #fbf0dc candles", gym: "parquet #5e3c20 #2c4a5a #dcc080 #fdf0d0",
   saltstage: "velvet #5a1f2a #1c1a24 #d0a850 #fde8c0 stage", windwheels: "steel #2f4a58 #3a4248 #a8b8c0 #e8f2f8 cloud", library: "leather #2a4a34 #4a2c1c #b89a54 #f8eccc lamp", boathouse: "wood #2c4c5a #6a5234 #a8a080 #e8eef0 water",
-  steamboat: "ice #1f4658 #5a2c34 #c0d4dc #e8f4fa aurora", wintermill: "canvas #4e402a #3a2a1a #a08a58 #fde0b0 candles",
+  steamboat: "ice #1c4053 #5a2c34 #c0d4dc #e8f4fa aurora", wintermill: "canvas #4e402a #3a2a1a #a08a58 #fde0b0 candles",
   // the night train and its dining car, the chairs at Wanda's tapes, the table by the lake, and the one game against the coach
   train: "velvet #23305c #54301e #b4904c #fdcc90 rails", diner: "linen #6b2a34 #4e2c1c #c8b48c #fddcb0 rails", tapes: "felt #1f4650 #22252b #7c8c94 #dcecf4 screen", lake: "wood #2a4858 #54402a #9cacb4 #e0ecf4 water", sol: "felt #0e6245 #54422e #a88e52 #fbe2b0"
 };

@@ -3,6 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.6";
 const NEW = [
+  ["handshake", "The Handshake", "At a final table somebody stops the clock, and everybody wants to divide the prize money. One winter long you do the talking, because Loni has to rest her voice: what are my chips worth, what are they doing with me, which number do I say, or do we play on? 24 last tables, a pig, a piano and 15 people who all bargain in their own way", "#5a2f22", ["Ah", "Kd"]],
   ["place-mole", "The Mole", "A restaurant 14 steps down in which it is completely dark. After dessert they play cards, and you do not see your own 2: only what the others do. For a bean you may feel them, but you do not have many. 10 written evenings and a match. For everybody with 8 cards of the torn deck", "#33294a", ["9s", "Ad"]],
   ["place-openhouse", "The Open House", "You only want to ask for the way, but everybody gives you their coats and takes you for the host. So you run the evening: who sits where, who gets chips from your pile when somebody is out early, and when the last hand is. One long night with 8 hours and a match. For everybody with 6 cards of the torn deck", "#a8642a", ["6d", "Kh"]],
   ["table-mixed", "Everybody has a face at the table", "In a large window the portraits sit at the table, too, and what somebody says comes out of theirs. Whoever wins smiles, a big loss hurts, and when it is your turn, everybody looks at you. Only in the dark of The Mole you still see nobody", "#3a2a5f", ["Kc", "Qd"]],

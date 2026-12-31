@@ -17,6 +17,8 @@ function tapes() {
   for (let n = 1; n < 7; n++) out[110 + n] = { q: 0, by: [], no: [], e: n % 3 ? 1 : 2, ok: n < 6 ? 1 : 0, h: n < 6 ? 11 + n : 0, m: [], s: [], g: n < 6 ? [1, n % 2, n % 3 ? 1 : 0] : [0, 0, 0], at: 1767e9 + n * 2e6 }; // 5 envelopes are open, the 6th did not work
   // of the night with the black jacket 8 calls are decided, one of them with the bell, and at the 9th one question is asked
   const Fl = require("../site/js/floor.js"); require("../site/tales/floor.js"); for (let k = 1; k < 10; k++) { const c = Fl.call(k), p = Fl.fresh(); Fl.ask(c, p, 0); if (k < 9) { while (!p.ok) { const q = Fl.asked(c, p); Fl.decide(c, p, k === 5 && !p.q ? 2 : Fl.right(q)); } p.at = 1767e9 + k * 3e6; } out[Fl.key(k)] = p; }
+  // of the winter with Loni 9 tables are over: agreed, played, stopped once more. At the 10th the strip of paper lies on the table
+  const H = require("../site/js/handshake.js"); require("../site/tales/handshake.js"); for (let k = 1; k < 11; k++) { const t = H.byN(k), F = H.facts(t), p = H.fresh(t); H.guess(t, p, k % 4 ? F.fair : F.low); if (k < 10) { while (H.stage(t, p) === "ask") H.reply(t, p, k % 3 ? 0 : 1); if (H.stage(t, p) === "number") { if (k === 7) H.go(t, p); else { H.name(t, p, F.most + (k % 2 ? 20 : 0)); if (!H.how(p)) H.take(t, p); } } while (H.stage(t, p) === "ask") H.reply(t, p, 0); if (H.stage(t, p) === "play") H.played(t, p, 2); p.at = 1767e9 + k * 4e6; } out[H.key(k)] = p; }
   return out;
 }
 if (process.argv.includes("tapes")) { const f = path.join(__dirname, "state-real.json"), old = JSON.parse(fs.readFileSync(f, "utf8")); old.tapes = s.tapes; fs.writeFileSync(f, JSON.stringify(old) + "\n"); } // only this part again, in its place

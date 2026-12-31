@@ -71,6 +71,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `week.js`, `esplanade.js` | The last week: one case in 7 nights with 28 tapes, a wall and a table by the lake; its pages. `docs/week.md` |
 | `thursday.js`, `kitchen.js` | The envelope: 24 evenings with a secret plan of your own, while the table takes notes and guesses; its pages. The words are in `site/tales/envelopes.js`. `docs/thursday.md` |
 | `floor.js`, `jacket.js` | Floor!: one night as the person who settles every argument at a tournament, 36 calls and a book of rules; its pages. The words are in `site/tales/floor.js`. `docs/floor.md` |
+| `handshake.js`, `purse.js` | The Handshake: 24 final tables where the prize money is divided by talking; its pages. The words are in `site/tales/handshake.js`. `docs/handshake.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
@@ -176,6 +177,10 @@ The long case behind the tapes (`#week`), open after 6 of them. A casino was los
 ### Floor!
 
 One night in the black jacket (`#floor`), open from the start. 54 people play a tournament, and whenever they argue about chips or rules, they shout for you: 36 calls, each with a drawn table, people who all want something else, time for 2 questions, a book with 45 rules, and one decision. The rules are those of real tournaments, version of 2026. Something about the evening is not right, and the last page asks what. 1.7 hours, every call decided once. How it is made, the sources and how to add a call: `docs/floor.md`.
+
+### The Handshake
+
+One winter beside Loni, who may not speak (`#handshake`), open from the start. At 24 final tables people stop the clock and bargain about the prize money, and you do the talking: what are my chips worth, what are they doing with me, which number do I say, or do we play on? Whoever plays on sits at a real table with the same people, chips and blinds. What chips are worth is counted, what playing on brings was measured in 1,000 games per table. 2.8 hours, every table once. How it is made, how the money is counted, the sources and how to add a table: `docs/handshake.md`.
 
 ### How the coach judges a bluff
 
@@ -283,6 +288,9 @@ node tools/test-thursday.js           # the envelopes: the words, the way throug
 node tools/t/thursday.js site         # the same on the page: all 24 evenings played with the buttons of the table, the tin, the riddle (also with: phone, story, part=1/3)
 node tools/test-floor.js              # Floor!: the words, who sits where, every amount and every winner counted again, the way through the night (each part alone: texts, tables, sums, way)
 node tools/t/floor.js site            # the same on the page: all 36 calls with right and wrong answers, the book, the end (also with: phone, story, part=1/2)
+node tools/test-handshake.js          # The Handshake: the words, every number counted by another way, every path through every talk, every table played to its end (each part alone: texts, money, way, play)
+node tools/t/handshake.js site        # the same on the page: every table with right and wrong answers, a deal and a game, the end (also with: phone, story, part=1/3)
+node tools/handshake.js 1000          # what playing on brings at each of these tables (behind it: only these tables)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
 node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)

@@ -87,10 +87,12 @@ function played(t, p, place, theirs) { const x = prizes(t, p)[place - 1] || 0; p
 const purse = S => all().reduce((a, t, i) => { const p = at(S, i + 1); if (!p || !p.ok || t.thing) return a; a[0] += got(p) + (p.m[4] || 0); a[1] += facts(t).v[me]; return a; }, [0, 0]).map(Math.round);
 
 /* ---------- playing on ---------- */
+// after so many hands you know somebody, and how long they think depends on it, too (talk.js). It is always the same for the same person
+const pace = name => 7 + [...name].reduce((a, c) => a * 31 + c.charCodeAt(0) & 0xffff, 7) % 12;
 // the same people, the same chips, the blinds of that evening. Every `per` hands they go up
 function sit(n, seed, p) {
   const t = byN(n), per = t.per || 8, T = Tb.create({ kind: "sng", stack: t.S[me], per, seed, seats: [{ name: "You", you: true, stack: t.S[me] }, ...t.who.map((name, i) => ({ name, style: W.people[name].style, stack: t.S[i + 1] }))] });
-  T.prizes = prizes(t, p).slice(); T.hand = per * (t.lv || 0); T.anteAt = 99; T.seats.forEach((s, i) => { if (!i) return; const f = W.people[s.name]; Object.assign(s, { base: s.style, temper: f.temper || 0, gear: "", shift: .05, mood: null, ...(f.own ? { own: { ...f.own } } : {}), ...(f.mind ? { mind: 1 } : {}), ...(f.ploys ? { ploys: { ...f.ploys }, plot: {} } : {}) }); }); return T;
+  T.prizes = prizes(t, p).slice(); T.hand = per * (t.lv || 0); T.anteAt = 99; T.seats.forEach((s, i) => { if (!i) return; const f = W.people[s.name]; Object.assign(s, { base: s.style, temper: f.temper || 0, gear: "", shift: .05, mood: null, own: { bold: 1, glue: 1, sly: 1, big: 1, at: pace(s.name), ...f.own }, ...(f.mind ? { mind: 1 } : {}), ...(f.ploys ? { ploys: { ...f.ploys }, plot: {} } : {}) }); }); return T;
 }
 // what is played for: everything, or only what was left in the middle after a handshake
 function prizes(t, p) { return t.save && p && how(p) === 1 ? [t.save] : t.pr; }
