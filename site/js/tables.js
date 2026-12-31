@@ -67,10 +67,13 @@ function enter(x, same) {
 const weekSeed = () => { const [y, n] = X.week.split("-").map(Number); return Tb.mix(y, n, 7919); };
 // in the challenge the players answer the same moves in the same way for everyone
 const dice = T => X.kind === "week" ? P.seeded(Tb.mix(weekSeed(), T.hand, T.log.length, T.turn, 31)) : own() ? own().dice(X, T) : undefined;
-function bot() { const T = X.T, i = T.turn, m = ahead(T) || B.decide(T, i, dice(T)), h = own(); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || X.kind === "week" || hard() ? null : t ? { i, t, k: T.log.length } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); }
+// moves that are written beforehand, where a hand begins in the middle (places.js, given)
+const forced = take => own() && own().given ? own().given(X, take) : null;
+function bot() { const T = X.T, i = T.turn, h = own(), m = forced(true) || ahead(T) || B.decide(T, i, dice(T)); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || i === me || X.kind === "week" || hard() ? null : t ? { i, t, k: T.log.length } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); }
 // Somebody gives something away with the time they take (schemes.js, clock), so they decide before the wait, and the move is kept until then. how: how long they take, or 0
 const ahead = T => X.next && X.next.k === T.log.length && X.next.h === T.hand ? X.next.m : null;
 function pause(T) {
+  if (forced()) return set.fast ? 300 : 900;
   if (!(T.seats[T.turn].ploys || {}).clock) return 0; if (!ahead(T)) X.next = { k: T.log.length, h: T.hand, m: B.decide(T, T.turn, dice(T)) };
   const c = window.Schemes.signs(T).find(x => x.i === T.turn && x.k === T.log.length && x.id === "clock"); return !c ? 0 : c.v === "slow" ? set.fast ? 1300 : 3300 : 90;
 }
@@ -88,11 +91,11 @@ function play(a, to) {
   Tb.act(T, a, to); weigh(); save(); if (T.seats[me].fold) skip = false; drawTable(); drawDock(); drawSide(); if (coach() === "each") { say(`${named(m)}.${Co.better(m, T.bb)}${gave(m)} ${m.why}`); if (X.kind !== "week") hear(); } tick();
 }
 // somebody gets up in the middle of a hand: the cards are thrown away, and the others play it to its end
-function finish() { const T = X.T; clearTimeout(timer); skip = true; while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me) Tb.act(T, "fold", 0); else bot(); } ended(); }
+function finish() { const T = X.T; clearTimeout(timer); skip = true; delete X.so; while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me) Tb.act(T, "fold", 0); else bot(); } ended(); }
 // one step at a time: the others think, cards are dealt, then it is your turn or the hand is over
 function tick() {
   clearTimeout(timer); if (!X || !root || !root.isConnected || window.Tour.on) return; const T = X.T;
-  if (T.over) return ended(); if (!T.todo && T.turn === me) return yourTurn();
+  if (T.over) return ended(); if (!T.todo && T.turn === me && !forced()) return yourTurn();
   const away = T.seats[me].fold, heard = talking() ? set.fast ? 700 : 1500 : 0, wait = Math.max(heard, away ? set.fast ? 90 : 220 + 160 * Math.random() : T.todo ? T.todo === "end" ? 420 : T.face ? 1000 : 520 : pause(T) || (set.fast ? 240 : Talk.think(T)));
   timer = setTimeout(() => { if (!root || !root.isConnected) return; fresh = new Set(); if (T.todo) { const n = T.board.length; Tb.step(T); fresh = new Set(T.board.slice(n)); } else bot(); drawTable(); drawSeen(); drawLog(); drawWait(); tick(); }, wait);
 }
@@ -139,7 +142,7 @@ const prizes = T => T.prizes || [40, 20], RULE = T => own() ? own().rule(X) : T.
 // decisions out of 100: what the challenge compares
 const score = x => x.moves ? Math.round(x.n / x.moves * 100) : 0;
 const over = () => own() ? own().over(root, X) : X.kind === "climb" ? window.Climb.played(X) : report();
-function next() { if (X.done) return over(); if (hard()) return another(); const T = X.T; if (scrollY > 60) window.scrollTo(0, 0); if (!T.over) { skip = true; clearTimeout(timer); while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me) return tick(); else bot(); } ended(); if (X.done || T.result.out.length || changes() || own() && own().news(X)) return; } if (own() && !own().ready(X)) return; deal(); // who left while the rest was skipped is told before the next hand
+function next() { if (X.done) return over(); if (hard()) return another(); const T = X.T; if (scrollY > 60) window.scrollTo(0, 0); if (!T.over) { skip = true; clearTimeout(timer); while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me && !forced()) return tick(); else bot(); } ended(); if (X.done || T.result.out.length || changes() || own() && own().news(X)) return; } if (own() && !own().ready(X)) return; deal(); // who left while the rest was skipped is told before the next hand
   drawTable(); drawDock(); drawSide(); tick(); }
 
 // the next difficult hand, or the same situation again. Whoever has folded need not wait for the others
@@ -248,7 +251,7 @@ const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p" }, r
 function drawDock() {
   const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
   const mind = own(), verdict = (m, ago) => m && coach() === "each" && X.kind !== "week" ? `<div class="verdict${ago ? " past" : ""}">${ago ? past(m) : pill(m)}${judge(m)}</div>` : "";
-  if (T.turn === me && !T.over && !T.todo) {
+  if (T.turn === me && !T.over && !T.todo && !forced()) {
     const h = hint, week = X.kind === "week"; buttons(el, T, { act: play, hint: week ? null : toggleHint, best: h && h.best.a, size: h && h.best.to, top: h ? `<div class="verdict hinted"><span class="st-pill gold">${esc(hinted(T))}</span><p>${esc(h.best.why)}</p></div>` : hard() ? "" : window.Tour.offer() + (mind ? mind.top(X) : ""), more: week || mind && !mind.hints(X) && !h ? "" : `<button type="button" class="st-btn glass small ask" data-go="hint" aria-pressed="${!!h}">Hint${mind && X.hints != null ? ` <small>${X.hints}</small>` : ""}</button>`, under: h ? "" : hard() && !last ? `<div class="verdict hd-intro">${intro(T)}</div>` : verdict(last, true) });
     if (mind) mind.bind(X, el, redraw); const hb = $('[data-go="hint"]', el), t = $("[data-tour]", el); if (t) t.onclick = around; if (hb) hb.onclick = toggleHint; if (held && byKey) $('[data-act="call"]', el).focus({ preventScroll: true }); return;
   }
@@ -260,7 +263,7 @@ function drawDock() {
   el.innerHTML = `<p class="waiting"></p>${verdict(last)}`; drawWait();
 }
 // who is thinking, without touching the rest of the dock
-function drawWait() { const T = X.T, p = $("#tb-dock > .waiting", root); if (p) p.textContent = T.todo ? T.todo === "end" ? "Counting the pot" : ["", "Dealing the flop", "Dealing the turn", "Dealing the river"][T.street + 1] || "Dealing" : T.turn === me ? "Your turn" : T.turn >= 0 ? `${T.seats[T.turn].name} is thinking` : ""; }
+function drawWait() { const T = X.T, p = $("#tb-dock > .waiting", root); if (p) p.textContent = T.todo ? T.todo === "end" ? "Counting the pot" : ["", "Dealing the flop", "Dealing the turn", "Dealing the river"][T.street + 1] || "Dealing" : forced() ? "This is how the hand begins" : T.turn === me ? "Your turn" : T.turn >= 0 ? `${T.seats[T.turn].name} is thinking` : ""; }
 function drawLog() { const el = $("#sd-log", root); if (!el) return; el.innerHTML = O.logHTML(X.T, me, true, sees()); const l = $(".log", el); if (l) l.scrollTop = l.scrollHeight; }
 // a move of yours, what the coach would have done, and why
 const judge = m => `<p><b>You ${Co.did(m, X.T.bb)}.${Co.better(m, X.T.bb)}</b>${gave(m)} ${esc(m.why)}</p>`;

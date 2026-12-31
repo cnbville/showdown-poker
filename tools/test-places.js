@@ -1,6 +1,7 @@
 /* The places of the journey (site/tales, places.js), without a page.
      node tools/test-places.js texts         is everything there, does every task and every rule exist, is it written like the rest of the school
-     node tools/test-places.js whole 2       every place from the first evening to the card, so many times each by a good and by a bad player, saved and loaded after every hand */
+     node tools/test-places.js whole 2       every place from the first evening to the card, so many times each by a good and by a bad player, saved and loaded after every hand
+     node tools/test-places.js whole 2 mill  only this one */
 const fs = require("fs"), path = require("path"), assert = require("assert"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), B = js("bots.js"), Pe = js("people.js"), Nt = js("nights.js"), C = js("career.js"), Pl = js("places.js"), Sch = js("schemes.js"), Rt = require("./career-rates.js"), Ng = require("./nights.js"), root = path.join(__dirname, "..");
 fs.readdirSync(path.join(root, "site/tales")).forEach(f => require(path.join(root, "site/tales", f)));
 const what = process.argv[2] || "texts", N = +process.argv[3] || 1; let bad = 0, n = 0, words = 0; const ok = (c, t, x) => { n++; if (!c && bad++ < 40) console.log("BAD ", t, x === undefined ? "" : typeof x === "string" ? x.slice(0, 300) : JSON.stringify(x).slice(0, 500)); };
@@ -42,7 +43,7 @@ function texts() {
 
 /* ---------- playing ---------- */
 function whole() {
-  let all = 0; for (const p of Pl.LIST) for (let g = 0; g < N; g++) for (const q of [.9, .3]) {
+  let all = 0; const ids = process.argv.slice(4), LIST = Pl.LIST.filter(p => !ids.length || ids.includes(p.id)); ok(LIST.length, "a place with this name", ids); for (const p of LIST) for (let g = 0; g < N; g++) for (const q of [.9, .3]) {
     const r = P.seeded(p.id.length * 977 + g * 31 + q * 100), R = C.fresh(Math.floor(r() * 1e9)); let i = 0; for (const c of P.fullDeck()) if (i < p.after && c !== p.card[0]) { R.cards[c] = 1; i++; } R.sc = 2; ok(Pl.open(R, p), p.id + ": it is open"); Pl.start(R, p.id); R.go = p.id; const s = () => R.pl[p.id], saved = w => { const y = C.fix(copy(R)); ok(y && same(copy(y), copy(R)), `${p.id}: ${w}, and it is the same after it was saved`, y && Object.keys(R).filter(k => !same(copy(R[k]), copy(y[k]))).map(k => [k, R[k], y[k]])); }; let guard = 0;
     while (!s().over && guard++ < 300) {
       saved("between two evenings"); ok(s().c >= 0 && s().c <= Pl.MOST, p.id + ": coins", s().c); const w = Pl.gate(R, p.id); if (w) { const x = Pl.pass(R, p.id, w.who ? p.who[Math.floor(r() * 5)] : ""); ok(x || w.who, p.id + ": the gate answers", w); continue; }
@@ -54,7 +55,7 @@ function whole() {
     } ok(s().over, p.id + ": somebody gets the card in the end", { q, k: s().k, c: s().c, n: s().n }); const old = s().n; Pl.again(R, p.id); ok(!s().over && s().won && s().n === old && s().k === 0, p.id + ": once more, and the card stays", s()); saved("once more");
   }
   // whatever lies in the storage is refused or repaired
-  const r = P.seeded(3), junk = [null, undefined, 0, -1, 1e99, NaN, "", "x", [], {}, [[]], { a: 1 }, true]; for (const p of Pl.LIST) { const base = C.fresh(4); base.cards["2h"] = 1; Pl.start(base, p.id); for (let i = 0; i < 400; i++) { const x = copy(base), y0 = x.pl[p.id], keys = Object.keys(y0), k = keys[Math.floor(r() * keys.length)]; y0[k] = junk[Math.floor(r() * junk.length)]; let y = null; try { y = C.fix(x); Pl.tonight(y, p.id); Pl.gate(y, p.id); } catch (e) { ok(false, p.id + ": a broken save stops the game", [k, e.message]); continue; } ok(same(copy(C.fix(copy(y))), copy(y)), p.id + ": what was repaired stays repaired", k); } }
+  const r = P.seeded(3), junk = [null, undefined, 0, -1, 1e99, NaN, "", "x", [], {}, [[]], { a: 1 }, true]; for (const p of LIST) { const base = C.fresh(4); base.cards["2h"] = 1; Pl.start(base, p.id); for (let i = 0; i < 400; i++) { const x = copy(base), y0 = x.pl[p.id], keys = Object.keys(y0), k = keys[Math.floor(r() * keys.length)]; y0[k] = junk[Math.floor(r() * junk.length)]; let y = null; try { y = C.fix(x); Pl.tonight(y, p.id); Pl.gate(y, p.id); } catch (e) { ok(false, p.id + ": a broken save stops the game", [k, e.message]); continue; } ok(same(copy(C.fix(copy(y))), copy(y)), p.id + ": what was repaired stays repaired", k); } }
   console.log(`whole places: ${all} evenings, ${n} checks`);
 }
 ({ texts, whole })[what](); console.log(bad ? `${bad} problems` : "all good"); process.exit(bad ? 1 : 0);

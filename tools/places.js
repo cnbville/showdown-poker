@@ -5,19 +5,21 @@
 const os = require("os"), fs = require("fs"), path = require("path"), { spawn } = require("child_process"), js = f => require("../site/js/" + f), P = js("poker.js"), Nt = js("nights.js"), C = js("career.js"), Pl = js("places.js"), Rt = require("./career-rates.js"), Nights = require("./nights.js");
 fs.readdirSync(path.join(__dirname, "../site/tales")).forEach(f => require("../site/tales/" + f));
 const A = process.argv.slice(2), one = A[0] === "one" ? A.slice(1) : null, ID = f => Pl.BOOK[f];
+// the question after a hand: right as often as somebody follows the coach
+const reply = (X, q, r) => { const z = Pl.question(X); if (z && X.quiz.a < 0) { const L = z.o.map((_, k) => k).filter(k => !!z.o[k][1] === (r() < q)); Pl.answer(X, L.length ? L[Math.floor(r() * L.length)] : 0); } };
 // one evening by somebody who follows the coach q times out of 1
 function evening(R, id, q, r) {
   const N = Pl.tonight(R, id), X = Pl.sit(R, id, { chair: N.foes.length > 2 ? Math.max(0, C.chairs(N.foes).indexOf("best")) : 0 }, r); X.reading = true;
   const aim = () => { const a = X.must && !X.must.ok ? X.must : X.aim; return a ? { ...X, aim: a } : X; };
-  const Z = Rt.play(X, { q, r, watch: (x, i, a, to) => Pl.watch(X, i, a, to), toward: T => { if (r() > .85) return null; const m = X.must && !X.must.ok && Nights.toward(T, { ...X, aim: X.must }, r); return m || X.aim && Nights.toward(T, { ...X, aim: X.aim }, r); }, before: () => Pl.before(X, R, r), ended() { Pl.ended(X, R); if (X.aim) Nights.think(Object.assign(X, {}), r); } });
+  const Z = Rt.play(X, { q, r, watch: (x, i, a, to) => Pl.watch(X, i, a, to), toward: T => { if (r() > .85) return null; const m = X.must && !X.must.ok && Nights.toward(T, { ...X, aim: X.must }, r); return m || X.aim && Nights.toward(T, { ...X, aim: X.aim }, r); }, given: () => { if (Nt.stops(X) && X.T.street > 0 && !X.T.todo && r() < q * .5) { const at = [X.aim, X.must].find(a => a && a.k === "stop").at.includes(X.hand); if (at || r() < .02) Pl.stop(X); } return Pl.given(X, true); }, before: () => Pl.before(X, R, r), ended() { Pl.ended(X, R); if (X.aim) Nights.think(Object.assign(X, {}), r); reply(X, q, r); } });
   const S = Pl.leave(X, R, r); return { S, Z, X };
 }
 /* A whole place. Gives back what happened, by evening [times played, reached, asked, task done, had a task, hands, decisions, chips], and in the end */
 function whole(id, q, r, most) {
-  const p = ID(id), R = C.fresh(Math.floor(r() * 1e9)); for (let i = 0; i < p.after; i++) R.cards["23456789TJQKA"[i] + "h"] = 1; R.sc = 3; Pl.start(R, id); const s = () => R.pl[id], by = Array.from({ length: p.parts.length + 1 }, () => [0, 0, 0, 0, 0, 0, 0, 0]); let n = 0, tries = 0, wins = 0, back = 0, gate = null, first = -1, low = 9;
+  const p = ID(id), R = C.fresh(Math.floor(r() * 1e9)); let i = 0; for (const c of P.fullDeck()) if (i < p.after && c !== p.card[0]) { R.cards[c] = 1; i++; } R.sc = 3; Pl.start(R, id); const s = () => R.pl[id], by = Array.from({ length: p.parts.length + 1 }, () => [0, 0, 0, 0, 0, 0, 0, 0]); let n = 0, tries = 0, wins = 0, back = 0, gate = null, first = -1, low = 9;
   for (; n < (most || 80) && !s().over; ) {
     const g = Pl.gate(R, id); if (g) { if (first < 0) first = g.place || (g.short == null ? 0 : g.short ? 2 : 1); let x; if (g.who) { const good = Pl.clues(R, id).filter(c => c.good).length, L = p.who.filter(x => x !== p.liar && (p.who[4] !== x || p.liar === p.who[4])); do x = Pl.pass(R, id, r() < .25 + good / p.parts.length * .8 ? p.liar : L[Math.floor(r() * L.length)]); while (x && x.wrong && !x.back); } else x = Pl.pass(R, id); if (x && x.back) back++; gate = gate || g; continue; }
-    if (Pl.asks(R, id)) { const N = Pl.tonight(R, id), L = N.n.c.o.map((_, k) => k).filter(k => Pl.shape(p).carry !== "purse" || Pl.afford(s(), N.n.c.o[k].mul || 1)); Pl.decide(R, id, L[Math.floor(r() * L.length)]); }
+    if (Pl.asks(R, id)) { const N = Pl.tonight(R, id), L = N.n.c.o.map((_, k) => k).filter(k => Pl.can(R, id, k) > 0); Pl.decide(R, id, L[Math.floor(r() * L.length)]); }
     const N = Pl.tonight(R, id), { S, Z, X } = evening(R, id, q, r), y = by[Math.min(N.k, p.parts.length)]; n++; y[0]++; if (S.must != null) { y[2]++; y[1] += S.must; } if (S.aim != null) { y[4]++; y[3] += S.aim; } y[5] += Z.hands; y[6] += Z.n; y[7] += S.net; if (N.match) { tries++; wins += S.win || 0; } if (S.back) back++; if (S.end && first < 0) first = S.place || (p.shape === "job" ? s().purse >= p.need ? 1 : 2 : 0); low = Math.min(low, s().c);
   }
   return { by, n, tries, wins, back, over: s().over, coins: s().c, first, low };

@@ -29,9 +29,9 @@ const SHAPES = {
 /* ---------- the book ---------- */
 /* A place: { id, card: [which, its number in pencil, title, what the keeper says], name, at: "at the Old Mill", color, color2, line: for the map, skill: what it asks for, shape, after: how many cards you need before the train stops there,
    who: five ids in the order in which you meet them, the keeper last, people: { id: everything people.js knows about somebody, face }, guests: the same for people who only come for an evening, f: the usual evening, hints: how often you may ask the coach in an evening, eyes, a: you arrive, b: you leave again, with the card,
-   parts: the evenings, mid: after so many of them you are half way, match: the evening for the card. top: up to which place in the standings you may play for the card, clean: how good clean play has to be. need, step: the sum of a job, and how much a coin is worth. purse: what you bring. times: how much each of your chips counts in the match. liar: who it is in a riddle, wrong: what happens when you name somebody else: { id: text } }.
+   shows: what is really printed on the card, copy: the card is only a copy, the real one is with Hart. parts: the evenings, mid: after so many of them you are half way, match: the evening for the card. top: up to which place in the standings you may play for the card, clean: how good clean play has to be. need, step: the sum of a job, and how much a coin is worth. purse: what you bring. A chair costs what you sit down with (mine, stack or 200), so many times as a chip is worth there (mul). An answer may cost or bring something by itself (o.purse), and it can be there only for somebody with a mark (o.if, "!mark" for somebody without it). times: how much each of your chips counts in the match. liar: who it is in a riddle, wrong: what happens when you name somebody else: { id: text } }.
    An evening: a night of nights.js (t, a, rule, aim, ev, c, w, l), and besides f: ["night", hands], ["cup", chips, how many hands the blinds stay the same] or ["duel", chips, hands]. who: who sits there, ids or "+callers" for a stranger of that kind. must: what the evening asks for, like a task.
-   clue: [the good one, the other one]. mul: how much a chip is worth in a job. by: whose face stands next to the title. duel and cup end when somebody has everything. w is told when the evening went well, l when it did not */
+   quiz: [{ h: after which hand, who, t, o: [[answer, 1 for right or 0, what comes back], ...] }]: a question before the next hand. clue: [the good one, the other one]. mul: how much a chip is worth in a job. by: whose face stands next to the title. duel and cup end when somebody has everything. w is told when the evening went well, l when it did not */
 const BOOK = {}, LIST = [];
 function add(p) { Pe.join(p.id, p.people); if (p.guests) Pe.join(p.id, p.guests); [...p.parts, p.match].forEach((n, k) => { n.k = k; n.at = p.id; }); p.suit = p.card[0][1]; BOOK[p.id] = p; LIST.push(p); return p; }
 const shape = p => SHAPES[p.shape], unit = p => shape(p).unit || "evening", cardsOf = R => Object.values(R.cards).filter(x => x > 0).length, open = (R, p) => !!R.pl[p.id] || cardsOf(R) >= p.after;
@@ -64,11 +64,15 @@ function tonight(R, id) {
   const g = P.seeded(Tb.mix(R.seed, LIST.indexOf(p) + 1, s.k, 17)), taken = new Set([...Object.values(CAST).map(x => x.name), "Sami"]), foes = (o && o.who || n.who || (match && f[0] === "duel" ? [p.who[4]] : p.who)).map((x, i) => x[0] === "+" ? { ...stranger(x.slice(1), g, taken), id: "new" + i } : { ...seat(R, x), id: x });
   return { id, k: s.k, match, n, chosen: o, rule, kind: f[0], f, foes: Nt.dress(foes.length > 2 ? P.shuffle(foes, g) : foes, rule), foe: match ? p.who[4] : shape(p).by === "duel" ? p.who[s.k % 5] : foes.length === 1 ? foes[0].id : "", mul: o && o.mul || n.mul || 1, must: o && o.must || n.must || (match ? { k: "spot", n: 1, t: "Win the match" } : null), aim: o && o.aim || n.aim || null, last: s.k === p.parts.length - 1 };
 }
+// what a chair costs where you play for a sum: the chips you sit down with, so many times as each of them is worth there
+const cost = (rule, mul) => ((rule || {}).mine || (rule || {}).stack || CHIPS) * (mul || 1);
+// can you give this answer? 1, 0 when it is not there for you, -1 when you cannot pay for it
+function can(R, id, k) { const p = BOOK[id], s = of(R, id), n = p.parts[s.k], o = n && n.c && n.c.o[k]; if (!o || o.if && !Nt.knows(R, o.if)) return 0; if (shape(p).carry !== "purse") return 1; return s.purse + (o.purse || 0) >= cost({ ...(n.rule || {}), ...(o.rule || {}) }, o.mul || n.mul) ? 1 : -1; }
+// the cheapest way into an evening of a job. Whoever has less gets it on credit
+function least(p, k) { const n = p.parts[k]; if (!n) return 0; const own = cost(n.rule, n.mul), L = n.c ? n.c.o.filter(o => !o.if).map(o => cost({ ...(n.rule || {}), ...(o.rule || {}) }, o.mul || n.mul) - (o.purse || 0)) : []; return !L.length ? own : n.c.if ? Math.max(own, Math.min(...L)) : Math.min(...L); }
 const asks = (R, id) => { const N = tonight(R, id); return !!N.n.c && !N.chosen && (!N.n.c.if || Nt.knows(R, N.n.c.if)); };
 // what an answer changes besides the evening itself
-function decide(R, id, k) { const N = tonight(R, id), s = R.pl[id], o = N.n.c && N.n.c.o[k]; if (!s || !o || N.chosen) return null; if (shape(BOOK[id]).carry === "purse" && !afford(s, o.mul || N.n.mul || 1)) return null; s.ch = [s.k, k]; if (o.mk) R.mk[o.mk] = 1; if (o.un) delete R.mk[o.un]; if (o.know) C.person(R, o.know).k = 1; if (o.hints) s.ask += o.hints; if (o.coin) s.c = clamp(s.c + o.coin, 0, MOST); return o; }
-// can you pay a chair where a chip is worth mul?
-const afford = (s, mul) => s.purse >= CHIPS * mul;
+function decide(R, id, k) { const N = tonight(R, id), s = R.pl[id], o = N.n.c && N.n.c.o[k]; if (!s || !o || N.chosen || can(R, id, k) < 1) return null; s.ch = [s.k, k]; if (o.purse) s.purse += o.purse; if (o.mk) R.mk[o.mk] = 1; if (o.un) delete R.mk[o.un]; if (o.know) C.person(R, o.know).k = 1; if (o.hints) s.ask += o.hints; if (o.coin) s.c = clamp(s.c + o.coin, 0, MOST); return o; }
 
 // what you bring to the match, where your chips come along: each of them counts so many times there
 const bring = (p, s) => clamp(Math.round((s.st ? s.st[YOU] || LOAN : s.purse) * p.times / 25) * 25, 200, 9000);
@@ -81,13 +85,21 @@ function sit(R, id, o, rng) {
   const T = X.T = cash ? C.cash(list, r.stack || CHIPS, rng) : C.knock(list, N.f[1], N.f[2], rng); if (!cash && N.f[3] != null) T.anteAt = N.f[3]; X.ids = [YOU, ...list.map(f => f.id)]; if (cash) X.len = N.f[1]; else T.prizes = [100]; if (p.eyes) T.eyes = p.eyes; if (s.im.length) T.seats[me].mem = copy(s.im);
   if (list.length > 2 && set < 0 && !r.masks && cash) { X.chair = C.chairs(N.foes)[gap]; const top = N.foes.reduce((a, b) => C.loud(b) > C.loud(a) ? b : a); X.loud = list[list.length - 1] === top ? 1 : list[0] === top ? -1 : 0; }
   Nt.begin(X, { ...N.n, at: id, k: N.k, rule: r, aim: N.aim, must: N.must }); if (X.hints != null && !X.mute) X.hints += s.ask; s.ask = 0; const put = (i, n) => { T.seats[i].stack = T.seats[i].bought = n; };
-  if (N.match && p.times) put(me, bring(p, s)); if (!N.match && cash) { if (sh.carry === "me") put(me, Math.max(20, s.purse)); if (sh.carry === "all" && s.st) X.ids.forEach((x, i) => put(i, s.st[x] == null ? CHIPS : s.st[x] < POOR ? LOAN : s.st[x])); for (const x in r.adds || {}) { const i = X.ids.indexOf(x); if (i >= 0) put(i, T.seats[i].stack + r.adds[x]); } if (sh.carry === "purse") { s.purse -= CHIPS * N.mul; X.paid = CHIPS * N.mul; } } return X;
+  if (N.match && p.times) put(me, bring(p, s)); if (!N.match && cash) { if (sh.carry === "me") put(me, Math.max(20, s.purse)); if (sh.carry === "all" && s.st) X.ids.forEach((x, i) => put(i, s.st[x] == null ? CHIPS : s.st[x] < POOR ? LOAN : s.st[x])); for (const x in r.adds || {}) { const i = X.ids.indexOf(x); if (i >= 0) put(i, T.seats[i].stack + r.adds[x]); } if (sh.carry === "purse") { X.paid = Math.min(s.purse, cost(r, N.mul)); s.purse -= X.paid; } } return X;
 }
 
 /* ---------- a hand ---------- */
 function before(X, R, rng) {
   const T = X.T; X.hand++; X.read = null; X.chance = null; X.sign = null; if (X.rule.even) T.seats.forEach(s => { const n = X.rule.stack || CHIPS, all = s.stack - s.bought; s.stack = n; s.bought = n - all; });
-  X.deal = Nt.stage(X, rng || Math.random); T.seats.forEach(s => { s.hot = s.mood && s.mood.k === "upset" ? 1 : 0; });
+  X.deal = Nt.stage(X, rng || Math.random); T.seats.forEach(s => { s.hot = s.mood && s.mood.k === "upset" ? 1 : 0; }); delete X.so; delete X.slip; delete X.quiz;
+  const d = T.seats[me].stack && written(X); if (d && d.so) X.so = d.so.split(" "); if (d && d.t) X.slip = { who: d.who || speaker(X), t: d.t };
+}
+const written = X => (X.rule.deals || {})[X.hand] || (X.rule.fix && X.rule.fix.h === X.hand ? X.rule.fix : null), speaker = X => part(X).by || BOOK[X.place].who[4];
+/* A hand can begin in the middle: so: "f r6 c f c x b12" are the moves before you take over, in the order of the table, for everybody and also for you. f folds, x checks, c calls, r6 raises to 6, b12 bets 12.
+   Gives back the next of them, or null when it is over and everybody plays by themselves again. take: it is played now */
+const WORD = { f: "fold", x: "check", c: "call", r: "raise", b: "raise" };
+function given(X, take) {
+  const T = X.T, w = X.so && X.so[0], L = w && !T.over && !T.todo ? Tb.legal(T) : null; if (!L) return null; if (take) { X.so = X.so.slice(1); if (!X.so.length) delete X.so; } let a = WORD[w[0]], to = 0; if (a === "raise") { if (L.raise) to = Tb.fit(T, +w.slice(1)); else a = "call"; } if (a === "check" && !L.check) a = "fold"; if (a === "fold" && L.check) a = "check"; return { a, to };
 }
 const full = X => { const T = X.T; return X.fm === "night" ? X.hand >= X.len || T.seats.filter(s => s.stack).length < 2 : T.end; };
 // when a hand is over: how you played it, what it changed, and whether that was all
@@ -96,8 +108,14 @@ function ended(X, R) {
   if (X.rule.even) X.full = X.done = X.hand >= X.len; else if (X.fm === "night") { T.seats.forEach((s, i) => { if (s.pos && !s.stack) { s.gone = X.hand; if (i) E.left.push(i); } }); if (!mine.stack) X.broke = X.done = true; if (full(X)) X.done = X.full = true; } else { T.result.out.forEach(i => { if (i) E.left.push(i); }); if (mine.place) { X.done = true; X.full = true; } }
   const him = T.seats[X.ids.indexOf(X.foe)]; if (X.fm === "night") X.line.push([Nt.had(mine) - mine.bought, him ? Nt.had(him) - him.bought : 0]);
   const was = [X.aim, X.must].map(a => a ? [a.ok, a.q] : null); if (E.read) Nt.said(X, E.read); Nt.hand(X, H, f); const how = (a, w) => !a ? 0 : a.ok > 0 && !w[0] ? 1 : a.ok < 0 && !w[0] ? -1 : a.q > w[1] && a.n > 1 && ["win", "read", "lay", "guess"].includes(a.k) ? 2 : 0; E.aim = how(X.aim, was[0]); E.must = how(X.must, was[1]);
-  E.tell = (part(X).ev || []).filter(e => e.h === X.hand).map(e => ({ who: e.who, t: Nt.tell(e.t, R, X) })).filter(e => e.t); X.ev = E; return E;
+  const d = H.dealt && written(X); E.tell = [...(d && d.x ? [{ who: d.who || speaker(X), t: d.x }] : []), ...(part(X).ev || []).filter(e => e.h === X.hand)].map(e => ({ who: e.who, t: Nt.tell(e.t, R, X) })).filter(e => e.t);
+  if (!X.done) { const z = (part(X).quiz || []).findIndex(z => z.h === X.hand); if (z >= 0) X.quiz = { z, a: -1 }; } delete X.so; X.ev = E; return E;
 }
+// a question about the hand that is just over. The next hand waits for the answer
+const question = X => X.quiz ? part(X).quiz[X.quiz.z] : null;
+function answer(X, k) { const z = question(X), o = z && z.o[k]; if (!o || X.quiz.a >= 0) return null; X.quiz.a = k; Nt.answered(X, !!o[1]); return { ok: !!o[1], t: o[2] }; }
+// you say out loud that something is not right (nights.js, stop)
+function stop(X) { const k = Nt.stop(X), a = [X.aim, X.must].find(a => a && a.k === "stop"); if (k) X.slip = { who: a.who || speaker(X), t: k > 0 ? a.r : a.x, said: k }; return k; }
 const part = X => X.match ? BOOK[X.place].match : BOOK[X.place].parts[X.part];
 function guessed(X, R, ok, i) { const E = X.ev = X.ev || C.news(); Nt.styled(X, i, ok); return E; }
 // the move of a computer player gets a grade, where clean play counts for the standings
@@ -149,10 +167,10 @@ function leave(X, R, rng) {
   if (by) S.was = C.place({ t: s.t });
   if (by === "duel") { const sn = { who: p.who, k: s.k, len: p.parts.length, t: s.t, res: [] }, r = C.count(X, R, sn, p.clean || 82); Object.assign(S, { foe: r.foe, w: r.w, res: r.res, double: r.double }); pts = S.pts = sn.res[0][3]; }
   if (by === "cup") { const L = X.ids.map((id, i) => [id, T.seats[i].place || 1]); S.places = L; L.forEach(([id, k]) => { const t = s.t[id]; if (!t) return; t[0] += POINTS[k - 1] || 0; if (k === 1) t[1]++; else t[2]++; t[4] += 7 - k; }); pts = S.pts = X.gave ? 0 : POINTS[y.place - 1] || 0; }
-  if (by) S.place = C.place({ t: s.t }); if (sh.carry === "me") { S.purse = s.purse = X.have; } if (sh.carry === "purse") { s.purse += X.have * X.mul; S.earned = (X.have - CHIPS) * X.mul; S.purse = s.purse; } if (sh.carry === "all") s.st = { ...(s.st || {}), ...Object.fromEntries(X.ids.map((id, i) => [id, i ? Nt.had(T.seats[i]) : X.have]).filter(([id]) => id === YOU || p.who.includes(id))) };
+  if (by) S.place = C.place({ t: s.t }); if (sh.carry === "me") { S.purse = s.purse = X.have; } if (sh.carry === "purse") { const got = X.rule.even ? Math.max(0, (X.paid || 0) + X.mine * X.mul) : X.have * X.mul; s.purse += got; S.earned = got - (X.paid || 0); S.purse = s.purse; } if (sh.carry === "all") s.st = { ...(s.st || {}), ...Object.fromEntries(X.ids.map((id, i) => [id, i ? Nt.had(T.seats[i]) : X.have]).filter(([id]) => id === YOU || p.who.includes(id))) };
   s.log[s.k] = [S.must == null ? -1 : S.must, S.aim || 0, S.net, S.score, by === "cup" ? S.spot : pts]; if (S.aim) { s.did |= 1 << X.part; s.c = Math.min(MOST, s.c + 1); S.got = 1; } s.k++; s.ch = null;
   // out of chips where they are carried along: somebody lends you a few, and that costs a coin like everything else that goes wrong
-  const poor = sh.carry === "me" && s.purse < (p.purse || CHIPS) / 2 && S.must !== 0 || sh.carry === "purse" && !afford(s, p.least || 1) || sh.carry === "all" && s.st[YOU] < POOR && S.must !== 0; const out = by === "cup" && (X.gave || y.place === T.seats.length) || by === "duel" && X.broke; S.out = out ? 1 : 0; if (S.must === 0 || poor || out) lose(R, p.id, S); if (!S.back) { if (sh.carry === "me" && s.purse < (p.purse || CHIPS) / 2) { s.purse = S.purse = p.lend || Math.round((p.purse || CHIPS) * .75); S.lent = 1; } if (sh.carry === "purse" && !afford(s, p.least || 1)) { s.purse = S.purse = CHIPS * (p.least || 1); S.lent = 1; } if (sh.carry === "all" && s.st[YOU] < POOR) { s.st[YOU] = S.purse = LOAN; S.lent = 1; } }
+  const poor = sh.carry === "me" && s.purse < (p.purse || CHIPS) / 2 && S.must !== 0 || sh.carry === "purse" && s.purse < least(p, s.k) || sh.carry === "all" && s.st[YOU] < POOR && S.must !== 0; const out = by === "cup" && (X.gave || y.place === T.seats.length) || by === "duel" && X.broke; S.out = out ? 1 : 0; if (S.must === 0 || poor || out) lose(R, p.id, S); if (!S.back) { if (sh.carry === "me" && s.purse < (p.purse || CHIPS) / 2) { s.purse = S.purse = p.lend || Math.round((p.purse || CHIPS) * .75); S.lent = 1; } if (sh.carry === "purse" && s.purse < least(p, s.k)) { s.purse = S.purse = least(p, s.k); S.lent = 1; } if (sh.carry === "all" && s.st[YOU] < POOR) { s.st[YOU] = S.purse = LOAN; S.lent = 1; } }
   if (s.k === p.mid && !s.mid && !S.back) { s.mid = copy({ k: s.k, t: s.t, purse: s.purse, st: s.st, log: s.log }); S.mid = 1; } if (s.k >= p.parts.length && !S.back) { S.end = 1; const g = gate(R, p.id); if (g && !g.who && !g.cost) s.open = 1; } return X.rep = S;
 }
 // something went wrong. The last coin is still a coin: only without one you go back
@@ -177,6 +195,6 @@ function buy(R, id, what, who) { const s = R.pl[id]; if (!s || s.c < 1) return f
 function again(R, id) { const s = R.pl[id], f = fresh(BOOK[id]); R.pl[id] = { ...f, did: s.did, told: s.told, won: s.won, prize: s.prize, im: s.im, n: s.n, tries: s.tries, backs: s.backs }; return R.pl[id]; }
 const clues = (R, id) => { const p = BOOK[id], s = of(R, id); return s.log.map((l, k) => p.parts[k].clue ? { k, good: l[1] || l[0] > 0 ? 1 : 0, t: p.parts[k].clue[l[1] || l[0] > 0 ? 0 : 1] } : null).filter(Boolean); };
 
-const Places = { unit, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, afford, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
+const Places = { unit, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, answer, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
 if (node) module.exports = Places; else root.Places = Places;
 })(typeof self !== "undefined" ? self : this);

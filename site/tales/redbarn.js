@@ -33,7 +33,7 @@ She looks at the card. “So I told her everything. She gave me this and said: n
 “For the foal,” says a girl with straw in her hair. “It can come at any moment.”
 “It has been coming at any moment for a week,” says an old man and deals.`,
   b: `The foal stands on 4 legs that all want to go somewhere else. Liv has slept for 2 hours, and {livhome?somebody has come for her in a small blue car. They stand next to each other at the stall and do not say much. It looks like a good start.|she is on the phone in Juno's kitchen. She has not said anything yet. But she has dialed the whole number.}
-Juno walks you to the platform. She gives you the letter, and around it she has wound the string with the yellow watch. “You get around,” she says. “He must be 38 by now.”
+Juno walks you to the platform. She gives you the letter. She has put it into the notebook, so that it does not get bent. “You get around,” she says. “He must be 38 by now.”
 The conductor looks at your ticket, and then at the envelope in your hand. She looks at it for so long that the driver whistles.
 “Take good care of that one,” she says. “It is late already.”`,
   parts: [
@@ -73,14 +73,13 @@ Juno goes on brushing, always in the same place. “She was a distant one,” sh
       ev: [{ h: 8, who: "juno", t: "Juno checks and waits. She waits so well that you hear the lamp." }, { h: 18, who: "liv", t: "“My aunt is called Renate,” says Liv. “She has a small blue car.” It is the first thing that she has ever said about home." }],
       w: "“You did not run after it,” says Juno. She holds out a piece of carrot to you, on her flat hand, and only then she notices what she is doing. Both of you laugh. She has not told you anything about the aunt.",
       l: "“I was standing still, and you came,” says Juno. “It is nothing to be ashamed of. Horses do it, too, and they are much bigger than you.” Then she goes on brushing, always in the same place." },
-    { t: "Yellow", a: `Anton has torn out a rotten board behind the stall. In the gap was a nest, and in the nest, between straw and feathers, lay a watch. It is yellow, it is made of plastic, and it hangs on a string. The hands are painted on.
-“That is a toy,” says Baldwin.
-“No,” says Anton slowly. “I know that one. There was a boy here for a summer, 15 or so. He took the time of the horses with it. I told him: that thing does not even run. He said that he had had it since he was 6, and that it was right 2 times a day, and he only had to know when.”
+    { t: "10 past 2", a: `Anton has torn out a rotten board behind the stall. In the gap was a nest, and in the nest, between straw and feathers, lay a school notebook. On every page stand the names of horses, in small neat letters, and next to each of them a time. It is always the same one: 10 past 2.
+“I know that,” says Anton slowly. “There was a boy here for a summer, 15 or so. He took the time of the horses with a toy watch. I told him: that thing does not even run. He said that it was right 2 times a day, and that he only had to know when.”
 Juno has dropped the brush.`,
       aim: { k: "win", n: 1, cr: 1, t: "Check and then raise on the same street, and win that hand." },
-      ev: [{ h: 6, who: "anton", t: "“What was his name?” asks Liv. Anton looks at Juno. Juno looks at the watch. “I have to get water,” she says. The bucket is full." }, { h: 15, who: "cora", t: "“He was always right,” says Cora. “To the second. I have never understood it.”" }],
-      w: "Juno hangs the watch on a nail over the stall. “It is 10 past 2 there,” says Liv. “It always is,” says Juno. Anton has lost, and tonight he does not even go outside to shout.",
-      l: "“Got you,” says Anton, but he does not shout. Juno hangs the watch on a nail over the stall. “It is 10 past 2 there,” says Liv. “It always is,” says Juno." },
+      ev: [{ h: 6, who: "anton", t: "“What was his name?” asks Liv. Anton looks at Juno. Juno looks at the notebook. “I have to get water,” she says. The bucket is full." }, { h: 15, who: "cora", t: "“He always knew who would be second,” says Cora. “Nobody cares who is second. He did.”" }],
+      w: "“10 past 2,” reads Liv, and turns the page. “10 past 2. 10 past 2.” “Yes,” says Juno. “With him it always was.” Anton has lost, and tonight he does not even go outside to shout.",
+      l: "“Got you,” says Anton, but he does not shout. “10 past 2,” reads Liv, and turns the page. “10 past 2. 10 past 2.” “Yes,” says Juno. “With him it always was.”" },
     { t: "False alarm", rule: { gone: ["juno", 14] }, a: `Liv sits at the table and does not look at her cards. “When somebody has gone away,” she says, “and it was not even for a good reason, only because of a stupid word. How long do you think they wait?”
 “Who?” asks Anton. Cora kicks him. That makes 12.`,
       c: { t: "Liv looks at you, not at the others.", o: [{ l: "“Longer than you think,” you say", mk: "livhome", r: "Liv pulls a piece of straw out of her hair, and then another one. There is a lot of it. “They have one of those old telephones,” she says. “You can hear it in the whole house.” Then she picks up her cards." }, { l: "“Do you want to tell us about it?” you ask", r: "“No,” says Liv. And after 3 hands: “It was about a bicycle.” Nobody laughs. It is always about a bicycle." }] },
@@ -88,18 +87,18 @@ Juno has dropped the brush.`,
       ev: [{ h: 14, who: "juno", t: "The mare lies down. Everybody jumps up, bales fall over, Baldwin looks for his clean shirt. Juno runs for hot water. The mare rolls to the left, rolls to the right, and gets up again. She only had an itch." }, { h: 20, who: "liv", t: "“She does not do it on purpose,” says Liv. “She does not know herself when it is time.”" }],
       w: "Liv pays you your chips one by one. “If I called,” she says, “I would not have to say anything, right? I could just let it ring.” “They would know,” you say. “Yes,” says Liv. “That is the problem.”",
       l: "Liv has won, and she is a little frightened by it. “I just stayed,” she says. “I did not think that it would work.” She looks at the telephone on the wall for a moment, and then away." },
-    { t: "The longest bet", rule: { bonus: { card: "73", pay: 5 } }, a: `“I will tell you my longest bet,” says Baldwin. “Juno says that the boy with the watch is not coming back. I say that he is. Every year on the 1st of May we settle up. One chip.” He shows you a glass with chips on the shelf. It is Juno's glass. “I have lost 22 times. In May it will be 23.”
+    { t: "The longest bet", rule: { bonus: { card: "73", pay: 5 } }, a: `“I will tell you my longest bet,” says Baldwin. “Juno says that the boy with the notebook is not coming back. I say that he is. Every year on the 1st of May we settle up. One chip.” He shows you a glass with chips on the shelf. It is Juno's glass. “I have lost 22 times. In May it will be 23.”
 “Why do you go on?” asks Liv.
-“Because he forgot his watch,” says Baldwin. “Nobody forgets a watch that is right 2 times a day.”
+“Because I owe him one,” says Baldwin. “He won it from me on his last day. Nobody goes away for good and leaves a chip lying around.”
 Tonight he wants a lucky hand. Whoever wins with a 7 and a 3 gets 5 chips from everybody.`,
       aim: { k: "take", who: "baldwin", n: 40, t: "Win 40 chips from Baldwin, all hands together." },
       ev: [{ h: 9, who: "baldwin", t: "“7 and 3,” says Baldwin. “7th horse in the 3rd race. She came in last. But how she came in!”" }, { h: 18, who: "juno", t: "“I would like to lose that bet,” says Juno. It is so quiet that nobody knows if they were supposed to hear it." }],
-      w: "Baldwin gives you the chips and keeps one back. “I need that one in May,” he says. He looks up at the yellow watch. “10 past 2,” he says. “I am sure that it is a good time.”",
+      w: "Baldwin gives you the chips and keeps one back. “That one is not mine,” he says. “I am only looking after it.” He opens the notebook where it falls open. “10 past 2,” he reads. “I am sure that it was a good time.”",
       l: "“I won,” says Baldwin. He says it 3 times, each time a little louder, until the mare puts her ears back. Then he takes one of your chips and puts it into Juno's glass. “An advance,” he says." },
     { t: "For Jack", rule: { mute: 1 }, a: `Tonight Juno puts a brown envelope between the cards. It has been opened, very carefully, with a knife. “For Jack,” it says on the front. “At the red barn.”
 “There was no aunt,” says Juno. “He had run away from home. He stayed for a summer, and in fall he was gone, from one day to the next. This came in spring. I waited a year for him. Then the bank came, and I opened it.” She puts her finger on it. “I took the money. There is a letter, too. I have never read it. I have put everything back since then, a bit every year. Since April it is all there.”
 Nobody says anything. Nobody plays loudly tonight, and the coach is silent, too, until the end.`,
-      c: { t: "“You can say it,” says Juno. “Everybody thinks it.”", o: [{ l: "“You have kept it for him,” you say", r: "“I have spent it first,” says Juno. “And then I have kept it.” But she sits down, and she has not sat down all evening." }, { l: "“Somebody has to find him,” you say", r: "“With what?” asks Juno. “A name, and a watch that does not run?” She looks at you, and you see that she has already had an idea." }] },
+      c: { t: "“You can say it,” says Juno. “Everybody thinks it.”", o: [{ l: "“You have kept it for him,” you say", r: "“I have spent it first,” says Juno. “And then I have kept it.” But she sits down, and she has not sat down all evening." }, { l: "“Somebody has to find him,” you say", r: "“With what?” asks Juno. “A name, and a notebook in which it is always 10 past 2?” She looks at you, and you see that she has already had an idea." }] },
       aim: { k: "wrong", n: 5, t: "Make no more than 5 mistakes." },
       ev: [{ h: 8, who: "cora", t: "“I taught him to ride,” says Cora. “He never wanted to be first. He wanted to know how long the others needed.”" }, { h: 17, who: "baldwin", t: "“Who sends a boy so much money?” asks Baldwin. “Somebody from the railway,” says Juno. “It had their stamp on it.”" }],
       w: "“We could have asked,” says Cora on the way out. “20 years ago. When she started with that aunt.” “I did not want her to have to lie even more,” says Anton. He closes the door so quietly that you do not hear it.",

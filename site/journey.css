@@ -29,3 +29,10 @@
 
 @media (max-width:980px){.jo-line{grid-template-columns:repeat(7, minmax(0,1fr))}}
 @media (max-width:760px){.jo-line{grid-template-columns:repeat(4, minmax(0,1fr))}.jo-suit{padding:16px 12px 18px}.jo-tickets{grid-template-columns:minmax(0,1fr)}.st a.jo-ticket{padding:14px}.jo-ticket .cx-face.lg{--s:56px}.jo-track i{width:29px;height:29px;font-size:15px}.jo-track{gap:6px}}
+/* chips in a match have 4 digits */
+.cx-score.jo-num b{font-size:23px}.cx-score.jo-num .cx-face{--s:34px}.cx-score.jo-num{gap:6px}.cx-score.jo-num > span{gap:7px}
+/* what somebody says before a hand, the sign for your partner, the word that something is not right, and a question about the hand that is over */
+.jo-slip{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--fill-1)}.jo-slip .cx-face{--s:34px;flex:none}.jo-slip p{margin:0;font-size:15px;line-height:1.4}.jo-slip p span,.jo-quiz p span{display:block}.jo-slip p span + span,.jo-quiz p span + span{margin-top:6px}
+.jo-words{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jo-words .note{margin:0}
+.jo-quiz > div{display:grid;gap:10px;flex:1;min-width:0}.jo-quiz p{margin:0}.jo-quiz .jo-back span{display:inline}
+.jo-say{justify-content:flex-start}
