@@ -9,7 +9,7 @@ Pl.add({ id: "post2", of: "post", shape: "job", after: 13, mid: 3, hints: 5, f: 
   letter: ["ottilie", `Dear Sir or Madam, this is the first complaint that I have ever written.
 My counter is closed. Since then I get more mail than in 40 years. They push it through the flap in the door, and it lies on the floor up to my knees. On Saturday a truck comes and takes all of it away. I am not allowed to do anything about it. I only have the key.
 You once took everything that lay around here. Please come. O.`],
-  guests: { raimund: { name: "Raimund", he: "he", style: "tag", own: { bold: .8 }, ploys: { block: .85 }, next: ["truth"], temper: 0, who: "26, from the head office in the city. It is his first journey for work, and he has bought a briefcase for it.",
+  guests: { raimund: { name: "Raimund", he: "he", style: "tag", own: { bold: .8 }, ploys: { block: .85 }, next: ["truth", "stab", "delay"], temper: 0, who: "26, from the head office in the city. It is his first journey for work, and he has bought a briefcase for it.",
     habit: "Raimund plays by the book. He has it with him, and he looks things up under the table.", beat: "When something is not in the book, he folds. Raise in moments that nobody has written a rule for.", first: "Good evening. I am here in an official capacity. May I sit down anyway?", up: "I will have to put that into the report.", down: "I believe that was correct. I am going to check it.", seen: "Is that allowed? It is not in here.", ok: "I have not written that part down.",
     face: { skin: "#eec4a6", hair: ["#8a5a34", "part"], top: ["#4a5568", "blazer"], tie: "#8a661e", glasses: "round", brow: "up", mouth: "flat", cheeks: 1, back: "#4b3b1b" } } },
   now: {
