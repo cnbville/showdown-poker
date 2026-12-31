@@ -86,7 +86,7 @@ const AIR = {
   tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
   rex: "neon .22, vent .3, ~city .35, whirr 30-90 .3, paper 60-180 .22, steps 50-150 .3, door 120-320 .25, ~train 200-420 .25",
-  miramar: "~sea .45, clock .35, paper 50-150 .2, lift 120-300 .25, glass 60-170 .22, ~gull 90-260 .2, steps 80-220 .22, ~piano 100-240 .09",
+  miramar: "~sea .45, clock .35, paper 50-150 .2, lift 120-300 .25, glass 60-170 .22, ~gull 90-260 .2, steps 80-220 .22, ~piano 100-240 .09", wintercamp: "fire .4, ~breeze .3, ~horse 80-220 .2, creak 50-150 .22, cough 120-300 .15, dishes 90-240 .18, chop 140-320 .15, ~accordion 200-420 .12, whistle 220-460 .08",
   laundry: "works .22, vent .3, neon .25, fountain .15, steam 50-150 .25, coin 25-80 .3, door 80-220 .3, ~car 40-140 .25",
   taxistand: "~rain .4, ~idle .4, crackle .12, clock .3, ~car 25-80 .35, door 70-200 .3, ~whistle 240-560 .15", exchange: "clock .4, neon .12, ~rain .16, coin 18-60 .35, paper 40-120 .3, ~train 90-260 .35, typing 70-200 .2",
   swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
