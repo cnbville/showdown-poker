@@ -49,9 +49,9 @@
   .lo-story .nx-lights{height:clamp(96px, 7.4vw, 180px);gap:clamp(6px, .6vw, 12px)}.lo-story .nx-lights i{width:clamp(8px, .75vw, 16px)}
   .lo-story .cx-banner .cx-face.xl{--s:clamp(96px, 7.4vw, 180px)}.lo-story .cx-banner-text b{font-size:clamp(28px, 2.1vw, 48px)}
   .play-page .stage > .lo-half{grid-column:span 3;align-content:start}
-  .play-page .stage > .lo-events{grid-column:span 4}.play-page .stage > .lo-year{grid-column:span 2}.play-page .stage > :is(.lo-events,.lo-year){grid-template-rows:auto minmax(0,1fr)}
+  .play-page .stage > .lo-events{grid-column:span 4}.play-page .stage > .lo-year{grid-column:span 2}.play-page .stage > :is(.lo-events,.lo-year){grid-template-rows:auto minmax(0,1fr)}.lo-events .tablegrid{grid-template-columns:repeat(2, minmax(0,1fr))}
   .lo-year > .cl-banner{grid-template:auto minmax(0,1fr) / minmax(0,1fr) auto;gap:14px 18px;padding:clamp(18px, 1.4vw, 30px) clamp(18px, 1.4vw, 30px) 0}.lo-year > .cl-banner .cr-text{padding:0}.lo-year > .cl-banner .st-btn{grid-area:1/2;align-self:start}
-  .lo-year > .cl-banner .cl-stairs{grid-area:2/1/3/3;width:auto;align-self:end}
+  .lo-year > .cl-banner .cl-stairs{grid-area:2/1/3/3;grid-template-rows:minmax(0,1fr);width:auto;align-self:stretch}.lo-year > .cl-banner .cl-stairs i{height:calc(24% + var(--h) * 19%)}
   .lo-cases{grid-template-columns:repeat(2, minmax(0,1fr))}.lo-cases > h2,.lo-cases > h2 ~ :last-child:nth-child(even){grid-column:1/-1}
   .lo-more .pair{grid-template-columns:repeat(6, minmax(0,1fr))}.lo-more .pair > *{grid-column:span 2}.lo-more .pair > :nth-child(n+4){grid-column:span 3}
 
@@ -152,7 +152,6 @@
   body.ranks-open .spread,body.ranks-open .spread:is(.only-text, .only-art, .over) > *{grid-template-columns:minmax(0,1fr)}body.ranks-open .spread:not(.only-text, .only-art, .over, .flow) > *{position:static}
   .stage .courselist > :last-child:nth-child(odd){grid-column:1/-1}
   .st .lo-half > a.om-banner{grid-template-columns:minmax(0,1fr) auto;padding:22px 24px}.lo-half > .om-banner .fan{--fw:46px;grid-column:1/-1;justify-content:flex-start;padding:4px 0 6px 18px;margin:0}
-  .lo-events .tablecard{min-height:270px}
   .cx-street{grid-template-rows:auto minmax(0,1fr)}.cx-street > aside{display:contents}.cx-street > .stack{grid-area:1/1}.cx-street .wing{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
   .cx-street .wing:first-child{grid-area:1/2/3/3}.cx-street .wing:last-child{grid-area:2/1;grid-template-columns:repeat(2, minmax(0,1fr));align-items:start}
 }
