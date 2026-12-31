@@ -36,6 +36,8 @@ function play(name, { wait = 0, v = 1, x = 0 } = {}) {
   const s = ctx.createBufferSource(), g = ctx.createGain(); let end = g; s.buffer = tape; s.playbackRate.value = high * (kind === "heart" ? 1 : some(.95, 1.06)); g.gain.value = soft * v * loud * some(.88, 1); s.connect(g);
   if (ctx.createStereoPanner) { end = ctx.createStereoPanner(); end.pan.value = Math.max(-.6, Math.min(.6, x * .7)); g.connect(end); } end.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(ctx.currentTime + wait, zero + l[i][0], l[i][1]);
 }
+// in the Mac app your own moves can also be felt: a small tap in the trackpad, while a finger lies on it. Apps before level 3 do not know the word
+const tap = wait => { const U = window.Update; if (set.moves && U && U.now && U.now.big && !document.hidden) setTimeout(() => U.tell("tap"), wait * 1000); };
 for (const t of ["pointerup", "click", "keydown"]) document.addEventListener(t, () => { if (set.sound && (!ctx || ctx.state !== "running") && $(".tbl, .tb-felt")) wake(); }, { capture: true, passive: true });
 
 /* ---------- what is new on the table ---------- */
@@ -75,8 +77,8 @@ const throwIn = (find, from, t, open, k, slot) => ({ t, d: (FLY + (open ? TURN :
 const turnUp = (find, t) => ({ t, d: 200, go(el, P, now) { const n = find(el); if (!n) return; const z = spot(el, n), g = ghost(el, back(z.w)); g.style.translate = to(z); run(g.firstChild, [{ scale: "1 1" }, { scale: "0 1" }], t, 100, now, "ease-in", "both").onfinish = () => g.remove(); run(n, [{ scale: "0 1" }, { scale: "1 1" }], t + 100, 100, now, "ease-out"); } });
 // two cards that somebody gives up
 const giveUp = (cards, pot, t, k) => cards.slice(0, 2).map((a, c) => pass(back(Math.min(34, a.w)), a, () => ({ x: pot.x + (a.x - pot.x) * .38, y: pot.y + 30 + (a.y - pot.y - 30) * .38 }), t + c * 40, 420 * k, { gone: .4, ease: "cubic-bezier(.3,.6,.4,1)" }));
-// two taps on the table: the plate goes down with each of them
-const tap = (find, t) => ({ t, d: 260, go(el, P, now) { const n = find(el); if (n) run(n, [{ translate: "0px 0px" }, { translate: "0px 3px" }, { translate: "0px 0px" }, { translate: "0px 3px" }, { translate: "0px 0px" }], t, 260, now, "ease-in-out"); } });
+// two knocks on the table: the plate goes down with each of them
+const nod = (find, t) => ({ t, d: 260, go(el, P, now) { const n = find(el); if (n) run(n, [{ translate: "0px 0px" }, { translate: "0px 3px" }, { translate: "0px 0px" }, { translate: "0px 3px" }, { translate: "0px 0px" }], t, 260, now, "ease-in-out"); } });
 // words that would give the cards away before they are open
 const later = (what, t) => ({ t, d: 160, go(el, P, now) { const n = $(what, el); if (n) run(n, [{ opacity: 0 }, { opacity: 1 }], t, 160, now, "linear"); } });
 const ring = (at, t) => ({ t, d: 900, go(el, P, now) { const z = at(P); if (!z) return; const g = ghost(el, `<span class="ring" style="width:${z.w}px;height:${z.h}px"></span>`); g.style.translate = to(z); run(g, [{ scale: "1", opacity: 0 }, { scale: "1.03", opacity: 1, offset: .15 }, { scale: "1.22", opacity: 0 }], t, 900, now, "ease-out", "both").onfinish = () => g.remove(); } });
@@ -112,8 +114,8 @@ function drawn(el, s) {
     }
     if (quick) continue; const i = e.i, x = side(P.plate[i]), y = Q => { const p = $$(".sp", Q)[i]; return p && $(".plate", p); };
     if (e.a === "fold") { play("away", { x }); fx.push(...giveUp(w.P.cards[i] || [], P.pot, t, k)); }
-    else if (e.a === "check") { play("knock", { v: .75, x }); play("knock", { wait: .13, v: .55, x }); fx.push(tap(y, t)); }
-    else { bet(i, had[i], e.to); had[i] = e.to; if (e.all) { play("push", { x }); play("heart", { wait: .45 }); fx.push(ring(Q => Q.plate[i], t)); } }
+    else if (e.a === "check") { play("knock", { v: .75, x }); play("knock", { wait: .13, v: .55, x }); fx.push(nod(y, t)); if (i === s.me) tap(0); }
+    else { bet(i, had[i], e.to); had[i] = e.to; if (i === s.me) tap(sec(90)); if (e.all) { play("push", { x }); play("heart", { wait: .45 }); fx.push(ring(Q => Q.plate[i], t)); } }
   }
   st.dark = fly && !s.over && s.log.some(e => e.all && !BLIND.test(e.a)); if (fly) dusk($(".cloth", el), st.dark, !!(same && w.dark));
   // cards that lie open now and were closed before
@@ -135,8 +137,8 @@ function duel(box, G) {
   let b = w ? w.board : 0; for (const e of news) {
     const i = e.who === "you" ? 1 : 0, s = e.text; if (e.cards) { e.cards.forEach((c, m) => { const n = b++; fx.push(throwIn(card(1, n), P.pot, t + wait + m * 60, true, 1, true)); play("card", { wait: sec(wait + m * 60 + FLY) }); }); wait += (e.cards.length - 1) * 60 + 140; fx.push(later(".made", t + wait + FLY + TURN / 2 - 140)); continue; } if (!e.who) continue;
     if (/ folds?\b/.test(s)) { play("away", { wait: sec(wait) }); fx.push(...giveUp(w.P.cards[i], P.pot, t + wait, 1)); }
-    else if (/ checks?\b/.test(s)) { play("knock", { wait: sec(wait), v: .75 }); play("knock", { wait: sec(wait) + .13, v: .55 }); fx.push(tap(x => $$(".who", x)[i], t + wait)); }
-    else { const n = many((+(s.match(/\d+/) || [2])[0]) / 2); play(n > 1 ? "chips" : "chip", { wait: sec(wait + 90), v: Math.min(1.15, .65 + n * .12) }); fx.push(pass(pile(n), P.seat[i], Q => Q.pot, t + wait, 260, { from: 0 })); if (/all in/.test(s)) { play("push", { wait: sec(wait) }); play("heart", { wait: sec(wait) + .45 }); fx.push(ring(Q => Q.seat[i], t + wait)); } }
+    else if (/ checks?\b/.test(s)) { play("knock", { wait: sec(wait), v: .75 }); play("knock", { wait: sec(wait) + .13, v: .55 }); fx.push(nod(x => $$(".who", x)[i], t + wait)); if (i) tap(sec(wait)); }
+    else { const n = many((+(s.match(/\d+/) || [2])[0]) / 2); play(n > 1 ? "chips" : "chip", { wait: sec(wait + 90), v: Math.min(1.15, .65 + n * .12) }); fx.push(pass(pile(n), P.seat[i], Q => Q.pot, t + wait, 260, { from: 0 })); if (i) tap(sec(wait + 90)); if (/all in/.test(s)) { play("push", { wait: sec(wait) }); play("heart", { wait: sec(wait) + .45 }); fx.push(ring(Q => Q.seat[i], t + wait)); } }
     wait += 100;
   }
   st.board = b; if (w && w.P.shut && !P.shut) { for (const c of [0, 1]) fx.push(turnUp(card(0, c), t + wait + c * 40)); play("turn", { wait: sec(wait) }); wait += 180; }
