@@ -7,14 +7,15 @@ const Nt = typeof module !== "undefined" && module.exports ? require("../js/nigh
 Nt.more("big", [
   { t: "Other wishes", a: `Theo puts a pile of breakfast cards on the table, the kind that people hang on their door at night. Coffee or tea, an egg for 4 or for 6 minutes, and at the very bottom one line: other wishes.
 “Money is boring,” he says. “I have enough for all of us. Everybody writes down something that I can't buy. No names. And then we make sure that it happens.”
-“I know your handwriting,” says Zoe.
+“Vera knows every handwriting,” says Zoe.
 “Then with the left hand,” says Vera.
-Theo rubs his hands. “But first I want to see something from you. After that you may have your secrets.”`,
-    aim: { k: "image", t: "First show a good hand at the end of a hand, whether you win or not. After that take a pot because everybody folds to your bet." },
+“And now show me something,” says Theo and rubs his hands. “At least your cards.”
+“Not tonight,” says Vera. “Tonight all of us keep our secrets.”`,
+    aim: { k: "win", n: 2, quiet: 1, t: "Keep your secret: take 2 pots because everybody folds to you." },
     ev: [{ h: 5, who: "zoe", t: "6 cards hang on the window handle, with the writing to the glass. “On one of them somebody has ticked the egg, too,” says Zoe, who has peeked. “6 minutes. Who has a wish and orders an egg with it?”" },
       { h: 10, who: "theo", t: "“I once bought a restaurant because it was closed and I was hungry,” Theo tells you. “They cooked for me that same evening. 40 tables, and I was the only one there.” He laughs. “It was very quiet.”" }],
-    w: "“First I see something, and then I see nothing,” says Theo. “I could watch that all night!” Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”",
-    l: "“Tonight everybody has only secrets,” says Theo. Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”" },
+    w: "“You take the chips, and I don't even see a 4,” says Theo. He is really suffering. Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”",
+    l: "“At least I got to see something of you,” says Theo gratefully. Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”" },
 
   { t: "With a stamp", a: `Nobody knows who wants the letter. So everybody has to write to everybody, and that makes 5 each. Zoe has been writing since noon. She has ink on her chin. “How do you delete something?” she asks.
 “You cross it out,” says Lasse.
