@@ -44,7 +44,7 @@ She holds the first letter against the lamp. It is thick and white. “An invita
 “That is for Mr. Tannen, above the bakery,” says Wendel. “He has a chessboard in his window. I always thought it was a decoration.”`,
       must: { k: "stack", n: 210, t: "Have 210 chips or more when the counter closes." }, aim: { k: "win", n: 2, pos: "late", t: "Win 2 hands from the dealer's chair or the chair before it." },
       ev: [{ h: 5, who: "fergus", t: "“I start last and arrive first,” says Fergus. “That is the whole secret. Whoever starts last can see where the road is free.”" }],
-      w: "Above the bakery a very old man opens the door. He reads the card, goes to the window without a word and looks at the board for a long time. Then he moves a pawn. “27 years,” he says. “And he still falls for it.”",
+      w: "Above the bakery a very old man opens the door. He reads the card, goes to the window without a word and looks at the board for quite a while. Then he moves a pawn. “27 years,” he says. “And he still falls for it.”",
       l: "Fergus has to pay for the stamp again. Above the bakery a very old man reads the card, goes to the window and looks at the board for a long time. “Tell him that I am thinking about it,” he says." },
     { t: "Urgent", by: "fergus", who: ["fergus", "lotte", "+wild", "+rocks", "+solid"], rule: { clock: 12 }, a: `The third letter has a red stamp: URGENT. It comes from the office for driver's licenses, and it is for Fergus.
 Fergus looks at it as if it were a dog that he does not know. “I never heard from them,” he says slowly. “For 25 years. I thought it was better not to ask.”
@@ -68,7 +68,7 @@ Tonight other people stand in line. They have time, they have sandwiches, and th
       ev: [{ h: 5, who: "lotte", t: "“I call,” says Lotte. “It has nothing to do with my cards. Otherwise I will ask myself all night what you had.” The 2 with the sandwiches nod. They know the feeling." }],
       w: "On Mill Road there is another dog now, the great-granddaughter of Bella. She smells the letter from all sides, lies down on it and growls at Wendel. “The same family,” he says. And then, for the first time in 38 years, he scratches one of them behind the ear.",
       l: "You wanted to scare people who cannot be scared. On Mill Road the great-granddaughter of Bella smells the letter from all sides, lies down on it and growls at Wendel. “The same family,” he says." },
-    { t: "10 minutes to 6", by: "dorothea", who: ["dorothea", "ottilie", "fergus", "+rocks", "+mix"], a: `Ottilie has the sixth letter in her hand for a long time before she says anything. Then she does not call out a name. She goes around the counter and puts it on the table in front of Dorothea.
+    { t: "10 minutes to 6", by: "dorothea", who: ["dorothea", "ottilie", "fergus", "+rocks", "+mix"], a: `Ottilie has the sixth letter in her hand for a good while before she says anything. Then she does not call out a name. She goes around the counter and puts it on the table in front of Dorothea.
 “That is Albert's writing,” says Dorothea. Albert is her brother. For 31 years she has asked for this letter, every day at 10 minutes to 6.
 She reads it to everybody, because her hands need something to do. “I am sorry about the piano. If you want me to come, write to me. If you do not write, I will understand.”`,
       must: { k: "stack", n: 260, t: "Have 260 chips or more when the counter closes." }, aim: { k: "win", n: 1, over: "ottilie", t: "Win a hand in which Ottilie has bet or raised." },

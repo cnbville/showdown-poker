@@ -23,7 +23,7 @@ It gets quiet. Arne has built her. Gwen can swim. Kai knows when the water comes
 “Good,” says Kai. “Then we go out on Wednesday.”`,
   b: `The train is standing on the dike, and nobody says why. Far out on the black water a small yellow light is blinking, and next to it a lantern goes up and down.
 “He did 44 strokes,” you say to the conductor. “And he did not know how deep it was.”
-“Then it was possible,” says the conductor. She looks out of the window for a long time.
+“Then it was possible,” says the conductor. She looks out of the window for a good while.
 “I come rowing every year,” she says. “I cannot swim. Nobody over there knows that.” She lifts her lamp, and the train begins to move. “I always turn around before it gets deep,” says the conductor.`,
   parts: [
     { t: "Volume 2", by: "marisol", rule: { rest: 400 }, a: `“It just came out of me,” says Marisol. But she has been to the library. “Sailing for Beginners,” it says on the book. “Volume 2.” Somebody took volume 1 along on a trip 9 years ago and has not come back.

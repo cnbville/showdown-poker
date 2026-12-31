@@ -141,7 +141,7 @@ At midnight you have to say it. After that the masks go back into the suitcase f
       w: "“You have learned to know us in 10 evenings,” says the owl. “I needed 2 years for that, and I had the better seat.” The rain has stopped. Somebody opens the window, and all of you listen for a while to the lake, which does not say anything. Then the clock begins to strike.",
       l: "“Tonight you have looked at us and not at the cards,” says the owl. “That costs chips. But it was the right evening for it.” The rain has stopped. Somebody opens the window, and all of you listen for a while to the lake, which does not say anything. Then the clock begins to strike." }
   ],
-  match: { t: "Mind the step", f: ["duel", 1500, 8], a: `The cat holds the envelope for a long time. Then she pulls the mask off. It is Rita, the trumpet player from the bar, with a red nose and a mark on her upper lip, as round as a ring.
+  match: { t: "Mind the step", f: ["duel", 1500, 8], a: `The cat holds the envelope for quite a while. Then she pulls the mask off. It is Rita, the trumpet player from the bar, with a red nose and a mark on her upper lip, as round as a ring.
 “You do not have a sister,” she reads. “We have known that for 18 years. On Sunday the band plays at the station. The 8 bars in the middle are free. Don't look. Walt.” She laughs, and then she has to blow her nose, and it sounds like a fanfare.
 “And now you and I, goose,” says the owl. “1,500 chips each. If you win, I take mine off as well.”`,
     w: "“You did not look at the feathers one single time,” says the owl. “Only at what I do.” The owl's hands go up to the mask and stop there for a moment. The fox, the hare and the bear hold their breath. In 18 years they have never seen that, either.",

@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "favorsam", favor: "sam", name: "The yellow van", shape: "evenings", hints: 4, f: ["night", 16], lesson: "read-bet-sizes",
+Pl.add({ id: "favorsam", favor: "sam", air: "gasstation", name: "The yellow van", shape: "evenings", hints: 4, f: ["night", 16], lesson: "read-bet-sizes",
   line: "Sam comes on foot. In 20 years nobody has seen that.", skill: "Look at the size of the bet",
   how: "Ronnie has weighed parcels for 30 years, and he bets the way he weighs: a small bet has little in it, and a big one is full. Many people in small games do that without knowing it. So do not only look at your own cards, look at how much is asked of you. Against a small bet your pair is often good. Against a big one it is mostly not, even when it is 2 pair.",
   who: ["edda", "nico", "gus", "sam", "ronnie"],

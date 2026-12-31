@@ -18,6 +18,7 @@ const AIR = {
   big: "vent .55, ~city .6, glass 35-110 .4, lift 120-300 .25, ~siren 300-700 .12",
   last: "hall .5, cough 40-120 .3, clap 200-420 .25, vent .4",
   // on the way
+  diner: "rails .7, glass 35-110 .35, creak 30-90 .3, dishes 70-200 .25, whistle 150-380 .22, ~train 240-500 .25",
   train: "rails .85, creak 25-80 .35, whistle 120-300 .28, ~train 200-420 .3",
   map: "vent .35, ~train 60-160 .4, steps 40-120 .3, gong 90-240 .25, tower .2",
   tapes: "vent .5, crackle .14, ~rain .35, whirr 60-160 .2",
@@ -66,7 +67,9 @@ const AIR = {
   saltmarsh: "breeze .5, goose 22-90 .32, frogs .28, ~sea .35, ~cow 120-320 .22, ~whistle 240-560 .22",
   saturday: "~train 90-240 .4, clock .5, ~steps 50-160 .3, creak 60-170 .3, ~gong 160-400 .18, ~few .25",
   silverpass: "~howl .4, whirr 45-140 .3, clock .4, vent .35, cat 120-340 .28, creak 80-220 .25",
+  roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
+  swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
   topbank: "vent .55, ~city .5, lift 50-160 .35, clock .25, ~howl .2, ~jet 240-560 .2",
   vineyard: "crickets .5, breeze .3, drips .3, glass 60-180 .35, fire .3, ~dog 160-420 .22",
   wedding: "~sea .45, few .5, accordion 60-180 .3, laugh 30-110 .32, glass 20-80 .4, clap 160-400 .25, crickets .3",
@@ -78,6 +81,8 @@ function layers(key, day = "") {
   const out = []; for (const t of String(AIR[key] || "").split(/,\s*/).filter(Boolean)) { const m = t.match(NAME); if (!m) throw new Error(`air of ${key}: ${t}`); if (m[1] && number(key + m[3] + day) % 3) continue; out.push({ name: m[3], v: +m[6], far: !!m[2], ...(m[4] ? { from: +m[4], to: +m[5] } : {}) }); } return out;
 }
 const number = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
+// whose sounds a chapter has: its own, the ones it names itself (air), those of the first visit, of the room of whoever asks for a favor, or of the dining car. room(id): the room of somebody from home
+const home = (p, room) => [p.id, p.air, p.of, p.favor && room(p.favor), p.four && "diner"].find(k => k && AIR[k]) || "";
 /* Which air belongs to a page, and how near it is: 1 at a table, less on a page that only tells about the place. hash: the address of the page, X: the table, o: { place(id): the place whose recipe it has, person(id): where somebody sits, room(): the room of the career } */
 const QUICK = { home: "kitchen", mixed: "bar", tough: "club", wild: "casino", night: "bar", sng: "casino", week: "club", omaha: "club" };
 function where(hash, X, o) {
@@ -87,7 +92,7 @@ function where(hash, X, o) {
   if (h === "stop") return ["train", 1]; if (h === "night-train") return ["train", .6]; if (h === "map") return ["map", .6]; if (h === "sol-game") return ["sol", 1]; if (h === "lake-table") return ["lake", 1]; if (h === "lake" || h === "lake-end") return ["lake", .6];
   if (/^chair-\d+$/.test(h)) return ["tapes", 1]; if (/^(tapes|tape-\d+|week|week-\d+|night-\d)$/.test(h)) return ["tapes", .5]; return null;
 }
-if (typeof module !== "undefined" && module.exports) { module.exports = { AIR, layers, where, QUICK }; return; }
+if (typeof module !== "undefined" && module.exports) { module.exports = { AIR, layers, where, home, QUICK }; return; }
 
 const DIR = "air/", F = () => root.Feel, IDLE = 5 * 60e3; // after so long without a hand on the Mac it gets quiet, because sound costs power
 // the files are in the app, and all of them have arrived
@@ -133,10 +138,12 @@ function shot(C, n, l, me) {
 }
 
 /* What the page knows about places. A second visit has the air of the first one */
-const B = () => root.Places && root.Places.BOOK, place = id => { const p = B() && B()[id]; return p ? AIR[p.id] ? p.id : p.of && AIR[p.of] ? p.of : "" : ""; };
+const B = () => root.Places && root.Places.BOOK, place = id => { const p = B() && B()[id], Pe = root.People; return p ? home(p, x => (Pe.ROOMS[Pe.CAST[x].room] || {}).id) : ""; };
 const facts = { place, person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
   room() { const R = root.Street && root.Street.run(), i = R && R.sn && R.ph !== "break" ? R.sn.r : R ? Math.min(R.open || 0, 5) : 0; return (root.People.ROOMS[i] || root.People.ROOMS[0]).id; } };
-function look() { if (!F() || !app()) return; const w = where(root.Page && root.Page.shown || location.hash.slice(1), root.Tables && root.Tables.X, facts), key = w && w[0] || ""; if (root.Radio) root.Radio.look(!!key && !asleep && !document.hidden); if (!key) { if (now) stop(.7); return; } if (now && now.key === key) { if (now.near !== w[1]) { now.near = w[1]; level(.8); } return; } start(key, w[1]); }
+// an evening at a place has a table of its own. Tables.X is the one that somebody left at a quick table
+const at = () => { const h = root.Page && root.Page.shown || location.hash.slice(1), T = root.Tables; return where(h, T && (h === "evening" ? T.own("place") : T.X), facts); };
+function look() { if (!F() || !app()) return; const w = at(), key = w && w[0] || ""; if (root.Radio) root.Radio.look(!!key && !asleep && !document.hidden); if (!key) { if (now) stop(.7); return; } if (now && now.key === key) { if (now.near !== w[1]) { now.near = w[1]; level(.8); } return; } start(key, w[1]); }
 const later = (ms = 60) => { clearTimeout(soon); soon = setTimeout(look, ms); };
 
 // everybody is all in: the room holds its breath. And whoever speaks is heard
@@ -147,5 +154,5 @@ for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, hand, {
 setInterval(() => { if (!asleep && Date.now() - idle > IDLE) { asleep = true; stop(3); if (root.Radio) root.Radio.look(false); } }, 20e3);
 root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(.15); if (root.Radio) root.Radio.look(false); } else later(300); });
 if (root.Update && root.Update.watch) root.Update.watch(() => later());
-root.Air = { AIR, layers, here: app, look: later, level, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
+root.Air = { AIR, layers, at, here: app, look: later, level, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
 })(typeof self !== "undefined" ? self : this);

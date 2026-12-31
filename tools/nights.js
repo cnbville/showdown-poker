@@ -3,7 +3,7 @@
      node tools/nights.js bar 200 .5             one place, 200 times each, by somebody who does it 5 times out of 10
      node tools/nights.js bar:6 200 .8 blind     one night, by somebody who does not know the task at all
    With a question before the night every answer is played on its own. The nights are shared out over all processors. */
-const fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), B = js("bots.js"), Ob = js("omaha-bots.js"), Pe = js("people.js"), Ms = js("missions.js"), Nt = js("nights.js"), C = js("career.js"), Rt = require("./career-rates.js"), me = 0;
+const fs = require("fs"), path = require("path"), os = require("os"), { spawn } = require("child_process"), js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), B = js("bots.js"), Ob = js("omaha-bots.js"), Pe = js("people.js"), Ms = js("missions.js"), Nt = js("nights.js"), Sc = js("schemes.js"), C = js("career.js"), Rt = require("./career-rates.js"), me = 0;
 const A = process.argv.slice(2), one = A[0] === "one" ? A.slice(1) : null;
 const inLag = T => T.seats.some((s, i) => i && s.pos && !s.fold && /lag/.test(s.style));
 /* Somebody who has read the task and goes for it where it makes some sense. Gives back a move, or nothing when the task does not matter here */
@@ -19,6 +19,7 @@ function toward(T, X, r) {
   if (a.k === "lay" && a.own && T.street && L.check && c > 1 && L.raise && !T.log.some(e => e.i === me && e.s && (e.a === "bet" || e.a === "raise"))) return bet(.6); // bet it first, then let go
   if (a.k === "lay") return T.street && !L.check && c && c < 4 && L.call >= pot * (c > 2 ? .45 : .2) ? no : !T.street && !L.check && t < .35 && L.call <= 3 * T.bb ? go : null;
   if (a.k === "take") return T.street && inn && L.check && c > 2 ? bet(.7) : null;
+  if (a.k === "why") { const dr = T.street < 3 ? g >> 3 & 3 : 0, why = c > 2 ? 0 : dr > 1 && c < 2 ? 2 : !c && !dr ? 1 : -1; return T.street && L.check && foes < 3 && why >= 0 && !(a.all && a.got >> why & 1) ? bet(why ? .7 : .6) : null; } // a bet with a clear reason, so that somebody asks
   if (a.k !== "win") return null;
   if (a.big) return T.street > 1 && c > 2 && L.check ? bet(1.3) : null; // more than the pot, with a good hand
   if (a.cr) { const mine = T.log.some(e => e.i === me && e.s === T.street && e.a === "check"); return T.street && c > 1 ? L.check ? T.log.some(e => e.s < T.street && e.i > 0 && (e.a === "raise" || e.a === "bet")) && r() < .8 ? no : null : mine && L.raise ? bet(1) : null : null; }
@@ -40,6 +41,8 @@ const share = s => [s.seen.v / Math.max(1, s.seen.n), s.seen.r / Math.max(1, s.s
 function think(X, r) {
   const a = X.aim, T = X.T; if (!a || a.ok) return; if (a.k === "guess" && X.hand >= 8) { const i = a.who ? X.ids.indexOf(a.who) : T.seats.findIndex((s, i) => i && !X.guessed[i] && s.seen.n >= 8), s = T.seats[i]; if (!s || s.seen.n < 8 || X.guessed[i]) return; const [v, u] = share(s), k = Object.entries(USUAL).sort(([, x], [, y]) => Math.hypot(x[0] - v, (x[1] - u) * 1.5) - Math.hypot(y[0] - v, (y[1] - u) * 1.5))[0][0]; X.guessed[i] = k; s.known = true; Nt.styled(X, i, s.style === k || s.base === k || !!s.mind && /ag/.test(k)); }
   if (a.k === "who") { const out = ((X.tale && Nt.night(...X.tale) || {}).ev || []).filter(e => e.h <= X.hand).flatMap(e => [...e.t.matchAll(/\{@(\w+)\}/g)].map(m => m[1])), L = T.seats.map((s, i) => i).filter(i => i && (!a.among || a.among.includes(X.ids[i])) && !out.includes(X.ids[i])), off = i => { const [v, u] = share(T.seats[i]), x = a.among ? USUAL[Pe.CAST[X.ids[i]].style] : USUAL[Pe.CAST[a.of].style], d = Math.hypot(v - x[0], (u - x[1]) * 1.5); return a.among ? -d : d; }; X.pick = L.sort((x, y) => off(x) - off(y))[0]; }
+  // 4 plans that have been exchanged: somebody who keeps notes, and gives the plans out so that all of it fits best when nobody has their own
+  if (a.k === "whose") { Sc.watch(T, false); const W = a.of.map(id => { const L = Sc.suspects(T, X.ids.indexOf(id)); return a.plan.map(p => (L.find(x => x.id === p) || { w: 0 }).w); }), all = (k, used) => k === W.length ? [[]] : W[k].flatMap((_, j) => j === k || used.includes(j) ? [] : all(k + 1, [...used, j]).map(x => [j, ...x])), worth = x => x.reduce((s, j, k) => s + W[k][j], 0); X.whose = P.shuffle(all(0, []), r).sort((x, y) => worth(y) - worth(x))[0].map(j => a.of[j]); }
 }
 // one night, as often as it is asked for
 function night(id, k, N, q, blind, seed) {

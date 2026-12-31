@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "favorotis", favor: "otis", name: "The place under the bridge", shape: "long", hints: 4, f: ["night", 16], lesson: "odds-implied",
+Pl.add({ id: "favorotis", favor: "otis", air: "lake", name: "The place under the bridge", shape: "long", hints: 4, f: ["night", 16], lesson: "odds-implied",
   line: "Otis stands at your door with wet boots, and he says nothing. With him you have to wait for that.", skill: "Pay little to wait, and take a lot when it bites",
   how: "Waiting is not free. Every card costs something, and most of the time nothing comes. It is worth it when 3 things fit together: the price is small, what you are waiting for is so big that nobody can beat it, and the other one still has enough chips and cannot let go. With a small pair you see 3 of a kind on the flop about 1 time in 8 or 9. So this one time has to pay for all the others. Hinnerk is the right person for that. He has never let go of anything that was once on his line.",
   who: ["lou", "rita", "walt", "otis", "hinnerk"],
@@ -52,7 +52,7 @@ Otis looks at it the way other people look at a dentist.
 Hinnerk pushes the hook into the middle of the table. “If you win, the place is his,” he says. “Then Otis can pull him out, after all that time.” He does not look at anybody. “But he should be careful. The Mayor doesn't see well any more, on the left. If you come from the left, he gets a fright.”
 You look at him.
 “When you pull him out, I mean,” says Hinnerk quickly.`,
-    w: "“Then it is Otis's place,” says Hinnerk, and his voice is not quite right. “Tell him about the left side.” “I know,” says Otis. “I have been sitting on the right for 9 years.” It gets so quiet that you can hear the river. “You have no hook on it,” says Hinnerk slowly. “No,” says Otis. “And you?” “I only wanted to win,” says Hinnerk, “so that you don't get him.”",
+    w: "“Then it is Otis's place,” says Hinnerk, and his voice is not quite right. “Tell him about the left side.” “I know,” says Otis. “I have been sitting on the right for 9 years.” The river runs past as if it had not heard anything. “You have no hook on it,” says Hinnerk slowly. “No,” says Otis. “And you?” “I only wanted to win,” says Hinnerk, “so that you don't get him.”",
     l: "“One more year,” says Hinnerk. But he does not take the hook. He looks at Otis, who is looking into the water, on the right side. He looks at him for a long time. Then he pushes all the chips back into the middle. “It isn't quite light yet,” he says. “There is time for another one.”" }
 });
 })(typeof self !== "undefined" ? self : this);
