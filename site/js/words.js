@@ -2730,6 +2730,51 @@ rainald
 - Did I sleep through that? Good.
 ~ For 52 years I have been writing that nothing happened. It takes longer than one thinks.
 ~ My pen is older than the bus. It only leaks on Sundays.
+livia
++ That was cut to measure.
++ Straight through the middle.
+- Now I have pricked my finger.
+- That seam has come open again.
+~ I sewed my sleeve to a tablecloth yesterday. It held.
+~ There are 17 kinds of black. Nobody believes me.
+~ Once I fell asleep in the shop window. Somebody asked for the price.
+~ A wedding dress weighs 9 pounds. The veil is the difficult part.
+dorian
++ And the curtain falls.
++ That was the high note.
+- I was sitting behind the pillar again.
+- I had the wrong program.
+~ On Tuesday there were 4 buttons in a parking meter. And a lucky charm.
+~ In the 2nd act somebody always coughs. I believe it is always the same person.
+~ Whoever only wants to stay for 10 minutes puts in the most coins.
+~ A tuxedo has no pocket for a sandwich. That is a mistake.
+bertrand
++ Passed, with one vote against it. Yours.
++ The treasurer will be pleased.
+- I ask for the floor. No? Oh.
+- We will talk about that again in the spring.
+~ The bowling club has 3 members. 2 of them cannot stand bowling.
+~ I have a hammer for meetings. At home I am not allowed to use it.
+~ The pigeon breeders argued for 4 hours about who turns off the light.
+~ A speech has to be short. Mine are good.
+pauline
++ One more goes in.
++ Row 1, in the middle.
+- No refunds, I know.
+- That one I have let in for free.
+~ Most people say 2 tickets and then turn around to see if the other one has come.
+~ I can tell by the knock on the glass if somebody is in love.
+~ Once a man bought 11 tickets and went in alone.
+~ Somebody paid with a button once. I gave change.
+lucien
++ There was a thread hanging. I only had to pull.
++ That needed taking in a little.
+- That one was too big for me.
+- I have measured wrong. That is the 3rd time in 50 years.
+~ Soup on the tie means nervous. Soup on the sleeve means happy.
+~ Nobody ever brings back both gloves.
+~ Rice in the cuffs is a good sign. Cake in the pocket is an even better one.
+~ Whoever hangs up a coat by its loop had good parents.
 regula
 + Paid in full.
 + Into the cash box with it. No refunds.
