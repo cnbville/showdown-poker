@@ -34,7 +34,7 @@
     {
      "t": "list",
      "items": [
-      "**High pairs.** Aces are the best and kings come next. A low pair mostly makes low threes, and those lose to higher ones.",
+      "**High pairs.** Aces are the best and kings come next. A low pair mostly makes a low 3 of a kind, and that loses to a higher one.",
       "**2 cards of one suit.** They can make a flush, and with the ace it is the best one.",
       "**Cards close together.** The closer they are, the more boards give you a straight."
      ]
@@ -164,12 +164,156 @@
      "text": "Before the flop a full raise goes to 3.5 big blinds. Whether your cards are good enough for it depends on how many people can still act after you."
     },
     {
+     "t": "table",
+     "head": [
+      "Your hand is",
+      "Under the gun",
+      "Cutoff",
+      "Button"
+     ],
+     "rows": [
+      [
+       "Among the best 6 of 100",
+       "+4bb",
+       "+4bb",
+       "+4bb"
+      ],
+      [
+       "From 6 to 20",
+       "+1.5bb",
+       "+1.5bb",
+       "+2bb"
+      ],
+      [
+       "From 20 to 30",
+       "+1bb",
+       "+1.5bb",
+       "+1.5bb"
+      ],
+      [
+       "From 30 to 42",
+       "+0.5bb",
+       "+0.5bb",
+       "+1bb"
+      ],
+      [
+       "From 42 to 60",
+       "0bb",
+       "+0.5bb",
+       "+0.5bb"
+      ],
+      [
+       "One of the other 40",
+       "−1bb",
+       "0bb",
+       "0bb"
+      ]
+     ],
+     "caption": "What a full raise earns on average, when everybody before you folded. Counted by the school on 200,000 hands at a table of 6 with 100bb, and rounded to half a big blind."
+    },
+    {
+     "t": "p",
+     "text": "With the best 30 of 100 hands a raise earns something from every seat. After that the seat decides. From the button the next hands still earn 1 big blind. Under the gun they come out about even, and the weak ones lose. These are the numbers at the tables of this school. Where people often raise back, play fewer hands."
+    },
+    {
+     "t": "widget",
+     "id": "omaha-first",
+     "hands": [
+      [
+       "As",
+       "Ah",
+       "Kd",
+       "Ts"
+      ],
+      [
+       "Jh",
+       "Th",
+       "9c",
+       "8c"
+      ],
+      [
+       "Kc",
+       "Tc",
+       "6h",
+       "5h"
+      ],
+      [
+       "Qc",
+       "Jc",
+       "7d",
+       "7h"
+      ],
+      [
+       "Kh",
+       "Jd",
+       "8h",
+       "5c"
+      ],
+      [
+       "Jd",
+       "9s",
+       "6h",
+       "3c"
+      ]
+     ],
+     "seat": "UTG"
+    },
+    {
      "t": "p",
      "text": "From the button you act last on the flop, the turn and the river. You see what everybody does before you put in a chip. In Omaha that is worth even more than in Hold'em, because the bets grow with the pot."
     },
     {
      "t": "h",
      "text": "Somebody raised before you"
+    },
+    {
+     "t": "p",
+     "text": "Now a call costs 3.5bb, and a second raise goes to 12bb. Nobody can tell you yet what the flop will be like, so ask 2 things: is the hand good, and do you act last?"
+    },
+    {
+     "t": "table",
+     "head": [
+      "On the button",
+      "A call",
+      "A second raise"
+     ],
+     "rows": [
+      [
+       "The best 2 of 100",
+       "+6.5bb",
+       "+10.5bb"
+      ],
+      [
+       "From 2 to 6",
+       "+4bb",
+       "+4bb"
+      ],
+      [
+       "From 6 to 12",
+       "+2.5bb",
+       "0bb"
+      ],
+      [
+       "From 12 to 30",
+       "+1.5bb",
+       "−1bb"
+      ],
+      [
+       "From 30 to 60",
+       "+1.5bb",
+       "−2bb"
+      ],
+      [
+       "One of the other 40",
+       "0bb",
+       "−3bb"
+      ]
+     ],
+     "caption": "One player has raised to 3.5bb and nobody has called. 100bb each, rounded to half a big blind."
+    },
+    {
+     "t": "p",
+     "text": "A second raise is for the very best hands, and 7 of 10 of them are aces. With the other good hands call, as long as you act last. From the small blind you act first on every street, and there a call with an average hand earns nothing."
     },
     {
      "t": "widget",
@@ -215,10 +359,20 @@
      "t": "callout",
      "tone": "rule",
      "title": "Good, or gone",
-     "text": "An average hand of 4 cards looks playable nearly every time. It still loses chips from most seats. Fold it, and you have more left for the hands that work together."
+     "text": "An average hand of 4 cards looks playable nearly every time. As a first raise it earns next to nothing, and it gets you into big pots with the second best hand. Fold it, and wait for cards that work together."
     }
    ],
    "check": [
+    {
+     "q": "About 40 of 100 hands are better than yours, and nobody has raised. From where is it a good raise?",
+     "options": [
+      "Under the gun",
+      "From the button",
+      "From nowhere"
+     ],
+     "answer": 1,
+     "why": "From the button a raise earns about 1 big blind with it. Under the gun it comes out even, because 5 people can still have something better."
+    },
     {
      "q": "Why can you raise more hands from the button?",
      "options": [
@@ -337,7 +491,7 @@
     },
     {
      "t": "p",
-     "text": "A hand that is far behind loses little, because you let it go. A hand that is nearly the best pays every bet and still loses. In Omaha that happens with small flushes, with the low end of a straight and with low threes."
+     "text": "A hand that is far behind loses little, because you let it go. A hand that is nearly the best pays every bet and still loses. In Omaha that happens with small flushes, with the low end of a straight and with a low 3 of a kind."
     },
     {
      "t": "widget",
@@ -1445,6 +1599,10 @@
     {
      "t": "h",
      "text": "So raise again before the flop"
+    },
+    {
+     "t": "p",
+     "text": "Before the flop the aces are ahead of everybody. On the button against one raise, the best 2 of 100 hands earn 10.5bb with a second raise and 6.5bb with a call. Most of these hands are aces. The second raise also leaves fewer people for the flop, and a pot in which 2 full bets are all your chips."
     },
     {
      "t": "widget",

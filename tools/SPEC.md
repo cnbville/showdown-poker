@@ -102,6 +102,12 @@ A Quiz (in `check`) has the same fields as the quiz block, without `t`.
 | bankroll | none | picks a game and a comfort level, sees how many buy-ins to keep |
 | swings | win (big blinds per evening), evenings (1 to 104) | slides skill and time and sees how far 12 equally good players drift apart |
 | omaha-five | hero (4), board (5) | finds the best five with exactly two own cards, then gets new hands |
+| omaha-four | hero (4) | taps the card that works least with the others, sees what each of the 6 pairs can do and how many hands are better, then gets new hands |
+| omaha-nuts | board (3 to 5) | taps the 2 cards that make the best hand there can be, then gets new boards |
+| omaha-outs | hero (4), board (3 or 4) | taps every card that gives a straight or better; a star marks those that give the best hand |
+| omaha-crowd | hero (4), board (3 to 5), others (1 to 8) | slides the number of opponents and sees how often one of them is ahead, in Omaha and in Hold'em |
+| omaha-first | hands (3 to 8, with 4 cards each), seat | raises or folds every hand as the first one in, from 5 seats, and sees what a raise earns |
+| omaha-play | a told hand with 4 cards, of, kinds, why, best | one decision: what every move earns, how often they fold, how often you win. `kinds`: the same hand against several styles of the player `of`. `best`: the move the lesson counts on, checked with the coach by the validator |
 | low-five | cards (7) | finds the lowest five cards, then gets new hands |
 | pot-limit | pot, bet | slides both and sees the biggest raise |
 | draw-five | cards (5) | throws cards away, draws, and hears how good that choice was |
@@ -112,7 +118,7 @@ A Quiz (in `check`) has the same fields as the quiz block, without `t`.
 | answers | way (one, call or again), seat, from, who, stack, hand, free | the answer of the coach to a raise with all 169 starting hands; `free`: what the student can change |
 | chip-plan | pot, stack, bet (percent of the pot), streets | sees how a bet of the same size on every street uses up the chips |
 
-A told hand says what everybody did, and the school works out the rest (`site/js/told.js`): `"hero": ["Ah","Kd"], "seat": "BTN", "board": ["Kh","8s","5s"], "moves": "BTN r2.5, BB c, BB k, BTN b2"`. Moves: `f` fold, `k` check, `c` call, `b2` a bet of 2bb, `r6.5` a raise to 6.5bb, `all`. Seats that are not named fold.
+A told hand says what everybody did, and the school works out the rest (`site/js/told.js`): `"hero": ["Ah","Kd"], "seat": "BTN", "board": ["Kh","8s","5s"], "moves": "BTN r2.5, BB c, BB k, BTN b2"`. Moves: `f` fold, `k` check, `c` call, `b2` a bet of 2bb, `r6.5` a raise to 6.5bb, `p` a bet or a raise of the whole pot (only with 4 cards), `all`. Seats that are not named fold.
 `"who": {"BB": "lag"}` says how somebody plays: `mind` (thinks, also without `who`), `tag` (steady), `lag` (wild), `station` (calls a lot), `rock` (careful). Numbers in a text about such a hand come from the same count: `node tools/told-facts.js` compares them.
 
 Use a widget where it teaches the idea of that lesson. Do not repeat the same widget with the same props twice in one course.

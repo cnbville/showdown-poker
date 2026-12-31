@@ -26,6 +26,8 @@ function parts(h) {
 // where a hand stands among all hands: 0 is the best one, 1 the worst
 function place(v) { let a = 0, b = 40; if (v <= ORDER[0]) return 1; if (v >= ORDER[40]) return 0; while (b - a > 1) { const m = a + b >> 1; if (ORDER[m] <= v) a = m; else b = m; } return 1 - (a + (v - ORDER[a]) / (ORDER[b] - ORDER[a])) / 40; }
 const start = h => place(parts(h).all);
+// How many hands are really better, for the words. Among the best 2 of 100 the place above is too coarse for that: .02 stands for 8 of 1,000 hands. The players and all counts go by the place, so it stays as it is
+const TRUE = [[0, 0], [.01, .0007], [.015, .002], [.0175, .0046], [.02, .008], [.0225, .015], [.025, .0244]], share = x => { if (x >= .025) return x; let k = 1; while (TRUE[k][0] <= x) k++; const [a, b] = TRUE[k - 1], [c, d] = TRUE[k]; return b + (d - b) * (x - a) / (c - a); };
 
 /* ---------- every pair of cards on a board ---------- */
 // the rank of 5 cards by their ranks alone, without a flush. The same number as rank() in table.js
@@ -108,6 +110,6 @@ function outs(hole, board) {
   for (let c = 0; c < N; c++) { if (B.includes(c) || H.includes(c)) continue; o.left++; const b = [...B, c], r = rank4(H, b), k = r >> 20; if (k <= had || k < 4) continue; o[k === 4 ? "straight" : k === 5 ? "flush" : "full"]++; o.any++; const R = pairs(b); let top = 0; for (let i = 0; i < N * N; i++) if (R[i] > top) { const x = i / N | 0, y = i % N; if (!H.includes(x) && !H.includes(y)) top = R[i]; } if (r >= top) o.best++; } return o;
 }
 
-const Omaha = { N, parts, place, start, plain, pairs, best, deal, below, look, read, SAMPLE, startWords, tell, rivals, outs };
+const Omaha = { N, parts, place, start, share, plain, pairs, best, deal, below, look, read, SAMPLE, startWords, tell, rivals, outs };
 if (node) module.exports = Omaha; else root.Omaha = Omaha;
 })(typeof window !== "undefined" ? window : globalThis);
