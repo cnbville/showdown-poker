@@ -630,11 +630,11 @@ function dealt(T) {
   // somebody plays this hand without looking. Which hand that is has nothing to do with the cards
   if (!T.signs.l.length) { const i = T.seats.findIndex((s, i) => s.pos && s.ploys && s.ploys.dark && s.stack > 9 * T.bb && P.seeded(mix(T.r, T.hand, i, 53))() < .36 * s.ploys.dark); if (i >= 0) note(T, { i, k: T.log.length, id: "dark", v: "blind", t: say("dark", "blind", P.seeded(mix(T.r, T.hand, i, 59))()) }); }
 }
-/* The only sign that comes before somebody else has decided. Nobody has bet, and whoever still has to speak and has little already reaches for the chips, so that nobody does. Asked after every move and every new card (said), once in every round */
+/* The only sign that comes before somebody else has decided. Nobody has bet, and whoever still has to speak and has little already reaches for the chips, so that nobody does. Asked after every move and every new card (said), once in every round. Who comes after you waits with it until it is your turn, so that you see it while you decide */
 function waits(T) {
   const j = T.turn, k = T.log.length, L = signs(T), n = T.seats.length; if (T.over || T.todo || !T.street || j < 0 || !T.seats.some(s => s.ploys && s.ploys.reach) || Tb.legal(T).call || L.some(x => x.k === k || x.k === k - 1 && x.i === T.log[k - 1].i)) return; const board = Bt().boardInfo(T.board.map(c => ID[c]));
   for (let d = 1; d < n; d++) {
-    const i = (j + d) % n, s = T.seats[i], x = !s.you && s.pos && !s.fold && !s.done && s.stack > 0 && (plans(T, i) || {}).reach; if (!x || L.some(y => y.i === i && y.id === "reach" && y.s === T.street)) continue;
+    const i = (j + d) % n, s = T.seats[i], can = s.pos && !s.fold && !s.done && s.stack > 0; if (s.you && can) return; const x = can && (plans(T, i) || {}).reach; if (!x || L.some(y => y.i === i && y.id === "reach" && y.s === T.street)) continue;
     const r = P.seeded(mix(T.r, T.hand, i, k, 61)); if (r() < x * SAYS.reach.grab[Bt().group(ID[s.cards[0]], ID[s.cards[1]], board) & 7]) return note(T, { i, k, s: T.street, id: "reach", v: "grab", t: say("reach", "grab", r()) });
   }
 }
