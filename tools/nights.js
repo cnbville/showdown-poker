@@ -38,12 +38,12 @@ function toward(T, X, r) {
 }
 // what somebody says about a stranger or about the one they are looking for, from what everybody can count
 const share = s => [s.seen.v / Math.max(1, s.seen.n), s.seen.r / Math.max(1, s.seen.n)], USUAL = { station: [.45, .05], rock: [.13, .08], lag: [.38, .28], tag: [.22, .17] };
-// who has whose plan, or who plays which part: somebody who keeps notes, and gives the plans out so that all of it fits best. Nobody has their own, every part is there one time, and with twice each of them at least one time. NONE: so much has to speak for a part before somebody believes that there is one
+// who has whose plan, or who plays which part (when the parts are about the story and not about plans, 6 of 10 have listened): somebody who keeps notes, and gives the plans out so that all of it fits best. Nobody has their own, every part is there one time, and with twice each of them at least one time. NONE: so much has to speak for a part before somebody believes that there is one
 const NONE = 1.2;
 /* somebody puts down a part in the middle of the evening (stop, with see: who it is). You say so as soon as they have raised in 2 of their last 4 hands, or in 3 of the last 7 */
 function sure(X) { const a = [X.must, X.aim].find(a => a && a.k === "stop" && a.see && !a.ok), T = X.T; if (!a) return; Sc.watch(T, false); const s = T.seats[X.ids.indexOf(a.see)], h = (s && s.book || {}).r || "", n = k => h.slice(-k).split("R").length - 1; X.sure = n(4) > 1 || n(7) > 2; }
 function deal(X, r) {
-  sure(X); const a = [X.must, X.aim].find(a => a && a.k === "whose" && !a.ok), T = X.T; if (!a) return; Sc.watch(T, false); const P4 = a.parts ? a.parts.map(p => p[0]) : a.plan, W = a.of.map(id => { const L = Sc.suspects(T, X.ids.indexOf(id)); return P4.map(p => p === "none" ? NONE : (L.find(x => x.id === p) || { w: 0 }).w); });
+  sure(X); const a = [X.must, X.aim].find(a => a && a.k === "whose" && !a.ok), T = X.T; if (!a) return; if (a.parts && !a.parts.some(p => Sc.BOOK[p[0]])) { X.whose = X.whose || (r() < .6 ? a.is.slice() : P.shuffle(a.is.slice(), r)); return; } Sc.watch(T, false); const P4 = a.parts ? a.parts.map(p => p[0]) : a.plan, W = a.of.map(id => { const L = Sc.suspects(T, X.ids.indexOf(id)); return P4.map(p => p === "none" ? NONE : (L.find(x => x.id === p) || { w: 0 }).w); });
   const all = (k, used) => k === W.length ? a.twice && P4.some((_, j) => !used.includes(j)) ? [] : [[]] : W[k].flatMap((_, j) => !a.parts && j === k || !a.twice && used.includes(j) ? [] : all(k + 1, [...used, j]).map(x => [j, ...x])), worth = x => x.reduce((s, j, k) => s + W[k][j], 0); X.whose = P.shuffle(all(0, []), r).sort((x, y) => worth(y) - worth(x))[0].map(j => a.parts ? P4[j] : a.of[j]);
 }
 function think(X, r) {
