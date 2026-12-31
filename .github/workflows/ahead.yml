@@ -1,0 +1,36 @@
+name: Ahead
+
+# Before a release, on every branch but main: does the app that people have installed get this version by itself, and do the school and its rooms work without internet then?
+# Only for changes of the app and of the door to the rooms. For anything else it can be started by hand.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ['mac/**', '!**.md', 'site/js/backroom.js', 'site/js/update.js', '.github/workflows/ahead.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: before-release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: The newest release gets this version (${{ matrix.on }})
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [macos-15, macos-26, macos-15-intel, macos-26-intel]
+    steps:
+      - uses: actions/checkout@v6
+      - run: npm run build
+      - run: python3 mac/build.py
+      - run: python3 mac/ahead.py --cut
+      - run: python3 mac/test.py rooms
+        if: always()
+      - name: Pictures, for tools/pictures.py
+        if: always()
+        run: for f in out/pictures/*.png; do n="$(basename "${f%.png}" | tr -cs 'A-Za-z0-9\n' '-').jpg"; sips -s format jpeg -s formatOptions 80 -Z 1600 "$f" --out "out/pictures/$n" > /dev/null; echo "PICTURE $n"; base64 -i "out/pictures/$n" | tr -d '\n' | fold -w 2000; echo; echo "END"; done

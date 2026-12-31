@@ -48,6 +48,8 @@ jobs:
       - run: npm run build
       - run: python3 mac/build.py
       - run: python3 mac/test.py
+      # the app that people have installed has to get this version by itself, or nobody does
+      - run: python3 mac/ahead.py
       - uses: actions/upload-artifact@v6
         if: always()
         with:
@@ -57,6 +59,7 @@ jobs:
             out/*.zip
             out/school.pack
             out/update.json
+            out/files
             out/pictures
           retention-days: 7
 
@@ -85,6 +88,15 @@ jobs:
             git diff --quiet "$target" "$newest" -- . ':!.github' ':!*.md' || { echo "::notice::A newer commit follows and brings this version too."; exit 0; }
             target="$newest"
           fi
-          version="v$(jq -r .version out/update.json)"; before="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+          version="v$(jq -r .version out/update.json)"; before="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
           { echo "To install the school on a Mac for the first time, download the .dmg below. Apps that are already installed update themselves."; echo; echo "What changed:"; echo; git log --no-merges --format='- %s' ${before:+"$before.."}"$target" | head -40; } > notes.md
+          # Pictures, sounds and 3D are too big to come again with every version. They lie in a release of their own, each named by its fingerprint, and only what is new
+          # is added. All of it has to be there before an app hears of this version
+          if [ -d out/files ]; then
+            gh release view files > /dev/null 2>&1 || gh release create files --prerelease --latest=false --target "$target" --title "Pictures, sounds and 3D" --notes "The big files of all versions. The app fetches what it needs from here by itself. To install the school, take the newest version instead."
+            there() { gh release view files --json assets --jq '.assets[] | select(.state == "uploaded") | "\(.name) \(.size)"' | sort; }
+            here="$(cd out/files && stat -c '%n %s' * | sort)"
+            comm -23 <(echo "$here") <(there) | cut -d' ' -f1 | sed 's|^|out/files/|' | xargs -r gh release upload files --clobber
+            missing="$(comm -23 <(echo "$here") <(there))"; [ -z "$missing" ] || { echo "::error::Not all big files have arrived: $missing"; exit 1; }
+          fi
           gh release create "$version" out/*.dmg out/*.zip out/school.pack out/update.json --target "$target" --title "$version" --notes-file notes.md --latest

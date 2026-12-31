@@ -21,10 +21,12 @@ def level(): return plistlib.loads(build.read(APP, 'Contents/Info.plist', mode='
 
 def pids(): return [int(p) for p in subprocess.run(['pgrep', '-f', APP + '/Contents/MacOS/'], capture_output=True, text=True).stdout.split()]
 
-def start(name, *lines, seconds=60):
-    """Opens the app and waits until its log has all these lines."""
-    log = f'{HOME}/{name}.txt'; open(log, 'w').close(); build.run('open', '-n', '-F', '--stderr', log, APP); end = time.time() + seconds
+def start(name, *lines, seconds=60, feed=None, during=None):
+    """Opens the app and waits until its log has all these lines. feed: another address than GitHub's. during: what somebody does meanwhile, with the log at hand."""
+    log = f'{HOME}/{name}.txt'; open(log, 'w').close(); build.run('open', '-n', '-F', '--stderr', log, APP, *(['--args', '-feed', feed] if feed else []))
     missing = lambda: [l for l in lines if not re.search(re.escape(l) + r'\b', build.read(log))]
+    if during: during(lambda: build.read(log))
+    end = time.time() + seconds
     while missing() and time.time() < end: time.sleep(.2)
     print(f'--- {name}\n{build.read(log)}', flush=True)
     for pid in pids(): os.kill(pid, signal.SIGTERM)
@@ -33,14 +35,15 @@ def start(name, *lines, seconds=60):
 
 if __name__ == '__main__':
     if not os.environ.get('CI'): sys.exit("This is for GitHub's Macs. It would use the school that is installed here.")
-    tags = [t['tagName'][1:] for t in json.loads(build.run('gh', 'release', 'list', '--repo', build.SCHOOL['repository'], '--limit', '2', '--json', 'tagName', capture_output=True, text=True).stdout)]; new, old = tags[0], (sys.argv[1:] or tags)[-1]
+    # the release "files" holds the big files of all versions and is none itself
+    tags = [t['tagName'][1:] for t in json.loads(build.run('gh', 'release', 'list', '--repo', build.SCHOOL['repository'], '--limit', '5', '--json', 'tagName', capture_output=True, text=True).stdout) if re.fullmatch(r'v[\d.]+', t['tagName'])][:2]; new, old = tags[0], (sys.argv[1:] or tags)[-1]
     # the address that the apps ask can still lead to the release before for a moment
     end = time.time() + 300
     while build.newest()['version'] != new:
         if time.time() > end: sys.exit(f'After 5 minutes the apps are still offered {build.newest()["version"]} and not {new}')
         time.sleep(5)
-    install(old); last = build.newest()['app']['level']; whole = level() < last; print(f'{old} is installed, {new} is the newest{", and the app has to replace itself" if whole else ""}', flush=True)
+    install(old); last, big = build.newest()['app']['level'], [f'{new} has all its big files'] if 'files' in build.newest() else []; whole = level() < last; print(f'{old} is installed, {new} is the newest{", and the app has to replace itself" if whole else ""}', flush=True)
     # "shows", not "started": a new version that is there before the first page is ready is shown at once
     start('first start', f'shows {old}', f'newest {new}', *([f'kept {new}', f'started {new}'] if old != new else []), *([f'app {last} is in its place'] if whole else []))
     if level() < last: sys.exit('The app that is installed is still the old one')
-    start('second start', f'started {new}', f'newest {new}'); print('all good')
+    start('second start', f'started {new}', f'newest {new}', *big, seconds=180 if big else 60); print('all good')
