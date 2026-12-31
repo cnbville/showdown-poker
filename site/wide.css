@@ -102,6 +102,10 @@
 
   /* ---------- lists and panels in columns ---------- */
   .stage > .sol-top{grid-template-columns:clamp(220px, 20vw, 420px) minmax(0,1fr)}.st .jo-suit > .jo-people{grid-template-columns:repeat(2, minmax(0,1fr))}
+  /* settings: what can be chosen on top, the keys and the controller beside each other below it */
+  .settings-room .cols{grid-template-columns:repeat(2, minmax(0,1fr));gap:16px;align-items:stretch}.settings-room .cols > .stack{display:contents}.settings-room .se-panel{align-content:start}
+  .settings-room .se-lot{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;grid-area:1/2/3/3}.settings-room .se-lot:first-child{grid-area:1/1}.settings-room .cols > .stack:last-child > :first-child{grid-area:2/1}
+  .settings-room .stack:first-child > .se-board{grid-area:3/1}.settings-room .stack:last-child > .se-board{grid-area:3/2}.settings-room .se-more{grid-area:4/1/5/3}
   /* the map: up to 3 tickets in a row, and the dining car as one more line, each night under the 4 cards that it needs */
   .jo-tickets:has(> :nth-child(6)){grid-template-columns:repeat(3, minmax(0,1fr))}
   .st .jo-suit > .jo-four{grid-template-columns:repeat(13, minmax(0,1fr));gap:0}.st .jo-four a.cx-person{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:8px;padding:8px 4px 10px;border-radius:14px;text-align:center}.st .jo-four a.cx-person:not(:hover){background:none;box-shadow:none}
@@ -133,23 +137,25 @@
   .cx-street .wing:first-child{grid-area:1/2/3/3}.cx-street .wing:last-child{grid-area:2/1;grid-template-columns:repeat(2, minmax(0,1fr));align-items:start}
 }
 /* the smallest of the wide windows, a MacBook Air: 5 cards in a row on the cloth of a lesson need its whole half */
+/* the settings of the app in 2 columns: it has one box more, so the coach stands under the sound */
+@media (min-width:1200px) and (max-width:1699px){
+  .se-app .se-lot.se-lot{display:contents}.settings-room .se-app > .stack:first-child > .se-lot > :first-child{grid-area:1/1/3/2}.se-app > .stack:first-child > .se-lot > :last-child{grid-area:4/2}
+  .settings-room .se-app.se-app > .stack:last-child > :first-child{grid-area:1/2}.se-app > .stack:last-child > .se-lot > :first-child{grid-area:2/2/4/3}.se-app > .stack:last-child > .se-lot > :last-child{grid-area:3/1/5/2}
+  .settings-room .se-app > .stack:first-child > .se-board{grid-area:5/1}.settings-room .se-app > .stack:last-child > .se-board{grid-area:5/2}.settings-room .se-app .se-more{grid-area:6/1/7/3}
+}
 @media (min-width:1200px) and (max-width:1699px){.jo-tickets:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child){grid-template-columns:repeat(6, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child) > *{grid-column:span 2}.jo-tickets:has(> :nth-child(5):last-child) > :nth-child(n+4){grid-column:span 3}}
 @media (min-width:1200px) and (max-width:1399px){.spread .felt{padding-inline:clamp(12px, 1.8vw, 24px)}.spread .stepper{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1400px){
   .stage .st-rows:has(> .rank-row){grid-template-rows:repeat(5, auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px 16px}
   .stage > .stack:has(> section > .st-table){grid-template-columns:repeat(2, minmax(0,1fr));gap:34px var(--lane);align-items:start}
-  /* settings: what can be chosen on top, the keys and the controller beside each other below it */
-  .settings-room .cols{grid-template-columns:repeat(2, minmax(0,1fr));gap:16px;align-items:stretch}.settings-room .cols > .stack{display:contents}.settings-room .se-panel{align-content:start}
-  .settings-room .cols > .stack:first-child > :first-child{grid-area:1/1}.settings-room .cols > .stack:last-child > :first-child{grid-area:2/1}.se-lot{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;grid-area:1/2/3/3}
-  .settings-room .se-board{grid-area:3/1}.settings-room .se-board ~ .se-board{grid-area:3/2}.settings-room .se-more{grid-area:4/1/5/3}
   .you-room .cols{grid-template-columns:repeat(3, minmax(0,1fr));grid-template-rows:auto minmax(0,1fr)}.you-room .cols > .stack:first-child{display:contents}
   .you-room .cols > .stack:first-child > :nth-child(1){grid-area:1/1}.you-room .cols > .stack:first-child > :nth-child(2){grid-area:1/2/3/3}.you-room .cols > .stack:first-child > :nth-child(3){grid-area:2/1;align-self:start}.you-room .cols > .stack:last-child{grid-area:1/3/3/4}
 }
 @media (min-width:1700px){
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(3, minmax(0,1fr))}
   .stage > .stack:has(> section > .st-table){grid-template-columns:repeat(3, minmax(0,1fr))}
-  .settings-room .cols{grid-template-columns:repeat(6, minmax(0,1fr))}.settings-room .cols > .stack:first-child > :first-child{grid-area:1/1/2/3}.settings-room .cols > .stack:last-child > :first-child{grid-area:1/3/2/5}.se-lot{grid-area:1/5/2/7}
-  .settings-room .se-board{grid-area:2/1/3/4}.settings-room .se-board ~ .se-board{grid-area:2/4/3/7}.settings-room .se-more{grid-area:3/1/4/7}
+  .settings-room .cols{grid-template-columns:repeat(6, minmax(0,1fr))}.settings-room .se-lot{grid-area:1/5/2/7}.settings-room .se-lot:first-child{grid-area:1/1/2/3}.settings-room .cols > .stack:last-child > :first-child{grid-area:1/3/2/5}
+  .settings-room .stack:first-child > .se-board{grid-area:2/1/3/4}.settings-room .stack:last-child > .se-board{grid-area:2/4/3/7}.settings-room .se-more{grid-area:3/1/4/7}
   .settings-room .se-keys{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));column-gap:30px;align-content:start}.settings-room .se-keys > *{grid-column:2}.settings-room .se-keys > :first-child{grid-area:1/1}.settings-room .se-keys > :nth-child(2){grid-area:2/1/7/2}.settings-room .se-keys > :nth-child(3){grid-row:1;margin-top:4px}
   .stage .cc-stops,.stage .courselist:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}
   .lo-cases{grid-template-columns:repeat(6, minmax(0,1fr))}.lo-cases > :not(h2){grid-column:span 2}.lo-cases > :nth-child(n+5),.lo-cases > h2 ~ :last-child:nth-child(even){grid-column:span 3}
