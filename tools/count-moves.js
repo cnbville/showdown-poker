@@ -1,12 +1,13 @@
 // Is the price right that the coach gives a move before the flop? Every hand is dealt as it comes, stops at your turn, and is played on to its end after each move. By hand, after a change to bots.js, mind.js or coach.js.
 //   node tools/count-moves.js first [hands] [seats]      nobody is in yet: a raise and a plain call (seats: UTG,HJ,CO,BTN,SB)
 //   node tools/count-moves.js answer [hands] [seats]     somebody raised: a call and a raise of your own (seats: raiser-you, for example BTN-BB,CO-BTN)
+// FIELD=mind puts only players who think at the table, FIELD=mind,tag these two, and so on.
 // RAW=file keeps the sums of every seat with every kind of hand, for a new table in coach.js: what a raise costs when somebody stays is (1.5 x fold share - earned) / (1 - fold share) when nobody was in.
 // Prints what the moves earned next to a fold in big blinds, what the coach says, and how far both can be apart by luck. Four processes, 1000 hands take about 5 seconds.
 // What a move earns hangs on what comes after it, so three kinds of students play on: by habit (4 of 10), like somebody who thinks (3 or 4 of 10), and the way the coach says (the rest)
 const { spawn } = require("child_process"), path = require("path"), S = path.join(__dirname, "../site/js/"), args = process.argv.slice(2), what = args[0] === "answer" ? "answer" : "first", N = +args[1] || 24000, seats = (args[2] || (what === "first" ? "UTG,HJ,CO,BTN,SB" : "UTG-BTN,CO-BTN,CO-SB,BTN-SB,UTG-BB,CO-BB,BTN-BB,SB-BB")).split(","), JOBS = 8;
 const P = require(S + "poker.js"), Tb = require(S + "table.js"), B = require(S + "bots.js"), Co = require(S + "coach.js"), POS = Tb.POS[6], STACK = 200, BEST = new Set(["AA", "KK", "QQ", "AKs", "AKo"]), KINDS = ["99 TT JJ AJs AQs KQs AQo", "77 88", "22..66", "ATs KJs KTs QJs", "JTs T9s QTs", "98s..65s", "A5s..A2s", "A9s..A6s K9s Q9s J9s", "AJo KQo", "ATo KJo QJo", "a little weaker", "weaker", "weaker still", "hopeless", "AA KK QQ AK"];
-const FIELD = ["mind", "mind", "tag", "tag", "station", "station", "rock", "rock", "lag", "lag"];
+const FIELD = (process.env.FIELD || "mind,mind,tag,tag,station,station,rock,rock,lag,lag").split(",");
 if (args[3]) work(+args[3]); else {
   const all = {}, t0 = Date.now(); let next = 0, left = JOBS; const go = () => { if (next >= JOBS) return; const p = spawn(process.execPath, [__filename, what, String(Math.ceil(N / JOBS)), seats.join(","), String(++next)]); let o = ""; p.stdout.on("data", d => { o += d; }); p.stderr.on("data", d => process.stderr.write(d)); p.on("close", () => { for (const [k, v] of Object.entries(JSON.parse(o || "{}"))) all[k] = (all[k] || v.map(() => 0)).map((x, i) => x + v[i]); if (--left) go(); else print(all, t0); }); };
   for (let i = 0; i < 4; i++) go();

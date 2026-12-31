@@ -5,6 +5,7 @@
 const node = typeof module !== "undefined" && module.exports, P = node ? require("./poker.js") : root.Poker, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots, Sch = node ? require("./schemes.js") : root.Schemes;
 const { ID, rank, mix } = Tb, { CHART, TOP, KINDS } = B, per = x => Math.round(x * 100) + "%", low = s => s.toLowerCase();
 const chips = (n, bb) => bb === 2 ? String(n) : n.toLocaleString("en-US");
+const halves = x => { const h = Math.round(x * 2) / 2; return h < 1 ? "half a big blind" : h === 1 ? "1 big blind" : `${h} big blinds`; };
 // the lesson behind each kind of decision
 const TOPICS = {
   open: ["Opening a pot", "pre-opening-raise"], limp: ["When others just call", "pre-limpers"], raise: ["Answering a raise", "pre-facing-a-raise"], blind: ["Playing the big blind", "pre-big-blind"], reraise: ["Answering a re-raise", "pre-facing-a-3-bet"],
@@ -212,6 +213,17 @@ const THINK = {
     BB: { call: [1, .6, .3, .5, .3, .3, .2, .3, .2, 0, -.1, 0, -.3, -.5], cost: [0, 1, 2.7, .5, 1.9, 3.2, 1.9, 1.7, .9, 2.3, 2.2, 3.3, 4.4, 5.1] }
   }
 };
+/* The first raise of a hand: what it costs when somebody stays in, the kind of hand plus the seat. Counted on 210,000 hands that were played out from there (tools/count-moves.js first), at a table with
+   players of every kind (some) and at one where everybody thinks (all). Below zero it wins even then, because most of them pay with worse. best: aces, kings, queens and ace-king, by seat */
+const OPEN = {
+  some: { hand: [-3.7, -2.4, -1.5, -2.4, -2.3, -.6, -1.6, -1.8, -1.9, -1.6, -1.3, -.2, .5, .5], seat: { UTG: 0, HJ: .2, CO: .1, BTN: -.3, SB: 0 }, best: { UTG: -8.5, HJ: -8.5, CO: -8.5, BTN: -8.5, SB: -3.7 } },
+  all: { hand: [-1.2, -.7, -.2, -.8, -.4, .1, .1, .2, 0, .1, .3, .6, .8, .9], seat: { UTG: .4, HJ: .3, CO: .3, BTN: -.1, SB: -.9 }, best: { UTG: -6.5, HJ: -7, CO: -7, BTN: -6.7, SB: -3.9 } }
+};
+// what it earns in big blinds, or null where it was not counted: with two players, with short stacks and close to the prizes. away: how often everybody folds
+function opened(T, me, known, code, pos, away) {
+  const L = T.seats.filter((s, i) => i !== me && s.pos && !s.fold), n = sortOf(code), at = k => CHART.best.has(code) ? OPEN[k].best[pos] : OPEN[k].hand[n] + OPEN[k].seat[pos], x = known ? L.filter(thinks).length / L.length : .2;
+  return OPEN.some.seat[pos] == null ? null : away * Tb.pot(T) / T.bb - (1 - away) * (at("some") + (at("all") - at("some")) * (x - .2) / .8);
+}
 // one or more players only called: a raise and a call, by seat. In the big blind the call is a free check
 const LIMPED = {
   CO: [[3, 1.3, 1, 2.8, 1.7, .5, .3, 1.6, 2.4, 2, .9, .3, -.4, -1], [1.5, 1.2, 1.1, 1, 1.1, .5, .4, .7, .4, .6, .2, 0, -.3, -.5]], BTN: [[3, 1.3, .8, 2.5, 1.9, 1.2, 1.3, 1.7, 2.2, 1.7, 1.5, .7, -.1, -.6], [1.6, 1.2, 1, 1.6, 1.4, .9, 1, 1, 1.1, .6, .6, .4, 0, -.3]],
@@ -310,14 +322,15 @@ function before(T, me, known) {
     target(q.eff > 25 ? 2.5 + .5 * Math.min(2, callers) : 2.5);
     const LIMP = "A plain call lets everyone behind you in cheaply and cannot win the blinds right away. When nobody is in before you, raise or fold.";
     /* A raise as a bluff for the blinds, from the last seats: it pays when they fold often enough, whatever you hold (COST.first) */
-    const cheeky = hu ? "BTN" : q.pos, steals = COST.first[cheeky], away = steals ? giveUp(T, me, out.target, known) : 0, win = steals ? away * Tb.pot(T) / bb - (1 - away) * steals[sortOf(code)] : -1, behind = T.seats.filter((x, i) => i !== me && x.pos && !x.fold), them = behind.length === 1 ? behind[0].name : behind.length === 2 ? "both blinds" : "everybody", gone = `${them} ${behind.length === 2 ? "fold" : "folds"} ${away < .495 ? "only " : ""}about ${per(away)} of the time`, bluff = win >= .7 && away >= .6, now = away >= .2 ? ` ${gone[0].toUpperCase() + gone.slice(1).replace("only ", "")}, and then the blinds are yours at once.` : "";
+    const cheeky = hu ? "BTN" : q.pos, steals = COST.first[cheeky], away = giveUp(T, me, out.target, known), win = steals ? away * Tb.pot(T) / bb - (1 - away) * steals[sortOf(code)] : -1, behind = T.seats.filter((x, i) => i !== me && x.pos && !x.fold), them = behind.length === 1 ? behind[0].name : behind.length === 2 ? "both blinds" : "everybody", gone = `${them} ${behind.length === 2 ? "fold" : "folds"} ${away < .495 ? "only " : ""}about ${per(away)} of the time`, bluff = win >= .7 && away >= .6, now = away >= .2 ? ` ${gone[0].toUpperCase() + gone.slice(1).replace("only ", "")}, and then the blinds are yours at once.` : "";
+    const earns = !hu && q.eff >= 40 && !T.seats.some((x, i) => i !== me && x.pos && !x.fold && risk(T, me, i) > .06) ? opened(T, me, known, code, q.pos, away) : null; if (earns != null) out.price = { fold: 0, call: null, raise: earns };
     if (hu) { if (!inn && bluff) { U("best", `This hand is weak, but ${gone}. So a raise as a bluff wins the blinds often enough, whatever you hold.`, much()); C("ok", "It is cheap, and you act last. But a raise can win the blinds at once."); F("ok", `This hand is weak, so a fold is safe. But ${gone}, so a raise as a bluff pays.`); return out; }
       if (inn) { U("best", "Against only one opponent most hands are worth a raise on the button.", much()); C("ok", "You may call and act last after the flop, but then you give up the chance to win the blinds at once."); F(t < .7 ? "mistake" : "ok", "With one opponent you pay a blind every hand. Fold only your very worst cards."); } else { F("best", "Too weak, even against only one opponent."); C("ok", "It is cheap, and you act last. But it loses a little in the long run."); U("ok", "Your opponent may fold, but you have little when called."); } return out; }
-    if (inn) { U("best", prem ? "It is one of the best starting hands, and a raise builds the pot right away." : chart.has(code) ? `It is good enough to raise from ${from}. A raise can win the blinds now, or gives you the lead on the flop.` : "You have the most chips, and nobody wants to go out right before the prizes. So you can raise with more hands than usual.", much()); C(sb ? "ok" : "mistake", sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP); const big = seats.length >= 4 || prem; F(big ? "mistake" : "ok", big ? "This hand is good enough to raise from most seats." : "Folding is safe, but the hand is a small winner from this seat."); }
+    if (inn) { U("best", prem ? "It is one of the best starting hands, and a raise builds the pot right away." : chart.has(code) ? `It is good enough to raise from ${from}. A raise can win the blinds now, or gives you the lead on the flop.` : "You have the most chips, and nobody wants to go out right before the prizes. So you can raise with more hands than usual.", much()); C(sb ? "ok" : "mistake", sb ? "Calling keeps you in, but a raise can win the blinds right away." : LIMP); const most = seats.length >= 4 || prem, big = earns == null ? most : earns >= 1; F(big ? "mistake" : "ok", !big ? "Folding is safe, but the hand is a small winner from this seat." : most ? "This hand is good enough to raise from most seats." : `From ${from} a raise with this hand earns roughly ${halves(earns)} on average, and a fold gives that away.`); }
     else {
-      const w = weak(q.pos, seats, behind.length, loose), fine = loose || win > .1;
+      const w = weak(q.pos, seats, behind.length, loose), pays = !loose && win <= .1 && earns >= .5, fine = loose || win > .1 || pays;
       if (bluff) { U("best", `This hand is weak, but ${gone}. So a raise as a bluff wins the blinds often enough, whatever you hold.`, much()); F(win > .9 ? "ok" : "best", `This hand is weak, so a fold is ${win > .9 ? "safe" : "fine"}. But ${gone}, so a raise as a bluff ${win > .9 ? "pays" : "is just as good"}.`); }
-      else { F("best", w.fold); U(fine ? "ok" : "mistake", loose ? w.raise + (win > .1 ? now : "") : fine ? `This hand is too weak on its own. But ${gone.replace("only ", "")}, so a raise as a bluff is fine now and then.` : `${w.raise}${steals && away < .495 ? ` Here ${gone}.` : ""}`); }
+      else { F("best", w.fold); U(fine ? "ok" : "mistake", loose ? w.raise + (win > .1 ? now : "") : pays ? `This hand is weaker than what you should raise from ${from} at most tables. But here somebody often pays with worse, so a raise still earns roughly ${halves(earns)} on average.` : fine ? `This hand is too weak on its own. But ${gone.replace("only ", "")}, so a raise as a bluff is fine now and then.` : `${w.raise}${steals && away < .495 ? ` Here ${gone}.` : ""}`); }
       C(sb && win > .1 ? "ok" : "mistake", w.call);
     } return out;
   }
@@ -636,6 +649,6 @@ const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ?
 // what the coach would have done, when that is another move. Another size of the same move is in the reason already
 const better = (m, bb) => m.g === "best" || !m.b || m.b === m.a ? "" : ` The coach would ${!m.bt ? m.b : m.bx ? "go all-in" : `${m.b === "bet" ? "bet" : "raise to"} ${chips(m.bt, bb)}`}.`;
 // V: the edition of the grades and prices. Raise it whenever a move gets another one: hands that were kept are then judged again (the file about the player)
-const Coach = { V: 2, value, cost, pushed, trap, giveUp, worth, again, often, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
+const Coach = { V: 3, value, cost, pushed, trap, giveUp, worth, again, often, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, needed, describe, plus, chips };
 if (node) module.exports = Coach; else root.Coach = Coach;
 })(typeof self !== "undefined" ? self : this);
