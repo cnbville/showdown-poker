@@ -37,6 +37,7 @@ const AIR = {
   ferry: "lap .7, ~idle .35, gull 20-80 .35, chain 90-240 .3, bell 200-460 .2, cow 120-300 .25",
   foundry: "kiln .45, works .4, hammer 16-60 .4, steam 50-150 .28, horse 200-460 .2",
   foxglove: "~breeze .5, clock .4, fire .4, ~cow 60-180 .3, ~owl 80-220 .3, ~whistle 240-500 .2",
+  fullcircle: "few .35, ~breeze .45, dishes 40-130 .35, glass 60-180 .3, creak 35-110 .35, lift 180-420 .25, phone 260-600 .15",
   gasstation: "neon .5, crickets .5, ~car 40-140 .5, fridge .3, ding 120-300 .3, ~dog 160-400 .2",
   gate: "hall .7, gong 50-140 .35, steps 30-90 .3, ~jet 150-400 .3, vent .4, cough 60-180 .2",
   halfway: "pub .7, ~rain .45, glass 18-60 .45, laugh 50-150 .3, door 60-180 .35, drips .2",
