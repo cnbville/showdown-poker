@@ -52,7 +52,7 @@ function clean(raw) {
   if (isObj(raw.table)) { for (const k in s.table) if (k !== "topics") s.table[k] = n(raw.table[k]); if (isObj(raw.table.topics)) for (const k in raw.table.topics) { const t = raw.table.topics[k]; if (isObj(t)) s.table.topics[k] = { n: n(t.n), p: n(t.p) }; } }
   if (isObj(raw.week)) for (const k in raw.week) { const w = raw.week[k]; if (isWeek(k) && isObj(w)) s.week[k] = { score: n(w.score), net: n(w.net), at: n(w.at), ...(Array.isArray(w.h) ? { h: w.h.slice(0, 10).filter(Array.isArray).map(x => [n(x[0]), n(x[1])]) } : {}) }; }
   if (isObj(raw.watch)) for (const k in raw.watch) s.watch[k] = n(raw.watch[k]);
-  if (isObj(raw.cells)) for (const k in raw.cells) { const c = raw.cells[k]; if (/^(UTG|HJ|CO|BTN|SB)-[AKQJT2-9]{2}[so]?$/.test(k) && Array.isArray(c)) s.cells[k] = [n(c[0]), n(c[1]), n(c[2]), n(c[3])]; }
+  if (isObj(raw.cells)) for (const k in raw.cells) { const c = raw.cells[k]; if (/^(UTG|HJ|CO|BTN|SB)-[AKQJT2-9]{2}[so]?$|^(HJ|CO|BTN|SB|BB)[<!](UTG|HJ|CO|BTN|SB)$|^(UTG|HJ|CO|BTN|SB)!$/.test(k) && Array.isArray(c)) s.cells[k] = [n(c[0]), n(c[1]), n(c[2]), n(c[3])]; }
   if (isObj(raw.sprint)) for (const k in s.sprint) s.sprint[k] = n(raw.sprint[k]);
   if (isObj(raw.cards)) for (const k in raw.cards) if (/^[A2-9TJQK][shdc]$/.test(k) && n(raw.cards[k])) s.cards[k] = n(raw.cards[k]);
   if (isObj(raw.circuit)) { const c = raw.circuit, id = k => /^[a-z]{2,12}$/.test(k); s.circuit.top = Math.max(0, Math.min(20, Math.round(n(c.top)))); for (const f of ["best", "won"]) if (isObj(c[f])) for (const k in c[f]) if (id(k) && n(c[f][k]) > 0) s.circuit[f][k] = Math.round(n(c[f][k])); if (isObj(c.today) && isDay(c.today.day)) s.circuit.today = { day: c.today.day, best: Math.max(0, Math.round(n(c.today.best))) }; }

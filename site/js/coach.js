@@ -55,6 +55,8 @@ function range(T, j, dead, known) {
 const draw = (R, u) => { let x = u * R.sum, lo = 0, hi = R.w.length - 1; while (lo < hi) { const m = lo + hi >> 1; if (R.w[m] < x) lo = m + 1; else hi = m; } return lo; };
 
 /* ---------- playing the rest out many times ---------- */
+// before the flop against one opponent nothing has to be tried out: pairs.js has the chance of every two hands against every other two, so luck plays no part in it
+function exact(R, mine) { const M = (node ? require("./pairs.js") : root.Pairs).M, { CODE, pairAt } = Mi(), row = CODE[pairAt(mine[0], mine[1])] * 169; let e = 0, was = 0; R.w.forEach((w, k) => { e += (w - was) * M[row + CODE[pairAt(R.a[k], R.b[k])]]; was = w; }); return e / R.sum; }
 let cache = { key: "" };
 function scene(T, me, known, only) {
   const s = T.seats[me], key = [T.hand, T.btn, me, s.cards.join(""), T.board.join(""), !!known, only || "", T.seats.map(x => x.style + (x.mind || "") + x.seen.n + "." + x.seen.v).join(), JSON.stringify(T.seats[me].mem || 0), Sch.key(T), T.log.map(e => e.i + e.a[0] + e.to).join()].join("|"); if (cache.key === key) return cache.v;
@@ -67,7 +69,7 @@ function scene(T, me, known, only) {
     buf[5] = mine[0]; buf[6] = mine[1]; const v = rank(buf, 7), o = hold.map(([a, b]) => { buf[5] = a; buf[6] = b; return { g: info ? B.group(a, b, info) : 0, v: rank2(buf), u: rng(), a, b }; });
     const top = Math.max(...o.map(x => x.v)), same = o.filter(x => x.v === v).length, sh = v > top ? 1 : v === top ? 1 / (same + 1) : 0; share += sh; runs.push({ v, o, sh });
   }
-  const v = { foes, own: Object.fromEntries(foes.map(j => [j, known && B.read(T.seats[j]) ? T.seats[j].own : null])), R, runs, E: share / Math.max(1, runs.length), info, mine, g: info ? B.group(mine[0], mine[1], info) : 0 }; cache = { key, v }; return v;
+  const v = { foes, own: Object.fromEntries(foes.map(j => [j, known && B.read(T.seats[j]) ? T.seats[j].own : null])), R, runs, E: !board.length && foes.length === 1 && R[0].sum ? exact(R[0], mine) : share / Math.max(1, runs.length), info, mine, g: info ? B.group(mine[0], mine[1], info) : 0 }; cache = { key, v }; return v;
 }
 const rank2 = b => rank(b, 7);
 /* You check, and the one player behind you may bet, also with hands that a bet of yours would have made fold. ev: what the check is worth when you call that bet, share: how often it comes.
@@ -180,6 +182,28 @@ function risk(T, me, foe) {
   const val = d => hope(T, live, live.map(i => T.seats[i].stack + (d[i] || 0)), me), fold = val({ [foe]: pot }), win = val({ [me]: pot + b, [foe]: -b }), lose = val({ [me]: -a, [foe]: pot + a }); return Math.max(0, (fold - lose) / Math.max(1e-6, win - lose) - a / (pot + a + b));
 }
 
+/* All-in as the first one with few chips: what it is worth in big blinds against a fold. Everybody behind you answers by habit (as in giveUp), and the hands they stay in with say how
+   often you win then (pairs.js). Against two or more of them the odds of each one alone are added up: whoever is a 2 to 1 favorite against each of two others wins about half of the time against
+   both. A little less with a pair or an ace, a little more with cards that sit close together or share a suit (crowd). Played-out hands say that this is right (tools/test-coach.js push).
+   Nobody plays for more than they have, so every part of the pot is counted with the people who are in it. Close to the prizes a lost pot costs more than chips (risk).
+   ev: the worth, none: how often everybody folds, win: how often you win when somebody stays in, risk: how much more often than for the chips alone that has to be */
+function allIn(T, me, known) {
+  const M = (node ? require("./pairs.js") : root.Pairs).M, c = JSON.parse(JSON.stringify(T)), s = T.seats[me], dead = s.cards.map(x => ID[x]), code = P.codeOf(s.cards), row = B.CODES.indexOf(code) * 169, crowd = code.length === 2 ? 1.17 : (code[0] === "A" ? 1.17 : code[0] === "K" ? 1.12 : Math.abs(dead[0] % 13 - dead[1] % 13) < 5 ? .97 : 1.08) - (code[2] === "s" ? .08 : 0), free = B.CODES.map(k => combos(k, dead)), most = s.stack + s.in, L = []; let n = 0;
+  const seat = (j, p, e) => { const x = T.seats[j]; if (p > 0) L.push({ p, e, in: x.in, a: Math.min(most, x.in + x.stack), r: risk(T, me, j) }); }; Tb.act(c, "raise", Tb.legal(c).max);
+  T.seats.forEach((x, j) => { if (j !== me && x.pos && !x.fold && !x.stack) seat(j, 1, free.reduce((a, w, k) => a + w * M[row + k], 0) / free.reduce((a, w) => a + w, 0)); }); // all-in already with the blind
+  while (!c.over && !c.todo && !c.street && c.turn >= 0 && c.turn !== me && n++ < 9) {
+    const j = c.turn, x = T.seats[j]; let sum = 0, on = 0, win = 0; const add = (w, stay, k) => { sum += w; on += w * stay; win += w * stay * M[row + k]; };
+    if (thinks(x)) { const Q = Mi(), H = Q.holds(T, j, T.log.length).sum, p = Q.plan(c, j, c.log.length); for (let h = 0; h < Q.N; h++) if (H[h] && !dead.includes(Q.A[h]) && !dead.includes(Q.Z[h])) add(H[h], 1 - p.fold[h], Q.CODE[h]); }
+    else { const q = asked(B.askPre(c, j), x, known), ks = kinds(x, known), odd = ks.length > 1 ? .008 : .002, past = []; T.log.forEach((e, k) => { if (e.i === j && !e.s && e.pot && e.a in SLOT) past.push([asked(B.askPre(T, j, k), x, known), SLOT[e.a]]); });
+      B.CODES.forEach((k, i) => { if (free[i]) for (const [kind, w] of ks) add(past.reduce((y, [p, a]) => y * (B.preOdds(kind, p, k)[a] * (1 - 2 * odd) + odd), w * free[i]), 1 - B.preOdds(kind, q, k)[0], i); }); }
+    if (on) seat(j, on / sum, win / on); Tb.act(c, "fold");
+  }
+  const pot = Tb.pot(T); let ev = 0, none = 0, won = 0;
+  const play = S => { let v = pot - s.in, at = 0, all = 0; S.forEach(x => { v -= x.in; }); let first = v + s.in, sum = 0, best = 0; const cut = [...new Set(S.map(x => x.a))].sort((a, b) => a - b); cut.forEach((a, k) => { const on = S.filter(x => x.a >= a), e = 1 / (1 + (on.length > 1 ? crowd : 1) * on.reduce((y, x) => y + (1 - x.e) / Math.max(.001, x.e), 0)), size = (a - at) * (on.length + 1) + (k ? 0 : v); if (!k) best = e; sum += (e - Math.max(...on.map(x => x.r))) * size; all += size; at = a; }); return [sum - (at - s.in), best]; };
+  const go = (k, p, S) => { if (p < 1e-5) return; if (k < L.length) { go(k + 1, p * (1 - L[k].p), S); go(k + 1, p * L[k].p, [...S, L[k]]); return; } if (!S.length) { none += p; ev += p * pot; return; } const [v, e] = play(S); ev += p * v; won += p * e; };
+  go(0, 1, []); return { ev: ev / T.bb, none, win: none < 1 ? won / (1 - none) : 1, risk: Math.max(0, ...L.map(x => x.r)) };
+}
+
 /* ---------- before the flop ---------- */
 /* Few chips and one raise in front of you. SHOVE: the hands in the order in which they are good for an all-in: they win the pot when everybody folds, and their share when somebody calls.
    So small pairs and aces stand higher here than elsewhere. JAM: the share of all hands that is worth an all-in, with up to 8, 12 and 15 big blinds, against a raise from one of the
@@ -207,7 +231,7 @@ const SORTS = ["99 TT JJ AJs AQs KQs AQo", "77 88", "22 33 44 55 66", "ATs KJs K
 const sortOf = code => { const i = SORTS.findIndex(x => x.includes(code)); return i >= 0 ? i : CHART.bb.SB.has(code) ? 11 : CHART.hu.has(code) ? 12 : 13; };
 const BACK = [.8, .9, 1.4, 1, 1, 1.3, 1.2, 1.2, 1.2, 1.5, 1.6, 1.6, 1.6, 1.6]; // for again(): what one more raise loses when somebody stays in
 const COST = {
-  BTN: [0, 1.9, 2.3, .5, 2.1, 2.9, 2, 2, .9, 2.1, 3.1, 3.5, 4.6, 6], SB: [.3, 2.9, 5, 1.1, 3.6, 5, 3.1, 3, 1.6, 2.7, 4.3, 5.5, 6.9, 8.8], BB: [-.7, 2.2, 3.9, .6, 2.1, 3.7, 2.8, 2, .8, 1.6, 3.6, 4.8, 6.5, 8.7],
+  BTN: [0, 1.9, 2.3, .5, 2.1, 2.9, 2, 2, .9, 2.1, 3.1, 3.5, 4.6, 6], SB: [.3, 2.9, 5, 1.1, 2.8, 5, 3.1, 3.2, 1.6, 2.7, 4.3, 5.5, 6.9, 8.8], BB: [-.7, 2.2, 3.9, .6, 2.1, 3.7, 2.8, 2, .8, 1.6, 3.6, 4.8, 6.5, 8.7],
   rest: [1.6, 2.6, 3.6, 2, 2.6, 4.9, 3.9, 3.3, 2.2, 3.8, 5, 5.1, 6.8, 7.9], two: [-2, .1, 1.6, -1.4, 0, 2.5, .8, 0, -.8, 0, 1.4, 2.5, 2.5, 4.4],
   // nobody has raised yet and you want the blinds
   first: { CO: [-1.5, -1, -.8, -1.2, -.9, -.6, -.7, -.7, -1, -.7, -.5, .1, .8, .8], BTN: [-1.5, -1, -.8, -1.2, -.9, -.6, -.7, -.7, -1, -.7, -.5, -.2, .3, .8], SB: [-1.5, -1, -.8, -1.2, -.9, -.6, -.7, -.7, -1, -.7, -.4, -.3, 0, .3] }
@@ -256,13 +280,15 @@ function worth(T, me, q, code, to, known, kind, away) {
     const early = q.opener === "UTG" || q.opener === "HJ", M = (early ? THINK.early : THINK)[at] || THINK.early.BTN, open = at === "rest" ? 1 : 0, fair = n ? 0 : top ? 1 : -.6, thin = q.eff < 60 ? [.2, .8, 1.2, .3, .4, .5, .3, .3][n] || .2 : 0, stuck = known && q.callers ? T.seats.filter((s, i) => i !== last && i !== me && !s.fold && s.style === "station" && s.in >= T.bet).length : 0;
     return { n, f, early, r: f * Tb.pot(T) / T.bb - (1 - f) * (M.cost[n] - 1.2 * fair + 1.5 * open + .3 * q.callers + 2.4 * stuck + .5 * big + edge * Math.min(to / T.bb, q.eff)), c: M.call[n] + .6 * fair - thin - .3 * open - .3 * q.callers - .7 * stuck - .35 * big - edge * q.call }; }
   const cost = COST[at][n] + (more[style] || [0, 0])[[0, 3, 8, 9].includes(n) ? 0 : 1] - (top ? 1.5 : 0) + .9 * q.callers + .5 * big + edge * Math.min(to / T.bb, q.eff);
-  return { n, f, r: f * Tb.pot(T) / T.bb - (1 - f) * cost, c: (CALL[at][kind] || CALL[at].wide)[n] + (top ? .7 : 0) - (style === "tag" && kind === "wide" && at !== "two" ? .4 : 0) + deep * (at === "rest" ? .5 : 1) - .35 * big - edge * q.call };
+  return { n, f, turn: at === "BTN" || at === "rest", r: f * Tb.pot(T) / T.bb - (1 - f) * cost, c: (CALL[at][kind] || CALL[at].wide)[n] + (top ? .7 : 0) - (style === "tag" && kind === "wide" && at !== "two" ? .4 : 0) + deep * (at === "rest" ? .5 : 1) - .35 * big - edge * q.call };
 }
 // the grades for these numbers. When a fold and a re-raise are nearly worth the same, both are good
+/* CALL says what a call earns for somebody who plays on by habit. Counted again on 290,000 hands with three kinds of students (tools/count-moves.js, WHO): whoever plays well after the flop earns more with the same call,
+   about 1.9 big blinds with the last word (turn) and 1.2 in the blinds. So with the last word a call that loses up to 1.1 by habit is still playable: it pays for those who play well */
 function marks(w, kind) {
-  const top = Math.max(0, w.r, w.c), g = (v, least) => v >= least && v >= top - .4 ? "best" : v > -.4 && v > top - 2.2 ? "ok" : "mistake";
+  const top = Math.max(0, w.r, w.c), g = (v, least, low = -.4) => v >= least && v >= top - .4 ? "best" : v > low && v > top - 2.2 ? "ok" : "mistake";
   // a bluff needs the right cards: a hand that has little when somebody calls has to win clearly more than a fold
-  const r = g(w.r, w.n > 9 ? 1 : kind === "firm" && w.n > 3 && w.n !== 8 ? .75 : .4), c = g(w.c, .25); return { r, c, f: top <= .35 || r !== "best" && c !== "best" ? "best" : top < 1.6 ? "ok" : "mistake" };
+  const r = g(w.r, w.n > 9 ? 1 : kind === "firm" && w.n > 3 && w.n !== 8 ? .75 : .4), c = g(w.c, .25, w.turn ? -1.1 : -.4); return { r, c, f: top <= .35 || r !== "best" && c !== "best" ? "best" : top < 1.6 ? "ok" : "mistake" };
 }
 /* You raised first, and somebody raises again. call: what a call wins against a fold, cost: what one more raise (a good twice as much) costs on average when it does not win the pot at once, in big blinds
    by kind of hand (sortOf, the first one without the best four). Counted like CALL and COST: a raise to 2.5, a re-raise to about 8 when they sit behind you (first: you act first after the flop) or
@@ -332,11 +358,12 @@ function before(T, me, known) {
       else { F("best", "This hand rarely makes anything strong. Let the others have it."); C(sb && t < .62 ? "ok" : "mistake", sb && t < .62 ? "You pay only half a blind more, so this is no big mistake. But the hand rarely makes anything strong, and you act first after the flop." : "It rarely makes anything strong, whoever else is in. The call looks cheap, but most flops will miss you, and small losses like this add up."); U("mistake", "People who just called tend to call again, and you will rarely have the best hand."); }
       return out;
     }
-    if (q.eff <= 12.5) { // all-in or fold
-      out.topic = "push"; out.push = true; target(1e6); out.target = max; const more = q.pos === "SB" ? t < .55 : loose, x = Math.round(q.eff * 10) / 10;
-      const d = `With about ${x} big blinds, all-in or fold is the plan. `;
-      if (inn) { U("best", d + `This hand is good enough to go all-in from ${from}: often everybody folds, and you still win a fair share when somebody calls.`); C(sb ? "ok" : "mistake", d + "A plain call makes nobody fold, and a short stack needs the blinds it wins when everybody folds."); F(seats.length > 3 || hu && t < .4 ? "mistake" : "ok", d + (seats.length > 3 || hu && t < .4 ? "The blinds eat your stack while you wait, and hands like this do not come often." : "This hand is a small winner, so a fold costs little.")); }
-      else { F("best", d + `This hand is too weak to go all-in from ${from}. Wait for a better one.`); U(more ? "ok" : "mistake", d + (more ? `This hand is a little too weak to go all-in from ${from}. But often everybody folds, so it costs little.` : "This hand is too weak to go all-in: somebody after you often holds a better one.")); C("mistake", d + "Calling with a weak hand only shortens your stack."); } return out;
+    if (q.eff <= 12.5) { // all-in or fold: what the all-in is worth against the people behind you
+      out.topic = "push"; out.push = true; target(1e6); out.target = max; const x = Math.round(q.eff * 10) / 10, d = `With about ${x} big blinds, all-in or fold is the plan. `, w = allIn(T, me, known), ev = w.ev; out.price = { fold: 0, call: null, raise: ev };
+      const L = T.seats.filter((y, i) => i !== me && y.pos && !y.fold), one = L.length === 1, them = one ? L[0].name : L.length === 2 ? "both blinds" : "everybody", much = Math.abs(ev) < .25 ? "a little" : `roughly ${halves(Math.abs(ev))}`, tight = w.risk > .03 ? ` ${seatOnly(T) ? "Here only your place counts, and losing takes more of it away than winning adds." : "Losing now costs you more prize money than winning adds, and that is counted in."}` : "";
+      const goes = w.none < .05 ? "Somebody almost always calls" : `${them[0].toUpperCase() + them.slice(1)} ${L.length === 2 ? "fold" : "folds"} about ${per(w.none)} of the time`, wins = `when ${one ? them : "somebody"} calls, you ${w.win >= .3 ? "still " : ""}win about ${per(w.win)}`, any = t > .5 && w.none > .5;
+      if (ev >= .1) { U("best", `${d}${goes}, and ${wins}. ${any ? `They fold so often that almost any hand will do: this one earns ${much} on average.` : `So an all-in from ${from} earns ${much} on average.`}${tight}`, "Go all-in."); C(sb ? "ok" : "mistake", d + "A plain call makes nobody fold, and a short stack needs the blinds it wins when everybody folds."); F(ev >= .5 ? "mistake" : "ok", d + (ev >= .5 ? `An all-in earns ${much} here, and a fold gives that away. The blinds eat your stack while you wait.` : `${any ? "This hand is weak, so a fold is safe. But an" : "An"} all-in earns ${much} here${any ? ", because they fold so often" : ", so a fold costs little"}.`)); }
+      else { const even = ev > -.15; F("best", d + (even ? `It is close: an all-in from ${from} comes out about even. So a fold costs nothing.` : `This hand is too weak to go all-in from ${from}. Wait for a better one.`) + tight); U(even ? "ok" : "mistake", `${d}${goes}, and ${wins}. ${even ? "That comes out about even." : `So an all-in from ${from} loses ${much} on average.`}${tight}`); C("mistake", d + "Calling with a weak hand only shortens your stack."); } return out;
     }
     target(q.eff > 25 ? 2.5 + .5 * Math.min(2, callers) : 2.5);
     const LIMP = "A plain call lets everyone behind you in cheaply and cannot win the blinds right away. When nobody is in before you, raise or fold.";
@@ -392,9 +419,9 @@ function before(T, me, known) {
         } return out;
       }
       const btn = q.pos === "BTN", sb = q.pos === "SB", late = sb ? `${foe.pos === "BB" ? "" : "the big blind may join in, and "}you act first after the flop` : btn ? "you act last on every street" : "players behind you can still raise", bad = `${sb || !btn ? `${late[0].toUpperCase() + late.slice(1)}, and you` : "You"} will often pay to find out that you are behind.`;
-      if (sb && !(n < 3 && early) && m.c === "best") { m.c = "ok"; if (m.r !== "best" && m.f !== "best") m.f = "best"; } // in the small blind re-raise or fold
+      if (sb && !(n < 3 && early) && m.c === "best" && (m.r === "best" || m.f === "best")) m.c = "ok"; // in the small blind mostly re-raise or fold: a call is best only where it clearly wins more than both
       if (n === 0) { // strong hands
-        const top = ["JJ", "TT", "AQs"].includes(code), wait = !tr || top; C(!wait ? "ok" : sb && !early ? "ok" : "best", open + (tr ? `${tr} ${top ? "Your hand is good enough to see the flop, but no more than that." : "So a call is playable, but no more than that."}` : sb && !early ? `You can call, but ${late}. ${Re} takes the lead: ${often}.` : `Strong enough to go on, and calling keeps their weaker hands in.${m.r === "best" ? ` ${Re} is just as good.` : ""}`));
+        const top = ["JJ", "TT", "AQs"].includes(code), wait = !tr || top || m.c === "best" || code === "99" && x <= 3.2 && deep; C(!wait ? "ok" : sb && !early ? m.c === "best" ? "best" : "ok" : "best", open + (tr ? `${tr} ${wait ? "Your hand is good enough to see the flop, but no more than that." : "So a call is playable, but no more than that."}` : sb && !early && m.c !== "best" ? `You can call, but ${late}. ${Re} takes the lead: ${often}.` : `Strong enough to go on, and calling keeps their weaker hands in.${m.r === "best" ? ` ${Re} is just as good.` : ""}`));
         F(!wait ? "best" : tr || early && (code === "AQo" || !q.last && !top) ? "ok" : "mistake", open + (!wait ? `It looks good, but not against this raise. ${tr}` : tr ? `A careful fold. ${tr}` : early && (code === "AQo" || !q.last && !top) ? "Close after an early raise, so folding is fine." : "This hand is ahead of plenty of what they raise. Too good to fold.")); U(m.r, open + RE(m.r, wait), m.r === "best" ? much() : ""); return out;
       }
       if (n < 3) { // pairs from 22 to 88: a call has to be cheap, because it mostly wins when a third one comes
@@ -404,7 +431,7 @@ function before(T, me, known) {
         U(m.r, open + (m.r === "ok" ? `${Re} can win the pot right away: ${often}. But when somebody calls, you mostly need a third one of your pair${cheap ? ", and a call is cheaper" : ""}.${said}` : RE(m.r)), m.r === "best" ? much() : ""); return out;
       }
       const near = n === 8 || n === 9; U(m.r, open + RE(m.r, m.c === "best"), m.r === "best" ? much() : "");
-      C(m.c, open + (m.c === "best" ? `${btn ? `You act last on every street, and ${hopes}. That is good enough for a call.` : `The price is fair for this hand, because ${hopes}.`}${m.r === "best" ? ` ${Re} is just as good.` : ""}` : m.c === "ok" ? m.r === "best" ? `A call is ${btn ? `fine too, because ${late}` : `playable, but ${late}`}. ${btn ? "But " + re : Re} can win the pot right away: ${often}.` : `A call is playable${btn ? `, because ${late}` : ""}. But ${btn ? "" : `${late}, and `}you will often be behind.` : bad) + (m.c === "best" ? "" : tail));
+      C(m.c, open + (m.c === "best" ? `${btn ? `You act last on every street, and ${hopes}. That is good enough for a call.` : `The price is fair for this hand, because ${hopes}.`}${m.r === "best" ? ` ${Re} is just as good.` : ""}` : m.c === "ok" ? m.r === "best" ? `A call is ${btn ? `fine too, because ${late}` : `playable, but ${late}`}. ${btn ? "But " + re : Re} can win the pot right away: ${often}.` : `A call is playable${btn ? `, because ${late}` : ""}. But ${btn ? "" : `${late}, and `}you will often be behind${w.c < -.4 ? ", so it pays only if you play well after the flop" : ""}.` : bad) + (m.c === "best" ? "" : tail));
       F(m.f, open + (m.r === "best" ? m.f === "best" ? `A fold is fine here. But ${re}${bluff} is just as good: ${often}.` : `${m.f === "ok" ? "A fold is safe, but it gives up a good chance" : "Too good to fold"}: ${often} after ${re}, and when somebody calls, ${hopes}.${ace}` : m.c === "best" ? m.f === "best" ? `It is close, so a fold is fine. A call is just as good, because ${hopes}.` : `${m.f === "ok" ? "A fold is safe, but this hand is good enough to go on" : "Too good to fold"}: ${btn ? "you act last on every street, and " : ""}${hopes}.` : tired ? TIRED : tr ? tr : near ? `It looks good, but the hands that raise ${early ? "from an early seat " : ""}often share your high card with a better second card.` : m.r === "ok" ? `A fold is fine here. ${Re} as a bluff would win the pot right away ${n > 9 ? "" : w.f < .495 ? "only " : ""}about ${per(w.f)} of the time${n > 9 ? ", but this hand has too little when somebody calls" : ", and with this hand that is a little too rare"}.` : early ? "An early raise shows strength, and this hand is rarely ahead of it." : "This hand is too weak to go on. It rarely becomes the best one.")); return out;
     }
     if (q.pos === "BB") { // few chips
@@ -576,7 +603,7 @@ function later(T, me, known) {
   // under the price with nothing made, and still a call: the reason is what happens on the next card
   const kind = S.R[0].ks[0][1] > .6 ? S.R[0].ks[0][0] : "", hope = c === 0 && more && E < N.need - .01 ? `That alone is not enough. But ${dr === 1 ? "four cards complete your straight, and then you can win a big pot" : kind === "rock" ? `${bettor} lets even good pairs go when the bets get bigger, so a bet on the next card often wins the pot` : `${bettor} does not always bet again, and then a bet of yours can win the pot`}` : "";
   if (m >= .035) {
-    const bad = c === 0 ? !hope && m > .16 : m > .09 || c >= 3 && m > .05; ca = ["best", hope ? `${hope}. A call is good.` : under ? "That is a little under the price. But when you hit, they may pay you more on the later streets, so a call is good." : `${c === 1 ? "The price is right for your draw." : "You win often enough, so a call is right."}${late}`];
+    const bad = c === 0 ? !hope && m > (more ? .16 : .1) : m > .09 || c >= 3 && m > .05; ca = ["best", hope ? `${hope}. A call is good.` : under ? "That is a little under the price. But when you hit, they may pay you more on the later streets, so a call is good." : `${c === 1 ? "The price is right for your draw." : "You win often enough, so a call is right."}${late}`];
     fo = [bad ? "mistake" : "ok", hope ? "You win too rarely for this price alone, so a careful fold costs little." : bad ? "Folding gives up a hand that wins often enough at this price." : under ? "The price is a little too high for the draw alone, so a careful fold costs little." : fine ? "More bets can follow, so a careful fold costs little." : "It is fairly close, so a fold costs little."];
   } else if (m >= 0 && !hope) {
     ca = ["best", under ? "That is a little under the price. But when you hit, they may pay you more, so a call is just good enough." : fine ? "Good enough for a call now. Be ready to fold to the next bet." : `Close, but the price is just good enough.${late}`]; fo = ["ok", under ? "The price is a little too high for the draw alone, so folding is fine too." : fine ? "More bets can follow, so folding is fine too." : "Very close, so folding is fine too."];
@@ -686,6 +713,6 @@ const did = (m, bb) => ({ fold: "folded", check: "checked", call: `called${m.n ?
 // what the coach would have done, when that is another move. Another size of the same move is in the reason already
 const better = (m, bb) => m.g === "best" || !m.b || m.b === m.a ? "" : ` The coach would ${!m.bt ? m.b : m.bx ? "go all-in" : `${m.b === "bet" ? "bet" : "raise to"} ${chips(m.bt, bb)}`}.`;
 // V: the edition of the grades and prices. Raise it whenever a move gets another one: hands that were kept are then judged again (the file about the player)
-const Coach = { V: 3, value, cost, pushed, trap, giveUp, worth, again, often, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, share, needed, aims, describe, plus, chips };
+const Coach = { V: 4, value, cost, pushed, trap, giveUp, allIn, worth, again, often, edge: risk, sortOf, COST, LIMPED, heard, reputation, TOPICS, judge, did, better, weak, advise, grade, scene, range, kinds, icm, share, needed, aims, describe, plus, chips };
 if (node) module.exports = Coach; else root.Coach = Coach;
 })(typeof self !== "undefined" ? self : this);

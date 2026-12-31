@@ -24,6 +24,27 @@
 .st .mychart .chart button[aria-pressed="true"]{box-shadow:0 0 0 2px #fff}
 .mychart .legend .fo{background:var(--no)}.mc-legend i.lv0{background:var(--fill-1);box-shadow:inset 0 0 0 1px var(--fg3)}.mc-legend i.lv1{background:none;box-shadow:inset 0 0 0 2px #ff8ba0}.mc-legend i.lv2{background:color-mix(in oklab, var(--yes) 48%, transparent)}.mc-legend i.plain{background:color-mix(in oklab, var(--yes) 20%, transparent)}
 @media (max-width:900px){.mc-top{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- the other charts: after a raise, after an all-in, with few chips ---------- */
+.ans-main{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5);align-items:start}.ans-main > *{align-content:start}.ans-pick{display:grid;gap:14px}.ans-pick h3,.ans-shift h3,.ans-same h3{font-size:16px;font-weight:700;margin:0}
+.ans-pick .st-actions{margin-top:4px}.ans-pick .st-actions .st-btn{flex:1 1 auto;padding-inline:12px;white-space:nowrap}.ans-seats .st-label{margin:0;color:var(--fg2)}
+/* raise is green, call is blue, fold is slate. Two colors in one box: both are good */
+.st :is(.ans-r,.ans-c,.ans-f,.ans-rc,.ans-rf,.ans-cf,.ans-rcf){--r:color-mix(in oklab, var(--good) 62%, #000);--c:#1f5fbf;--f:#4c5a6e;color:#fff}
+.st .ans-r{background:var(--r)}.st .ans-c{background:var(--c)}.st .ans-f{background:var(--f)}
+.st .ans-rc{background:var(--c) linear-gradient(135deg, var(--r) 50%, var(--c) 50%)}.st .ans-rf{background:var(--f) linear-gradient(135deg, var(--r) 50%, var(--f) 50%)}.st .ans-cf{background:var(--f) linear-gradient(135deg, var(--c) 50%, var(--f) 50%)}.st .ans-rcf{background:var(--c) linear-gradient(135deg, var(--r) 34%, var(--c) 34% 67%, var(--f) 67%)}
+.st :is(.ans-chart .chart,.ans-same,.ans-chart .legend,.ans-shift) .ans-f{background:var(--fill-2);color:var(--fg2)}.st .ans-same .ans-f{color:var(--fg)}.ans-chart .chart{max-width:640px}
+.ans-two,.ans-three{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:7px}.ans-three{grid-template-columns:repeat(3, minmax(0,1fr))}.st :is(.ans-two,.ans-three) button{padding-inline:4px;text-align:center}
+/* the seats: the choice and the progress at once */
+.ans-grid{border-collapse:separate;border-spacing:4px;width:100%;table-layout:fixed;margin:0 -4px}.ans-grid th{font-size:13px;font-weight:700;color:var(--fg2);padding:2px 0;text-align:center}.ans-grid td{padding:0;height:40px}.ans-grid thead th:first-child span{font-weight:600}
+.ans-row{display:grid;grid-template-columns:auto repeat(5, minmax(0,1fr));gap:6px;align-items:end}.ans-one{display:grid;gap:4px;text-align:center}.ans-one small{font-size:13px;font-weight:700;color:var(--fg2)}
+.ans-seats button{width:100%;min-height:40px;border:0;border-radius:10px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums;color:var(--fg);background:var(--fill-2);cursor:pointer}
+.st .ans-seats .lv1{background:none;box-shadow:inset 0 0 0 2px #ff8ba0}.st .ans-seats .lv2{background:color-mix(in oklab, #1f5fbf 42%, transparent)}.st .ans-seats .lv3{background:color-mix(in oklab, var(--good) 62%, #000);color:#fff}.st .ans-seats button[aria-pressed="true"]{outline:3px solid var(--fg);outline-offset:1px}
+.ans-chart{display:grid;gap:14px}.ans-story,.ans-sum{margin:0}.ans-chart .legend i{border-radius:4px}
+.ans-shift{display:grid;gap:8px}.ans-shift ul,.ans-same ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.ans-shift li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.4}.ans-shift li i{width:14px;height:14px;border-radius:4px;margin-top:3px}
+.ans-note{display:grid;gap:14px}.ans-worth{white-space:nowrap;font-weight:700;color:var(--fg2)}
+.ans-around{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 240px), 1fr));gap:18px 26px;border-top:1px solid var(--hair);padding-top:14px}.ans-same{display:grid;gap:9px;align-content:start}
+.ans-same li{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}.ans-same li b{border-radius:8px;padding:3px 10px;font-size:14px;line-height:1.35}.ans-same li.on span{font-weight:800}.ans-same li.on span::after{content:" (here)";font-weight:600;color:var(--fg2)}
+.seatstrip .by{background:#1f5fbf;color:#fff}.ans-ask .seatstrip .by{text-decoration:none}.ans-ask > .art{align-content:start}.ans-ask > .art .ans-around{border:0;padding-top:4px}
 @media (max-width:520px){.mc-sum .st-actions .st-btn{flex:1 1 auto}.courserow.wide .mc-mini{margin-inline:16px}}
 
 /* ---------- 60-second sprint ---------- */
