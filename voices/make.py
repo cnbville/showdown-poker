@@ -1,12 +1,13 @@
 """Reads aloud what Sol and the people at the tables say. Kokoro-82M (Apache License 2.0) speaks, in the version of the model that also tells how long each sound lasts. The model is not in this repository.
 
   node voices/lines.js > sol.json          (or: node voices/people.js > people.json. The list of the tapes gets the same name)
-  python3 -I voices/make.py sol.json <folder with model.onnx, tokenizer.json and the voices> [out=voices/data] [voice=am_michael:.65,af_heart:.35] [speed=.78] [low=0] [rate=40] [only=<regular expression>] [jobs=4] [cache=<folder>]
+  python3 -I voices/make.py sol.json <folder with model.onnx, tokenizer.json and the voices> [out=voices/data] [voice=am_michael:.65,af_heart:.35] [speed=.78] [low=0] [rate=40] [only=<regular expression>] [jobs=4] [cache=<folder>] [keep=voices/data]
 
+With keep every sentence that can be heard already stays where it is, and the new ones go on one tape more. Without it all tapes are put together again.
 A line can bring its own voice and speed. Every sentence is spoken by itself and put together with a breath between them, because a long text in one go gets faster and flatter. Writes one .mp3 for every tape (lines.js), in frames of the same
 length that can be cut anywhere, and the list: { frame: bytes, step: seconds, tapes: [names], lines: { mark or key: [tape, first frame, how many frames, how high it is played if the line says so] } }. A sentence that is in the cache already is not spoken again.
 Needs onnxruntime, numpy, misaki 0.7.4 with spacy, num2words, regex and en_core_web_sm, phonemizer, espeakng_loader, and ffmpeg."""
-import hashlib, json, os, re, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys
 import numpy as np
 arg = dict(a.split('=', 1) for a in sys.argv[3:]); SR = 24000; RATE = int(arg.get('rate', 40)); FRAME = 72 * RATE * 1000 // SR; SAMPLES = 576      # one frame of an .mp3 with 24,000 samples a second
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = arg.get('out', HERE + '/data'); VOICE = arg.get('voice', 'am_michael:.65,af_heart:.35'); SPEED = float(arg.get('speed', .78)); LOW = float(arg.get('low', 0)); CACHE = arg.get('cache', '/tmp/voices')
@@ -67,9 +68,20 @@ def one(job):
 def main():
     from multiprocessing import Pool
     L = json.load(open(sys.argv[1], encoding='utf-8')); more, L = (L['more'], L['lines']) if isinstance(L, dict) else ({}, L); lines = [x for x in L if re.search(arg.get('only', '.'), x['id'])]; folder = os.path.abspath(sys.argv[2]); os.makedirs(CACHE, exist_ok=True); os.makedirs(OUT, exist_ok=True)
+    book = {**more, 'frame': FRAME, 'step': SAMPLES / SR, 'tapes': [], 'lines': {}}; total = 0
+    if 'keep' in arg:
+        # what can be heard already stays where it is, and all that is new goes on one tape more. So a Mac that has the others only fetches that one
+        old = json.load(open(f"{arg['keep']}/{os.path.basename(sys.argv[1])}", encoding='utf-8')); assert old['frame'] == FRAME; new = []; now, was = more.get('who', {}), old.get('who', {}); book['tapes'] = old['tapes'][:]
+        for x in lines:
+            key = x.get('key') or x['mark']; l = old['lines'].get(key); i = x['id'].split(' ')[0]
+            if l and (i not in now or now[i][0] == was.get(i, now[i])[0]): book['lines'][key] = l[:3] + ([x['rate']] if 'rate' in x else [])
+            else: new.append({**x, 'tape': f"more{1 + sum(t.startswith('more') for t in old['tapes'])}"})
+        print(len(lines) - len(new), 'stay where they are,', len(new), 'are new'); lines = new
+        for t in old['tapes']:
+            if os.path.abspath(OUT) != os.path.abspath(arg['keep']): shutil.copy(f"{arg['keep']}/{t}.mp3", OUT)
     with Pool(int(arg.get('jobs', 4))) as pool: files = pool.map(one, [(x['text'], folder, x.get('voice', VOICE), x.get('speed', SPEED)) for x in lines], chunksize=4)
-    tapes = sorted({x['tape'] for x in lines}); book = {**more, 'frame': FRAME, 'step': SAMPLES / SR, 'tapes': tapes, 'lines': {}}; total = 0
-    for k, t in enumerate(tapes):
+    tapes = sorted({x['tape'] for x in lines}); first = len(book['tapes']); book['tapes'] += tapes
+    for k, t in enumerate(tapes, first):
         tape = []; at = 0; quiet = np.zeros(SAMPLES * 8, np.float32)      # a gap between two texts, and room for what an .mp3 puts in front
         for x, f in zip(lines, files):
             if x['tape'] != t: continue

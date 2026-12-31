@@ -33,13 +33,13 @@ export class Game {
   did(t) { this.hud.tag('did', t || null); }
   // ---- the whole evening
   async evening(T, stats) {
-    this.T = T; const P = this.play; if (stats) this.stats = { ...this.stats, ...stats }; P.stacks.me.fill(T.seats[ME].stack); P.stacks.she.fill(T.seats[SHE].stack); P.button(WHO[T.btn], true); this.tags(); const first = !T.hand;
-    this.shot('seat'); await this.wait(1.4); this.voice.say(first ? this.again ? 'again' : 'hello' : 'back', 1, { now: true }); await this.wait(this.voice.cur ? this.voice.cur.d + .5 : 1); if (first && !this.again) this.voice.say('rules', 1, { now: true });
+    this.T = T; const P = this.play; if (stats) this.stats = { ...this.stats, ...stats }; P.stacks.me.fill(T.seats[ME].stack); P.stacks.she.fill(T.seats[SHE].stack); P.button(WHO[T.btn], true); this.tags(); const say = this.talk.greet(T.hand ? 'back' : this.again ? 'again' : 'new');
+    this.shot('seat'); await this.wait(1.4); if (say[0]) this.voice.speak(...say[0]); await this.wait(this.voice.cur ? this.voice.cur.d + .5 : 1); if (say[1]) this.voice.speak(...say[1]);
     await P.shuffle(); if (this.voice.cur) await this.wait(.4);
     for (;;) { await this.hand(); this.stats.n = T.hand; if (!T.end) Bo.moods(T, Math.random); this.save(); if (T.end) break; await this.hud.next(); await this.between(); } await this.finish();
   }
   async between() {
-    const P = this.play, T = this.T; this.voice.stop(); this.clock.speed = 1; this.hud.result(null); this.hud.clear('myOdds', 'herOdds', 'myLie', 'herLie', 'did', 'pot'); this.shot('far'); const a = T.seats[SHE].stack; if (!this.voice.say(a > START * 1.5 ? 'ahead' : a < START * .5 ? 'behind' : 'deal', .34, { gap: 5 }) && a !== START) this.voice.say('deal', .25, { gap: 5 });
+    const P = this.play, T = this.T; this.voice.stop(); this.clock.speed = 1; this.hud.result(null); this.hud.clear('myOdds', 'herOdds', 'myLie', 'herLie', 'did', 'pot'); this.shot('far'); this.talk.between(T);
     await P.collect(); await P.shuffle();
   }
   async hand() {
@@ -51,12 +51,12 @@ export class Game {
   // ---- your move
   async my() {
     const { T, play: P, hud, act: A, voice } = this, L = Tb.legal(T), id = this.turn = {}; this.clock.speed = 1; this.tags(); this.shot(T.street ? 'seat' : 'cards'); this.wait(rnd(20, 32)).then(() => { if (this.turn === id) voice.say('slow', .75); }); let asked = false;
-    const r = await hud.choose(T, L, sizes(T), { fit: x => Tb.fit(T, x), click: () => this.sound.play('ui', .8), hint: async () => { asked = true; const b = await this.brain.ask('advise', T); if (this.turn !== id) return; const say = b.a === 'raise' ? b.to >= L.max ? 'Go all in' : `${L.bet ? 'Bet' : 'Raise to'} ${b.to}` : cap(b.a); hud.note('The coach', plain(`${say}. ${b.why.replace(/ (Raise to about [\d.,]+|Go all-in)\./g, '')}`)); } }); this.turn = null;
+    const r = await hud.choose(T, L, sizes(T), { fit: x => Tb.fit(T, x), click: () => this.sound.play('ui', .8), hint: async () => { asked = true; const b = await this.brain.ask('advise', T); if (this.turn !== id) return; const say = b.a === 'raise' ? b.to >= L.max ? 'Go all in' : `${L.bet ? 'Bet' : 'Raise to'} ${b.to}` : cap(b.a); hud.note('The coach', plain(`${say}. ${b.why.replace(/ (Raise to about [\d.,]+|Go all-in)\./g, '')}`)); } }); this.turn = null; this.talk.passed();
     hud.note(); this.did(); const pot = Tb.pot(T), had = L.call, hand = T.hand; this.judged.push(this.brain.ask('judge', T, r.a, r.to).then(j => { j.asked = asked; this.moves.push(j); this.stats.moves++; if (j.g !== 'mistake') this.stats.best++; else if (this.coach && !this.turn && T.hand === hand && !this.over) hud.note(`The coach on your ${r.a === 'raise' && L.bet ? 'bet' : r.a}`, plain(j.why + j.better)); }).catch(e => console.log('coach', e.message))); const e = Tb.act(T, r.a, r.to);
     if (e.a === 'fold') { hud.have(); this.last = e; voice.say('youFold', .30); await P.foldMe(); return; }
-    if (e.a === 'check') { this.sound.play('knock', .55, { x: 0, z: .3 }); A.look('you'); voice.say('youCheck', T.street || e.s ? .08 : 0); await this.wait(.35); return; }
-    if (e.a === 'call') { voice.say('youCall', had >= 4 * T.bb ? .14 : 0); A.look('yourchips'); await P.payMe(e.n); this.tags(); A.look('you'); return; }
-    this.last = e; A.look('yourchips'); await P.payMe(e.n); this.tags(); if (e.all) { A.feel('surprise', .8, 1.2); voice.say('youAll', .9, { gap: 0 }); this.shot('vera'); await this.wait(.6); } else if (e.n >= 10 * T.bb && e.n >= pot * .9) { A.feel('brow', 1, 1.4); voice.say('youBig', .6, { gap: 3 }); } else { if (Math.random() < .4) A.feel(pick(['brow', 'doubt', 'smirk']), .8, 1.3); voice.say('youRaise', .20); } A.look('you');
+    if (e.a === 'check') { this.sound.play('knock', .55, { x: 0, z: .3 }); A.look('you'); voice.say('youCheck', T.street || e.s ? .11 : 0); await this.wait(.35); return; }
+    if (e.a === 'call') { voice.say('youCall', had >= 4 * T.bb ? .2 : 0); A.look('yourchips'); await P.payMe(e.n); this.tags(); A.look('you'); return; }
+    this.last = e; A.look('yourchips'); await P.payMe(e.n); this.tags(); if (e.all) { A.feel('surprise', .8, 1.2); voice.say('youAll', .9, { gap: 0 }); this.shot('vera'); await this.wait(.6); } else if (e.n >= 10 * T.bb && e.n >= pot * .9) { A.feel('brow', 1, 1.4); voice.say('youBig', .6, { gap: 3 }); } else { if (Math.random() < .4) A.feel(pick(['brow', 'doubt', 'smirk']), .8, 1.3); this.talk.little = e.n <= pot * .6; voice.say('youRaise', .28); } A.look('you');
   }
   // ---- her move. How long she thinks, and what she looks at, never depends on her cards
   async hers() {
@@ -64,7 +64,7 @@ export class Game {
     if (e.a === 'fold') { this.did('gives up'); voice.say('sheFold', .4, { gap: 4 }); this.last = null; A.feel('flat', 1, 2); await P.foldShe(); return; }
     if (e.a === 'check') { this.did('checks'); voice.say('sheCheck', .16); await P.knock(); return; }
     if (e.a === 'call') { this.did(much ? `calls, all in` : `calls ${e.n}`); voice.say('sheCall', L.call >= 3 * T.bb ? .42 : .06, { gap: 4 }); await P.payShe(e.n); this.tags(); return; }
-    this.last = e; this.did(much ? `all in, ${e.to}` : e.a === 'bet' ? `bets ${e.to}` : `raises to ${e.to}`); if (much) { voice.say('sheAll', .95, { gap: 0 }); A.feel(pick(['calm', 'smirk', 'flat']), 1, 4); this.shot('vera'); } else voice.say('sheRaise', .28, { gap: 5 }); await P.payShe(e.n); this.tags(); if (much) await this.wait(.7);
+    this.last = e; this.did(much ? `all in, ${e.to}` : e.a === 'bet' ? `bets ${e.to}` : `raises to ${e.to}`); if (much) { voice.say('sheAll', .95, { gap: 0 }); A.feel(pick(['calm', 'smirk', 'flat']), 1, 4); this.shot('vera'); } else voice.say('sheRaise', .32, { gap: 5 }); await P.payShe(e.n); this.tags(); if (much) await this.wait(.7);
   }
   async ponder(L) {
     const { T, act: A } = this, e = T.log[T.log.length - 1], all = L.call && e && e.all; let t = clamp(Tk.think(T) / 1000 * 1.15, .75, 3.2); if (all) t = rnd(3.6, 5.2); const long = t > 2.3; A.auto = false; let chin = null; if (all) { this.shot('close'); this.sound.tense(true); }
@@ -90,19 +90,19 @@ export class Game {
       const luck = this.odds && this.odds.length > 1 && Math.min(...this.odds.slice(0, -1).map(o => o[w])) < .3 && !both; line = both ? ['split', 1] : luck ? [w === ME ? 'kidding' : 'sorry', 1] : s && mineLie ? ['caught', .9] : i && herLie ? ['tab', .8] : s ? ['sheWins', .55] : ['youWin', .55]; A.feel(both ? 'doubt' : s ? pick(['smirk', 'smile']) : pick(['sour', 'flat', 'doubt']), 1, 3.4);
     } else {
       // the house rule: also what was thrown away is looked at
-      const first = T.hand === 1 || !this.told; if (first) { this.told = true; voice.say('house', 1, { now: true }); await this.wait(1.2); } if (S[ME].fold) { await P.openMine(); await P.showShe(S[SHE].cards); } else { await P.showShe(S[SHE].cards, true); await P.layMine(); }
+      const first = this.talk.rule(); if (first) { voice.say('house', 1, { now: true }); await this.wait(1.2); } if (S[ME].fold) { await P.openMine(); await P.showShe(S[SHE].cards); } else { await P.showShe(S[SHE].cards, true); await P.layMine(); }
       const own = mine(S[ME].cards, T.board), her = hers(S[SHE].cards, T.board); why = i ? `Vera gave up. She had ${her}.` : `You gave up. Vera had ${her}, you had ${own}.`; line = i ? mineLie && lastBet === mineLie ? ['fooled', .95] : ['sheFold', 0] : herLie && lastBet === herLie ? ['gotYou', .95] : ['sheWins', .12]; if (first) line = null; A.feel(s ? 'smirk' : mineLie && i ? 'surprise' : 'flat', 1, 2.6);
     }
     if (mineLie) hud.tag('myLie', 'Bluff'); if (herLie) hud.tag('herLie', 'Bluff'); const sum = main.reduce((a, p) => a + p.size, 0), good = this.moves.filter(m => m.g !== 'mistake').length, bad = this.moves.find(m => m.g === 'mistake'), n = this.moves.length;
     hud.result({ title: both ? 'You share the pot' : i ? `You win ${sum}` : `Vera wins ${sum}`, why, coach: !this.coach || !n ? '' : !bad ? n === 1 ? 'The coach agrees with your move.' : 'The coach agrees with every move of yours.' : plain(`The coach: ${bad.why}${bad.better}`) }); if (line && line[1]) voice.say(line[0], line[1], { gap: 0, hold: 2 });
-    this.over = this.pay(both, i); await (this.quick ? Promise.resolve() : this.over); this.lastSum = sum;
+    this.talk.over(T, sum, both ? '' : i ? 'me' : 'she'); this.over = this.pay(both, i); await (this.quick ? Promise.resolve() : this.over); this.lastSum = sum;
   }
   async pay(both, i) {
     const { T, play: P, hud } = this, due = w => T.seats[w].stack - P.stacks[WHO[w]].sum; await this.wait(.45); hud.tag('pot', null); if (both) { await P.award('she', due(SHE)); await P.award('me'); } else await P.award(i ? 'me' : 'she'); this.tags(false);
     for (const w of [ME, SHE]) if (due(w)) { this.wrong = (this.wrong || 0) + 1; console.log('CHIPS', WHO[w], due(w)); P.stacks[WHO[w]].fill(T.seats[w].stack); }
   }
   async finish() {
-    const { T, hud, voice, act: A, stats } = this, win = T.seats[ME].stack > 0, n = stats.moves, k = stats.best; await this.wait(1.4); hud.clear('myOdds', 'herOdds', 'myLie', 'herLie', 'did', 'myBet', 'herBet', 'pot'); hud.result(null); this.play.collect(); this.shot('vera'); voice.say(win ? 'lost' : 'won', 1, { now: true, hold: 4 }); this.save(true);
+    const { T, hud, voice, act: A, stats } = this, win = T.seats[ME].stack > 0, n = stats.moves, k = stats.best; await this.wait(1.4); hud.clear('myOdds', 'herOdds', 'myLie', 'herLie', 'did', 'myBet', 'herBet', 'pot'); hud.result(null); this.play.collect(); this.shot('vera'); this.talk.end(win); voice.say(win ? 'lost' : 'won', 1, { now: true, hold: 4 }); this.save(true);
     hud.result({ title: win ? 'The room is yours' : 'Vera has all the chips', why: `${win ? 'You won all 400 chips' : 'You lost your last chip'} after ${T.hand} hand${T.hand === 1 ? '' : 's'}.`, coach: !n ? '' : n === 1 ? k ? 'The coach liked your only move.' : 'The coach would have made another move.' : k === n ? `The coach liked every one of your ${n} moves.` : k ? `The coach liked ${k} of your ${n} moves.` : `The coach liked none of your ${n} moves.` }); await hud.next('Play again', 'both of you start with 200'); this.voice.stop(); hud.result(null); hud.clear(); this.again = true; await this.wait(.2); this.stats = { n: 0, best: 0, moves: 0 };
   }
 }

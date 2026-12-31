@@ -26,7 +26,8 @@ The files `page/data/*.bin` hold plain numbers: points, light, colors. The finis
 | `cards.js`, `chips.js`, `play.js` | Cards and chips, and everything that happens with them on the table |
 | `game.js` | One evening: turns what the rules say into things that happen in the room |
 | `hud.js`, `cam.js`, `move.js` | Numbers, buttons and keys; the camera; time and movement |
-| `sound.js`, `voice.js`, `lines.js` | Sounds; Vera's voice and mouth; what she says |
+| `sound.js`, `voice.js` | Sounds; Vera's voice and mouth |
+| `talk.js`, `lines.js` | When Vera says what, and all her lines. She knows this evening and remembers the ones before (`backroom-vera` in the storage): how the last game ended, what you have answered, which stories you have heard |
 | `radio.js` | The music: trap soul beats of about two minutes, one after the other, listed in `data/songs.json`. All of them play once, in a new order each time, before the first one comes back |
 | `brain.js`, `rules/brain.js`, `rules/answers.js` | The thinking happens in a worker, so that the picture never waits for it |
 | `rules/duel.js` | Vera's habits before the flop with two at the table |
@@ -44,6 +45,21 @@ The players of the school are made for up to six. With two at the table they thr
 
 What Vera says and how long she thinks never depends on cards that are still closed.
 
+## What Vera says
+
+470 lines, among them 18 small stories in 3 or 4 pieces and 14 questions with 2 answers.
+
+- Nothing comes twice in one evening, and the last 240 lines wait until the others have had their turn. Where all lines of a kind are used up she says nothing, except at moments when silence would be strange.
+- She greets you by how the last game ended, how long it is ago, and the hour. A few days of the year and your 3rd, 10th, 25th and 50th evening have a line of their own.
+- A story comes while she shuffles, one piece every 2 or 3 hands, at most 2 stories in a game. A question comes once or twice in a game. Nobody has to answer: with your next move the buttons are gone. What you have answered she comes back to on another evening.
+- What she says about how you play is counted over the last 6 hands, from what both of you have seen.
+
+After a change to `lines.js` her voice has to read it again, otherwise the line has no sound and `tools/test-vera.js` fails:
+
+```
+python3 -I backroom/make/art/voice.py model.onnx af_bella.bin:.6,af_sarah.bin:.4 .9
+```
+
 ## In `make/`
 
 | File | What it does |
@@ -56,13 +72,13 @@ What Vera says and how long she thinks never depends on cards that are still clo
 | `duel.js` | How Vera plays when only two sit at the table, in numbers |
 | `art/` | How the room, Vera, the music and the sounds were made. The scripts belong to a workshop in `/tmp/s2`, with Blender as a Python package (`bpy`) and the packages `anny`, `scipy` and `soundfile`; `all_vera.sh` has the order for Vera |
 
-The tests need Playwright with Chromium, and `python3 backroom/build.py` first. The door in the school has a test of its own, `tools/t/backroom.js`.
+The tests need Playwright with Chromium, and `python3 backroom/build.py` first. The door in the school has a test of its own, `tools/t/backroom.js`. What Vera says is tested by `tools/test-vera.js`, and on the page by `tools/t/vera.js`.
 
 ## Where things come from
 
 - Vera's body and face start from the MakeHuman base mesh and its face shapes (CC0, through the package `anny`). Shape, hair, clothes, skin and movements are made for this room.
 - Sounds of cards and chips: Kenney, Casino Audio (CC0). The others are made by code.
 - The beats come from an open music model, ACE-Step 1.5 XL turbo (MIT), which its makers trained on licensed, free and synthetic music. `make/art/songs.py` has the description of every beat, `songs_wav.py` turns the model's numbers into sound, `see_song.py` draws a take as a picture, `listen.py` compares the takes with what the music should sound like (CLAP 2 by LAION with two small heads, for style and for quality, CC BY 4.0) `steady.py` takes out a stumble when the model played half a beat too much, `finish.py` makes them equally loud, and `pulse.py` finds the beat that Vera nods to. The models themselves are not in this repository.
-- Vera's voice is made with Kokoro-82M (Apache License 2.0), mixed from af_bella (.6) and af_sarah (.4), by `make/art/voice.py`, with the pronunciation rules of `../voices/make.py`. The model itself is not in this repository.
+- Vera's voice is made with Kokoro-82M (Apache License 2.0), mixed from af_bella (.6) and af_sarah (.4), at .9 of its speed, by `make/art/voice.py`, with the pronunciation rules of `../voices/make.py`. The model itself is not in this repository.
 - The room, the table, the lamp, the light and all patterns are made for this room in Blender and by code.
 - three.js (MIT, `page/lib/`), the typeface Archivo (SIL Open Font License, see `mac/fonts/OFL.txt`).

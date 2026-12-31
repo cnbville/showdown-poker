@@ -19,6 +19,7 @@ function toward(T, X, r) {
   if (a.k === "lay" && a.own && T.street && L.check && c > 1 && L.raise && !T.log.some(e => e.i === me && e.s && (e.a === "bet" || e.a === "raise"))) return bet(.6); // bet it first, then let go
   if (a.k === "lay") return T.street && !L.check && c && c < 4 && L.call >= pot * (c > 2 ? .45 : .2) ? no : !T.street && !L.check && t < .35 && L.call <= 3 * T.bb ? go : null;
   if (a.k === "take") return T.street && inn && L.check && c > 2 ? bet(.7) : null;
+  if (a.k === "why") { const dr = T.street < 3 ? g >> 3 & 3 : 0, why = c > 2 ? 0 : dr > 1 && c < 2 ? 2 : !c && !dr ? 1 : -1; return T.street && L.check && foes < 3 && why >= 0 && !(a.all && a.got >> why & 1) ? bet(why ? .7 : .6) : null; } // a bet with a clear reason, so that somebody asks
   if (a.k !== "win") return null;
   if (a.big) return T.street > 1 && c > 2 && L.check ? bet(1.3) : null; // more than the pot, with a good hand
   if (a.cr) { const mine = T.log.some(e => e.i === me && e.s === T.street && e.a === "check"); return T.street && c > 1 ? L.check ? T.log.some(e => e.s < T.street && e.i > 0 && (e.a === "raise" || e.a === "bet")) && r() < .8 ? no : null : mine && L.raise ? bet(1) : null : null; }

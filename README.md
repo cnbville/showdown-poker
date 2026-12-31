@@ -57,6 +57,9 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `feel.js`, `sounds.js` | What moves and what can be heard at the tables: thrown cards, chips on their way, a sound for every move. It compares each drawing of the table with the one before and never holds anything up. The sounds in one small file (made by `tools/sounds.py` from those of the back room) |
 | `air.js` | What can be heard at a place while nobody moves, only in the Mac app: one line for every place, such as `"~howl .85, fire .75, creak 22-70 .45"` for the hut. It is quiet, steps back for every voice, holds its breath when everybody is all in, and has a loudness of its own beside the sound. How to add a place or a sound: `air/README.md` |
+| `looks.js` | What the table of a place looks like: one line for every place and room, such as `"wood #573722 #38241a #7c5a38 #fdc088"` for the hut: the material, its color, the wood around it, the thin line on it, the light of the lamp. `site/looks.css` draws the materials. The place comes from `air.js` (`Air.at()`), so whatever has the sounds of a place has its table, too. Lessons, tapes and reviews keep the green felt, and so does everybody who wants it (`#settings`). A new place needs a line here and one in `air.js` |
+| `hall.js` | How a place answers: chips, cards and voices sound short in the hut, long in the hall of marble, and with an echo in the quarry. A kind of room is 4 numbers (how long, how loud, how bright, how far the nearest wall is), and the walls are calculated from them, so there is no file. One word for every place. The sounds of the place itself and the music do not go through it. A new place needs a word here, too |
+| `stings.js` | The music of the big moments, 5 short pieces: an evening won, an evening not won, a card of the torn deck, a lesson passed, a goal. `tools/stings.py` plays every tone of them, `feel.js` says when (`sting`, `moment`). A result counts only when a table stood on the same page right before it. Whoever wants to speak waits until the piece has had its say |
 | `radio.js` | Music at the tables, only in the Mac app and only for whoever switches it on: the beats of the back room, every one once before the first comes back. It goes on at the next table where it stopped, steps back for a voice, and plays behind a door when everybody is all in |
 | `people.js`, `missions.js`, `perks.js` | The 21 people of the career and those who come and go: habits, faces, words; what they ask of you; the 14 things from the night train |
 | `nights.js` | What a written night is made of: rules of its own, tasks, things that happen in the middle of it, questions that are remembered. The texts are in `site/tales/` |
@@ -74,6 +77,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
 | `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
 | `check.js`, `climb.js`, `mycharts.js`, `sprint.js`, `choice.js`, `widgets-*.js` | Check a hand, The climb, the opening charts that fill in, the 60-second sprint, rule cards for eleven games, the tools of single lessons |
+| `settings.js` | Everything that can be switched, on one page (`#settings`, in the app also ⌘ and a comma). The switches of a table come from `tables.js` (`CHOICE`), those for sound and movement from `feel.js`: a new one is added there and then shown in both places. While the page is open the kitchen can be heard, to compare |
 | `update.js`, `desk.js` | What the page shows about updates in the Mac app; installing the online school from the Claude app |
 | `backroom.js` | The door to the back room: the card on the Play page and the window it opens in |
 | `app.js` | Pages, navigation, Home, Courses, Library, You |
@@ -295,6 +299,11 @@ node tools/t/whole.js site 2          # whole games: whoever has no chips left l
 node tools/t/sight.js site            # the opponents' cards after the hand: closed during it, everybody's after it, the bluffs and your chances right, everything counts (also with: phone hands=100)
 node tools/t/air.js site              # every place has its sounds, all of them exist and go round without a seam, they change with the place, step back for a voice, and there is nothing of it in a browser
 node tools/t/radio.js site            # music at the tables: off at first, then every beat once, one after the other, softer than a voice, and nothing of it in a browser
+node tools/t/stings.js site           # the music of the big moments: the right piece, once, only when it has just happened, and nobody speaks over it
+node tools/t/looks.js site            # every place has a table of its own, white text is easy to read on all of them (SHOW=1 lists the lightest), it comes and goes with the table, and the switch back to green
+node tools/t/hall.js site             # every place has its walls or stands outside, each kind of room lasts as long as it says, and chips and voices go through them, the music does not
+node tools/t/settings.js site         # the page Settings: what is chosen there counts at the table and the other way round, and in the app everything can be compared at once
+node tools/t/deck.js site             # the deck in two and in four colors: every suit on every kind of card and in a line of text, easy to read, kept, and the black deck stays black
 node tools/t/feel.js site             # every move has its sound, nothing waits for a card in the air, both switches, the same hands with and without it take the same time
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost
@@ -315,6 +324,8 @@ node tools/t/journey.js site          # every page of every place on a computer 
 node tools/test-places.js whole 3     # whole places from the first evening to the card, with everything saved and loaded in between (also: texts, or whole 3 mill)
 node tools/t/check.js site            # "Check a hand" (also with: phone)
 node tools/t/backroom.js site         # the back room: its card with a stand-in for the Mac app, the way in and the way out
+node tools/test-vera.js               # what Vera says there: 470 lines with their sounds, nothing twice in one evening, what she remembers, never a word that depends on closed cards
+node tools/t/vera.js                  # the same on the page: her questions with 2 buttons, her voice, and silence when the sound of the school is off
 node tools/t/back.js site             # going back to the place you left, headings (also with: phone)
 node tools/t/games.js site            # the other poker games (also with: phone)
 node tools/t/press.js site            # type into a field, then press a button straight away

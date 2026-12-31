@@ -68,7 +68,7 @@ function button(m) { const on = !!near.run && near.run.mark === m; return find(m
 /* What somebody says to you on a page of the story, when you come in or after a match: with the button, and the first time it is heard by itself. Only the first one on a page speaks up, and nobody says the same
    thing twice in one day */
 const told = new Set(); let soon = 0;
-const first = () => { clearTimeout(soon); soon = setTimeout(() => { const b = $$("#view .cx-quote [data-ear]")[0], m = b && b.dataset.ear; if (!m || told.has(m) || document.hidden || !F().sound || !F().people) return; told.add(m); tell(m); }, 450); };
+const first = (ms = 450) => { clearTimeout(soon); soon = setTimeout(() => { const w = F().free(); if (w > 60) return first(w); /* the music of a big moment goes first */ const b = $$("#view .cx-quote [data-ear]")[0], m = b && b.dataset.ear; if (!m || told.has(m) || document.hidden || !F().sound || !F().people) return; told.add(m); tell(m); }, ms); };
 function quote(text) { const b = ear(text); if (b) first(); return b; }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-ear]"); if (!b) return; e.preventDefault(); e.stopPropagation(); if (near.run && near.run.mark === b.dataset.ear) stop(); else { if (F() && !F().sound) F().change("sound", true); tell(b.dataset.ear, 0, true); } }, true);
 root.addEventListener("hashchange", stop); document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });

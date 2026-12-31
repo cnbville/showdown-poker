@@ -47,7 +47,10 @@ a{color:inherit}
 @media (prefers-reduced-motion: reduce){.st *,.st *::before,.st *::after{animation-delay:0s!important;transition-property:none!important}}
 .st .skip{position:fixed;left:14px;top:-80px;z-index:90;padding:12px 18px;border:0;border-radius:999px;background:#fff;color:#0b0c10;font:600 15px/1 var(--font-sans)}.st .skip:focus{top:12px}
 .bar .st-brand span{color:#8c919c}
-.cd{white-space:nowrap}.cd.r{color:#ff8f9b}.opts .cd.r{color:#ffc4ca}
+.cd{white-space:nowrap}.cd.red{color:#ff8f9b}.opts .cd.red{color:#ffc4ca}
+/* a deck in four colors, for whoever wants one: diamonds are blue and clubs are green, darker on a card, lighter in a line of text */
+:root[data-deck="4"] .dia{--pip:#1f4fd6}:root[data-deck="4"] :is(.pc,button.dk,.combo > span).clu{color:#0b7a3e}:root .st .jo-black :is(.pc,.combo > span).clu{color:var(--ink)}
+:root[data-deck="4"] :is(.cd,.suit,.feedback i,.st-chips button:not([aria-pressed="true"]) .rd-cards i,.om-pairs i,.om-first i).dia{color:#93b8ff}:root[data-deck="4"] :is(.cd,.suit,.feedback i,.st-chips button:not([aria-pressed="true"]) .rd-cards i,.om-pairs i,.om-first i).clu{color:#7fdca4}:root[data-deck="4"] .st-chips button[aria-pressed="true"] .rd-cards i.clu{color:#0b7a3e}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #toast{position:fixed;left:0;right:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:90;display:grid;place-items:center;pointer-events:none}
 
