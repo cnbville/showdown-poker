@@ -1,11 +1,9 @@
 name: Back room
 
-# The 3D room (backroom/) on real Macs, in the engine of Safari and in that of Chrome: pictures of it, and how fast it runs. On every branch but main.
+# The 3D room (backroom/) on real Macs, in the engine of Safari and in that of Chrome: pictures of it, and how fast it runs.
+# Started by hand, because GitHub has few Macs: gh api -X POST repos/OWNER/REPOSITORY/actions/workflows/backroom.yml/dispatches -f ref=BRANCH
 # A second job opens it in the Safari of a Mac with macOS 26, which has a newer engine than Playwright: is it drawn right there? By hand, that job can run alone (only: screen).
 on:
-  push:
-    branches-ignore: [main]
-    paths: ['backroom/**', '!**.md', '.github/workflows/backroom.yml']
   workflow_dispatch:
     inputs:
       only: { description: 'screen: only the Safari of macOS 26', required: false, default: '' }
