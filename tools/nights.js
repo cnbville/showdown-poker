@@ -12,8 +12,9 @@ function toward(T, X, r) {
   if (a.k === "few" && (X.hand < (a.from || 1) || a.to && X.hand > a.to)) return null; if (a.k === "few") return !T.street && !L.check && t > (a.q >= a.n - 1 ? .06 : .14) ? no : null;
   if (a.k === "often") { const now = X.hand >= (a.from || 1) && (!a.to || X.hand <= a.to); return now && !T.street && !L.check && first && L.raise && t < .5 ? open() : null; }
   // somebody gives you names for the way you come in (rule nick): come in often enough or seldom enough, and with raises or with calls. all: one after the other, first the ones that are missing. as: first the name, then the hand
-  if (a.k === "nick" || a.as && !a.as.includes(Nt.called(X, X.hand))) {
-    const w = Nt.lately(X), N = X.rule.nick.at, to = N.find(h => h >= X.hand), had = (X.nick || []).map(x => x[1]), want = a.as ? a.as[0] : a.all ? ["tag", "lag", "station", "rock"].find(k => !had.includes(k)) : a.of; if (!to) return null; const left = to - X.hand + 1, many = Math.ceil(.4 * (w.n + left)), loose = want === "lag" || want === "station", up = want === "lag" || want === "tag";
+  // sound: the same for the whole evening, one of these kinds or another one than the last time
+  if (a.k === "nick" || a.k === "sound" || a.as && !a.as.includes(Nt.called(X, X.hand))) {
+    const w = Nt.lately(X), N = a.k === "sound" ? [X.len] : X.rule.nick.at, to = N.find(h => h >= X.hand), had = (X.nick || []).map(x => x[1]), want = a.k === "sound" ? a.not ? X.heard === "tag" ? "lag" : "tag" : a.is[0] : a.as ? a.as[0] : a.all ? ["tag", "lag", "station", "rock"].find(k => !had.includes(k)) : a.of; if (!to) return null; const left = to - X.hand + 1, many = Math.ceil(.4 * (w.n + left)), loose = want === "lag" || want === "station", up = want === "lag" || want === "tag";
     if (T.street) return up ? L.check && c && foes < 3 ? bet(.6) : null : L.check ? no : c && L.call <= pot * .6 ? go : null; if (L.check) return null;
     if (loose) return w.v < many && t < (many - w.v >= left ? 1 : many - w.v > left / 2 ? .75 : .45) && (L.call <= 4 * T.bb || t < .2) ? up && L.raise ? st.raises ? t < .12 || w.up < w.call ? bet(1) : go : open() : go : null;
     return w.v + 1 >= many ? no : up ? L.raise && !st.raises && t < (w.up ? .2 : .4) ? open() : t < .06 ? null : no : L.call <= 3 * T.bb && t < .2 ? go : t < .04 ? null : no;
