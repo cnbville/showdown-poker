@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "fourk", four: "K", name: "4 beds", shape: "long", hints: 4, f: ["night", 18], lesson: "pro-bluff-catching",
+Pl.add({ id: "fourk", four: "K", name: "4 beds", shape: "long", hints: 4, f: ["night", 18], lesson: "adv-defending",
   line: "4 beds with white sheets, and 4 people who can't sleep. The only one who can is sitting at the table.", skill: "Count the quiet hands",
   how: "Nigel sleeps for about 6 hands, and then he is awake for about 6 hands. While he sleeps, he folds nearly everything, so believe every bet of his. When he is awake, he plays nearly everything, and then an average hand is good enough to call him. So do not ask what kind of player he is. Count his hands. The other 4 play well, and you know them already: what you have found out about them is in your notebook.",
   who: ["signe", "aurel", "hart", "vera", "nigel"],
