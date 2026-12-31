@@ -36,13 +36,13 @@ Behind the glass a woman with a stamp in her hand looks at the wall. This mornin
     { t: "A line that does not move", by: "ottilie", who: ["wendel", "dorothea", "lotte", "+rocks", "+rocks"], a: `“The rules of the house,” says Ottilie. “The chips are your stamps. What you have when I close, you bring back tomorrow. Nobody gets new ones from me.”
 She holds the first letter against the lamp. It is thick and white. “An invitation to a wedding, for 2 people. The wedding was 19 years ago.”
 “I'll drive it over,” says a man with a helmet at the door. “Express.” The others in line look at the clock and at their chips, and most of them would like to keep both.`,
-      must: { k: "stack", n: 190, t: "Have 190 chips or more when the counter closes." }, aim: { k: "win", n: 2, pre: 1, quiet: 1, t: "Win 2 hands before the flop because everybody folds." },
+      must: { k: "stack", n: 195, t: "Have 195 chips or more when the counter closes." }, aim: { k: "win", n: 2, pre: 1, quiet: 1, t: "Win 2 hands before the flop because everybody folds." },
       ev: [{ h: 6, who: "wendel", t: "“In my bag a letter weighs half an ounce,” says Wendel. “Behind a cabinet it weighs 19 years.” He folds without having looked at his second card." }, { h: 14, who: "dorothea", t: "Dorothea goes to the glass and asks if there is anything for her. “Not today,” says Ottilie. It sounds as if both of them had practiced it." }],
       w: "After 20 minutes the man with the helmet is back. There is cream on his visor. “They are still married,” says Fergus. “They laughed so much that they had to sit down. They have set 2 more plates, and they want to know if you eat fish.”",
       l: "You do not have enough for the stamps, so Fergus pays for the rest. After 20 minutes he is back, with cream on his visor. “They are still married,” he says. “They laughed so much that they had to sit down. This cake is for you. They swear that it is fresh.”" },
     { t: "Your move", by: "wendel", who: ["wendel", "fergus", "+rocks", "+callers", "+rocks"], a: `The second letter is a postcard. It has no greeting. “Knight takes bishop,” it says. “Your move.” The stamp is 27 years old.
 “That is for Mr. Tannen, above the bakery,” says Wendel. “He has a chessboard in his window. I always thought it was a decoration.”`,
-      must: { k: "stack", n: 195, t: "Have 195 chips or more when the counter closes." }, aim: { k: "win", n: 2, pos: "late", t: "Win 2 hands from the dealer's chair or the chair before it." },
+      must: { k: "stack", n: 210, t: "Have 210 chips or more when the counter closes." }, aim: { k: "win", n: 2, pos: "late", t: "Win 2 hands from the dealer's chair or the chair before it." },
       ev: [{ h: 5, who: "fergus", t: "“I start last and arrive first,” says Fergus. “That is the whole secret. Whoever starts last can see where the road is free.”" }],
       w: "Above the bakery a very old man opens the door. He reads the card, goes to the window without a word and looks at the board for a long time. Then he moves a pawn. “27 years,” he says. “And he still falls for it.”",
       l: "Fergus has to pay for the stamp again. Above the bakery a very old man reads the card, goes to the window and looks at the board for a long time. “Tell him that I am thinking about it,” he says." },
@@ -50,14 +50,14 @@ She holds the first letter against the lamp. It is thick and white. “An invita
 Fergus looks at it as if it were a dog that he does not know. “I never heard from them,” he says slowly. “For 25 years. I thought it was better not to ask.”
 “Is that why you always drive so fast?” asks Lotte.
 “It is safer,” says Fergus. “Nobody can stop you.” Then he asks if everybody could please play at his speed tonight. He does not want to think.`,
-      must: { k: "stack", n: 200, t: "Have 200 chips or more when the counter closes." }, aim: { k: "row", n: 10, t: "Make 10 decisions in a row without a mistake." },
+      must: { k: "stack", n: 220, t: "Have 220 chips or more when the counter closes." }, aim: { k: "row", n: 10, t: "Make 10 decisions in a row without a mistake." },
       ev: [{ h: 7, who: "fergus", t: "“I can open it, or I can play,” says Fergus. “I cannot do both.” He raises, and only then he looks at his cards." }],
       w: "Fergus reads it in the doorway, with his helmet on. “Passed,” he says. And after a while: “With a note. Drives a little slowly.” Tonight he pushes his motorcycle home. He says that he wants to enjoy it.",
       l: "You run out of chips, and Ottilie runs out of patience. Fergus reads the letter in the doorway, with his helmet on. “Passed,” he says. And after a while: “With a note. Drives a little slowly.”" },
     { t: "One book, overdue", by: "dorothea", who: ["dorothea", "wendel", "ottilie", "+rocks", "+callers"], rule: { ante: 2 }, a: `The fourth letter is a reminder from the library. One book, 3 weeks late. That was 22 years ago.
 “I have that book,” says Dorothea. “It is about patience. I have not finished it yet.”
 Ottilie works out the fine on the edge of a newspaper. It is a little more than the library has cost. “Then everybody pays a little more tonight,” she decides. “2 extra chips from the big blind, in every hand.”`,
-      must: { k: "stack", n: 205, t: "Have 205 chips or more when the counter closes." }, aim: { k: "win", n: 3, pre: 1, quiet: 1, t: "Win 3 hands before the flop because everybody folds." },
+      must: { k: "stack", n: 235, t: "Have 235 chips or more when the counter closes." }, aim: { k: "win", n: 3, pre: 1, quiet: 1, t: "Win 3 hands before the flop because everybody folds." },
       ev: [{ h: 8, who: "ottilie", t: "“Look into the middle,” Ottilie says to you. “5 chips, and nobody has done anything for them yet. That is not a pot. That is something that somebody has left on my counter.”" }],
       w: "The library takes the book back and crosses out the fine, because nobody there can count that high. “Now I would really like to know how it ends,” says Dorothea.",
       l: "The library crosses out the fine, because nobody there can count that high. But they want the book back. “I was on page 12,” says Dorothea. She does not sound unhappy about it." },
@@ -71,21 +71,21 @@ Tonight other people stand in line. They have time, they have sandwiches, and th
     { t: "10 minutes to 6", by: "dorothea", who: ["dorothea", "ottilie", "fergus", "+rocks", "+mix"], a: `Ottilie has the sixth letter in her hand for a long time before she says anything. Then she does not call out a name. She goes around the counter and puts it on the table in front of Dorothea.
 “That is Albert's writing,” says Dorothea. Albert is her brother. For 31 years she has asked for this letter, every day at 10 minutes to 6.
 She reads it to everybody, because her hands need something to do. “I am sorry about the piano. If you want me to come, write to me. If you do not write, I will understand.”`,
-      must: { k: "stack", n: 210, t: "Have 210 chips or more when the counter closes." }, aim: { k: "win", n: 1, over: "ottilie", t: "Win a hand in which Ottilie has bet or raised." },
+      must: { k: "stack", n: 260, t: "Have 260 chips or more when the counter closes." }, aim: { k: "win", n: 1, over: "ottilie", t: "Win a hand in which Ottilie has bet or raised." },
       ev: [{ h: 9, who: "dorothea", t: "“He thinks that I did not want him to come,” says Dorothea. “And I thought that he was too proud for a stamp.” She puts her chips into the middle without counting them." }],
       w: "“Where does he live?” asks Fergus. He already has his helmet on. It is 300 miles. “So what,” says Fergus. “I have a license.”",
       l: "Nobody really wants to count chips tonight. “Where does he live?” asks Fergus. It is 300 miles. He takes his helmet from the hook. “So what,” he says. “I have a license.”" },
     { t: "To Papa, on the ship", by: "lotte", who: ["lotte", "wendel", "ottilie", "+rocks", "+solid"], rule: { play: { lotte: { style: "rock", own: { bold: .6 } } } }, a: `The seventh letter has no stamp and no street. “To Papa, on the ship,” it says on the front, in letters that lean against each other. On the back is a drawing of a dog with 5 legs.
 “One of them is the tail,” says Lotte. Then it is quiet for a moment.
 “I was 6,” she says. “He never said anything about it. I thought that he did not like the dog.”`,
-      must: { k: "top", n: 3, t: "Be one of the 3 with the most chips in the end." }, aim: { k: "win", n: 1, again: 1, t: "Raise again after somebody has raised before the flop, and win the hand." },
+      must: { k: "top", n: 1, t: "Have the most chips of all in the end." }, aim: { k: "win", n: 1, again: 1, t: "Raise again after somebody has raised before the flop, and win the hand." },
       ev: [{ h: 4, who: "lotte", t: "“I don't want to know anything tonight,” says Lotte, and she folds. Nobody here has ever seen that before." }, { h: 12, who: "wendel", t: "“Ships have a post office, too,” says Wendel after a long time. “I could ask.”" }],
       w: "Before Ottilie closes, Lotte takes the pen that hangs on the chain, and writes a street under the drawing. “He lives in an apartment now,” she says. “4th floor. No ship.” She pays for the stamp herself.",
       l: "You do not have enough chips for this letter, but nobody asks you for any. Lotte takes the pen that hangs on the chain, and writes a street under the drawing. “He lives in an apartment now,” she says. “4th floor. No ship.”" },
     { t: "An ounce of sunflowers", by: "dorothea", who: ["dorothea", "+rocks", "+rocks", "+solid", "+rocks"], a: `The eighth letter rattles. It is a bag of seeds that the school ordered 28 years ago. Sunflowers, giant, 1 ounce.
 “They are dead,” says Wendel. “They are dry,” says Dorothea. “That is something else.”
 Half of the teachers from the school stand in line tonight. They are careful people, and they have red pens in their pockets.`,
-      must: { k: "stack", n: 220, t: "Have 220 chips or more when the counter closes." }, aim: { k: "win", n: 4, quiet: 1, t: "Win 4 hands because everybody folds." },
+      must: { k: "stack", n: 290, t: "Have 290 chips or more when the counter closes." }, aim: { k: "win", n: 6, quiet: 1, t: "Win 6 hands because everybody folds." },
       ev: [{ h: 10, who: "dorothea", t: "“My brother played the piano at that school,” says Dorothea to her cards. “Until I sold the piano.”" }],
       w: "You plant them in the yard behind the counter, in 28 coffee cups. “That will never work,” says the principal, and waters them twice.",
       l: "You have given the teachers too much time to think. You plant the seeds all the same, in 28 coffee cups in the yard. “That will never work,” says the principal, and waters them twice." },
@@ -99,7 +99,7 @@ Wendel has stood up. He sits down again. He is as red as the stamp.
     { t: "The complaint", by: "ottilie", who: ["ottilie", "wendel", "fergus", "+mix", "+callers"], a: `The tenth letter is for the post office itself. “Dear Sir or Madam,” Ottilie reads, “this is the 3rd time that I complain. My letters do not arrive.”
 It is the first time that you hear her laugh. She laughs until she has to take her glasses off.
 At the end of the line stands a man whom nobody knows. He is old, he has a small suitcase, and he holds his hat in front of him with both hands.`,
-      must: { k: "stack", n: 230, t: "Have 230 chips or more when the counter closes." }, aim: { k: "read", n: 1, t: "Say what somebody holds, and be right." },
+      must: { k: "stack", n: 320, t: "Have 320 chips or more when the counter closes." }, aim: { k: "read", n: 3, t: "Say 3 times what somebody holds, and be right." },
       ev: [{ h: 8, who: "ottilie", t: "“Next, please,” says Ottilie. The man with the hat comes to the glass. “I wanted to ask,” he says, “if there is anything for me. From my sister.”" }, { h: 15, who: "ottilie", t: "It is 10 minutes to 6. The door opens, as it does every day." }],
       w: "Dorothea says nothing, and her brother says nothing, either. After a while she takes the suitcase out of his hand. “I sold the piano,” she says. “I know,” says Albert. “I bought it.”",
       l: "You could not say how you have lost your chips, because you did not look at the table once. Dorothea takes the suitcase out of her brother's hand. “I sold the piano,” she says. “I know,” says Albert. “I bought it.”" },
@@ -112,7 +112,7 @@ At the end of the line stands a man whom nobody knows. He is old, he has a small
     { t: "Friday", by: "ottilie", who: ["wendel", "dorothea", "lotte", "fergus", "ottilie"], f: ["night", 24], a: `On the last day the line goes out of the door and around the corner. Nobody needs stamps. They have come because the counter closes at 6.
 The couple from the wedding is here, and Mr. Tannen with his chessboard under his arm. A small dog growls at Wendel. In the yard stand 28 coffee cups, and in one of them something is green.
 “Everybody to the table who has time,” says Ottilie. “I have the whole evening. From now on I have all of them.”`,
-      must: { k: "stack", n: 240, t: "Have 240 chips or more when the counter closes." }, aim: { k: "win", n: 2, pre: 1, quiet: 1, pos: "late", t: "Win 2 hands from the dealer's chair or the one before it because everybody folds before the flop." },
+      must: { k: "stack", n: 350, t: "Have 350 chips or more when the counter closes." }, aim: { k: "win", n: 1, pre: 1, quiet: 1, pos: "late", t: "Win a hand from the dealer's chair or the one before it because everybody folds before the flop." },
       ev: [{ h: 8, who: "fergus", t: "“They stopped me today,” says Fergus. He is so proud that he forgets to raise. “They wanted to see my license.”" }, { h: 17, who: "ottilie", t: "At 6 Ottilie goes to the door and turns the sign around. Nobody gets up. “We are closed,” she says and sits down again. “Now it is private.”" }],
       w: "“You do not leave anything lying around,” says Ottilie and counts your chips. “Most people wait until something is addressed to them.” She takes the keys from the hook. “Stay for a moment. There is one more thing that I have to hand over.”",
       l: "“You have left quite a lot lying around today,” says Ottilie and counts your chips. “That is normal on the last day.” She takes the keys from the hook. “Stay for a moment. There is one more thing that I have to hand over.”" }

@@ -47,14 +47,14 @@ He deals as quietly as he can. Then he bets, and he pushes his chips over the st
     { t: "Nobody looks", a: `“She will not do it as long as somebody is looking,” says Liv. “I have read that. They wait until they are alone.” So tonight all of you sit with your backs to the mare, 6 people in a row like birds on a wire, and the bale with the cards lies in front of you.
 Everybody hears something. Nobody is allowed to turn around.
 “How do you know so much about waiting?” you ask Liv. “I am good at it,” she says. “I have been doing it since March.”`,
-      aim: { k: "few", n: 9, t: "Put chips in by yourself in no more than 9 hands, and do not lose any in the end." },
+      aim: { k: "few", n: 7, t: "Put chips in by yourself in no more than 7 hands, and do not lose any in the end." },
       ev: [{ h: 9, who: "cora", t: "Something rustles behind you. “I am only looking at my cards,” says Cora. She looks at them in a very small mirror." }, { h: 18, who: "liv", t: "“Does nobody look for you?” you ask. “I don't know,” says Liv. “I have not looked.”" }],
       w: "At midnight Juno allows everybody to turn around. The mare stands right behind Liv, with her head over the door, and has been reading her cards the whole time.",
       l: "At midnight Juno allows everybody to turn around. The mare stands right behind you, with her head over the door. “She has seen your cards,” says Liv. “She has shaken her head once, but I was not allowed to say it.”" },
     { t: "The list on the door", rule: { jar: 1 }, a: `On the barn door hangs a list with all days of the month. Next to each day stands a name. Whoever has the right day gets the jar.
 “I have Thursday,” says Baldwin. “I have had every Thursday since 1st of the month.” It is Thursday. He has put on a clean shirt.
 “From every pot 1 chip goes into the jar,” says Juno, “and tonight whoever wins the last hand gets what is in it. Otherwise Baldwin cannot sleep.”`,
-      aim: { k: "win", n: 1, catch: 1, t: "Call or raise a bluff, and win that hand." },
+      aim: { k: "win", n: 2, catch: 1, t: "Call or raise a bluff and win the hand, 2 times." },
       ev: [{ h: 8, who: "baldwin", t: "“A bet is a kind of hope,” says Baldwin. “Only you have to pay for it in advance.” He bets." }, { h: 17, who: "anton", t: "“And if it comes on a Wednesday?” asks Anton. Baldwin looks at him as if he had said something about his family." }],
       w: "It is midnight, and it is Friday. Baldwin takes off the clean shirt and folds it. “You knew that I had nothing,” he says to you. “How?” “You were happy,” you say. He thinks about it all the way home.",
       l: "It is midnight, and it is Friday. Baldwin takes off the clean shirt and folds it. He has won against you, and he does not even mind that the mare is still standing there. “It is going to be a Thursday,” he says. “I can wait.”" },
@@ -83,7 +83,7 @@ Juno has dropped the brush.`,
     { t: "False alarm", rule: { gone: ["juno", 14] }, a: `Liv sits at the table and does not look at her cards. “When somebody has gone away,” she says, “and it was not even for a good reason, only because of a stupid word. How long do you think they wait?”
 “Who?” asks Anton. Cora kicks him. That makes 12.`,
       c: { t: "Liv looks at you, not at the others.", o: [{ l: "“Longer than you think,” you say", mk: "livhome", r: "Liv pulls a piece of straw out of her hair, and then another one. There is a lot of it. “They have one of those old telephones,” she says. “You can hear it in the whole house.” Then she picks up her cards." }, { l: "“Do you want to tell us about it?” you ask", r: "“No,” says Liv. And after 3 hands: “It was about a bicycle.” Nobody laughs. It is always about a bicycle." }] },
-      aim: { k: "row", n: 12, t: "Make 12 decisions in a row without a mistake." },
+      aim: { k: "row", n: 18, t: "Make 18 decisions in a row without a mistake." },
       ev: [{ h: 14, who: "juno", t: "The mare lies down. Everybody jumps up, bales fall over, Baldwin looks for his clean shirt. Juno runs for hot water. The mare rolls to the left, rolls to the right, and gets up again. She only had an itch." }, { h: 20, who: "liv", t: "“She does not do it on purpose,” says Liv. “She does not know herself when it is time.”" }],
       w: "Liv pays you your chips one by one. “If I called,” she says, “I would not have to say anything, right? I could just let it ring.” “They would know,” you say. “Yes,” says Liv. “That is the problem.”",
       l: "Liv has won, and she is a little frightened by it. “I just stayed,” she says. “I did not think that it would work.” She looks at the telephone on the wall for a moment, and then away." },
@@ -99,7 +99,7 @@ Tonight he wants a lucky hand. Whoever wins with a 7 and a 3 gets 5 chips from e
 “There was no aunt,” says Juno. “He had run away from home. He stayed for a summer, and in fall he was gone, from one day to the next. This came in spring. I waited a year for him. Then the bank came, and I opened it.” She puts her finger on it. “I took the money. There is a letter, too. I have never read it. I have put everything back since then, a bit every year. Since April it is all there.”
 Nobody says anything. Nobody plays loudly tonight, and the coach is silent, too, until the end.`,
       c: { t: "“You can say it,” says Juno. “Everybody thinks it.”", o: [{ l: "“You have kept it for him,” you say", r: "“I have spent it first,” says Juno. “And then I have kept it.” But she sits down, and she has not sat down all evening." }, { l: "“Somebody has to find him,” you say", r: "“With what?” asks Juno. “A name, and a notebook in which it is always 10 past 2?” She looks at you, and you see that she has already had an idea." }] },
-      aim: { k: "wrong", n: 5, t: "Make no more than 5 mistakes." },
+      aim: { k: "wrong", n: 3, t: "Make no more than 3 mistakes." },
       ev: [{ h: 8, who: "cora", t: "“I taught him to ride,” says Cora. “He never wanted to be first. He wanted to know how long the others needed.”" }, { h: 17, who: "baldwin", t: "“Who sends a boy so much money?” asks Baldwin. “Somebody from the railway,” says Juno. “It had their stamp on it.”" }],
       w: "“We could have asked,” says Cora on the way out. “20 years ago. When she started with that aunt.” “I did not want her to have to lie even more,” says Anton. He closes the door so quietly that you do not hear it.",
       l: "Cora has won. She does not count the chips. “We could have asked,” she says on the way out. “20 years ago. When she started with that aunt.” Anton closes the door so quietly that you do not hear it." },
