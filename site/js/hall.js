@@ -12,7 +12,7 @@ const WALLS = {
 // which walls a place has. "": the table stands outside
 const HALL = {
   kitchen: "tiles", bar: "room", club: "carpet", casino: "lounge", big: "lounge", last: "hall", diner: "car", train: "car", tapes: "carpet", lake: "", sol: "tiles",
-  annes: "tiles", boatshed: "barn", border: "room", bridges: "cellar", carriage: "car", claypit: "shed", clocktower: "stone", deepend: "marble", fair: "tent", ferry: "cabin", foundry: "shed", foxglove: "cabin", gasstation: "tiles", gate: "hall", halfway: "room",
+  annes: "tiles", boatshed: "barn", border: "room", bridges: "cellar", carriage: "car", claypit: "shed", clocktower: "stone", deepend: "marble", fair: "tent", ferry: "cabin", foundry: "shed", foxglove: "cabin", fullcircle: "room", gasstation: "tiles", gate: "hall", halfway: "room",
   hut: "cabin", icestation: "cabin", inn: "room", ironworks: "shed", juliet: "room", juniper: "hall", landsend: "", lanternbay: "tent", lighthouse: "stone", lodge: "room", longpier: "", marble: "marble", mill: "barn", mirrorlake: "",
   monastery: "vault", morning: "room", mosswood: "room", nightingale: "stage", opera: "stage", paperstreet: "shed", pass: "cabin", pinestreet: "room", post: "hall", quarryhill: "quarry", redbarn: "barn", saltmarsh: "", saturday: "hall",
   silverpass: "stone", stonegate: "stone", swan: "hall", roomseven: "tiles", tugboat: "cabin", wrongstation: "tiles", fleamarket: "", wire: "room", tollbooth: "", fairweather: "hall", lowwater: "", mole: "carpet", somebody: "room", topbank: "carpet", vineyard: "cellar", wedding: "", windmere: "hall", taxistand: "cabin", bookbus: "car", laundry: "tiles", booth: "", rex: "carpet"
