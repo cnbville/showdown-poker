@@ -16,7 +16,8 @@ const HALL = {
   hut: "cabin", icestation: "cabin", inn: "room", ironworks: "shed", juliet: "room", juniper: "hall", landsend: "", lanternbay: "tent", lighthouse: "stone", lodge: "room", longpier: "", marble: "marble", mill: "barn", mirrorlake: "",
   monastery: "vault", morning: "room", mosswood: "room", nightingale: "stage", opera: "stage", paperstreet: "shed", pass: "cabin", pinestreet: "room", post: "hall", quarryhill: "quarry", redbarn: "barn", saltmarsh: "", saturday: "hall",
   silverpass: "stone", stonegate: "stone", swan: "hall", roomseven: "tiles", tugboat: "cabin", wrongstation: "tiles", fleamarket: "", wire: "room", tollbooth: "", fairweather: "hall", lowwater: "", mole: "carpet", somebody: "room", topbank: "carpet", vineyard: "cellar", wedding: "", windmere: "hall", taxistand: "cabin", duchess: "cabin", untouched: "hall", studio: "room", exchange: "room", bookbus: "car", laundry: "tiles", booth: "", schoolhouse: "room", moor: "cabin", rex: "carpet", miramar: "lounge", echo: "cabin", hush: "room", wintercamp: "tent", openhouse: "room", smallblind: "cabin",
-  // the halls of The Handshake
+  // the hall of the big tournament, and those of The Handshake
+  arena: "hall",
   firehall: "shed", schoolroom: "room", drypool: "marble", ninemiles: "room", danceschool: "hall", truckstop: "room", flowermarket: "shed", shoeshop: "room", bakery: "tiles", townhall: "hall", oldman: "cabin", cloakroom: "carpet",
   threebrooks: "room", skittles: "barn", grandhotel: "marble", gym: "hall", saltstage: "stage", windwheels: "shed", library: "carpet", boathouse: "barn", steamboat: "cabin", wintermill: "barn"
 };
