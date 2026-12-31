@@ -64,7 +64,7 @@ function begin(X, spec) {
 function stage(X, rng) {
   const r = X.rule, T = X.T, h = X.hand; if (!r) return undefined; let fixed;
   if (r.late && h === len(X) - TAIL + 1) { T.sb *= 2; T.bb *= 2; } if (r.come && h === r.come[1]) { const s = T.seats[seatOf(X, r.come[0])]; if (s && s.later) { s.stack = s.kept; delete s.kept; delete s.later; } }
-  if (r.gone && h === r.gone[1] + 1) { const s = T.seats[seatOf(X, r.gone[0])]; if (s && s.kept == null) { s.kept = s.stack; s.stack = 0; } }
+  if (r.gone && h === r.gone[1] + 1) { const s = T.seats[seatOf(X, r.gone[0])]; if (s && s.kept == null && T.seats.filter(x => x.stack && !x.place).length > 2) { s.kept = s.stack; s.stack = 0; } } // nobody goes home when only one player would be left at the table
   if (r.btn) { const b = seatOf(X, r.btn); if (T.seats[b] && T.seats[b].stack) fixed = { btn: b, shuffle: true }; } if (r.bomb && h % r.bomb[0] === 0) fixed = { ...(fixed || {}), shuffle: true, bomb: r.bomb[1] };
   const fx = r.fix && h === r.fix.h ? r.fix : r.deals && r.deals[h], n = T.seats.filter(s => s.stack).length;
   if (fx && T.seats[me].stack) { const two = x => x ? x.match(/../g) : [], run = two(fx.run), at = T.seats.map((s, i) => i === me ? fx.me ? two(fx.me) : null : fx.with && fx.with[X.ids[i]] ? two(fx.with[X.ids[i]]) : null), b = fx.pos && n === T.seats.length ? AT[n].indexOf(fx.pos) : -1; if (b >= 0) fixed = { ...(fixed || {}), btn: (n - b) % n };
