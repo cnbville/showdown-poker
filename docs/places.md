@@ -171,6 +171,7 @@ Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look
 - More than one keeper: `boss: "Mo and Ria"`. The last one in `who` still has to be one of them. `s` in the match says what it is about when it is not a duel.
 
 - **Thick and thin ice.** `rule: { ice: 1 }`: the first 3 cards of every hand never go well together. `ice: 2`: they always do. It is the dry and the wet flop from the lessons (`texture` in `poker.js`), and an evening with only one of them teaches the difference in an hour. It can change in the middle of an evening (`turns: [[8, { ice: 2 }]]`). `stamp: "aksel"`: this person says after every hand which of the two it was. A task can ask for it, too: `{ k: "win", ice: 1 }`, `{ k: "brake", ice: 2 }`. Used in `mirrorlake2.js`.
+- **4 cards for everybody** (`rule: { four: 1 }`): the game of the Omaha table. Exactly 2 of the 4 count, and no raise is bigger than the pot. Everything else works as always: written hands (then `me` and `with` have 4 cards each), `ice`, `bomb`, the match, the tasks. `four: 0` says that it is 2 cards tonight, for an evening that goes back and forth: `rule: { four: 0, turns: [[7, { four: 1 }], [13, { four: 0 }]] }`. 2 tasks are made for it: `{ k: "win", nuts: 1 }`, win with the best hand that anybody could have, and `{ k: "lay", cat: 2 }`, fold 2 pair or better (3: three of a kind, 4: a straight) when it is beaten. Nobody at such a table has a scheme (`ploys`), because all of them are about 2 cards. The coach thinks for a quarter of a second after the flop there, so measuring takes longer. Used in `swan.js`.
 - **Tasks that came later.** `brake`: no single hand costs more than n chips. `cool`: after a hand that has cost you a lot, the next one without a mistake. `stay`: how many of 100 bets after the flop you answer. `all`: at the end everybody at the table still has chips. `most`: win more hands than the others, however small. `lay` with `own: 1`: you had bet yourself before you folded the pair. All of them are explained in `site/js/nights.js`.
 - **The size of the pot, the size of the bet.** `{ k: "win", under: 14 }`: win a hand whose pot had no more than 14 chips, for a place where small pots count. `{ k: "win", big: 1 }`: after the flop you put in more at once than there was in the pot, `big: 2` more than twice as much.
 - **Somebody asks a second time.** `{ k: "win", second: 1 }`: the same person has bet or raised on 2 streets after the flop, you did not let go, and you won. `{ k: "lay", second: 1 }` is the other side of it: you folded a pair or better to such a second bet, and it was right. Used in `clocktower2.js` and `mosswood2.js`.
@@ -211,6 +212,36 @@ Nt.more("kitchen", [ 10 nights ]);
 - 10 nights tell one small story from beginning to end, about everyday things. It can be played before the journey or after it, so it gives nothing away and does not depend on anything.
 - An answer before a night can only change the `rule`, not the task. `test-career.js` has the list of the rules that work at home.
 - Difficulty: `node tools/nights.js kitchen:11 60 .8` plays night 11. The task should be done in 30 to 85 of 100 evenings. Then `node tools/test-career.js texts` and `node tools/test-career.js nights 1`.
+
+## A favor
+
+Whoever trusts you at home asks you for something bigger one day: a small chapter in the home town, 3 evenings and a match, about 30 to 40 minutes. `site/tales/favorsam.js` is the first one, read it before you write yours.
+
+```
+Pl.add({ id: "favorsam", favor: "sam", name, line, skill, shape: "evenings", lesson, how, hints: 4, f: ["night", 16],
+  who: ["edda", "nico", "gus", "sam", "ronnie"], people: { ronnie: { ... } }, a, b, parts: [3 evenings], match, gift: ["title", "what they give you for it"] });
+```
+
+- The 16 people with 2 missions (`site/js/missions.js`) can ask for one, one favor each. It opens as soon as both missions are done, whatever else has happened, so it gives nothing away about the journey and does not depend on it. Whoever asks may only talk about things that everybody at home knows.
+- The file is called `favor<id>.js`, and its place in `site/index.html` is among the first visits.
+- **It is about the one who asks**: something small and human that has bothered them for a long time, and that has to do with who they are at the table. It needs a reason why it takes a game of poker, and a turn that nobody expects.
+- `who`: most of them are people from home, the opponent of the match comes last. At most 1 new person per favor, in `people`, with everything that a person of a place has. An evening can have its own table (`who` in the evening).
+- The people from home have no schemes and keep their habits. When somebody plays another one for an evening, `rule: { play: { gus: { style, own, ploys } } }` does it.
+- There is no card, no letter and no middle: whoever has no coins left begins again. In the end there is the gift: a thing that stands for what has happened, and no advantage.
+- The lesson fits the room: the kitchen takes the ones for beginners, the big game the ones for experts.
+
+## A stop without a card
+
+A place beside the line: `site/tales/swan.js`. It has people, evenings and a match like every place, but no card, no second visit and no seat on the last Saturday, so nothing changes about the 52 cards. Somebody can finish the whole journey without it.
+
+```
+Pl.add({ id: "swan", extra: 1, course: "omaha", after: 20, why: "Everybody gets 4 cards there, and the course explains how that works.",
+  done: "Both swans are lit", chair: ["title", "what you take along"], ... });
+```
+
+- It opens with so many cards (`after`), or as soon as the course (`course`) is finished, also for somebody who has no card yet. `why` says on the closed page what the course has to do with it.
+- `chair` is told after the match, in the place of the card. `done` is what the line says about the place from then on. The keeper promises nothing.
+- It needs a reason why there is no card, in the first text. At the Swan the conductor has never been inside.
 
 ## Finding the right number
 

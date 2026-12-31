@@ -33,13 +33,14 @@ const tell = (t, R, X) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([
    boat: for a knockout game: it is over as soon as only so many people have chips, and all of them are on the boat. on: when it is something else than a boat, "basket" or "elevator". bring: { me: chips, id: chips }: everybody begins with a different number of chips. fame: "wild" or "tame", what the table believes of you from the first hand on: that you bluff all the time, or that you never do.
    torn: the torn deck itself lies on the table, and the page says where your 2 cards come from (journey.js).
    ink: the red ink has run out, all cards are black, and hearts and diamonds can only be told apart by their shape (journey.js).
+   four: 4 cards for everybody, exactly 2 of them count, and no raise is bigger than the pot: the game of the Omaha table (omaha.js). 0: 2 cards as always, for a night that goes back and forth between both (turns). Nobody there has a scheme, because all of them are about 2 cards.
    ice: 1: the first 3 cards of every hand have little to do with each other (thick ice), 2: they always go well together (thin ice). It is the difference between a dry and a wet flop from the lessons (poker.js, texture). stamp: this person says after every hand which of the two it was.
    adds: { id: chips } on top of what somebody has, where chips are carried along (places.js). mate: you play together with this person. pairs: [[id, id], ...]: these two belong together, hush: and nobody tells you who (schemes.js, pair) */
 const MASKS = ["The fox", "The owl", "The bear", "The cat", "The hare"], ord = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
 const NAMES = { "7": "a 7", "2": "a 2", A: "an ace", K: "a king", Q: "a queen", J: "a jack", T: "a ten", "3": "a 3", "4": "a 4", "5": "a 5", "6": "a 6", "8": "an 8", "9": "a 9" };
 // the rules of a night in short lines, for the page before it and for the side of the table. n: how many hands it has
 function facts(r, hands) {
-  const L = [], n = nameOf; if (!r) return L;
+  const L = [], n = nameOf; if (!r) return L; if (r.four) L.push("4 cards for everybody, exactly 2 of them count, and nobody can bet more than the pot"); else if (r.four === 0) L.push("2 cards for everybody");
   if (r.stack || r.deep) L.push(`${r.stack || CHIPS * r.deep} chips each`); if (r.mine) L.push(`${r.mine} chips for you, ${r.stack || CHIPS} for the others`); if (r.foe) L.push(`${n(r.foe[0])} brings ${r.foe[1]} chips`); if (r.rest) L.push(`The others have ${r.rest} chips each`); if (r.twice) L.push("Everybody starts again with the chips they had an hour ago"); if (r.torn) L.push("You play with the torn deck itself"); if (r.boat) L.push(`The ${r.on || "boat"} has ${r.boat} seats: when only ${r.boat} people have chips, the game is over`); if (r.bring) L.push(`Chips to begin with: ${Object.entries(r.bring).map(([id, c]) => `${id === "me" ? "you" : n(id)} ${c.toLocaleString("en-US")}`).join(", ")}`); if (r.fame) L.push(r.fame === "wild" ? "They have heard that you bluff all the time" : "They have heard that you never bluff");
   if (r.blinds) L.push(`Blinds ${r.blinds[0]} and ${r.blinds[1]}`);
   if (r.seats) L.push("Everybody has a chair of their own, and one was free for you"); if (r.gap) { const [w, id] = r.gap.split(":"); L.push(w === "after" ? `Your chair is right after ${n(id)}` : `Your chair is right before ${n(id)}`); } if (r.btn) L.push(r.btn === "me" ? "You have the dealer's button in every hand" : `${n(r.btn)} has the dealer's button in every hand`);
@@ -64,7 +65,7 @@ const AT = { 2: ["BTN", "BB"], 3: ["BTN", "SB", "BB"], 4: ["BTN", "SB", "BB", "C
 const seatOf = (X, id) => id === "me" ? me : X.ids.indexOf(id), had = s => s.kept == null ? s.stack : s.kept;
 // before the first hand
 function begin(X, spec) {
-  const r = X.rule = spec.rule || {}, T = X.T, goal = a => a ? { ...a, q: 0, ok: 0 } : null; X.tale = [spec.at, spec.k]; X.aim = goal(spec.aim); if (spec.must) X.must = goal(spec.must);
+  const r = X.rule = spec.rule || {}, T = X.T, goal = a => a ? { ...a, q: 0, ok: 0 } : null; X.tale = [spec.at, spec.k]; if (r.four) T.game = "omaha"; X.aim = goal(spec.aim); if (spec.must) X.must = goal(spec.must);
   if (r.stack || r.mine || r.foe || r.rest || r.bring) T.seats.forEach((s, i) => { const n = (r.bring || {})[i ? X.ids[i] : "me"] || i === me && r.mine || r.foe && X.ids[i] === r.foe[0] && r.foe[1] || i !== me && r.rest || r.stack; if (n) s.stack = s.bought = n; });
   if (r.come) { const s = T.seats[seatOf(X, r.come[0])]; if (s) { s.kept = s.stack; s.stack = 0; s.later = 1; } } if (r.ante) T.ante = r.ante; if (r.blinds) { T.sb = r.blinds[0]; T.bb = r.blinds[1]; }
   if (r.mate) T.seats[me].duo = "us"; if (r.pairs && !r.hush) r.pairs.flat().forEach(id => { const s = T.seats[seatOf(X, id)]; if (s && s.ploys) (s.out = s.out || {}).pair = 1; });
@@ -72,11 +73,11 @@ function begin(X, spec) {
   if (r.masks) X.masks = 1; if (r.masks || r.secret) X.mask = true; if (r.hints != null) X.hints = r.hints; if (r.mute) { X.hints = 0; X.mute = true; } if (r.clock) X.clock = r.clock; if (r.jar) X.jar = 0; if (r.fame) T.seats[me].mem = [0, 1, 2].map(() => [0, r.fame === "wild" ? "B" : "V"]); return X;
 }
 /* turns: [[8, { ante: 3 }], [15, { bomb: [1, 4] }]]: from hand 8 on another rule counts, and from hand 15 on yet another one. Of the rules in TURNS only what stands there counts from then on, everything else goes back to normal */
-const TURNS = ["blinds", "ante", "bomb", "btn", "bonus", "clock", "hints", "rake", "ink", "ice"];
+const TURNS = ["blinds", "ante", "bomb", "btn", "bonus", "clock", "hints", "rake", "ink", "ice", "four"];
 // thick or thin ice, by the first 3 cards: 0 when they are not there yet
 const ice = L => L.length < 3 ? 0 : P.texture(L.slice(0, 3)).kind === "wet" ? 2 : 1;
 function turned(X) {
-  const r = X.rule, T = X.T, t = r && (r.turns || []).find(([h]) => h === X.hand); if (!t) return; const w = t[1]; TURNS.forEach(k => { if (k !== "hints") delete r[k]; }); Object.assign(r, w); T.ante = w.ante || 0; [T.sb, T.bb] = w.blinds || [1, 2]; if (w.clock) X.clock = w.clock; else delete X.clock; if (w.hints != null && !X.mute) X.hints = w.hints;
+  const r = X.rule, T = X.T, t = r && (r.turns || []).find(([h]) => h === X.hand); if (!t) return; const w = t[1]; TURNS.forEach(k => { if (k !== "hints") delete r[k]; }); Object.assign(r, w); T.ante = w.ante || 0; [T.sb, T.bb] = w.blinds || [1, 2]; if (w.four) T.game = "omaha"; else delete T.game; if (w.clock) X.clock = w.clock; else delete X.clock; if (w.hints != null && !X.mute) X.hints = w.hints;
 }
 /* Before a hand is dealt, also when the others play on without you. Gives back what the deal has to know (table.js, deal), if anything */
 function stage(X, rng) {
@@ -86,8 +87,8 @@ function stage(X, rng) {
   if (r.btn) { const b = seatOf(X, r.btn); if (T.seats[b] && T.seats[b].stack) fixed = { btn: b, shuffle: true }; } if (r.bomb && h % r.bomb[0] === 0) fixed = { ...(fixed || {}), shuffle: true, bomb: r.bomb[1] };
   const fx = r.fix && h === r.fix.h ? r.fix : r.deals && r.deals[h], n = T.seats.filter(s => s.stack).length;
   if (fx && T.seats[me].stack) { const two = x => x ? x.match(/../g) : [], run = two(fx.run), b = fx.pos && n === T.seats.length ? AT[n].indexOf(fx.pos) : -1, w = fx.with || {}, at = T.seats.map((s, i) => { const c = i === me ? fx.me : w[X.ids[i]] || b >= 0 && w[AT[n][(i + b) % n]]; return c ? two(c) : null; }); if (b >= 0) fixed = { ...(fixed || {}), btn: (n - b) % n };
-    const out = [...run, ...at.flat()], L = P.shuffle(P.fullDeck().filter(c => !out.includes(c)), rng || Math.random); fixed = { ...(fixed || {}), shuffle: false, cards: at.map(c => c || [L.pop(), L.pop()]), run: [...run, ...L].slice(0, 5), ...(fx.lamp ? { lamp: fx.lamp } : {}) }; }
-  else if (r.ice) { let L; do L = P.shuffle(P.fullDeck(), rng || Math.random); while (ice(L) !== r.ice); fixed = { ...(fixed || {}), shuffle: false, run: L.slice(0, 5), cards: T.seats.map((_, i) => [L[5 + 2 * i], L[6 + 2 * i]]) }; }
+    const out = [...run, ...at.flat()], L = P.shuffle(P.fullDeck().filter(c => !out.includes(c)), rng || Math.random); fixed = { ...(fixed || {}), shuffle: false, cards: at.map(c => c || (T.game ? [L.pop(), L.pop(), L.pop(), L.pop()] : [L.pop(), L.pop()])), run: [...run, ...L].slice(0, 5), ...(fx.lamp ? { lamp: fx.lamp } : {}) }; }
+  else if (r.ice) { let L; do L = P.shuffle(P.fullDeck(), rng || Math.random); while (ice(L) !== r.ice); fixed = { ...(fixed || {}), shuffle: false, run: L.slice(0, 5), cards: T.seats.map((_, i) => L.slice(5 + Tb.need(T) * i, 5 + Tb.need(T) * (i + 1))) }; }
   return fixed;
 }
 /* After a hand: what the rules of the night move besides the pot. Gives back lines to tell */
@@ -107,12 +108,12 @@ function settle(X) {
 const up = e => e.a === "bet" || e.a === "raise", POS = { late: ["CO", "BTN"], blind: ["SB", "BB"] }, streets = (H, f) => new Set(H.my.filter(e => e.s && f(e)).map(e => e.s)).size;
 /* Does this hand count for a task of the kind "win"? What it can ask for: show: the cards were shown. quiet: everybody folded to you. pre: before the flop, flop: after it. pot: at least so many chips, under: no more than so many. cat: [from, to] what you had at the end, 1 a pair, 2 two pair and so on.
    pos: from the dealer's chair or the one before (late), from the blinds (blind). card: one of your two cards is one of these. bomb: a hand in which everybody has paid before. lost: [id, n]: somebody loses at least n in it. over: somebody has bet or raised in it.
-   all: you had put in all your chips. again: you raised again before the flop. bets: on so many streets after the flop you bet or raised. calls: on so many you called. air: a bluff on this street or later. trap: you checked a pair or better before. cr: you checked and then raised on the same street. big: after the flop you put in more at once than there was in the pot (2: more than twice as much). catch: you called or raised a bluff. draw: you bet with a draw. ice: thick or thin ice (rules). second: the same person has bet or raised on 2 streets after the flop, and you did not let go. by, from, at: up to, from or in which hand */
+   all: you had put in all your chips. again: you raised again before the flop. bets: on so many streets after the flop you bet or raised. calls: on so many you called. air: a bluff on this street or later. trap: you checked a pair or better before. cr: you checked and then raised on the same street. big: after the flop you put in more at once than there was in the pot (2: more than twice as much). catch: you called or raised a bluff. draw: you bet with a draw. nuts: you had the best hand there can be with the cards on the table, also when everybody folded to it (four). ice: thick or thin ice (rules). second: the same person has bet or raised on 2 streets after the flop, and you did not let go. by, from, at: up to, from or in which hand */
 const second = (T, to = Infinity) => T.seats.some((_, i) => i !== me && new Set(T.log.filter((e, k) => k < to && e.i === i && e.s && up(e)).map(e => e.s)).size > 1);
 function fits(H, a, X) {
   const T = H.T, s = T.seats[me], h = X.hand, r = T.result; if (!H.win || a.by && h > a.by || a.from && h < a.from || a.at && h !== a.at) return false; if (a.show && !H.show || a.quiet && (r.show || !H.my.some(up)) || a.all && !H.my.some(e => e.all) || a.pre && H.flop || a.flop && !H.flop || a.pot && H.pot < a.pot || a.under && H.pot > a.under || a.bomb && !T.bomb || a.pos && !POS[a.pos].includes(s.pos)) return false;
   if (a.cat) { const k = H.end >> 8; if (T.board.length < 5 || k < a.cat[0] || k > a.cat[1]) return false; } if (a.card && !s.cards.some(c => a.card.includes(c[0]))) return false; if (a.lost) { const i = seatOf(X, a.lost[0]); if (i < 1 || r.net[i] > -a.lost[1]) return false; } if (a.over) { const i = seatOf(X, a.over); if (!T.log.some(e => e.i === i && up(e) && (e.s || !a.calls))) return false; }
-  if (a.ice && ice(T.board) !== a.ice || a.second && !second(T)) return false; if (a.big && !H.my.some(e => e.s && up(e) && e.n > e.pot * a.big)) return false;
+  if (a.nuts && !Ms.nuts(T)) return false; if (a.ice && ice(T.board) !== a.ice || a.second && !second(T)) return false; if (a.big && !H.my.some(e => e.s && up(e) && e.n > e.pot * a.big)) return false;
   if (a.again) { const e = H.my.filter(x => !x.s && x.a === "raise").pop(); if (!e || !T.log.slice(0, e.k).some(x => x.a === "raise" && x.i !== me)) return false; } if (a.bets && streets(H, up) < a.bets || a.calls && streets(H, e => e.a === "call") < a.calls || a.trap && !H.my.some(e => e.s && e.a === "check" && e.g > 1) || a.draw && !H.my.some(e => up(e) && e.g === 1) || a.cr && !H.my.some(e => e.s && e.a === "raise" && H.my.some(x => x.s === e.s && x.k < e.k && x.a === "check"))) return false;
   if (a.air) { const e = H.my.filter(x => x.s && up(x)).pop(); if (r.show || !e || e.s < a.air || !(e.air > 0)) return false; } if (a.catch && !T.log.some((e, k) => e.i !== me && up(e) && B.bluffed(T, e) && H.my.some(x => x.k > k && x.s === e.s && (x.a === "call" || x.a === "raise")))) return false; return true;
 }
@@ -132,8 +133,8 @@ const KINDS = {
   brake: { hand(H, a) { if (a.ice && ice(H.T.board) !== a.ice) return; const lost = -H.T.result.net[me]; a.q = Math.max(a.q, lost); if (a.q > a.n) a.ok = -1; }, end: (X, a) => a.q <= a.n, far: (X, a) => a.q > 0 ? `${a.q} so far, ${a.n} at most` : "nothing lost so far" },
   // you said what somebody holds, and were right
   read: { said(x, a) { if (x.ok && (!a.who || x.who === a.who) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
-  // you folded a pair or better, and it was beaten. own: you had bet or raised after the flop yourself before that. second: they had bet on 2 streets by then
-  lay: { hand(H, a) { if (Ms.right(H, a.least || 2) && (!a.own || H.my.some(e => e.s && up(e))) && (!a.second || second(H.T, (H.my.find(e => e.a === "fold") || {}).k)) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
+  // you folded a pair or better, and it was beaten. own: you had bet or raised after the flop yourself before that. cat: what you gave up was at least 2 pair (2), three of a kind (3), a straight (4). second: they had bet on 2 streets by then
+  lay: { hand(H, a) { const f = Ms.right(H, a.least || 2); if (f && (!a.cat || f.cat >= a.cat) && (!a.own || H.my.some(e => e.s && up(e))) && (!a.second || second(H.T, (H.my.find(e => e.a === "fold") || {}).k)) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
   // first they see a pair or better from you, then everybody folds to you
   image: { hand(H, a) { if (a.q && H.win && !H.T.result.show && H.my.some(up)) a.ok = 1; if (H.show && H.end >> 8) a.q = 1; }, far: (X, a) => a.ok > 0 ? "done" : a.q ? "they have seen a good hand, now make them fold" : "they have not seen a good hand yet" },
   // how often you stay when somebody bets after the flop: at least n of 100 bets answered with a call or a raise, and at least so many bets (min)
