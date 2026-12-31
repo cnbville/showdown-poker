@@ -21,4 +21,13 @@ function basics(t) {
   if (g === 1) return price <= (t.street === 1 ? .3 : .2) ? { a: "call" } : { a: "fold" };
   return { a: "fold" };
 }
-module.exports = { basics };
+/* The same with 4 cards: what the three lessons about Omaha say (og-omaha, og-omaha-hands, og-pot-limit). Good starting hands, a bet with two pair or better, a call with a big draw, the pot with the best hand there can be, and everything else goes */
+const J = f => require("../site/js/" + f), O = J("omaha.js"), Ob = J("omaha-bots.js"), Oc = J("omaha-coach.js");
+function four(t) {
+  const i = t.turn, s = t.seats[i], L = legal(t), x = Ob.place(s), no = { a: L.check ? "check" : "fold" }, max = { a: "raise", to: L.max };
+  if (!t.street) { const q = B.askPre(t, i); if (!q.raises) return x <= .25 && L.raise ? max : no; return x <= .03 && L.raise ? max : x <= .2 ? { a: "call" } : no; }
+  const part = Oc.partOf(s.cards, t.board); if (L.check) return part > 2 && L.raise ? { a: "raise", to: pot(t) * .75 } : { a: "check" };
+  if (part === 4 && O.rivals(s.cards, t.board).nuts) return L.raise ? max : { a: "call" }; const price = L.call / (T.reach(t, i, L.call) + L.call);
+  return part > 2 || part === 1 && t.street < 3 || part === 2 && t.street < 3 && price <= .2 ? { a: "call" } : no;
+}
+module.exports = { basics, four };

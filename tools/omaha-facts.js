@@ -53,6 +53,13 @@ say("om-aces", "on K-9-8 with 2 hearts 17 times", () => holds("As Ac 7d 3s", "Kd
 say("om-aces", "You win fewer than 2 times in 10 there", () => win("As Ah 7d 2c", "CO", "8h 7s 6h", "CO p, BTN c, BB c, BB k, CO k, BTN p, BB f", "BTN:tag BB:station"), 16, 4);
 say("om-one-hand", "You win about 2 times in 3", () => win("Qs Js Td 9d", "BTN", "Ts 8h 3s", "CO p, BTN c, CO p", "CO:tag"), 67, 4);
 say("om-one-hand", "your straight wins about 9 times in 10", () => win("Qs Js Td 9d", "BTN", "Ts 8h 3s 7c 3h", "CO p, BTN c, CO p, BTN c, CO k, BTN p, CO c, CO k", "CO:tag"), 92, 5);
+// what a move before the flop earns on average in a part of the hands, out of the tables of the coach, with 100bb. A lesson rounds it to half a big blind
+const X = (() => { const n = 20000, D = O.deal(n, [], P.seeded(4)); return Array.from({ length: n }, (_, k) => O.start([D[k * 4], D[k * 4 + 1], D[k * 4 + 2], D[k * 4 + 3]])); })(), line = (L, x) => { const A = Oc.AT; if (x <= A[0]) return L[0]; for (let k = 1; k < A.length; k++) if (x < A[k]) return L[k - 1] + (L[k] - L[k - 1]) * (x - A[k - 1]) / (A[k] - A[k - 1]); return L[A.length - 1]; };
+const early = (spot, move, from, to) => { const L = X.filter(x => x >= from && x < to); return L.reduce((a, x) => a + line(Oc.BEFORE[spot][move][3], x), 0) / L.length; };
+[["Among the best 6 of 100", 0, .06, 4, 4, 4], ["From 6 to 20", .06, .2, 1.5, 1.5, 2], ["From 20 to 30", .2, .3, 1, 1.5, 1.5], ["From 30 to 42", .3, .42, .5, .5, 1], ["From 42 to 60", .42, .6, 0, .5, .5], ["One of the other 40", .6, 2, -1, 0, 0]].forEach(([w, a, b, ...v]) => say("om-first-raise", w, () => ["first UTG", "first CO", "first BTN"].map(s => early(s, "r", a, b)), v, .3));
+[["The best 2 of 100", 0, .025, 6.5, 10.5], ["From 2 to 6", .025, .06, 4, 4], ["From 6 to 12", .06, .12, 2.5, 0], ["From 12 to 30", .12, .3, 1.5, -1], ["From 30 to 60", .3, .6, 1.5, -2], ["One of the other 40", .6, 2, 0, -3]].forEach(([w, a, b, ...v]) => say("om-first-raise", w, () => ["c", "r"].map(m => early("raise last 0", m, a, b)), v, .3));
+say("om-first-raise", "a call with an average hand earns nothing", () => early("raise SB 0", "c", .4, .6), 0, .4); say("om-aces", "earn 10.5bb with a second raise and 6.5bb with a call", () => ["r", "c"].map(m => early("raise last 0", m, 0, .025)), [10.5, 6.5], .4);
+say("om-first-raise", "From the button a raise earns about 1 big blind with it", () => ["first BTN", "first UTG"].map(s => early(s, "r", .38, .42)), [1, 0], .4);
 
 /* What the winner had at the end, at the school's own tables with 6 players: 9,000 hands of Omaha and 40,000 of Hold'em take about 2 minutes */
 function winners(game, n) {

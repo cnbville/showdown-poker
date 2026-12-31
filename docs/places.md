@@ -169,6 +169,9 @@ Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look
 - **A partner.** `rule: { mate: "gunda", pairs: [["mo", "sixten"], ["ria", "lova"]], hush: 1 }`, `hush` when nobody tells you who belongs together. The page draws what you 2 have together, and the button for the sign.
 - More than one keeper: `boss: "Mo and Ria"`. The last one in `who` still has to be one of them. `s` in the match says what it is about when it is not a duel.
 
+- **Thick and thin ice.** `rule: { ice: 1 }`: the first 3 cards of every hand never go well together. `ice: 2`: they always do. It is the dry and the wet flop from the lessons (`texture` in `poker.js`), and an evening with only one of them teaches the difference in an hour. It can change in the middle of an evening (`turns: [[8, { ice: 2 }]]`). `stamp: "aksel"`: this person says after every hand which of the two it was. A task can ask for it, too: `{ k: "win", ice: 1 }`, `{ k: "brake", ice: 2 }`. Used in `mirrorlake2.js`.
+- **Tasks that came later.** `brake`: no single hand costs more than n chips. `cool`: after a hand that has cost you a lot, the next one without a mistake. `stay`: how many of 100 bets after the flop you answer. `all`: at the end everybody at the table still has chips. `most`: win more hands than the others, however small. `lay` with `own: 1`: you had bet yourself before you folded the pair. All of them are explained in `site/js/nights.js`.
+
 ## The second visit
 
 When enough other cards are yours, somebody from a place writes a letter, and you go there once more. `site/tales/mill2.js` is the first one, read it before you write yours.

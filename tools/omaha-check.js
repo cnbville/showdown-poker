@@ -1,7 +1,7 @@
 // Are the numbers right that the Omaha coach gives a move? Hands are dealt and played as they come, stop at your turn, and every move is played on to the end of the hand from there, with the cards that the others really hold.
-// What came out is compared with what the coach said beforehand without seeing those cards. By hand, after a change to one of the omaha files: node tools/omaha-check.js [decisions]    STREET=1 only the flop, PRE=1 before the flop, JOBS=4
+// What came out is compared with what the coach said beforehand without seeing those cards. By hand, after a change to one of the omaha files: node tools/omaha-check.js [decisions]    STREET=1 only the flop, PRE=1 before the flop, JOBS=4, TOP=.06 only the best 6 of 100 hands
 // node tools/omaha-check.js reads [hands]: how often a hand that faces a bet really wins, beside what the players believe (READ and MANY in omaha-bots.js). SEATS and DEEP as above
-const { spawn } = require("child_process"), path = require("path"), S = path.join(__dirname, "../site/js/"), args = process.argv.slice(2), N = +args[0] || 1200, JOBS = +process.env.JOBS || 4, PRE = !!process.env.PRE, ONLY = +process.env.STREET || 0, SEATS = +process.env.SEATS || 6, DEEP = +process.env.DEEP || 0;
+const { spawn } = require("child_process"), path = require("path"), S = path.join(__dirname, "../site/js/"), args = process.argv.slice(2), N = +args[0] || 1200, JOBS = +process.env.JOBS || 4, PRE = !!process.env.PRE, ONLY = +process.env.STREET || 0, SEATS = +process.env.SEATS || 6, DEEP = +process.env.DEEP || 0, TOP = +process.env.TOP || 1;
 const P = require(S + "poker.js"), Tb = require(S + "table.js"), B = require(S + "bots.js"), Ob = require(S + "omaha-bots.js"), Oc = require(S + "omaha-coach.js"), KINDS = ["rock", "tag", "lag", "station"];
 if (args[0] === "reads") reads(+args[1] || 6000); else if (args[1]) work(+args[1]); else { const rows = []; let left = JOBS; for (let j = 1; j <= JOBS; j++) { const p = spawn(process.execPath, [__filename, String(Math.ceil(N / JOBS)), String(j)]); let o = ""; p.stdout.on("data", d => { o += d; }); p.stderr.on("data", d => process.stderr.write(d)); p.on("close", () => { o.trim().split("\n").filter(Boolean).forEach(l => rows.push(JSON.parse(l))); if (!--left) print(rows); }); } }
 function print(R) {
@@ -18,7 +18,7 @@ function print(R) {
 function work(job) {
   const rng = P.seeded(job * 86028121 + (+process.env.SEED || 0)); let out = "", done = 0, no = 0; const bell = () => (rng() + rng() + rng() + rng() + rng() + rng() - 3) * 1.4;
   while (done < N) {
-    const T = Tb.create({ game: "omaha", kind: "cash", stack: 200, sb: 1, bb: 2, seed: Math.floor(rng() * 4e9), seats: Array.from({ length: SEATS }, (_, i) => ({ name: "P" + i, you: !i, style: i ? KINDS[Math.floor(rng() * 4)] : "", ...(DEEP ? { stack: Math.max(4, Math.round(2 * DEEP * Math.exp(.4 * bell()))) } : {}) })) }); T.hand = ++no + job * 1e5; Tb.deal(T);
+    const T = Tb.create({ game: "omaha", kind: "cash", stack: 200, sb: 1, bb: 2, seed: Math.floor(rng() * 4e9), seats: Array.from({ length: SEATS }, (_, i) => ({ name: "P" + i, you: !i, style: i ? KINDS[Math.floor(rng() * 4)] : "", ...(DEEP ? { stack: Math.max(4, Math.round(2 * DEEP * Math.exp(.4 * bell()))) } : {}) })) }); T.hand = ++no + job * 1e5; Tb.deal(T); if (TOP < 1 && Ob.place(T.seats[0]) > TOP) continue;
     while (!T.over && !T.seats[0].fold) {
       if (T.todo) { Tb.step(T); continue; } if (T.turn) { const m = Ob.decide(T, T.turn, rng); Tb.act(T, m.a, m.to); continue; }
       if ((PRE ? !T.street : T.street && (!ONLY || T.street === ONLY)) && rng() < (PRE ? .5 : [0, .5, .6, .6][T.street])) { spot(T); done++; if (done >= N) break; }
@@ -30,7 +30,7 @@ function work(job) {
     const L = Tb.legal(T), o = Oc.advise(T, 0, true), at = JSON.stringify(T), had = T.seats[0].stack, foes = T.seats.filter((s, i) => i && s.pos && !s.fold), list = T.street ? o.A.moves.map(m => ({ a: m.a, to: m.to, p: m.ev / T.bb, b: m === o.top })) : [[0, "fold"], [1, "call"], [2, "raise"]].filter(([a]) => a !== 2 || o.price.raise != null).map(([a, k]) => ({ a, to: L.max, p: o.price[k], b: (o.best.a === "check" ? "call" : o.best.a) === k })), K = T.street ? 6 : 3;
     const v = list.map(() => 0), used = new Set([...T.board, ...T.seats.flatMap(s => s.cards)]), rest = Tb.CARD.filter(c => !used.has(c));
     for (let k = 0; k < K; k++) { const run = P.shuffle(rest.slice(), rng), s0 = Math.floor(rng() * 4e9); list.forEach((m, i) => { if (!m.a) return; const C = JSON.parse(at), r = P.seeded(s0); C.run = [...T.board, ...run].slice(0, 5); Tb.act(C, m.a === 1 ? L.check ? "check" : "call" : "raise", m.to); v[i] += (end(C, r) - had) / T.bb / K; }); }
-    const id = `${job}.${done}`; list.forEach((m, i) => { out += JSON.stringify({ id, s: T.street, a: m.a, w: L.check ? 0 : 1, p: +m.p.toFixed(2), v: +v[i].toFixed(2), b: m.b ? 1 : 0, n: foes.length, f: foes.length === 1 ? foes[0].style : "" }) + "\n"; });
+    const id = `${job}.${done}`; list.forEach((m, i) => { out += JSON.stringify({ id, s: T.street, a: m.a, w: L.check ? 0 : 1, p: +m.p.toFixed(2), v: +v[i].toFixed(2), b: m.b ? 1 : 0, n: foes.length, f: foes.length === 1 ? foes[0].style : "", ...(T.street ? {} : { x: +o.x.toFixed(3), k: o.spot }) }) + "\n"; });
   }
   // plays on to the end. When all the chips are in, the chance counts and not the luck
   function end(C, r) {

@@ -136,6 +136,8 @@ const USE = {
   // the lessons of the Expert courses go on with a situation of the difficult hands
   "rt-commit": "hard-bigpot", "af-first-bet": "hard-flopbet", "af-they-checked": "hard-checked", "af-blinds": "hard-blinds", "af-crowd": "hard-crowd", "tc-second-bet": "hard-second", "tc-they-bet-again": "hard-again", "tc-raised": "hard-raised",
   "lc-thin": "hard-onepair", "lc-missed": "hard-missed", "lc-big-bet": "hard-bigbet",
+  // and so do those about Omaha
+  "om-nuts": "hard-omasecond", "om-big-draws": "hard-omadraw", "om-sets": "hard-omaturn", "om-pot-bets": "hard-omaraised", "om-crowd": "hard-omacrowd", "om-blockers": "hard-omamissed", "om-aces": "hard-omaaces", "om-one-hand": "table-omaha", "og-pot-limit": "table-omaha",
   "pro-review": ["check", "With your own hands", "Check a hand", "Put in a hand from a real evening. The coach goes through every decision.", ["Ad", "Qs"]]
 };
 const useCard = id => {
