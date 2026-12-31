@@ -213,6 +213,23 @@ Nt.more("kitchen", [ 10 nights ]);
 - An answer before a night can only change the `rule`, not the task. `test-career.js` has the list of the rules that work at home.
 - Difficulty: `node tools/nights.js kitchen:11 60 .8` plays night 11. The task should be done in 30 to 85 of 100 evenings. Then `node tools/test-career.js texts` and `node tools/test-career.js nights 1`.
 
+## A favor
+
+Whoever trusts you at home asks you for something bigger one day: a small chapter in the home town, 3 evenings and a match, about 30 to 40 minutes. `site/tales/favorsam.js` is the first one, read it before you write yours.
+
+```
+Pl.add({ id: "favorsam", favor: "sam", name, line, skill, shape: "evenings", lesson, how, hints: 4, f: ["night", 16],
+  who: ["edda", "nico", "gus", "sam", "ronnie"], people: { ronnie: { ... } }, a, b, parts: [3 evenings], match, gift: ["title", "what they give you for it"] });
+```
+
+- The 16 people with 2 missions (`site/js/missions.js`) can ask for one, one favor each. It opens as soon as both missions are done, whatever else has happened, so it gives nothing away about the journey and does not depend on it. Whoever asks may only talk about things that everybody at home knows.
+- The file is called `favor<id>.js`, and its place in `site/index.html` is among the first visits.
+- **It is about the one who asks**: something small and human that has bothered them for a long time, and that has to do with who they are at the table. It needs a reason why it takes a game of poker, and a turn that nobody expects.
+- `who`: most of them are people from home, the opponent of the match comes last. At most 1 new person per favor, in `people`, with everything that a person of a place has. An evening can have its own table (`who` in the evening).
+- The people from home have no schemes and keep their habits. When somebody plays another one for an evening, `rule: { play: { gus: { style, own, ploys } } }` does it.
+- There is no card, no letter and no middle: whoever has no coins left begins again. In the end there is the gift: a thing that stands for what has happened, and no advantage.
+- The lesson fits the room: the kitchen takes the ones for beginners, the big game the ones for experts.
+
 ## A stop without a card
 
 A place beside the line: `site/tales/swan.js`. It has people, evenings and a match like every place, but no card, no second visit and no seat on the last Saturday, so nothing changes about the 52 cards. Somebody can finish the whole journey without it.

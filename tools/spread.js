@@ -12,7 +12,7 @@ const both = (X, a) => { if (!a || a.k !== "team") return null; const s = i => N
 if (part >= 0) {
   const r = P.seeded(1000 * (part + 1) + Math.round(qs * 100)), out = [];
   for (let i = 0; i < n; i++) for (const k of WANT) {
-    const R = C.fresh(Math.floor(r() * 1e9)); let c = 0; for (const x of P.fullDeck()) if (c < p.after && (!p.card || x !== p.card[0])) { R.cards[x] = 1; c++; } R.sc = 3; if (p.of || p.needs) Object.assign(Pl.start(R, p.of || p.needs), { won: 1, over: 1 }); Pl.start(R, id); R.pl[id].k = k; if (k === p.parts.length) R.pl[id].live = 1;
+    const R = C.fresh(Math.floor(r() * 1e9)); let c = 0; for (const x of P.fullDeck()) if (c < p.after && (!p.card || x !== p.card[0])) { R.cards[x] = 1; c++; } R.sc = 3; if (p.favor) C.person(R, p.favor).s = 2; if (p.of || p.needs) Object.assign(Pl.start(R, p.of || p.needs), { won: 1, over: 1 }); Pl.start(R, id); R.pl[id].k = k; if (k === p.parts.length) R.pl[id].live = 1;
     const N = Pl.tonight(R, id); if (Pl.asks(R, id)) { const L = N.n.c.o.map((_, z) => z).filter(z => Pl.can(R, id, z) > 0); Pl.decide(R, id, L[Math.floor(r() * L.length)]); }
     const { S, Z, X } = evening(R, id, +qs, r, !!plain), got = a => a ? a.k === "team" ? both(X, a) : a.q == null ? null : a.q : null; out.push({ k, must: S.must, aim: S.aim, m: got(X.must), a: got(X.aim), clean: X.moves ? X.n / X.moves * 100 : null, wrong: X.wrong, net: S.net, have: X.have, hands: Z.hands });
   }
