@@ -6,7 +6,7 @@ const N = (...x) => ["You", ...x];
 module.exports = [
 {
   id: "first-hand", course: "poker-from-zero", lesson: "start-one-hand", title: "Your first hand", line: "From the blinds to the showdown, move by move", art: ["Kh", "Qh"],
-  hands: [{ btn: 0, names: N("Ada", "Bruno", "Mona", "Pavel", "Rosa"), styles: ["", "rock", "station", "tag", "tag", "rock"], cards: { 0: "KhQh", 2: "Js8s" }, board: "Qd8c3s5dKc", moves: "3f 4f 5f 0r5 1f 2c / 2k 0b6 2c / 2k 0b12 2c / 2k 0b24 2c" }],
+  hands: [{ btn: 0, names: N("Ada", "Bruno", "Mona", "Pavel", "Rosa"), styles: ["", "rock", "station", "tag", "tag", "rock"], cards: { 0: "KhQh", 2: "Js8s" }, board: "Qd8c3s5dKc", moves: "3f 4f 5f 0r5 1f 2c / 2k 0b6 2c / 2k 0b12 2c / 2k 0b24 2c", okay: [13] }],
   steps: [
     { at: 0, say: "This is one whole hand of poker, from the first chip to the last card. You sit on the button, the seat with the white disc. Follow along. Now and then I will ask what you would do." },
     { at: 0, say: "Before anybody acts, two players must pay. Ada puts in 1 chip, the small blind. Bruno puts in 2, the big blind. Now there is something to win." },
@@ -20,7 +20,7 @@ module.exports = [
     { at: 9, say: "Bruno calls. The pot grows to 23, and the fourth shared card arrives: the turn. The five of diamonds changes nothing." },
     { at: 11, say: "Bruno checks again. Your queens are still the best pair on this table, so you bet 12." },
     { at: 12, say: "Bruno calls once more, and here is the last card, the river. It is a king! You have two pair now: kings and queens." },
-    { at: 14, say: "Bruno checks, and you bet 24. Two pair is strong, and you want to be paid for it." },
+    { at: 14, say: "Bruno checks, and you bet 24. Two pair is strong, and you want to be paid for it. A little more would be fine, too." },
     { at: 99, say: "Bruno calls. Nobody folded, so both of you turn over your cards. That is the showdown." },
     { at: 99, ask: "Each of you has seven cards to choose from, and the best five count. Which five are yours?", opts: ["All seven cards", "Two kings, two queens and the eight", "King, queen, eight, five and three"], right: 1, why: "Two kings, two queens and the highest card left, the eight. Bruno has only a pair of eights, and two pair beats one pair." },
     { at: 99, say: "You win 95 chips. 47 of them were yours, so you are up 48. That was one hand of poker. The next one takes a minute." }

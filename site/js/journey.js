@@ -186,7 +186,7 @@ function report(root, X) {
 
 /* ---------- on other pages ---------- */
 // for the Play page: the line, as soon as you have a card
-const waiting = R => Pl.LIST.filter(p => Pl.open(R, p) && !Pl.of(R, p.id).over);
+const waiting = R => Pl.LIST.filter(p => Pl.open(R, p) && !Pl.of(R, p.id).over).sort((a, b) => !!R.pl[b.id] - !!R.pl[a.id] || a.after - b.after);
 function banner() {
   const R = run(), n = R ? Pl.cardsOf(R) : 0; if (!n) return ""; const L = waiting(R);
   return `<a class="cx-banner" style="--accent:#23306b;--accent-2:#3a1420" href="#map">${S.face("conductor", "xl")}<span class="cx-banner-text"><small>The line</small><b>${n} of 52 cards</b><span>${L.length ? `The night train stops for you at ${plural(L.length, "place")}: ${esc(many(L.slice(0, 3).map(p => p.name)))}${L.length > 3 ? ` and ${L.length - 3} more` : ""}.` : "You have been everywhere the train goes so far."}</span></span><span class="st-btn glass">Look at the line</span></a>`;
