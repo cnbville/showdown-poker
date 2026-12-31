@@ -23,6 +23,7 @@ GAMES.tape = { title: "Wanda's tapes", sub: "60 recorded evenings, and your chai
 GAMES.lake = { title: "The table by the lake", sub: "The end of the last week", color: "#1c2a52", color2: "#0e6b45", art: ["6c", "5c"] };
 GAMES.envelope = { title: "The envelope", sub: "A secret plan, and a table that guesses it", color: "#5a2f14", color2: "#1c2f52", art: ["9s", "4d"] };
 GAMES.shake = { title: "The Handshake", sub: "The last table, after nobody could agree about the money", color: "#173a55", color2: "#6b1a2a", art: ["Ah", "Kd"] };
+GAMES.sketch = { title: "The Sketchbook", sub: "People who give something away with their hands", color: "#5a4632", color2: "#2c3a42", art: ["Qc", "Qs"] };
 GAMES.train = { title: "The night train", sub: "Six stops, other rules every time", color: "#23306b", color2: "#7c2d12", art: ["Jd", "8d"] };
 GAMES.big = { title: "The big tournament", sub: "18, 60 or 120 people at many tables", color: "#1f4a7a", color2: "#8a6a12", art: ["Ad", "Kc"] };
 GAMES.live = { title: "Table with friends", sub: "Everyone on their own screen, live", color: "#0f766e", color2: "#1f3a5f", art: ["Jh", "Jc"] };
@@ -33,12 +34,12 @@ const named = m => m.d ? DARK : m.g === "ok" && m.c >= 1 ? "There is better" : P
 let set = { coach: "each", fast: false, hide: false, ...(read(KEY + "-set") || {}) }, X = null, root = null, timer = 0, hint = null, skip = false, fresh = new Set(), byKey = false;
 /* The tables of the career (street.js), of the night train (station.js), of the journey (journey.js) and of the tapes (wanda.js) belong to somebody else: who sits there, what counts and what comes after it is decided there. This page deals, draws and asks.
    Such an owner has: begin(opt) gives the fields of a new table, same(x) is this the table that is running, before(x) and dealt(x) around the deal, dice(x), watch(x, i, a, to) before somebody moves, blind(x) are your own cards hidden from you, ended(x) when a hand is over, and what is written where: back, head, top, side, news, text, note, last, rule */
-const OWN = { career: () => window.Street.table, train: () => window.Station.table, place: () => window.Journey.table, tape: () => window.Wanda.table, sol: () => window.SolGame.table, lake: () => window.Esplanade.lake, envelope: () => window.Kitchen.table, big: () => window.Big.table, shake: () => window.Purse.table }, own = () => X && OWN[X.kind] ? OWN[X.kind]() : null, coach = () => X.mute && !X.rep ? "off" : set.coach;
+const OWN = { career: () => window.Street.table, train: () => window.Station.table, place: () => window.Journey.table, tape: () => window.Wanda.table, sol: () => window.SolGame.table, lake: () => window.Esplanade.lake, envelope: () => window.Kitchen.table, big: () => window.Big.table, shake: () => window.Purse.table, sketch: () => window.Pencil.table }, own = () => X && OWN[X.kind] ? OWN[X.kind]() : null, coach = () => X.mute && !X.rep ? "off" : set.coach;
 // a table where you do not see your own cards, as long as you have not felt them (nights.js, dark)
 const unseen = () => !!(own() && own().blind && own().blind(X)), NOCARDS = "You do not know your cards";
-const placeOf = kind => kind === "climb" || kind === "hard" || OWN[kind] ? `${KEY}-${kind}` : KEY, save = () => keep(placeOf(X.kind), X), secret = () => (set.hide || X.mask) && X.kind !== "week" && !hard(), known = () => !secret();
-// the cards of the others (sight.js): they open only when the hand is over, so every decision counts. shut: somebody asks what one of them had, so they stay closed until you have answered
-const idle = () => X.T.over || X.T.seats[me].fold, shut = () => !!(own() && own().shut && own().shut(X)), sees = () => Si.open(false, X.T.over) && !shut();
+const placeOf = kind => kind === "climb" || kind === "hard" || OWN[kind] ? `${KEY}-${kind}` : KEY, save = () => keep(placeOf(X.kind), X), bare = () => !!(own() && own().bare), secret = () => (set.hide || X.mask) && X.kind !== "week" && !hard() && !bare(), known = () => !secret();
+// the cards of the others (sight.js): they open only when the hand is over, so every decision counts. shut: somebody asks what one of them had, so they stay closed until you have answered. bare: everybody turns them over after every hand, that is the rule at this table, and how they play is no secret there
+const idle = () => X.T.over || X.T.seats[me].fold, shut = () => !!(own() && own().shut && own().shut(X)), sees = () => (bare() ? X.T.over : Si.open(false, X.T.over)) && !shut();
 
 /* ---------- the week of the challenge ---------- */
 // ISO week, so that it changes on Monday: { key: "2026-52", n: 52, seed }
@@ -77,7 +78,7 @@ const weekSeed = () => { const [y, n] = X.week.split("-").map(Number); return Tb
 const dice = T => X.kind === "week" ? P.seeded(Tb.mix(weekSeed(), T.hand, T.log.length, T.turn, 31)) : own() ? own().dice(X, T) : undefined;
 // moves that are written beforehand, where a hand begins in the middle (places.js, given)
 const forced = take => own() && own().given ? own().given(X, take) : null;
-function bot() { const T = X.T, i = T.turn, h = own(), m = forced(true) || ahead(T) || B.decide(T, i, dice(T)); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || i === me || X.kind === "week" || X.kind === "sol" || hard() ? null : t ? { i, t, k: T.log.length } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); aloud(X.talk); }
+function bot() { const T = X.T, i = T.turn, h = own(), m = forced(true) || ahead(T) || B.decide(T, i, dice(T)); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || i === me || X.kind === "week" || X.kind === "sol" || hard() ? null : t ? { i, k: T.log.length, ...(t.t ? t : { t }) } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); aloud(X.talk); }
 // a new card, or your own move: somebody who still has to speak can already give something away (schemes.js, reach)
 function hush() { const t = X.kind === "week" || hard() || X.T.over ? null : window.Schemes.said(X.T); if (t) aloud(X.talk = t); }
 // in the Mac app it is also heard, from where they sit (speak.js). It takes nobody's time: the game goes on
@@ -197,7 +198,7 @@ function head() {
   return `${S(`Hand ${T.hand} · `)}${left} left · blinds ${T.sb}/${bb}${n ? ` · <b class="${gain() < 0 ? "minus" : "plus"}">${signed(gain())}${S(" " + noun(gain(), "chip"))}</b>` : ""}`;
 }
 function drawTable() {
-  const T = X.T, el = $("#tb-table", root); if (!el) return; const show = T.over && T.result && T.result.show, on = sees(), eye = $("#tb-eye", root); eye.hidden = !T.over || shut(); Si.paint(eye, on);
+  const T = X.T, el = $("#tb-table", root); if (!el) return; const show = T.over && T.result && T.result.show, on = sees(), eye = $("#tb-eye", root); eye.hidden = !T.over || shut() || bare(); Si.paint(eye, on);
   // after the hand the cards that nobody showed stand behind the plates, also of those who folded
   el.innerHTML = O.html(T, { me, tap: true, faces: true, hide: secret() ? true : false, fresh, blind: unseen(), under: unseen() && !T.seats[me].fold ? (window.Ranks.mark(""), NOCARDS) : O.holds(T, me), hl: T.over ? O.winners(T) : null, show: i => !T.seats[i].fold && (show || T.face) || on && "peek", odds: !T.over && T.face ? Si.labels(T) : null, air: on, talk: talking() ? { [X.talk.i]: X.talk.t } : null, mark: window.Case.marks(X) }); $("#tb-head", root).innerHTML = head();
   $$("[data-seat]", el).forEach(b => b.onclick = () => about(b, +b.dataset.seat));
@@ -228,7 +229,7 @@ function changes() {
 }
 // shows the cards of the others after the hand, or not. to: one of the two ways, from the settings. The button is there only when a hand is over
 function look(to) {
-  if (to) Si.set(to); else if (!X.T.over || shut()) return; else Si.flip();
+  if (to) Si.set(to); else if (!X.T.over || shut() || bare()) return; else Si.flip();
   toast(Si.at() === "no" ? "Their cards stay hidden after the hand." : "When a hand is over, you see everybody's cards.");
   drawTable(); if (X.T.over) drawDock(); drawSide();
 }
@@ -259,7 +260,7 @@ function buttons(el, T, o) {
   $$("[data-act]", el).forEach(x => x.onclick = e => { byKey = !e.detail; d.go(x.dataset.act); }); return d;
 }
 // the letters in the address of a hand (class.js)
-const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p", tape: "w", sol: "o", lake: "l", envelope: "e", big: "b", shake: "k" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
+const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p", tape: "w", sol: "o", lake: "l", envelope: "e", big: "b", shake: "k", sketch: "n" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
 function drawDock() {
   const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
   const mind = own(), verdict = (m, ago) => m && coach() === "each" && X.kind !== "week" ? `<div class="verdict${ago ? " past" : ""}">${ago ? past(m) : pill(m)}${judge(m)}</div>` : "";
@@ -477,7 +478,7 @@ function replay(el, item, o) {
   $("#rp-at", el).oninput = e => { stop(); go(+e.target.value); }; $$("[data-k]", el).forEach(b => b.onclick = () => { stop(); go(+b.dataset.k); }); const first = seen.find(m => m.g === "mistake") || seen.find(m => m.g === "ok") || G[0]; go(first ? first.k : 0); if (o.onMount) o.onMount(el, { at: () => k, item: { r, g: G } });
 }
 // from: s the last session at a table, c the climb, h the difficult hands
-const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train", p: "place", w: "tape", o: "sol", l: "lake", e: "envelope", b: "big", k: "shake" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
+const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train", p: "place", w: "tape", o: "sol", l: "lake", e: "envelope", b: "big", k: "shake", n: "sketch" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
 
 // the last session at a table, without the hands of the climb and the difficult ones
 const sitting = () => X && X.kind !== "climb" && !hard() && !own() ? X : read(KEY), training = () => hard() ? X : read(placeOf("hard"));
