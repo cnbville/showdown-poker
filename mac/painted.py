@@ -56,6 +56,8 @@ window.addEventListener("load", () => setTimeout(async () => {
   };
   for (const page of (PAGES)().filter(x => new RegExp(ONLY).test(x)).filter((_, i) => i % PARTS === PART - 1)) {
     startOver(page); location.hash = page; await wait(1000);
+    // a difficult hand is looked for first, and the table would come in the middle of a picture
+    for (let i = 0; i < 60 && document.querySelector(".hd-wait"); i++) await wait(250);
     for (let k = 0; k < 6; k++) {
       const y = Math.round(k * innerHeight * .8), end = document.documentElement.scrollHeight - innerHeight; if (k && y - innerHeight * .8 >= end) break;
       if (k) { window.scrollTo({ top: y, behavior: "instant" }); await wait(380); }
