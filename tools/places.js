@@ -16,7 +16,7 @@ function evening(R, id, q, r, plain, see) {
 }
 /* A whole place. Gives back what happened, by evening [times played, reached, asked, task done, had a task, hands, decisions, chips], and in the end */
 function whole(id, q, r, most) {
-  const p = ID(id), R = C.fresh(Math.floor(r() * 1e9)); let i = 0; for (const c of P.fullDeck()) if (i < p.after && (!p.card || c !== p.card[0])) { R.cards[c] = 1; i++; } R.sc = 3; if (p.of) Object.assign(Pl.start(R, p.of), { won: 1, over: 1 }); Pl.start(R, id); const s = () => R.pl[id], by = Array.from({ length: p.parts.length + 1 }, () => [0, 0, 0, 0, 0, 0, 0, 0]); let n = 0, tries = 0, wins = 0, back = 0, gate = null, first = -1, low = 9;
+  const p = ID(id), R = C.fresh(Math.floor(r() * 1e9)); let i = 0; for (const c of P.fullDeck()) if (i < p.after && (!p.card || c !== p.card[0])) { R.cards[c] = 1; i++; } R.sc = 3; if (p.of || p.needs) Object.assign(Pl.start(R, p.of || p.needs), { won: 1, over: 1 }); Pl.start(R, id); const s = () => R.pl[id], by = Array.from({ length: p.parts.length + 1 }, () => [0, 0, 0, 0, 0, 0, 0, 0]); let n = 0, tries = 0, wins = 0, back = 0, gate = null, first = -1, low = 9;
   for (; n < (most || 80) && !s().over; ) {
     const g = Pl.gate(R, id); if (g) { if (first < 0) first = g.place || (g.short == null ? 0 : g.short ? 2 : 1); let x; if (g.who) { const good = Pl.clues(R, id).filter(c => c.good).length, L = p.who.filter(x => x !== p.liar && (p.who[4] !== x || p.liar === p.who[4])); do x = Pl.pass(R, id, r() < .25 + good / p.parts.length * .8 ? p.liar : L[Math.floor(r() * L.length)]); while (x && x.wrong && !x.back); } else x = Pl.pass(R, id); if (x && x.back) back++; gate = gate || g; continue; }
     if (Pl.asks(R, id)) { const N = Pl.tonight(R, id), L = N.n.c.o.map((_, k) => k).filter(k => Pl.can(R, id, k) > 0); Pl.decide(R, id, L[Math.floor(r() * L.length)]); }
@@ -27,7 +27,7 @@ function whole(id, q, r, most) {
 module.exports = { evening, whole };
 if (require.main !== module) return;
 if (one) { const [id, N, q, seed] = one, r = P.seeded(+seed), out = []; for (let i = 0; i < +N; i++) out.push(whole(id, +q, r)); console.log(JSON.stringify(out)); return; }
-const what = A.filter(x => /^[a-z]+$/.test(x)), num = A.filter(x => /^[\d.]+$/.test(x)).map(Number), N = num[0] || 24, q = num[1] || .6, jobs = [], res = {}, cpus = os.cpus().length;
+const what = A.filter(x => /^[a-z]+2?$/.test(x)), num = A.filter(x => /^[\d.]+$/.test(x)).map(Number), N = num[0] || 24, q = num[1] || .6, jobs = [], res = {}, cpus = os.cpus().length;
 Pl.LIST.filter(p => !what.length || what.includes(p.id)).forEach(p => { const parts = Math.max(cpus, Math.ceil(N / 10)); for (let k = 0; k < parts; k++) jobs.push([p.id, Math.ceil(N / parts), q, 7919 * (k + 1) + p.id.length * 31 + Math.round(q * 1000)]); });
 let run = 0; (function next() {
   while (run < cpus && jobs.length) { const j = jobs.shift(), c = spawn(process.execPath, [__filename, "one", ...j.map(String)], { stdio: ["ignore", "pipe", "inherit"] }); let t = ""; run++; c.stdout.on("data", x => { t += x; }); c.on("close", () => { run--; try { (res[j[0]] = res[j[0]] || []).push(...JSON.parse(t)); } catch (e) { console.log("failed:", j.join(" "), t.slice(0, 200)); } next(); }); }

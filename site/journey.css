@@ -47,3 +47,11 @@
 @media (max-width:640px){.jo-letter{padding:18px}.jo-promise{grid-template-columns:minmax(0,1fr);justify-items:start}}
 /* an evening without red ink: hearts and diamonds as black as the rest */
 .st .jo-black .pc.red,.jo-black .combo .red{color:var(--ink)}
+/* the light goes out in the middle of a hand (table.js, dark), and it comes back */
+.jo-out #tb-table{animation:jo-out 5.5s ease-in-out both}
+@keyframes jo-out{0%{opacity:1}5%{opacity:.03}72%{opacity:.03}100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.jo-out #tb-table{animation:none;opacity:.45}}
+/* everybody who has come for one hand */
+.cx-crowd.jo-crowd{flex-wrap:wrap;row-gap:10px}
+/* the torn deck is on the table: where your 2 cards come from */
+.jo-torn{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin:0 0 8px}.jo-torn b{color:var(--text)}

@@ -182,7 +182,7 @@ function draw(root) {
   const eye = $("#pt-eye", root); eye.hidden = !G.over; eye.onclick = () => { S_.flip(); draw(root); $("#pt-eye", root).focus({ preventScroll: true }); toast(S_.at() === "no" ? "Your opponent's cards stay hidden after the hand." : "When a hand is over, you see your opponent's cards."); };
   const tb = $("[data-tour]", root); if (tb) tb.onclick = () => window.Tour.start(window.Tour.practice(G, root), () => { tb.closest(".tour-offer").remove(); show($("[data-act]", root)); });
   const nb = $('[data-go="new"]', root); if (nb) nb.onclick = () => { M = G.match == null ? follows() : fresh(); deal(null, M); draw(root); window.scrollTo(0, 0); show($("[data-act]", root)); say(`Hand ${M.n} of ${HANDS}. You hold ${P.codeWords(P.codeOf(G.you.cards))}. ${G.log[1].text}`); };
-  const lg = $(".log", root); if (lg) lg.scrollTop = lg.scrollHeight;
+  const lg = $(".log", root); if (lg) lg.scrollTop = lg.scrollHeight; window.Feel.duel($(".tb-felt", root), G);
 }
 window.Play = { draw, deal, act, options, coach, HANDS, get G() { return G; }, get M() { return M; } };
 })();

@@ -4,7 +4,7 @@
 const { $, $$, esc, md, noun, plural, capital, icon, meter, toast, say, twice } = window.UI, St = window.Store, T = window.Tables, G = T.GAMES, signed = T.signed, pg = () => window.Page;
 const pages = window.PAGES = window.PAGES || [], count = n => Math.round(n).toLocaleString("en-US");
 const dateOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); }, day = (k, o) => dateOf(k).toLocaleDateString("en-GB", o || { day: "numeric", month: "long" });
-const chips = on => `<nav class="st-chips" aria-label="You">${[["you", "Overview"], ["plan", "This week"], ["deck", "52 goals"], ["my-charts", "Your charts"], ["notebook", "Notebook"], ["nights", "Game nights"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
+const chips = on => `<nav class="st-chips" aria-label="You">${[["you", "Overview"], ["file", "Your file"], ["plan", "This week"], ["deck", "52 goals"], ["my-charts", "Your charts"], ["notebook", "Notebook"], ["nights", "Game nights"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 
 /* ---------- what a week is made of ---------- */
 const DAYS = [1, 2, 3, 4, 5, 6, 7], MIN = [10, 20, 30, 45, 60], drillOf = id => window.Drills.LIST.find(d => d.id === id);

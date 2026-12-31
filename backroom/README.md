@@ -51,7 +51,8 @@ What Vera says and how long she thinks never depends on cards that are still clo
 | `evening.cjs` | Plays whole evenings without a picture and looks for errors and for chips that do not add up: `node backroom/make/evening.cjs 200 7` |
 | `keys.cjs` | The keys, the settings, going on where you stopped |
 | `scene.cjs` | A picture of any moment of an evening. `page/card.webp`, the picture on the card in the school, was made with it |
-| `mac.cjs` | The page on a real Mac: pictures, speed, how long it takes to load, and what each part of a picture costs. The workflow Back room runs it |
+| `mac.cjs` | The page on a real Mac: pictures, speed, how long it takes to load, and what each part of a picture costs. The workflow Back room runs it, and starts by hand: GitHub has few Macs |
+| `screen.py` | The page in the Safari of the Mac it runs on, for engines that are newer than Playwright's: how bright is the picture that the page has drawn, and does it reach the screen? GitHub's Macs with macOS 26 show no drawing at all on their screen, not even a red square, so there only the page itself can tell |
 | `duel.js` | How Vera plays when only two sit at the table, in numbers |
 | `art/` | How the room, Vera, the music and the sounds were made. The scripts belong to a workshop in `/tmp/s2`, with Blender as a Python package (`bpy`) and the packages `anny`, `scipy` and `soundfile`; `all_vera.sh` has the order for Vera |
 

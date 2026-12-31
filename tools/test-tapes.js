@@ -2,9 +2,9 @@
      node tools/test-tapes.js texts      every tape is complete, the words are plain and short, nothing gives the answer away
      node tools/test-tapes.js hands      every recorded hand plays out as it was, every tape can be solved, and every wrong answer gets a reason that fits
      node tools/test-tapes.js chairs     your hands: it is your turn, the coach has an answer, knowing the scheme changes it where the tape says so, and nobody there looks at closed cards
-   part=1/3 does every third tape, for runs side by side. "print" shows what is read */
+   Without a name all three. part=1/3 does every third tape, for runs side by side. "print" shows what is read */
 const js = f => require("../site/js/" + f), P = js("poker.js"), Tb = js("table.js"), B = js("bots.js"), S = js("schemes.js"), Co = js("coach.js"), Tp = js("tapes.js"), M = require("./tapes.js");
-const what = process.argv[2] || "texts", print = process.argv.includes("print"), [pk, pn] = ((process.argv.find(a => a.startsWith("part=")) || "part=1/1").slice(5)).split("/").map(Number); let given = null; new Function("window", require("fs").readFileSync(require("path").join(__dirname, "../site/content/tapes.js"), "utf8"))(given = { School: {} }); Tp.use(given.School); const ALL = Tp.all(), L = ALL.filter((c, i) => i % pn === pk - 1), D = M.read();
+const what = process.argv[2] || "all", print = process.argv.includes("print"), [pk, pn] = ((process.argv.find(a => a.startsWith("part=")) || "part=1/1").slice(5)).split("/").map(Number); let given = null; new Function("window", require("fs").readFileSync(require("path").join(__dirname, "../site/content/tapes.js"), "utf8"))(given = { School: {} }); Tp.use(given.School); const ALL = Tp.all(), L = ALL.filter((c, i) => i % pn === pk - 1), D = M.read();
 let bad = 0, n = 0; const ok = (c, t, x) => { n++; if (!c && bad++ < 40) console.log("BAD ", t, x === undefined ? "" : typeof x === "string" ? x.slice(0, 600) : JSON.stringify(x).slice(0, 600)); }, copy = x => JSON.parse(JSON.stringify(x)), words = t => String(t || "").split(/\s+/).filter(Boolean).length;
 const plain = (t, w) => { ok(typeof t === "string" && t.length > 1, w + ": there is a text", t); ok(!/[\u2013\u2014]|--|\.\.\.|!\s*!/.test(t), w + ": no dashes and no dots", t); ok(!/\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty) (chips|hands|cards|times|players|people|years|percent|weeks|months|nights|evenings|minutes)\b/i.test(t), w + ": numbers are digits", t); ok(!/\b(utilize|leverage|crucial|delve|seamless)\b/i.test(t), w + ": plain words", t); ok(!/undefined|NaN|null|\bN\b|\{|\}/.test(t), w + ": nothing is missing in it", t); };
 
@@ -59,4 +59,4 @@ const PARTS = {
     } console.log(`${same} hands with other closed cards, the coach said the same.`, Object.entries(kinds).map(([k, v]) => `${k}: ${v}`).join(", "));
   }
 };
-if (!PARTS[what]) { console.log("texts, hands or chairs"); process.exit(1); } PARTS[what](); console.log(bad ? `${bad} of ${n} checks failed` : `the tapes, ${what}: all ${n} checks good`); process.exit(bad ? 1 : 0);
+if (what !== "all" && !PARTS[what]) { console.log("texts, hands, chairs or all"); process.exit(1); } (what === "all" ? Object.keys(PARTS) : [what]).forEach(k => PARTS[k]()); console.log(bad ? `${bad} of ${n} checks failed` : `the tapes, ${what}: all ${n} checks good`); process.exit(bad ? 1 : 0);

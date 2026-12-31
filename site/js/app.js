@@ -2,7 +2,8 @@
 (function () {
 "use strict";
 const P = window.Poker, St = window.Store, { $, $$, esc, md, pct, num, plural, card, cards, hand, fan, felt, icon, toast, meter, setFace, twice, toQuestion } = window.UI;
-const LOOK = [["#0e6b45", "#a71930", ["As", "Ks"]], ["#a71930", "#1f3a8a", ["Ah", "Qh"]], ["#1f4fbf", "#0e6b45", ["Js", "Td", "9s"]], ["#b45309", "#7c2d12", ["9h", "8h"]], ["#7a1f5c", "#1f3a8a", ["Kd", "Kc"]], ["#8a6a12", "#a71930", ["Ac", "Ad"]], ["#0f766e", "#1f3a5f", ["Qs", "Jh"]], ["#b4381a", "#3f4b63", ["Ah", "5h"]], ["#3f4b63", "#a71930", ["7d", "7s"]], ["#155e75", "#7c2d12", ["Ah", "Kh", "Qd"]]];
+const LOOK = [["#0e6b45", "#a71930", ["As", "Ks"]], ["#a71930", "#1f3a8a", ["Ah", "Qh"]], ["#1f4fbf", "#0e6b45", ["Js", "Td", "9s"]], ["#b45309", "#7c2d12", ["9h", "8h"]], ["#7a1f5c", "#1f3a8a", ["Kd", "Kc"]], ["#8a6a12", "#a71930", ["Ac", "Ad"]], ["#0f766e", "#1f3a5f", ["Qs", "Jh"]], ["#b4381a", "#3f4b63", ["Ah", "5h"]], ["#3f4b63", "#a71930", ["7d", "7s"]],
+  ["#5b21b6", "#a71930", ["Qs", "Qh"]], ["#4d5b1a", "#0e6b45", ["9d", "9c"]], ["#9d174d", "#1f3a8a", ["Kh", "Tc", "4d", "4s"]], ["#1f2a5c", "#8a6a12", ["As"]], ["#155e75", "#7c2d12", ["Ah", "Kh", "Qd"]]];
 const C = window.School.courses.map((c, i) => ({ ...c, n: i + 1, color: LOOK[i % LOOK.length][0], color2: LOOK[i % LOOK.length][1], art: LOOK[i % LOOK.length][2] }));
 const LESSONS = C.flatMap(c => c.lessons.map((l, i) => ({ ...l, course: c, n: i + 1 })));
 const byId = Object.fromEntries(LESSONS.map(l => [l.id, l])), courseById = Object.fromEntries(C.map(c => [c.id, c]));
@@ -100,13 +101,13 @@ async function drawBoard() {
 /* ---------- courses ---------- */
 function courses() {
   const c0 = (nextStep() || STEPS[0]).c; light(c0.color, c0.color2);
-  const groups = ["Beginner", "Intermediate", "Advanced", "Game night"].map(lv => [lv, C.filter(c => c.level === lv)]).filter(g => g[1].length);
+  const groups = ["Beginner", "Intermediate", "Advanced", "Expert", "Game night"].map(lv => [lv, C.filter(c => c.level === lv)]).filter(g => g[1].length);
   view.innerHTML = plain(`<header class="page-head"><h1>Courses</h1><p>Take them in order, or jump to what you need. Every course ends with a final exam and a certificate.</p></header>
     <div class="findbar"><label class="search" for="l-search"><span class="st-label">Find a lesson</span><input type="search" id="l-search" placeholder="Pot odds, bluff, blinds" autocomplete="off"></label><a class="st-btn glass" href="#placement">Find my starting point</a></div>
     <div id="found" class="st-rows" hidden></div><div id="all" class="stack loose">${groups.map(([lv, list]) => `<section class="stack"><h2 class="sub">${lv}</h2><div class="courselist">${list.map(c => { const d = doneIn(c), n = c.lessons.length; return `<a class="courserow" style="--accent:${c.color}" href="#course-${c.id}"><span class="cr-art"><span class="st-outline" aria-hidden="true">${c.n}</span>${fan(c.art)}</span><span class="cr-text"><b>${esc(c.title)}</b><small>${esc(c.tagline)}</small><span class="pbar"><i style="width:${share(c) * 100}%"></i></span><span class="cr-meta">${complete(c) ? "Complete" : d === n ? "Exam next" : `${d} of ${n} lessons`} · ${hours(minutes(c))}</span></span></a>`; }).join("")}</div></section>`).join("")}</div>`);
   const q = $("#l-search"), found = $("#found"), all = $("#all"); q.oninput = () => {
     const w = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); found.hidden = !w.length; all.hidden = !!w.length; if (!w.length) return;
-    const text = l => [l.title, l.summary, l.course.title, ...l.goals].join(" ").toLowerCase(), score = l => w.filter(x => l.title.toLowerCase().includes(x)).length, hit = LESSONS.filter(l => w.every(x => text(l).includes(x))).sort((a, b) => score(b) - score(a));
+    const text = l => [l.title, l.summary, l.course.title, ...l.goals, ...l.blocks.filter(b => b.t === "terms").flatMap(b => b.items.map(x => x.term))].join(" ").toLowerCase(), score = l => w.filter(x => l.title.toLowerCase().includes(x)).length, hit = LESSONS.filter(l => w.every(x => text(l).includes(x))).sort((a, b) => score(b) - score(a));
     found.innerHTML = hit.length ? hit.map(l => lessonRow(l, l.course.n, `${l.course.title} · ${l.summary}`)).join("") : '<p class="note">No lesson matches that. The Library has a glossary of poker words.</p>';
   };
 }
@@ -132,11 +133,14 @@ const USE = {
   "tour-home-tournament": ["clock", "For your own evening", "Tournament clock", "Blinds, breaks, chips for each player and prizes, worked out for your group.", ["As", "Ah"]],
   "og-your-night": ["choice", "For your next evening", "Dealer's choice", "Rule cards for eleven games. Pick one, or let the deck decide.", ["As", "Kh"]],
   "pro-tilt": ["climb", "Play it", "The climb", "A year of poker with $300. The bad weeks come too.", ["Kh", "Qh"]],
+  // the lessons of the Expert courses go on with a situation of the difficult hands
+  "rt-commit": "hard-bigpot", "af-first-bet": "hard-flopbet", "af-they-checked": "hard-checked", "af-blinds": "hard-blinds", "af-crowd": "hard-crowd", "tc-second-bet": "hard-second", "tc-they-bet-again": "hard-again", "tc-raised": "hard-raised",
+  "lc-thin": "hard-onepair", "lc-missed": "hard-missed", "lc-big-bet": "hard-bigbet",
   "pro-review": ["check", "With your own hands", "Check a hand", "Put in a hand from a real evening. The coach goes through every decision.", ["Ad", "Qs"]]
 };
 const useCard = id => {
   const u = USE[id] || (window.Drills.LIST.find(d => d.from === id) || {}).id; if (!u) return ""; let v = u;
-  if (typeof u === "string") { const [kind, name] = u.includes("-") ? u.split("-") : ["drill", u], x = kind === "table" ? window.Tables.GAMES[name] : window.Drills.LIST.find(d => d.id === name); v = [kind + "-" + name, kind === "table" ? "Play it" : "Practice it", x.title, x.sub + (/[.?!]$/.test(x.sub) ? "" : "."), x.art]; }
+  if (typeof u === "string") { const [kind, name] = u.includes("-") ? u.split("-") : ["drill", u], h = kind === "hard" && window.Hard.spot(name), x = h ? { title: h.name, sub: h.line, art: h.art } : kind === "table" ? window.Tables.GAMES[name] : window.Drills.LIST.find(d => d.id === name); v = [kind + "-" + name, kind === "table" ? "Play it" : h ? "Difficult hands" : "Practice it", x.title, x.sub + (/[.?!]$/.test(x.sub) ? "" : "."), x.art]; }
   return `<a class="w-link" href="#${v[0]}">${fan(v[4])}<span class="cr-text"><small>${v[1]}</small><b>${v[2]}</b><small>${v[3]}</small></span><span class="wc-play">${icon("play")}</span></a>`;
 };
 function lesson(id) {
@@ -233,18 +237,18 @@ function library(tab) {
 function you() {
   const S = St.s, now = window.Street.now(), got = window.Story.mine(now.R).length; light("#a71930", "#0e6b45"); const days = 35, today = St.dayKey(), dr = window.Drills.LIST.filter(d => S.drills[d.id] && S.drills[d.id].n), max = Math.max(20, ...Object.values(S.days)), done = C.filter(complete);
   view.innerHTML = room(`${window.Plan.chips("you")}<header class="you-head"><div><span class="st-label">${now.fresh ? "Your story has not begun yet" : `Your story: ${esc(now.label.toLowerCase())}`}</span><h1>${now.fresh ? "You" : esc(now.room.name)}</h1><p>${now.fresh ? '<a href="#career">It starts in a kitchen.</a>' : `${now.money}, and ${got} of 52 cards of the torn deck. <a href="#career">Go on</a>`}</p><span class="pbar"><i style="width:${got / 52 * 100}%"></i></span></div><span class="st-outline" aria-hidden="true">${got}</span></header>
-    <div class="pair">${window.Deck.link()}${window.MyCharts.card()}</div>
+    ${window.Dossier.card()}<div class="pair">${window.Deck.link()}${window.MyCharts.card()}</div>
     <div class="cols"><div class="stack"><section class="st-glass st-panel"><h2>Last five weeks</h2><div class="habit"><div class="heat" role="img" aria-label="${plural(Object.keys(S.days).length, "day")} with practice">${Array.from({ length: days }, (_, i) => { const k = St.shift(today, i - days + 1), v = S.days[k] || 0; return `<i style="--v:${v ? .25 + .75 * Math.min(1, v / max) : 0}" title="${k}: ${v} XP"></i>`; }).join("")}</div><div class="st-tiles"><div><b>${St.streak()}</b><small>Days in a row</small></div><div><b>${St.weekXp()}</b><small>XP this week</small></div><div><b>${S.table.hands || S.play.hands}</b><small>Hands played</small></div></div></div></section>
     <section class="st-glass st-panel"><h2>Courses</h2><div class="st-meters">${C.map(c => meter(c.title, share(c), complete(c) ? "Done" : `${doneIn(c)}/${c.lessons.length}`)).join("")}</div></section>
     <section class="st-glass st-panel"><h2>Skills <small>right answers</small></h2>${dr.length ? `<div class="st-meters">${dr.map(d => meter(d.title, S.drills[d.id].right / S.drills[d.id].n, Math.round(S.drills[d.id].right / S.drills[d.id].n * 100) + "%")).join("")}</div>` : '<p class="note">Play a round of drills and your accuracy shows up here.</p>'}</section></div>
     <div class="stack"><section class="st-glass st-panel"><h2>Certificates</h2>${done.length ? `<div class="certs">${done.map(c => `<button type="button" class="cert" style="--accent:${c.color}" data-cert="${c.id}"><span class="st-outline">${c.n}</span><b>${esc(c.title)}</b></button>`).join("")}</div>` : '<p class="note">Pass the final exam of a course to earn its certificate.</p>'}</section>
     <section class="st-glass st-panel"><h2>Your details</h2><label class="field" for="p-name"><span>Name on certificates</span><input type="text" id="p-name" maxlength="40" autocomplete="off" value="${esc(S.name)}"></label><p class="note">${St.cloud.state === "synced" ? "Your progress is saved to your account on this page. Only you can see it, apart from what the friends board shows if you join." : SAVED()}</p></section>
     <section class="st-glass st-panel"><h2>Move your progress</h2><p class="note">Use a progress code to take your progress to another device, such as from the browser to the Mac app.</p><div class="st-actions"><button type="button" class="st-btn glass small" id="code-copy">Copy my code</button></div><label class="field" for="code-in"><span>Paste a code</span><textarea id="code-in" rows="3" spellcheck="false"></textarea></label><div class="st-actions"><button type="button" class="st-btn glass small" id="code-use">Add this progress</button></div></section><section class="st-glass st-panel" id="app-card" hidden></section></div></div>
-    <section id="board"></section><section class="danger"><div class="st-shelf-head"><h2>Start over</h2></div><p class="note">Clears your lessons, XP, certificates and saved mistakes${St.cloud.state === "synced" ? " on every device" : ""}.</p><div class="st-actions"><button type="button" class="st-btn glass small" id="wipe">Erase my progress</button></div></section>`, "page-room you-room");
+    <section id="board"></section><section class="danger"><div class="st-shelf-head"><h2>Start over</h2></div><p class="note">Clears your lessons, XP, certificates, saved mistakes and your file${St.cloud.state === "synced" ? " on every device" : ""}.</p><div class="st-actions"><button type="button" class="st-btn glass small" id="wipe">Erase my progress</button></div></section>`, "page-room you-room");
   (window.Update || window.Desk).card($("#app-card")); $$("[data-cert]", view).forEach(b => b.onclick = () => certificate(courseById[b.dataset.cert])); $("#p-name").onchange = e => { St.name(e.target.value); toast("Name saved"); };
   $("#code-copy").onclick = async () => { const code = St.exportCode(); try { await navigator.clipboard.writeText(code); toast("Code copied"); } catch (e) { const t = $("#code-in"); if (!t) return; t.value = code; t.focus(); t.select(); toast("Copy the selected code"); } };
   $("#code-use").onclick = () => { try { St.importCode($("#code-in").value); toast("Progress added"); you(); } catch (e) { toast("That is not a progress code"); } };
-  twice($("#wipe"), "wipe", "Tap again to erase everything", () => { St.reset(); toast("Progress cleared"); you(); }); drawBoard();
+  twice($("#wipe"), "wipe", "Tap again to erase everything", () => { St.reset(); window.Dossier.forget(); toast("Progress cleared"); you(); }); drawBoard();
 }
 
 /* ---------- navigation ---------- */
