@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Tries the app on this Mac, with a little server in the place of GitHub: it starts, takes new versions, goes back when one is broken, works without a
 network, replaces itself, runs from a disk image, and fetches the big files of a room one by one. Run python3 mac/build.py first. Pictures of the screen go to
-out/pictures/. With "rooms" behind it, it only tries the big files and the room, with "table" only what moves and what can be heard at a table.
+out/pictures/. With "rooms" behind it, it only tries the big files and the room, with "table" only what moves and what can be heard at a table, and whether the
+hands of the player are still there after the next start.
 
 The test works on a copy with an id of its own, so the school that is installed on this Mac and its progress are left alone."""
 import functools, http.server, json, os, plistlib, re, shutil, signal, socketserver, subprocess, sys, tempfile, threading, time
@@ -31,7 +32,9 @@ window.addEventListener("load", () => setTimeout(() => {
     if (!since) { since = Date.now(); tell("note VERSION at the table"); } else if (since > 1 && Date.now() - since > 6000) { since = 1; tell("note VERSION no key came"); sit.click(); }
   }, 250); }
   // a hand at a table (js/feel.js): the first cards fly ten times slower, so that a picture can catch them. Then the hand goes on by itself, and the log says what was heard and what moved
-  if (TABLE) { const go = Element.prototype.animate; let moves = 0, slow = .1; Element.prototype.animate = function (...a) { const x = go.apply(this, a); if (this.closest(".tbl")) { moves++; x.playbackRate = slow; } return x; };
+  // And the file about the player (js/dossier.js): its hands lie in a database, and they have to be there again at the next start
+  if (TABLE) { Dossier.Box.count().then(async n => { const at = await Dossier.where(); await Dossier.Box.add({ at: Date.now(), day: "2026-01-01", r: null, f: [], g: null, by: [] }); tell(`note VERSION the file: ${n} hands at the start, ${await Dossier.Box.count()} now, in a ${at}`); }).catch(e => tell("note VERSION the file does not open: " + e));
+    const go = Element.prototype.animate; let moves = 0, slow = .1; Element.prototype.animate = function (...a) { const x = go.apply(this, a); if (this.closest(".tbl")) { moves++; x.playbackRate = slow; } return x; };
     location.hash = "table-home"; setTimeout(async () => { Tables.stop(); tell("note VERSION at a table"); await Feel.load(); setTimeout(() => {
       slow = 1; location.hash = "play"; setTimeout(() => { location.hash = "table-home"; const act = setInterval(() => { const b = document.querySelector('#tb-dock [data-act="call"], #tb-dock [data-go="next"]'); if (b) b.click(); }, 700);
         setTimeout(() => { clearInterval(act); Tables.stop(); setTimeout(() => { const f = Feel.about(); tell(`note VERSION a hand: sound ${f.state}, its file begins after ${f.zero.toFixed(3)} seconds, ${f.heard.length} sounds, ${moves} movements, ${document.querySelectorAll(".feel .g").length} left over`); }, 1500); }, 14000); }, 300); }, 8000); }, 60); }
@@ -141,7 +144,11 @@ def table():
     with App(app) as a:
         a.hears('1.1.0 at a table'); time.sleep(1.5); picture('7 the cards fly'); time.sleep(1.5); picture('8 the cards are turned over'); said = a.hears(r'a hand: sound (\w+), its file begins after ([\d.]+) seconds, (\d+) sounds, (\d+) movements, (\d+) left over', 60)
         if said[1] != 'running' or not .01 < float(said[2]) < .2 or int(said[3]) < 10 or int(said[4]) < 30 or int(said[5]): raise SystemExit('The table does not move or sound as it should.')
-        a.never('page: .*feel')
+        a.never('page: .*feel'); file = a.hears(r'the file: (\d+) hands at the start, (\d+) now, in a (\w+)', 5); kept = int(file[2])
+        if file[3] != 'database' or kept < 1: raise SystemExit('The hands of the player do not lie in a database.')
+    with App(app) as a:
+        file = a.hears(r'the file: (\d+) hands at the start, (\d+) now, in a (\w+)', 30)
+        if int(file[1]) < kept: raise SystemExit('The hands of the player are gone after the next start.')
 
 def tidy():
     subprocess.run(['defaults', 'delete', ID], stderr=subprocess.DEVNULL)
