@@ -19,7 +19,7 @@ He pushes a cup of coffee over to you. There is a black fingerprint on it. “Yo
     ["You say when.", "With nothing? With a good hand? Or does it have nothing to do with the cards? The answer is on the sheet. If you are wrong, you hear what speaks against it, and you look for a while longer."],
     ["You use it.", "Then come 4 hands that count. Somebody bets, and you know now what their hands are saying. The coach knows it, too."],
     ["3 lines.", "There is one when your first answer was right, one for at least 3 of the 4 hands, and one when you have played like the coach in 80 of 100 cases while you were looking."]],
-  marks: ["You saw it at once", "You used it", "You played well, too"],
+  marks: [["You saw it at once", "Not at once"], ["You used it", "You hardly used it"], ["You played well, too", "The cards came second"]],
   rows: [
     { t: "Outlines", x: "First only draw what is there. Not what you think." },
     { t: "Shadows", x: "Half of what you see is only shadow. That belongs on the sheet, too." },
