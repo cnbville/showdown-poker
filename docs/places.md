@@ -226,9 +226,25 @@ Pl.add({ id: "favorsam", favor: "sam", name, line, skill, shape: "evenings", les
 - The file is called `favor<id>.js`, and its place in `site/index.html` is among the first visits.
 - **It is about the one who asks**: something small and human that has bothered them for a long time, and that has to do with who they are at the table. It needs a reason why it takes a game of poker, and a turn that nobody expects.
 - `who`: most of them are people from home, the opponent of the match comes last. At most 1 new person per favor, in `people`, with everything that a person of a place has. An evening can have its own table (`who` in the evening).
-- The people from home have no schemes and keep their habits. When somebody plays another one for an evening, `rule: { play: { gus: { style, own, ploys } } }` does it.
+- The people from home keep their habits and the schemes they have (`site/js/schemes.js`). When somebody plays another one for an evening, `rule: { play: { gus: { style, own, ploys } } }` does it.
 - There is no card, no letter and no middle: whoever has no coins left begins again. In the end there is the gift: a thing that stands for what has happened, and no advantage.
 - The lesson fits the room: the kitchen takes the ones for beginners, the big game the ones for experts.
+
+## Four of a kind
+
+When all 4 cards of a rank are yours, their 4 keepers get on the night train on the same night, and the long table in the dining car is set. There are 13 of these nights, one for each rank. `site/tales/four2.js` is the first one, read it before you write yours.
+
+```
+Pl.add({ id: "four7", four: "7", name, line, skill, shape: "long", lesson, how, hints: 4, f: ["night", 18],
+  who: ["magnus", "mila", "zeno", "gregor", "the kicker"], people: { ... }, a, b, parts: [3 hours], match, gift: ["title", "what you take along"] });
+```
+
+- **A poker hand has 5 cards, so there is a 5th person: the kicker.** They do not belong to the others, and they change everything. They come last in `who`, and the match is against them. A new person, or somebody from another place with a reason to be on this train.
+- **What do these 4 have in common without knowing it?** That is the story. The first hour shows it to the reader, the 5th person puts it in danger, and it is different from what everybody has thought. It is one night with one trouble, and it ends when they get off in the morning.
+- It opens between 25 and 46 cards. The first visits of all 4 are over then, so what is told there is known. The second visits and the last Saturday may be over or not: do not depend on them, and do not give anything away about them.
+- Shape: `long` fits best, 3 hours of 18 hands, and everybody keeps their chips. The dining car is the place, the train is moving, and what goes by outside belongs to it.
+- **The player knows these people.** They have their schemes, and what was found out about them is in the notebook. So the tasks ask to use that, and the lesson is one for experts (`pro-`, `adv-`, `rt-`, `tc-`, `lc-`). `aim: { k: "each", of: [the 4], need: 3, n: 5 }` is done when so many of them have lost at least n chips in a hand that you have won.
+- No card, no letter, no middle, and the gift is a thing and not an advantage. The aces have only 3 keepers, because you have won the ace of clubs yourself.
 
 ## A stop without a card
 

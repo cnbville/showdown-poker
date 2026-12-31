@@ -1,0 +1,59 @@
+/* A favor for Lou: his brother, a book about being calm, and a toaster in chapter 4. What the parts of a favor mean is written in js/places.js. Whoever wants to play the story should not read on. */
+(function (root) {
+"use strict";
+const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
+
+Pl.add({ id: "favorlou", favor: "lou", name: "Chapter 4", shape: "pairs", hints: 4, f: ["night", 16], lesson: "odds-equity",
+  line: "Lou has not broken anything for 3 days, and everybody in the bar is worried about it.", skill: "Losing when you were ahead is part of the game",
+  how: "“I had the better hand,” says Lou, and mostly that is true. But better only means more often. 2 aces win against 2 kings about 4 times out of 5. So they lose the 5th time, and that is not bad luck, it is the 5th time. Before you get angry, ask one thing: were your chips in the middle when you were ahead? Then you have done everything right, whatever the last card was. And be careful with Henning when he is so understanding with somebody who has just lost. After that he only bets with good hands.",
+  who: ["lou", "rita", "otis", "walt", "henning"],
+  people: {
+    henning: { name: "Henning", he: "he", style: "tag", own: { bold: .95 }, ploys: { needle: .95 }, next: ["study", "delay", "price"], temper: 0, who: "46, Lou's brother. He has written “Always Calm”, and he has not raised his voice for 11 years, not even in traffic.",
+      habit: "Henning plays as calmly as he talks. When somebody has just lost, he is very understanding, and then he waits for a good hand.", beat: "Do not let him comfort you. When he bets after that, he has something.", first: "I can feel that you are a little excited. That is all right.", up: "I notice that I have lost. I let it go by, like a cloud.", down: "They are only chips. Are you breathing?", seen: "That was not true, was it? I forgive you.", ok: "With you I would argue. If I knew how.",
+      face: { skin: "#d9a184", hair: ["#5a4030", "part"], top: ["#8a9a8c", "roll"], beard: "thin", jaw: "long", brow: "up", mouth: "smile", back: "#2b2430" } }
+  },
+  a: `“My brother is coming on Saturday,” says Lou. He says it to a glass that he has been drying for 10 minutes.
+Henning has written a book, “Always Calm”, and people pay to hear him read from it. In chapter 4 there is a certain L., who once threw a toaster out of a closed window. “It was OPEN,” says Lou, and the glasses on the shelf ring a little. He breathes out. “It was open. For 11 years people have been asking me about it.”
+Now he wants one evening. One single evening at a table with Henning, without getting loud. “You play with me,” says Lou. “Alone I don't even get to the 3rd hand.”`,
+  b: `On Tuesday a parcel comes to the bar. In it is the new edition of the book. In chapter 4 one word has changed.
+There is a photo with it, too. Henning is standing in front of a broken window, with a girl next to him who holds her thumb up, and he is beaming all over his face. “This time it really was closed,” it says on the back.
+Lou hangs the photo on the wall. Then somebody says that his beer is a little warm, and Lou says something so loud that the lamps swing. Everybody in the bar breathes out. He is back.`,
+  gift: ["The toaster", `Lou puts a toaster on your kitchen table. It has a dent on one side. “The one from chapter 4,” he says. “The real one. It fell down 2 floors, and it still works.”
+He shows you how. You have to stand to the left of it, because the bread does not come up, it takes off. The first slice lands on the lamp.
+“It has that from me,” says Lou, and you have never seen him so proud.`],
+  parts: [
+    { t: "Everybody helps", by: "lou", who: ["lou", "rita", "otis", "sam", "walt"], a: `On Thursday all of them try to make Lou angry, as an exercise. You sit at the table as his partner and see to it that they don't manage it.
+Rita plays one wrong note, always the same one. Sam says that he has read the book, and that he liked it. Walt puts a toaster on the counter and says nothing about it. But the worst of them is Otis. Otis only looks at Lou, very kindly.
+“I am completely calm,” says Lou. On his forehead a small vein is beating like a drum.`,
+      rule: { mate: "lou", pairs: [["rita", "otis"], ["walt", "sam"]] }, must: { k: "team", who: "lou", n: -20, t: "Do not lose more than 20 chips together with Lou." }, aim: { k: "keep", who: "lou", n: 180, t: "Protect him from the big ones: Lou still has 180 chips at the end." },
+      ev: [{ h: 5, who: "rita", t: "“That was a wrong note,” says Lou. “Which one?” asks Rita. “You KNOW which one.” Lou goes down to the cellar for a moment. For a while you hear nothing, and then you hear a barrel." }, { h: 12, who: "walt", t: "“Open or closed?” asks Walt and polishes the toaster. “I'm only asking.” “Open,” says Lou between his teeth. “In here it says closed,” says Sam and holds up the book. It is from the library. 14 people were in line for it." }],
+      quiz: [{ h: 8, who: "otis", t: "“2 aces against 2 kings,” says Otis. “How often does that go wrong?”", o: [["1 time in 5", 1, "“1 time in 5,” says Otis. “That is not bad luck. That is the 5th time.” Lou writes it on the back of his hand."], ["Never, when you play it well", 0, "“1 time in 5,” says Otis, “however well you play it.” Lou writes it on the back of his hand."], ["Always", 0, "“That's what I say!” calls Lou. “1 time in 5,” says Otis, and waits until it is quiet again. Then Lou writes it on the back of his hand."]] }],
+      w: "“3 aces,” says Lou at midnight, “and I lost, and I only bent a spoon. Did you see that?” Everybody claps him on the back. Walt hangs the spoon on the wall, next to the photos. “Tomorrow we do it with a full tray,” says Rita.",
+      l: "Lou sweeps up a cup. It is only one. “Last week it was 6,” says Rita, and everybody claps him on the back. Walt hangs the handle on the wall, next to the photos. “Tomorrow we do it with a full tray,” says Rita." },
+    { t: "One day too early", by: "henning", who: ["lou", "rita", "otis", "walt", "henning"], a: `Henning comes on Friday, one day too early, because he wants to give himself time to arrive. He is wearing a soft sweater, and he talks so quietly that all of you lean forward. He hugs Lou for 11 seconds. “I can feel that you are tense,” he says.
+“I am NOT tense,” says Lou.
+“And that is all right,” says Henning.
+The first small pot goes to him. “They are only chips, Lou,” he says and puts his hand on Lou's arm. Under the table something breaks. You hope that it is a pencil.`,
+      c: { t: "“Shall I read something to you?” asks Henning. “It is only a short chapter.”", o: [
+        { l: "“Please do”", mk: "louread", r: "He reads well. “And then the toaster flew,” he reads, “through the CLOSED window, like a bird that did not know where it wanted to go.” Nobody dares to look at Lou. Lou is looking at his cards. The cards are shaking." },
+        { l: "“Let us play instead”", mk: "louplay", r: "“Then another time,” says Henning. He leaves the book open on the table, at chapter 4. Somebody has underlined the word “closed”, 3 times. “That was a reader,” says Henning. Lou is looking at his cards. The cards are shaking." }] },
+      rule: { mate: "lou", pairs: [["rita", "otis"], ["walt", "henning"]] }, must: { k: "team", who: "lou", n: -20, t: "Do not lose more than 20 chips together with Lou." }, aim: { k: "cool", lost: 6, n: 0, t: "Show him how it is done: after every hand that costs you 6 chips or more, play the next one without a mistake." },
+      ev: [{ h: 5, who: "henning", t: "“I used to get angry, too,” says Henning. “Today I look at it like a cloud.” “And what does the cloud do?” asks Otis. “It goes by.” Everybody looks at Lou. It looks like rain." }, { h: 12, who: "lou", t: "In the break Lou stands in the yard without a jacket and breathes. Steam is coming off him. “It was August,” he says to you. “30 years ago, in August, under the roof. Who closes a window in August?”" }],
+      w: "At the door Henning turns around once more. “You have become so calm, Lou,” he says. Then he goes to his hotel, with small steps. Lou stands there for a while with an empty glass in his hand. “That went well,” he says. He thinks about it. “Did that sound happy to you?”",
+      l: "At the door Henning turns around once more. “You did not even shout, Lou,” he says. Then he goes to his hotel, with small steps. Lou stands there for a while with an empty glass in his hand. “It could have been worse,” he says. He thinks about it. “Did that sound happy to you?”" },
+    { t: "The readers", by: "henning", who: ["lou", "+callers", "henning", "rita", "+solid"], f: ["night", 18], a: `The library was full. Now 20 of the readers are sitting in Walt's bar. They drink herbal tea, they breathe through the nose, and they look at Lou as if they were at the zoo. “Is that him?” whispers somebody. “The toaster?”
+Henning sits down across from you. He has signed 140 books, and he has shadows under his eyes. “Nobody asks about chapters 1 to 3,” he says. “Or 5 to 12. They only ever want to hear about Lou.”
+He looks over to his brother, who is carrying 9 cups of tea and says “with pleasure” 9 times.`,
+      rule: { mate: "lou" }, must: { k: "team", who: "lou", n: -15, t: "Do not lose more than 15 chips together with Lou." }, aim: { k: "win", n: 1, show: 1, pot: 30, t: "The readers want to see something: win a pot of 30 chips or more with your cards on the table." },
+      ev: [{ h: 6, who: "lou", t: "“May I touch it?” asks a woman with a very long scarf. She means the toaster. “It was open,” says Lou politely. “The window.” “Of course it was,” says the woman and strokes his hand." }, { h: 13, who: "henning", t: "“At home everybody talks quietly when I come in,” says Henning, although nobody has asked. “Last week my daughter slammed a door. I told her that I could feel her anger. So she opened it again and closed it quietly.” He looks into his tea. “I don't know why I am telling you that.”" }],
+      w: "Toward 2 the readers go home, one after the other, without a sound. Lou drops onto a chair. He has done it. “One more game,” says Henning. “You and I. You are the one who keeps him calm, aren't you?” He pushes his tea away. “Then please do the opposite with me.”",
+      l: "Toward 2 the readers go home, one after the other, without a sound. Lou drops onto a chair. The chips are gone, but he has done it. “One more game,” says Henning. “You and I. You are the one who keeps him calm, aren't you?” He pushes his tea away. “Then please do the opposite with me.”" }
+  ],
+  match: { t: "The 5th time", f: ["duel", 1000, 7], hints: 3, a: `Lou, Rita, Otis and Walt sit in a row at the counter, and each of them is holding on to something.
+“I have not been angry for 11 years,” says Henning. “In the beginning I was proud of it. Now I look for it sometimes, and it isn't there any more.” He says it as calmly as he says everything. “If I lose tonight, then please not nicely. I would like to lose with 2 aces.”
+“Nobody wants that,” says Lou, quite horrified.
+“I do,” says Henning.`,
+    w: "Henning looks at the last card. One of his eyes twitches. Then he stands up, and his chair falls over. “I was AHEAD!” he shouts. “The WHOLE TIME!” A cup flies against the wall. “And of COURSE it was open! It was AUGUST! I wrote closed because nobody pays for an open window!” Then it is quiet. Henning looks at his hand in surprise. Lou puts a glass of water in front of him. “Breathe,” he says.",
+    l: "“I have won,” says Henning. “I can feel that I am pleased. A little. It is going by.” He looks so unhappy that Lou gets up and pushes the chips back into the middle himself. “Again,” says Lou. “Nobody can do it the first time. I have practiced since I was 4.”" }
+});
+})(typeof self !== "undefined" ? self : this);
