@@ -74,6 +74,8 @@
   .spread{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:26px var(--lane);align-items:start}
   .sp-text,.sp-art,.sp-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-content:start;min-width:0}
   .sp-text > *{min-width:0}.sp-text > .sub{margin-top:0;grid-column:1/-1}
+  /* small words above a picture and above a table stand in the bright part of the room now */
+  .lesson-room :is(.cardrow > .st-label,.st-table th){color:var(--fg2)}
   .spread:not(.only-text, .only-art, .over, .flow) > *{position:sticky;top:calc(var(--under) + 20px)}
   .spread:is(.only-text, .only-art, .over) > *{grid-column:1/-1;grid-template-columns:repeat(2, minmax(0,1fr));gap:26px var(--lane);align-items:start}
   .spread.flow > .sp-art{display:contents}
@@ -122,6 +124,7 @@
   .jo-dark .cx-face.dark svg{filter:none}.jo-dark .cx-face.dark svg > :nth-child(n+5),.jo-dark .cx-face.dark svg > :nth-child(n+5) *{fill:#0b0c10;stroke:#0b0c10}.jo-dark > span{font-size:16px;font-weight:700;color:rgba(255,255,255,.86)}
   .jo-ways{grid-template-columns:repeat(auto-fit, minmax(420px,1fr));justify-items:stretch;align-items:stretch;text-align:left;gap:16px}.jo-way{display:grid;align-content:start;gap:14px;padding:clamp(20px, 1.5vw, 32px)}.jo-way h2{display:flex}.jo-until{display:grid}.jo-way p{font-size:16px;line-height:1.45;max-width:62ch}
   .jo-need{display:block;margin-top:4px}.jo-hand{display:grid;grid-template-columns:repeat(var(--n), minmax(0,clamp(76px, 6vw, 132px)));gap:clamp(6px, .5vw, 12px)}
+  .jo-need > .courserow{background:rgba(7,8,11,.74)}
   .jo-quad{grid-template-columns:repeat(4, minmax(0,1fr));margin-top:10px}.jo-quad :is(.pc,.tl-hole){width:clamp(96px, 8vw, 176px);height:auto}.jo-quad .jo-stop b{font-size:17px}.jo-quad .jo-stop small{font-size:14px}
   .jo-hand .pc{--w:100%;width:100%;height:auto;aspect-ratio:1/1.4;font-size:0;container-type:inline-size}.jo-hand .pc .pc-i b{font-size:38cqw}.jo-hand .pc .pc-i i{font-size:24cqw}.jo-hand .pc .pc-c{font-size:56cqw}
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(2, minmax(0,1fr));gap:18px var(--lane)}.stage .terms:has(> :nth-child(9)) > div{grid-template-columns:minmax(0,1fr);align-content:start}
