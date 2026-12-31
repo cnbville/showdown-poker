@@ -250,7 +250,7 @@ function you() {
 /* ---------- navigation ---------- */
 const go = h => { location.replace("#" + h); };
 // what the pages in other files share with this one. A page is { re, tab, run(match) }, kept in window.PAGES
-window.Page = { view, C, LESSONS, byId, courseById, knows, before, ahead, nextStep, complete, room, plain, light, back, shelf, bindRails, chosen, go, glide, drawBoard, drills, drillCard, drill, tableChips: on => `<nav class="st-chips" aria-label="Play">${[["play", "All games"], ["career", "Career"], ["night-train", "Night train"], ["schemes", "Schemes"], ["hard", "Difficult hands"], ["train", "Drills"], ["watch", "Watch hands"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`, refresh: () => { const y = scrollY; route(true); scrollTo(0, y); }, get shown() { return shown; } };
+window.Page = { view, C, LESSONS, byId, courseById, knows, before, ahead, nextStep, complete, room, plain, light, back, shelf, bindRails, chosen, go, glide, drawBoard, drills, drillCard, drill, tableChips: on => `<nav class="st-chips" aria-label="Play">${[["play", "All games"], ["career", "Career"], ["night-train", "Night train"], ["tapes", "Wanda's tapes"], ["schemes", "Schemes"], ["hard", "Difficult hands"], ["train", "Drills"], ["watch", "Watch hands"]].map(([h, t]) => `<a href="#${h}" ${h === on ? 'aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`, refresh: () => { const y = scrollY; route(true); scrollTo(0, y); }, get shown() { return shown; } };
 let shown = null, quiet = false;
 function route(keep) {
   let h = (location.hash || "").slice(1) || "home"; try { h = decodeURIComponent(h); } catch (e) {}

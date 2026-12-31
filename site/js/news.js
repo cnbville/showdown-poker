@@ -3,6 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.2";
 const NEW = [
+  ["tapes", "Wanda's tapes", "60 recorded evenings, each with a letter. Watch the hands, say who is up to what, and then take a chair at that table. The letters are not always right", "#4c1d95", ["9h", "9s"]],
   ["schemes", "A whole deck of schemes", "17 new ones: somebody who has not looked at the cards, somebody who always says the opposite, a lucky number, and people who play in waves. Now there is one for every card", "#1e4d7a", ["Qd", "3h"]],
   ["backroom", "The back room", "A table in 3D under one lamp, and Vera across from you. She talks, she has her own music, and all of it works without internet", "#5a2a12", ["As", "Jh"]],
   ["map", "The train stops for you", "7 places along the line, 35 new people and 74 evenings, each written by itself. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
