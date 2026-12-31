@@ -25,6 +25,7 @@ const tell = (t, R, X) => String(t || "").replace(/\{(!?)(\w+)\?([^|{}]*)(?:\|([
    everybody pays before the deal, and the betting begins on the flop. bonus: { card: "72", pay }: whoever wins with these two ranks gets so much from everybody. jar: 1 chip of every pot goes into a jar for the winner of the last hand.
    price: [id, chips]: so much for whoever takes somebody's last chips. fix: { h, me, run, with: { id: cards } }: your cards, the first shared cards and what the others hold in that hand, by id or, with pos, by their place at the table (UTG, HJ, CO, BTN, SB, BB).
    deals: { 3: { pos, me, run, with }, ... }: the same for any number of hands, with your place at the table. so: moves that are played by themselves before you take over, t and x: what is said before and after the hand, by who, odd: one card is there twice on purpose, lamp: so many cards lie on the table when the light goes out, and then the hand is over and everybody takes back what they have put in (places.js, table.js). even: everybody has the same chips again before every hand. rake: so many chips of every bigger pot are gone. blinds: [small, big] (places.js)
+   guests: { id: hand }: everybody plays exactly one hand with you, and then somebody else sits down (places.js, visitors). chips, in a written hand: { id: chips }, what somebody has in front of them in this hand.
    ink: the red ink has run out, all cards are black, and hearts and diamonds can only be told apart by their shape (journey.js).
    adds: { id: chips } on top of what somebody has, where chips are carried along (places.js). mate: you play together with this person. pairs: [[id, id], ...]: these two belong together, hush: and nobody tells you who (schemes.js, pair) */
 const MASKS = ["The fox", "The owl", "The bear", "The cat", "The hare"], ord = n => n + (n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th");
@@ -37,9 +38,10 @@ function facts(r, hands) {
   if (r.seats) L.push("Everybody has a chair of their own, and one was free for you"); if (r.gap) { const [w, id] = r.gap.split(":"); L.push(w === "after" ? `Your chair is right after ${n(id)}` : `Your chair is right before ${n(id)}`); } if (r.btn) L.push(r.btn === "me" ? "You have the dealer's button in every hand" : `${n(r.btn)} has the dealer's button in every hand`);
   if (r.gone) L.push(`${n(r.gone[0])} leaves after hand ${r.gone[1]}`); if (r.come) L.push(`${n(r.come[0])} comes late, in hand ${r.come[1]}`); if (r.masks) L.push("Everybody wears a mask"); else if (r.secret) L.push(r.secret === 1 ? "Nobody tells you how they play" : `Nobody knows how ${r.secret.map(n).join(" or ")} plays`);
   if (r.mate) L.push(`You play together with ${n(r.mate)}: what counts is what you two have won together`); if (r.pairs) L.push(...(r.hush ? ["The others play in pairs, too, and nobody tells you who belongs together"] : r.pairs.map(([a, b]) => `${n(a)} and ${n(b)} play together`))); for (const id in r.adds || {}) L.push(`${n(id)} puts ${r.adds[id]} more chips on the table`);
-  if (r.clock) L.push(`${r.clock} seconds for each move`); if (r.bomb) L.push(`Every ${ord(r.bomb[0])} hand everybody puts in ${r.bomb[1]} chips before the deal, and the betting begins on the flop`); if (r.ante) L.push(`The big blind puts in ${r.ante} more ${r.ante === 1 ? "chip" : "chips"} in every hand`);
+  if (r.clock) L.push(`${r.clock} seconds for each move`); if (r.bomb) L.push(`${r.bomb[0] === 1 ? "In every" : `Every ${ord(r.bomb[0])}`} hand everybody puts in ${r.bomb[1]} chips before the deal, and the betting begins on the flop`); if (r.ante) L.push(`The big blind puts in ${r.ante} more ${r.ante === 1 ? "chip" : "chips"} in every hand`);
   if (r.bonus) L.push(`Whoever wins with ${[...r.bonus.card].map(c => NAMES[c]).join(" and ")} gets ${r.bonus.pay} chips from everybody else`); if (r.jar) L.push("1 chip of every pot goes into the jar. Whoever wins the last hand gets it"); if (r.price) L.push(`${r.price[1]} chips for whoever takes the last chips of ${n(r.price[0])}`);
-  if (r.ink) L.push("The red ink has run out: all cards are black"); if (r.even) L.push("Everybody has the same chips again before every hand"); if (r.rake) L.push(`Of every pot with more than 10 chips ${r.rake === 1 ? "1 chip goes" : `${r.rake} chips go`} to the house`);
+  if (r.ink) L.push("The red ink has run out: all cards are black"); if (r.guests) L.push("One hand with everybody, only the 2 of you"); if (r.even) L.push("Everybody has the same chips again before every hand"); if (r.rake) L.push(`Of every pot with more than 10 chips ${r.rake === 1 ? "1 chip goes" : `${r.rake} chips go`} to the house`);
+  if (r.turns) { const H = r.turns.map(t => t[0]); L.push(`Before ${H.length > 1 ? `hands ${H.slice(0, -1).join(", ")} and ${H[H.length - 1]}` : `hand ${H[0]}`} the rule changes`); }
   if (r.late) L.push(`In the last ${TAIL} hands the blinds are twice as high`); if (r.mute) L.push("No hints and no grades until the end"); else if (r.hints != null) L.push(r.hints ? `You can ask the coach ${r.hints === 1 ? "once" : `${r.hints} times`}` : "No hints from the coach"); return L;
 }
 // the people of tonight, with what is different about them. L: the seats, as career.js makes them
@@ -61,9 +63,14 @@ function begin(X, spec) {
   (r.hot || []).forEach(id => { const s = T.seats[seatOf(X, id)]; if (s && B.UPSET[s.base] && s.style !== B.UPSET[s.base]) { s.style = B.UPSET[s.base]; s.mood = { k: "upset", left: 12 }; } });
   if (r.masks) X.masks = 1; if (r.masks || r.secret) X.mask = true; if (r.hints != null) X.hints = r.hints; if (r.mute) { X.hints = 0; X.mute = true; } if (r.clock) X.clock = r.clock; if (r.jar) X.jar = 0; return X;
 }
+/* turns: [[8, { ante: 3 }], [15, { bomb: [1, 4] }]]: from hand 8 on another rule counts, and from hand 15 on yet another one. Of the rules in TURNS only what stands there counts from then on, everything else goes back to normal */
+const TURNS = ["blinds", "ante", "bomb", "btn", "bonus", "clock", "hints", "rake", "ink"];
+function turned(X) {
+  const r = X.rule, T = X.T, t = r && (r.turns || []).find(([h]) => h === X.hand); if (!t) return; const w = t[1]; TURNS.forEach(k => { if (k !== "hints") delete r[k]; }); Object.assign(r, w); T.ante = w.ante || 0; [T.sb, T.bb] = w.blinds || [1, 2]; if (w.clock) X.clock = w.clock; else delete X.clock; if (w.hints != null && !X.mute) X.hints = w.hints;
+}
 /* Before a hand is dealt, also when the others play on without you. Gives back what the deal has to know (table.js, deal), if anything */
 function stage(X, rng) {
-  const r = X.rule, T = X.T, h = X.hand; if (!r) return undefined; let fixed;
+  turned(X); const r = X.rule, T = X.T, h = X.hand; if (!r) return undefined; let fixed;
   if (r.late && h === len(X) - TAIL + 1) { T.sb *= 2; T.bb *= 2; } if (r.come && h === r.come[1]) { const s = T.seats[seatOf(X, r.come[0])]; if (s && s.later) { s.stack = s.kept; delete s.kept; delete s.later; } }
   if (r.gone && h === r.gone[1] + 1) { const s = T.seats[seatOf(X, r.gone[0])]; if (s && s.kept == null && T.seats.filter(x => x.stack && !x.place).length > 2) { s.kept = s.stack; s.stack = 0; } } // nobody goes home when only one player would be left at the table
   if (r.btn) { const b = seatOf(X, r.btn); if (T.seats[b] && T.seats[b].stack) fixed = { btn: b, shuffle: true }; } if (r.bomb && h % r.bomb[0] === 0) fixed = { ...(fixed || {}), shuffle: true, bomb: r.bomb[1] };
@@ -171,6 +178,6 @@ function plan(R, id, who, len) {
 function mark(R, id, k, ok) { const w = R.wn[id] = R.wn[id] || [0, 0]; w[0] = Math.max(w[0], k + 1); if (ok) w[1] |= 1 << k; }
 const done = (R, id) => { const w = R.wn && R.wn[id] || [0, 0], b = BOOK[id]; return { told: b ? Math.min(w[0], b.nights.length) : 0, did: b ? b.nights.filter(n => w[1] >> n.k & 1).length : 0, all: b ? b.nights.length : 0 }; };
 
-const Nights = { HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, add, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, fresh, plan, mark, done, had };
+const Nights = { HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, TURNS, add, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, fresh, plan, mark, done, had };
 if (node) module.exports = Nights; else root.Nights = Nights;
 })(typeof self !== "undefined" ? self : this);

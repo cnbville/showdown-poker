@@ -51,3 +51,5 @@
 .jo-out #tb-table{animation:jo-out 5.5s ease-in-out both}
 @keyframes jo-out{0%{opacity:1}5%{opacity:.03}72%{opacity:.03}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.jo-out #tb-table{animation:none;opacity:.45}}
+/* everybody who has come for one hand */
+.cx-crowd.jo-crowd{flex-wrap:wrap;row-gap:10px}
