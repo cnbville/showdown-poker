@@ -2970,7 +2970,7 @@ Oleg
 ~ 3 of them bit me today. Not hard. It was about a shovel.
 ~ I know 14 songs about a duck. Do not ask.
 ~ In winter I break records. In summer I wipe noses.
-Friedemann
+Friedhelm
 + Clothilde, did you see that? She did not see it.
 + I have been waiting for that since the soup.
 - Do not tell Clothilde. Oh. She is sitting right here.
@@ -2979,7 +2979,7 @@ Friedemann
 ~ She snores. I have never said that before, and now I have said it.
 Clothilde
 + That goes into the tin. He does not need to know how much is in it.
-+ Friedemann, close your mouth. I have won.
++ Friedhelm, close your mouth. I have won.
 - Well. I have lost more than that because of him.
 - That was his fault. I do not know how yet.
 ~ He tells everybody that we met on a ferry. It was a bus. The number 6.

@@ -47,8 +47,8 @@ He pushes a cup of coffee over to you. There is a black fingerprint on it. “Yo
     Engelbert: him("61, rings the bells of the church behind the station. By hand, with 3 ropes.", "lag", { glue: 1.1 }),
     Alwine: her("59, has 23 hives. She never wears gloves, not even at work.", "station", { bold: 1.2 }),
     Oleg: him("45, wins at arm wrestling in winter. The rest of the time he works in a kindergarten.", "lag"),
-    Friedemann: him("76, married to Clothilde for 51 years.", "lag"),
-    Clothilde: her("75, married to Friedemann for 51 years. She says 52.", "lag"),
+    Friedhelm: him("76, married to Clothilde for 51 years.", "lag"),
+    Clothilde: her("75, married to Friedhelm for 51 years. She says 52.", "lag"),
     Dietlinde: her("42, makes bowls. She says that the bowl is there already, and she only takes something away.", "lag"),
     Baltasar: him("80, conducted for 55 years. Nobody gives him a baton any more, so he takes a teaspoon.", "lag"),
     Kreszenz: her("53, drives freight trains at night. She can hear what is on them.", "lag"),
@@ -180,14 +180,14 @@ That is not a bad thought. Whether it is right is on the sheet.`,
       say: `He ties a bow when he has just won something. It belongs to the last hand and not to this one. “Some gestures come late,” says Sebald. “Like thunder.” So do not be afraid of the bow.`,
       z: `“When a shoe is done, I give it a pat,” says Oleg. “I did not know that I do it here, too.” He shows us how one holds the other hand at a tournament: not hard, only awake.
 Sebald has to glue a second sheet to the first one. The thumb did not fit on it.` },
-    { t: "51 years", fl: ["Queen Anne's lace", "umbel", 60, .13, 7, "#e9e6da", "#7f9468", 7], who: ["Friedemann", "Clothilde", "Mirela"], hands: 15,
-      a: `Friedemann and Clothilde have been married for 51 years. They share a pair of glasses, a newspaper and a piece of cake, and they finish each other's sentences, mostly in the wrong way. They also share a gesture: both of them stroke the handle of the cup with one finger.
+    { t: "51 years", fl: ["Queen Anne's lace", "umbel", 60, .13, 7, "#e9e6da", "#7f9468", 7], who: ["Friedhelm", "Clothilde", "Mirela"], hands: 15,
+      a: `Friedhelm and Clothilde have been married for 51 years. They share a pair of glasses, a newspaper and a piece of cake, and they finish each other's sentences, mostly in the wrong way. They also share a gesture: both of them stroke the handle of the cup with one finger.
 “Then it means the same,” says Vitus.
 “Ask them what they mean by soon,” says Mirela. “He means in 5 minutes. She means that it was his turn yesterday.”`,
-      draw: [{ of: "Friedemann", pic: "handle", q: "stroke the handle of his cup", t: ["strokes the handle of his cup", "goes around the handle with one finger"], is: "air", p: [.93, .18, .04], o: ["air", "good", "none"] },
+      draw: [{ of: "Friedhelm", pic: "handle", q: "stroke the handle of his cup", t: ["strokes the handle of his cup", "goes around the handle with one finger"], is: "air", p: [.93, .18, .04], o: ["air", "good", "none"] },
         { of: "Clothilde", pic: "handle", q: "stroke the handle of her cup", t: ["strokes the handle of her cup", "goes around the handle with one finger"], is: "good", p: [.93, .18, .04], o: ["air", "good", "none"] }],
       say: `The same gesture, and it means the opposite. He does it with nothing, she does it with a good hand. “Everybody has their own dictionary,” says Sebald. “You cannot look up one person in the book of another.”`,
-      z: `“You do that?” Clothilde asks her husband. “You do that!” says Friedemann. They have it from each other, and they do not know any more who had it first.
+      z: `“You do that?” Clothilde asks her husband. “You do that!” says Friedhelm. They have it from each other, and they do not know any more who had it first.
 They leave at 10, because of the stairs. He helps her into her coat, and she puts his collar straight. Sebald looks after them until the door has closed. Only then does he open the envelope of this week. He says that he has waited because of the light.` },
     { t: "Wax", fl: ["Ursinia", "star", 17, .76, .17, "#d98a3a", "#5a3a24", 6], who: ["Dietlinde", "Kunigunde", "Vitus"], play: { Dietlinde: "station" }, hands: 15,
       a: `Dietlinde makes bowls, and there is clay under her nails that does not come out any more. In front of her stands a candle that has burned down, and now and then she presses her thumb into the soft wax.
