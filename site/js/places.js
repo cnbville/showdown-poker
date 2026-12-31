@@ -23,6 +23,7 @@ const SHAPES = {
   hunt: { name: "A hunt", carry: "me", unit: "day", how: "You keep your chips from day to day, but nobody here counts them. What counts is how many hands you win, and every day asks for other ones." },
   ladder: { name: "A ladder", how: "One opponent after the other, each with rules of their own." },
   boats: { name: "A seat on the boat", how: "Every evening 6 people play for the seats on the boat. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
+  balloon: { name: "A seat in the balloon", how: "Every evening 6 people play for the seats in the basket. The game is over as soon as only as many people have chips as there are seats. How many chips you have then does not matter, only that you are still there." },
   evenings: { name: "Evening by evening", how: "Every evening stands for itself: you sit down with new chips, and each time you are asked for something else." },
   exam: { name: "An exam", how: "Every hand is written beforehand. It does not count how many chips you win, only how well you decide." },
   job: { name: "A job", carry: "purse", how: "You need a sum by a certain day. Every evening you choose where you sit down, and what you risk." },
@@ -48,7 +49,7 @@ function add(p) {
   const q = p.of && BOOK[p.of]; if (q) { p = { ...Object.fromEntries(["name", "at", "color", "color2", "who", "boss", "eyes", "clean", "lesson"].filter(k => q[k] !== undefined).map(k => [k, q[k]])), people: {}, ...p }; q.more = p.id; for (const x in p.now || {}) if (p.now[x].own) p.now[x].own = Pe.one(p.now[x].own); }
   Pe.join(p.id, p.people); if (p.guests) Pe.join(p.id, p.guests); [...p.parts, p.match].forEach((n, k) => { n.k = k; n.at = p.id; }); BOOK[p.id] = p; LIST.push(p); return p; }
 // how the evenings add up, in words. On a second visit there is no card to play for
-const how = p => SHAPES[p.shape].how.replace("may play for the card", p.of ? "may play the match at the end" : "may play for the card");
+const how = p => SHAPES[p.shape].how.replace("may play for the card", p.of ? "may play the match at the end" : "may play for the card").replace("Whoever is 1st in the end", p.top > 1 ? `Whoever is one of the first ${p.top} in the end` : "Whoever is 1st in the end");
 const shape = p => SHAPES[p.shape], unit = p => shape(p).unit || "evening", cardsOf = R => Object.values(R.cards).filter(x => x > 0).length, was = (R, id) => (R.pl[id] || {}).won > 0, open = (R, p) => !!R.pl[p.id] || cardsOf(R) >= p.after && (!p.of || was(R, p.of)) && (!p.needs || was(R, p.needs));
 // what is printed on the card of a place. In the end the real one turns up
 const print = (R, p) => p.shows && !(R && LIST.some(q => q.turns === p.id && was(R, q.id))) ? p.shows : p.card[0];
