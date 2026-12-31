@@ -43,7 +43,7 @@ A place is one card of the torn deck: about 11 evenings that are written one by 
 
 ## What they are up to
 
-The habit is what everybody says about somebody. The scheme is what nobody has noticed yet, and the player finds it out at the table. Everybody gets one, `ploys: { block: .85 }`, and a list of 3 for later, `next: ["isolate", "delay", "hunter"]`: when the player knows everything about somebody and it no longer works, that person gives it up and comes back with the next one. Without `next` the game takes 3 that fit. What each of the 35 schemes does: `docs/schemes.md`.
+The habit is what everybody says about somebody. The scheme is what nobody has noticed yet, and the player finds it out at the table. Everybody gets one, `ploys: { block: .85 }`, and a list of 3 for later, `next: ["isolate", "delay", "hunter"]`: when the player knows everything about somebody and it no longer works, that person gives it up and comes back with the next one. Without `next` the game takes 3 that fit. What each of the 52 schemes does: the table "One scheme for every card" below, and `BOOK` in `site/js/schemes.js`.
 
 1. Write the habit first. Then ask what this person would be secretly proud of, or does without noticing it. The scheme must not contradict `habit` and `beat`, because both are true at the same time.
 2. It has to be unusual for the style, or nobody can notice it. The number says how hard it is to find, 1 easy, 5 hard. Clubs 1 to 3, diamonds and hearts 2 to 4, spades up to 5.
@@ -83,62 +83,62 @@ The habit is what everybody says about somebody. The scheme is what nobody has n
 
 ## One scheme for every card
 
-There are 52 schemes, and every card of the torn deck has its own: it is what the keeper has learned there, or what somebody in this place is known for in the end. At least one of the 5 people has it, best the one the story is about, and it goes with what the place asks for. The others get any other scheme that fits them. The ones marked "new" come with version 4.2 and show up on the journey for the first time. You can write their ids already. Until they are built, `test-schemes.js` says that they do not exist, and that is all.
+There are 52 schemes, and every card of the torn deck has its own: it is what the keeper has learned there, or what somebody in this place is known for in the end. At least one of the 5 people has it, best the one the story is about, and it goes with what the place asks for. The others get any other scheme that fits them. The 17 marked "new" came with version 4.2. Somebody with `lucky` can bring a number along: `luck: "7"`, from 2 to 9. Without it the number hangs on the name. Where the same scheme several times is the point of the place, the place says so: `same: "scale"` (Mirror Lake). With `score`, `price` and `lucky` a rock, a tag or a lag needs more than one evening until it can be noticed, so give it to somebody who is at the table often.
 
 | Card | Place | Scheme | What it is |
 | --- | --- | --- | --- |
-| 2♣ | The kitchen | sheriff | |
-| 3♣ | Old Mill | jam | |
-| 4♣ | The back room | bully | |
-| 5♣ | Post Office | steal | |
-| 6♣ | Foxglove | float | |
-| 7♣ | The card club | stab | |
-| 8♣ | Clay Pit | scale | |
-| 9♣ | Red Barn | checkraise | |
-| T♣ | The casino | squeeze | |
-| J♣ | Pine Street | tell | |
-| Q♣ | Halfway | pair | |
-| K♣ | The big game | barrel | |
-| A♣ | The last table | lead | |
+| 2♣ | The kitchen | sheriff | **The sheriff.** Wants to keep everybody honest. They call to the end with any pair, and sometimes with just an ace. |
+| 3♣ | Old Mill | jam | **All-in or nothing.** With few chips they put in everything before the flop, or they fold. No small raises, no calls, no decisions afterwards. |
+| 4♣ | The back room | bully | **The big stack.** Has the most chips and lets everybody feel it. They raise and bet at everybody who could go broke. |
+| 5♣ | Post Office | steal | **The blind thief.** Raises from the last seats with nearly any 2 cards, because only the blinds are left to say no. |
+| 6♣ | Foxglove | float | **Calls now, takes later.** Calls your bet on the flop with nothing at all. When you check on the turn, they bet and take the pot. |
+| 7♣ | The card club | stab | **Takes what nobody wants.** As soon as everybody has checked once, they bet. What they hold does not matter. |
+| 8♣ | Clay Pit | scale | **The size tells.** Bets big with a good hand and small with a weak one. Every time. |
+| 9♣ | Red Barn | checkraise | **Check, then raise.** Checks, lets you bet, and then raises. Sometimes with a great hand, sometimes with nothing. |
+| T♣ | The casino | squeeze | **The squeeze.** Waits until one player raises and another one only calls. Then they raise big, and both are caught in between. |
+| J♣ | Pine Street | tell | **One small movement.** Does the same small thing again and again, and it always means the same. |
+| Q♣ | Halfway | pair | **Two against the table.** 2 people secretly play together. They never hurt each other, they show each other what they have with small signs, and they push out whoever gets between them. |
+| K♣ | The big game | barrel | **Three shots.** Bets the flop, the turn and the river, with a great hand or with nothing. Each bet is bigger than the one before. |
+| A♣ | The last table | lead | **Bets into you.** You raised before the flop, so everybody expects a bet from you. They bet first, and small, with a middling hand. |
 | 2♦ | The Foundry | score, new | **Watches the score.** Ahead of where they began they guard their chips and fold nearly everything. Behind it they want everything back at once and play nearly everything |
-| 3♦ | Ironworks | stopgo | |
-| 4♦ | Nightingale | role | |
+| 3♦ | Ironworks | stopgo | **Stop and go.** Has few chips left and faces a raise. They do not go all-in at once. They call, and then go all-in on the flop, whatever it brings. |
+| 4♦ | Nightingale | role | **Plays a part.** Plays like a beginner for a long time. They call too much and say silly things. When the pots get big, somebody else is sitting there. |
 | 5♦ | St. Anne's | price, new | **Only at the right price.** Calls every small bet and folds to every big one. The cards hardly matter. So bluff big, and sell your good hands for little |
 | 6♦ | Juniper | thin, new | **Takes the small change.** Bets the last card with a middling hand, because somebody with a worse one will pay. Cannot stand a raise |
 | 7♦ | Paper Street | suits, new | **In love with a suit.** 2 cards of the same suit are too beautiful to fold, and when 2 more lie on the table, no price is too high |
 | 8♦ | Marble Hall | liar, new | **Says the opposite.** "I have nothing" means a very good hand, "I have it" means nothing. Says the same sentences as somebody who tells the truth |
-| 9♦ | Stonegate | small | |
+| 9♦ | Stonegate | small | **Many small pots.** Raises little and often, bets little and often, and never plays a big pot without a big hand. |
 | T♦ | The Morning Line | shows, new | **Shows only the good ones.** Turns over the good hands after everybody has folded, so that everybody believes the next bets. Those are the bluffs |
 | J♦ | Gate 52 | once, new | **One shot.** Bets the flop every time, and gives up when somebody calls |
-| Q♦ | The Opera House | study | |
-| K♦ | The Clock Tower | clock | |
-| A♦ | The top of the bank | block | |
+| Q♦ | The Opera House | study | **Learns you by heart.** Watches what you do and picks the plan that hurts you most. If you fold a lot, they bluff. If you call a lot, they wait for good hands. |
+| K♦ | The Clock Tower | clock | **The clock tells.** Thinks for a long time when the hand is strong, and acts at once when it is weak. They do not notice it themselves. |
+| A♦ | The top of the bank | block | **The small stopper.** Bets a little on the river with a middling hand, so that you do not bet a lot. |
 | 2♥ | Saltmarsh | visit, new | **Wants to see everything.** Only calls the big blind, with nearly anything, to see every flop. Folds or pays too much when somebody raises |
 | 3♥ | Lantern Bay | reach, new | **Reaches too early.** It is your turn, and they already reach for their chips. They want you not to bet, because they are weak. The first sign that you see before you decide |
-| 4♥ | Ferry Landing | isolate | |
+| 4♥ | Ferry Landing | isolate | **Wants you alone.** Somebody only calls the big blind. They raise to get rid of everybody else and play the pot against that one person. |
 | 5♥ | Windmere | dark, new | **Has not looked.** Says "I have not looked" and raises, and it is true: any 2 cards |
-| 6♥ | The vineyard | click | |
+| 6♥ | The vineyard | click | **The smallest raise.** Raises by the smallest amount that is allowed. It looks friendly. It is the best hand they know. |
 | 7♥ | The fair | lucky, new | **The lucky number.** Plays every hand with one certain number in it, for example a 7, for any price. Everybody has another number |
-| 8♥ | The Juliet | resteal | |
+| 8♥ | The Juliet | resteal | **Raises you back.** Sits in the blinds, sees a raise from one of the last seats, and raises again with all kinds of hands. |
 | 9♥ | Three Bridges | guard, new | **Nobody takes my blind.** Never gives up the big blind to a raise, whatever the cards are |
 | T♥ | The boat shed | gears, new | **Ebb and flood.** Folds nearly everything for 6 hands, then plays nearly everything for 6 hands, and so on |
-| J♥ | The island wedding | rush | |
-| Q♥ | The Long Pier | ladder | |
-| K♥ | The Lighthouse | limptrap | |
-| A♥ | Land's End | delay | |
+| J♥ | The island wedding | rush | **On a roll.** Has just won a pot and believes in the lucky streak. So they play the next hand, whatever the cards are. |
+| Q♥ | The Long Pier | ladder | **Waits for the prizes.** Would rather survive than win. When only a few players are left, they fold nearly everything until somebody else goes broke. |
+| K♥ | The Lighthouse | limptrap | **The quiet monster.** Holds one of the best hands there are, only calls the big blind, and waits for somebody to raise. Then comes the second raise. |
+| A♥ | Land's End | delay | **The late bet.** Raised before the flop, but checks the flop. The bet comes on the turn, when everybody thinks the pot is free. |
 | 2♠ | The last gas station | early, new | **The false first seat.** Raises from the first seats with weak hands, because everybody believes a raise from there |
-| 3♠ | Mosswood | revenge | |
-| 4♠ | The hunting lodge | hunter | |
+| 3♠ | Mosswood | revenge | **Wants it back.** Has lost a big pot to somebody. From now on they play against that one person, whatever the cards are. |
+| 4♠ | The hunting lodge | hunter | **Picks a target.** Has chosen one person at the table and plays nearly only with them. Mostly it is the one who calls too much or folds too much. |
 | 5♠ | The pass | scare, new | **The card you fear.** Quiet until an ace falls or a third card of one suit. Then they bet big, as if it had been the card they were waiting for |
-| 6♠ | The inn in the north | truth | |
-| 7♠ | Quarry Hill | needle | |
-| 8♠ | The monastery | sleeper | |
+| 6♠ | The inn in the north | truth | **Tells the truth.** Says out loud what they have. It is true, and nobody believes it. |
+| 7♠ | Quarry Hill | needle | **Gets under your skin.** Teases you after every pot you lose, until you want to teach them a lesson. Then they only bet good hands against you. |
+| 8♠ | The monastery | sleeper | **The sleeper.** Folds for a long time, until everybody believes in their good hands. Then comes one big bluff. |
 | 9♠ | Mirror Lake | mirror, new | **The size lies.** Bets big with nothing and small with a very good hand. The opposite of scale. At Mirror Lake 4 people have scale, and the one who is different has mirror: that is the evidence |
-| T♠ | The station on the ice | advert | |
-| J♠ | The border | actor | |
+| T♠ | The station on the ice | advert | **The advertisement.** Plays a silly hand on purpose and makes sure that everybody sees it. After that, they only bet good hands. |
+| J♠ | The border | actor | **The bad actor.** Sighs when the cards are great, and puffs up when they are bad. |
 | Q♠ | Silver Pass | semi, new | **Half a hand.** Bets and raises hard when one more card would make a flush or a straight, and stays calm with a finished hand |
-| K♠ | The hut at the end of the line | over | |
-| A♠ | The last carriage | trap | |
+| K♠ | The hut at the end of the line | over | **More than the pot.** Bets more than there is in the middle, mostly on the river, and mostly with a hand that cannot lose. |
+| A♠ | The last carriage | trap | **The slow trap.** Has a very strong hand and acts as if it were nothing special. They check, they call, and they wait for the last card. |
 
 ## The shapes
 

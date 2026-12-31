@@ -138,7 +138,7 @@ const bare = (T, i, k) => once("p" + sign(T, k) + ":" + i, () => T.log.slice(0, 
 const REP = new Int16Array(169).fill(-1); for (let h = 0; h < N; h++) if (REP[CODE[h]] < 0) REP[CODE[h]] = h;
 const plan = (T, i, k) => { const s = T.seats[i], b = bare(T, i, k); if (!s.ploys || !s.out) return b; return once("o" + sign(T, k) + ":" + i, () => bent(T, i, k, b, Sch.open(Sch.facts(T, i, k), s))); };
 function bent(T, i, k, b, f) {
-  if (!f) return b; const q = { ...b.q, s: f }; if (!b.E) { const p = Array.from(REP, (h, n) => Sch.pre([b.fold[h], b.stay[h], b.raise[h]], q, B.TOP[B.CODES[n]])); return { q, fold: wide(p.map(x => x[0])), stay: wide(p.map(x => x[1])), raise: wide(p.map(x => x[2])) }; }
+  if (!f) return b; const q = { ...b.q, s: f }; if (!b.E) { const p = Array.from(REP, (h, n) => Sch.pre([b.fold[h], b.stay[h], b.raise[h]], q, B.TOP[B.CODES[n]], null, B.CODES[n])); return { q, fold: wide(p.map(x => x[0])), stay: wide(p.map(x => x[1])), raise: wide(p.map(x => x[2])) }; }
   const S = at(T, k), X = prep(S.ids), G = X.g, fold = new Float32Array(N), stay = new Float32Array(N), raise = new Float32Array(N), W = [0, 1, 2, 3, 4].map(c => q.call ? null : Sch.wants(q, c)), sizes = b.sizes && b.sizes.map(z => ({ ...z, j: new Float32Array(N) }));
   // a plan with a size of its own needs a bet of that size to choose from
   if (sizes && !q.call) for (const w of W) if (w && w.from) { const to = Math.min(S.inn[i] + S.st[i], Math.max(T.bb, S.pot * (w.from + w.to) / 2)); if (!sizes.some(z => Math.abs(z.to - to) < .06 * S.pot)) sizes.push({ to, F: sizes[0].F, p: new Float32Array(N), w: 1e-3, j: new Float32Array(N), own: true }); }
@@ -248,7 +248,7 @@ function later(T, i, k) {
 
 /* ---------- a move ---------- */
 // before the flop: the chances for [fold, call or check, raise] with the own two cards. bots.js draws the move and its size
-const chance = (T, i, why) => { const s = T.seats[i], b = bare(T, i, T.log.length), h = pairOf(s.cards), p = [b.fold[h], b.stay[h], b.raise[h]]; return s.ploys ? Sch.pre(p, { ...b.q, s: Sch.facts(T, i) }, B.TOP[B.CODES[CODE[h]]], why) : p; };
+const chance = (T, i, why) => { const s = T.seats[i], b = bare(T, i, T.log.length), h = pairOf(s.cards), p = [b.fold[h], b.stay[h], b.raise[h]]; return s.ploys ? Sch.pre(p, { ...b.q, s: Sch.facts(T, i) }, B.TOP[B.CODES[CODE[h]]], why, B.CODES[CODE[h]]) : p; };
 const aim = (T, L, to, r) => to >= L.max ? L.max : Tb.fit(T, Math.max(L.min, B.nice(to * (.94 + .12 * r()), T)));
 // after the flop: the move and its size. The size comes from what fits all hands together, never from the own cards
 function decide(T, i, r, why) {

@@ -35,7 +35,8 @@ const SLOT = { fold: 0, check: 1, call: 1, bet: 2, raise: 2 };
 const asked = (q, s, known) => { if (q.own && !(known && B.read(s))) q.own = null; if (q.s) q.s = Sch.open(q.s, s); return q; }, plans = (T, j, by) => { const s = T.seats[j], f = s.ploys && s.out ? Sch.open(Sch.facts(T, j, T.log.length, by), s) : null; return f ? { s: f } : {}; };
 // every pair of cards seat j can have, with a weight: the product of how likely that hand makes each of the moves we saw
 function range(T, j, dead, known) {
-  if (thinks(T.seats[j])) { const M = Mi(), H = M.holds(T, j, T.log.length).sum, a = [], b = [], w = []; let sum = 0; for (let h = 0; h < M.N; h++) if (H[h] > 1e-8 && !dead[M.A[h]] && !dead[M.Z[h]]) { sum += H[h]; a.push(M.A[h]); b.push(M.Z[h]); w.push(sum); } return { a, b, w, sum, ks: [["mind", 1]], mind: true }; }
+  const hint = Sch.waiting(T, j), now = hint && B.boardInfo(T.board.map(c => ID[c])); // somebody has reached for the chips and still has to speak
+  if (thinks(T.seats[j])) { const M = Mi(), H = M.holds(T, j, T.log.length).sum, a = [], b = [], w = []; let sum = 0; for (let h = 0; h < M.N; h++) if (H[h] > 1e-8 && !dead[M.A[h]] && !dead[M.Z[h]]) { sum += hint ? H[h] * hint[B.group(M.A[h], M.Z[h], now) & 7] : H[h]; a.push(M.A[h]); b.push(M.Z[h]); w.push(sum); } return { a, b, w, sum, ks: [["mind", 1]], mind: true }; }
   const ks = kinds(T.seats[j], known), odd = ks.length > 1 ? .008 : .002, loose = p => p * (1 - 2 * odd) + odd, codes = {}, moves = []; // people do odd things now and then
   T.log.forEach((e, k) => { if (e.i === j && e.pot && e.a in SLOT) moves.push([e, k]); });
   const pre = moves.filter(([e]) => !e.s).map(([e, k]) => [asked(B.askPre(T, j, k), T.seats[j], known), SLOT[e.a]]);
@@ -44,7 +45,7 @@ function range(T, j, dead, known) {
   const A = [], Z = [], W = []; let sum = 0;
   for (let a = 0; a < 52; a++) if (!dead[a]) for (let b = a + 1; b < 52; b++) if (!dead[b]) {
     const x = Math.max(a % 13, b % 13), y = Math.min(a % 13, b % 13), suited = Math.floor(a / 13) === Math.floor(b / 13), code = x === y ? P.RANKS[x] + P.RANKS[x] : P.RANKS[x] + P.RANKS[y] + (suited ? "s" : "o"), w0 = codes[code]; let g = -1, gs = 0, w = 0;
-    ks.forEach(([k], n) => { let v = w0[n]; if (v < 1e-7) return; for (const [q, act, st, z, y] of late) { if (gs !== st) { g = B.group(a, b, boards[st]); gs = st; } v *= loose(B.post(k, q, g)[act]); if (z >= 0) v *= .04 + .9 * B.sizes(k, q, g & 7)[z]; if (y) v *= y[g & 7]; } w += v; });
+    ks.forEach(([k], n) => { let v = w0[n]; if (v < 1e-7) return; for (const [q, act, st, z, y] of late) { if (gs !== st) { g = B.group(a, b, boards[st]); gs = st; } v *= loose(B.post(k, q, g)[act]); if (z >= 0) v *= .04 + .9 * B.sizes(k, q, g & 7)[z]; if (y) v *= y[g & 7]; } w += v; }); if (hint && w) w *= hint[B.group(a, b, now) & 7];
     if (w > 1e-8) { sum += w; A.push(a); Z.push(b); W.push(sum); }
   }
   return { a: A, b: Z, w: W, sum, ks };
