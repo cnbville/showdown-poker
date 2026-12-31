@@ -225,7 +225,7 @@ function report(root, X) {
 // what each table was worth tonight, the best one first. The numbers are averages of many evenings, so a single one can be quite different
 function worth(X) {
   const L = [...X.worth].sort((a, b) => b.n - a.n), top = Math.max(...L.map(x => x.n), 1);
-  return card(`<h2>What the tables are worth <small>chips in an evening</small></h2><ul class="jo-worth">${L.map(x => `<li${x.you ? ' class="you"' : ""}><span>${esc(x.l)}${x.you ? " <em>your table</em>" : ""}</span><b>${chips(x.n)}</b><i style="--w:${Math.max(3, Math.round(x.n / top * 100))}%"></i></li>`).join("")}</ul><p class="note">That is what somebody who decides like the coach takes home there on average. It is counted from hundreds of evenings, so tonight it may have been quite different.</p>`);
+  return card(`<h2>What the tables are worth <small>chips in an evening</small></h2><ul class="jo-worth">${L.map(x => `<li${x.you ? ' class="you"' : ""}><span>${esc(x.l)}${x.you ? " <em>your table</em>" : ""}${x.s ? `<small>${x.s.flop} of ${x.s.of} saw a flop, ${x.s.up} of 10 hands were raised, ${x.s.pot} chips in a usual pot</small>` : ""}</span><b>${chips(x.n)}</b><i style="--w:${Math.max(3, Math.round(x.n / top * 100))}%"></i></li>`).join("")}</ul><p class="note">That is what somebody who decides like the coach takes home there on average. It is counted from hundreds of evenings, so tonight it may have been quite different.</p>`);
 }
 
 /* ---------- on other pages ---------- */
