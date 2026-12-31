@@ -858,16 +858,17 @@ const RATE = {
   over: [.58, .01, .01, .02, .01, .32], small: [.82, .35, .36, .2, .4, .18], click: [.82, .01, .01, .02, .03, .03], trap: [.82, .57, .6, .23, .24, .33], trap2: [.92, .78, .82, .71, .7, .75], scale: [.95, .68, .58, .49, .68, .63],
   visit: [.76, .5, .11, .08, .02, .02], guard: [.88, .6, .17, .46, .13, .25], early: [.66, .04, .04, .38, .16, .16], suits: [.61, .31, .4, .31, .34, .33], once: [.74, .57, .6, .37, .5, .5], scare: [.74, .07, .05, .25, .11, .2], semi: [.66, .1, .08, .22, .2, .2], thin: [.82, .04, .03, .18, .04, .17], price: [.79, .55, .8, .66, .7, .51], mirror: [.95, .31, .5, .52, .35, .4], score: [.85, .44, .86, .47, .79, .7], visit2: [.9, .28, .5, .6, .7, .5], early2: [.63, .03, .03, .44, .1, .1], once2: [.9, .36, .42, .64, .56, .6], once3: [.76, .2, .75, .55, .65, .6], semi2: [.86, .67, .68, .37, .41, .36], price2: [.92, .66, .39, .62, .56, .57], score2: [.68, .57, .16, .48, .19, .28]
 };
-const usually = (id, s) => { const k = s.mind ? 4 : ["station", "rock", "lag", "tag"].indexOf(s.style), r = RATE[id]; return k < 0 ? (r[1] + r[2] + r[3] + r[4]) / 4 : r[k + 1]; };
+// usual: somebody whose habits are known better than that, as you at Wanda's kitchen table (thursday.js)
+const usually = (id, s) => { if (s.usual && s.usual[id]) return s.usual[id]; const k = s.mind ? 4 : ["station", "rock", "lag", "tag"].indexOf(s.style), r = RATE[id]; return k < 0 ? (r[1] + r[2] + r[3] + r[4]) / 4 : r[k + 1]; };
 // how often somebody like that lets a round go by without a bet, alone against one other
 const CALM = { station: .82, rock: .83, lag: .4, tag: .56 }, calm = s => s.mind ? .5 : CALM[s.style] || .65;
 /* The entry of one kind of move: [how often they did it, how often they could have, how much that tells, how often somebody like them does it, added up]. The last two follow the style of that very hand, because people change during an evening.
-   open: can the student see the cards of everybody after a hand (sight.js), or only those that were shown */
+   open: can the student see the cards of everybody after a hand (sight.js), or only those that were shown. who: only this seat, also when it is the student: what the others can write down about you (thursday.js) */
 const tenth = x => Math.round(x * 100) / 100, odds = (yes, h, u) => Math.log(yes ? h / u : (1 - h) / (1 - u));
-function watch(T, open) {
-  const B = Bt(), R = T.result, y = you(T); if (!R || !T.seats.some(s => s.ploys)) return; const ids = T.board.map(c => ID[c]), boards = [null, 3, 4, 5].map(n => n && ids.length >= n ? B.boardInfo(ids.slice(0, n)) : null);
+function watch(T, open, who) {
+  const B = Bt(), R = T.result, y = you(T); if (!R || who == null && !T.seats.some(s => s.ploys)) return; const ids = T.board.map(c => ID[c]), boards = [null, 3, 4, 5].map(n => n && ids.length >= n ? B.boardInfo(ids.slice(0, n)) : null);
   T.seats.forEach((s, i) => {
-    if (i === y || !s.pos) return; const b = s.book = s.book || {}, c = b.c = b.c || {}, seen = s.cards.length === 2 && (open || R.show && !s.fold), add = (o, k, yes) => { const x = o[k] = o[k] || [0, 0]; x[1]++; if (yes) x[0]++; }, G = {}, t = seen ? B.TOP[P.codeOf(s.cards)] : 1; let first = null, bold = false;
+    if ((who == null ? i === y : i !== who) || !s.pos) return; const b = s.book = s.book || {}, c = b.c = b.c || {}, seen = s.cards.length === 2 && (open || R.show && !s.fold), add = (o, k, yes) => { const x = o[k] = o[k] || [0, 0]; x[1]++; if (yes) x[0]++; }, G = {}, t = seen ? B.TOP[P.codeOf(s.cards)] : 1; let first = null, bold = false;
     const code = seen ? P.codeOf(s.cards) : ""; T.log.forEach((e, k) => {
       if (e.i !== i || !e.pot || e.a === "bomb") return; const q = e.s ? B.askPost(T, i, k) : B.askPre(T, i, k), f = scan(T, i, k), whole = e.s && seen && boards[e.s] ? B.group(ID[s.cards[0]], ID[s.cards[1]], boards[e.s]) : -1, g = whole < 0 ? -1 : whole & 7, miss = whole < 0 ? 0 : whole >> 3 & 3; f.bb = T.bb; G[k] = g; if (up2(e)) bold = true; if (!e.s && !first) first = { q, f, e }; if (f.dark && !e.s) return; // without a look at the cards a move says nothing about how somebody plays
       for (const id in LOOK) { const [when, did, see] = LOOK[id]; if ((!see || (see === "cards" ? seen : g >= 0)) && when(q, f, e, g, t, code, miss)) { const yes = did(q, f, e, g, t, code, miss), u = usually(id, s), x = c[id] = c[id] || [0, 0, 0, 0]; x[1]++; if (yes) x[0]++; x[2] = tenth(x[2] + odds(yes, RATE[id][0], u)); x[3] = tenth(x[3] + u); } }
@@ -993,15 +994,22 @@ const YOURS = {
   semi: [2, "Bet or raise while your hand still needs a card for a flush or a straight, and win the hand.", null, x => (x.e.s === 1 || x.e.s === 2) && x.g === 1 && up2(x.e)],
   thin: [2, "Bet the last card with a middling pair. Somebody with a worse hand calls, and you win.", x => x.show, x => x.e.s === 3 && x.g === 2 && x.e.a === "bet"]
 };
+// what entry k of the log looks like for YOURS. y: what is known about the whole hand
+function looks(T, i, k, y) {
+  const B = Bt(), s = T.seats[i], e = T.log[k], q = e.s ? B.askPost(T, i, k) : B.askPre(T, i, k), f = scan(T, i, k), g = e.s && T.board.length >= e.s + 2 ? B.group(ID[s.cards[0]], ID[s.cards[1]], B.boardInfo(T.board.slice(0, e.s + 2).map(c => ID[c]))) & 7 : -1; f.bb = T.bb; return { q, f, e, g, c: e.s ? frac(q, e) : 0, ...y };
+}
+const does = (id, x, t) => { const [, , more, look] = YOURS[id]; return !!((look ? look(x) : LOOK[id][0](x.q, x.f, x.e, x.g, t) && LOOK[id][1](x.q, x.f, x.e, x.g)) && (!more || more(x))); }, richest = (T, i) => T.seats.every((z, j) => j === i || !z.pos || z.from < T.seats[i].from), bets = (T, i, k) => { const had = {}; T.log.slice(0, k).forEach(e => { if (e.i === i && e.pot && e.a !== "bomb" && up2(e)) had[e.s] = 1; }); return had; };
 // which of them seat i has done in the hand that is over, and won: [{ id, n }], n: which of the moves of the hand it was, blinds not counted
 function deeds(T, i, calm) {
-  const B = Bt(), R = T.result, s = T.seats[i], out = [], had = {}; if (!R || !s.pos || s.cards.length !== 2 || !(R.net[i] > 0)) return out; const ids = T.board.map(c => ID[c]), boards = [null, 3, 4, 5].map(n => n && ids.length >= n ? B.boardInfo(ids.slice(0, n)) : null), t = B.TOP[P.codeOf(s.cards)]; let n = 0;
-  const pot = R.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0) / T.bb, over = !T.log.some(e => e.i >= 0 && e.s > 0) && !R.show, top = T.seats.every((z, j) => j === i || !z.pos || z.from < s.from);
-  T.log.forEach((e, k) => {
-    const at = n; if (e.i >= 0 && !/^(sb|bb|ante|bomb)$/.test(e.a)) n++; if (e.i !== i || !e.pot || e.a === "bomb") return; const q = e.s ? B.askPost(T, i, k) : B.askPre(T, i, k), f = scan(T, i, k), g = e.s && boards[e.s] ? B.group(ID[s.cards[0]], ID[s.cards[1]], boards[e.s]) & 7 : -1; f.bb = T.bb;
-    const x = { q, f, e, g, c: e.s ? frac(q, e) : 0, pot, over, top, show: !!R.show, calm: calm || 0, had: { ...had } }; for (const id in YOURS) { const [, , more, look] = YOURS[id]; if ((look ? look(x) : LOOK[id][0](q, f, e, g, t) && LOOK[id][1](q, f, e, g)) && (!more || more(x)) && !out.some(y => y.id === id)) out.push({ id, n: at }); }
-    if (up2(e)) had[e.s] = 1;
-  });
+  const B = Bt(), R = T.result, s = T.seats[i], out = []; if (!R || !s.pos || s.cards.length !== 2 || !(R.net[i] > 0)) return out; const t = B.TOP[P.codeOf(s.cards)]; let n = 0;
+  const y = { pot: R.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0) / T.bb, over: !T.log.some(e => e.i >= 0 && e.s > 0) && !R.show, top: richest(T, i), show: !!R.show, calm: calm || 0 };
+  T.log.forEach((e, k) => { const at = n; if (e.i >= 0 && !/^(sb|bb|ante|bomb)$/.test(e.a)) n++; if (e.i !== i || !e.pot || e.a === "bomb") return; const x = looks(T, i, k, { ...y, had: bets(T, i, k) }); for (const id in YOURS) if (does(id, x, t) && !out.some(y => y.id === id)) out.push({ id, n: at }); });
+  return out;
+}
+/* Is this the moment for plan id? The moves of seat i, whose turn it is, that would count if the hand is won with them: [{ a, to }]. What is only known at the end of the hand is taken as good: that everybody folds, that the pot gets big, that somebody pays */
+function moment(T, i, id, calm, only) {
+  const L = !T.over && T.turn === i && Tb.legal(T), t = Bt().TOP[P.codeOf(T.seats[i].cards)], out = []; if (!L) return out; const pot = Tb.pot(T), y = { pot: 99, over: true, top: richest(T, i), show: true, calm: calm || 0 }, sizes = L.raise ? [...new Set([...(L.bet ? [.33, .66, 1, 1.4].map(x => Tb.fit(T, pot * x)) : [Tb.fit(T, (T.street ? 3 : T.raises ? 3 : 2.5) * T.bet)]), L.max])] : [];
+  for (const m of only ? [only] : [{ a: "call" }, ...sizes.map(to => ({ a: "raise", to }))]) { const Z = JSON.parse(JSON.stringify(T)), k = Z.log.length; Tb.act(Z, m.a, m.to || 0); const e = Z.log[k]; if (e && e.i === i && e.pot && does(id, looks(Z, i, k, { ...y, had: bets(Z, i, k) }), t)) out.push({ a: e.a, to: m.to || 0, n: e.n, all: !!e.all }); }
   return out;
 }
 
@@ -1042,6 +1050,6 @@ function guess(T, i, id) {
   const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
 }
 
-const Schemes = { luck, anew, tide, waits, waiting, LINES, NUMBERS, WAVE, AHEAD, BEHIND, give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, share, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+const Schemes = { luck, anew, tide, waits, waiting, LINES, NUMBERS, WAVE, AHEAD, BEHIND, give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, share, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, moment, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
 if (node) module.exports = Schemes; else root.Schemes = Schemes;
 })(typeof self !== "undefined" ? self : this);

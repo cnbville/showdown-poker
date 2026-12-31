@@ -157,7 +157,8 @@ Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look
 - **Something at the table cannot be right**, and you have to say so in that hand: `{ k: "stop", at: [4, 10], n: 1, who, t, r: "you were right", x: "you were wrong" }`. `at` are the hands in which it is so, for example with the same card twice in `deals`. When a card is there twice only for the story, write `odd: 1` into that hand.
 - **A rule that changes during the evening.** `turns: [[8, { ante: 3 }], [15, { bomb: [1, 4] }]]`: from hand 8 on there is an ante, from hand 15 on everybody pays before every hand, and the ante is gone again. It works for blinds, ante, bomb, btn, bonus, clock, hints, rake and ink. The page only says that the rule changes and when. What changes, somebody has to say in `ev` after the hand before.
 - **Chips for the others.** `rest: 260`: all the others sit down with 260 chips, and you keep what you carry along. For a run or a festival, where `stack` would be wrong for you.
-- **A boat with too few seats.** `rule: { boat: 3 }` in a knockout game: it is over as soon as only 3 people have chips, and all 3 are on the boat, however few chips they have. Ask for it with `must: { k: "spot", n: 3 }`. The shape `boats` is made for it: no standings, and the number of seats can change from evening to evening.
+- **A boat with too few seats.** `rule: { boat: 3 }` in a knockout game: it is over as soon as only 3 people have chips, and all 3 are on the boat, however few chips they have. Ask for it with `must: { k: "spot", n: 3 }`. The shape `boats` is made for it: no standings, and the number of seats can change from evening to evening. When it is something else than a boat, `on: "basket"` says so in the rules (`on: "elevator"` works too), and the shape `balloon` explains it with a basket (`topbank2.js`).
+- **Everybody brings something else.** `bring: { me: 260, elvira: 90, gunter: 320 }`: everybody begins with a different number of chips. Whoever is not in it gets the usual ones. It is made for all-ins with side pots (`topbank2.js`).
 - **They have heard of you.** `fame: "wild"`: from the first hand on the table believes that you bluff all the time, so they call. `fame: "tame"`: they believe that you never do, so they fold. What you do yourself changes it slowly.
 - **One hand with everybody.** `guests: { nell: { me, him, run, t, x }, ... }`: they sit down one after the other, only the 2 of you, one hand each. Used in `saturday.js`. In a written hand `chips: { nell: 60 }` says what somebody has in front of them.
 - **The torn deck on the table** (`torn: 1`): the page says from which places your 2 cards come. Only for the ending.
@@ -172,6 +173,13 @@ Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look
 - **Thick and thin ice.** `rule: { ice: 1 }`: the first 3 cards of every hand never go well together. `ice: 2`: they always do. It is the dry and the wet flop from the lessons (`texture` in `poker.js`), and an evening with only one of them teaches the difference in an hour. It can change in the middle of an evening (`turns: [[8, { ice: 2 }]]`). `stamp: "aksel"`: this person says after every hand which of the two it was. A task can ask for it, too: `{ k: "win", ice: 1 }`, `{ k: "brake", ice: 2 }`. Used in `mirrorlake2.js`.
 - **4 cards for everybody** (`rule: { four: 1 }`): the game of the Omaha table. Exactly 2 of the 4 count, and no raise is bigger than the pot. Everything else works as always: written hands (then `me` and `with` have 4 cards each), `ice`, `bomb`, the match, the tasks. `four: 0` says that it is 2 cards tonight, for an evening that goes back and forth: `rule: { four: 0, turns: [[7, { four: 1 }], [13, { four: 0 }]] }`. 2 tasks are made for it: `{ k: "win", nuts: 1 }`, win with the best hand that anybody could have, and `{ k: "lay", cat: 2 }`, fold 2 pair or better (3: three of a kind, 4: a straight) when it is beaten. Nobody at such a table has a scheme (`ploys`), because all of them are about 2 cards. The coach thinks for a quarter of a second after the flop there, so measuring takes longer. Used in `swan.js`.
 - **Tasks that came later.** `brake`: no single hand costs more than n chips. `cool`: after a hand that has cost you a lot, the next one without a mistake. `stay`: how many of 100 bets after the flop you answer. `all`: at the end everybody at the table still has chips. `most`: win more hands than the others, however small. `lay` with `own: 1`: you had bet yourself before you folded the pair. All of them are explained in `site/js/nights.js`.
+- **The size of the pot, the size of the bet.** `{ k: "win", under: 14 }`: win a hand whose pot had no more than 14 chips, for a place where small pots count. `{ k: "win", big: 1 }`: after the flop you put in more at once than there was in the pot, `big: 2` more than twice as much.
+- **Somebody asks a second time.** `{ k: "win", second: 1 }`: the same person has bet or raised on 2 streets after the flop, you did not let go, and you won. `{ k: "lay", second: 1 }` is the other side of it: you folded a pair or better to such a second bet, and it was right. Used in `clocktower2.js` and `mosswood2.js`.
+- **Guests.** Somebody who comes only for an evening stands in `guests`, with a face and a habit like everybody else, and in `who` of that evening. They may sit there in `cups` and `season`, too: then they take the chair of one of the 5, and whoever is not there gets no points that evening.
+- **More than one may play the match.** `top: 2` lets the first 2 of the standings play for the card. The explanation of the shape says so by itself.
+- **An answer that changes the evening.** An answer (`o`) can have its own `rule`, `aim`, `must`, `who`, `f`, `mul`, `purse`, `coin`, `hints`, `know` and `mk`. Then the same evening asks for something else, depending on what you said.
+- **Somebody from another place.** `known: 1`: one of the 5 lives somewhere else and is already in the game. They stand in `who`, but not in `people`. The number says how many there are.
+- **The ending** has marks of its own: `final: 1`, `needs` (the place that has to be over before), `turns` (the place whose card is not what it seems) and `seven` (what is told about the real card). Only `saturday.js` uses them.
 
 ## The second visit
 
@@ -191,6 +199,19 @@ Pl.add({ id: "mill2", of: "mill", after: 11, shape: "mystery", mid: 3, hints: 5,
 - There is no card. In the end the keeper promises to come on the last Saturday of the year, to the waiting room above platform 1 (`docs/world.md`), and says why, in their own way. `chair` tells that. Nobody knows there who the woman in uniform is, but some of them guess it, and the conductor may say half a sentence in `b`.
 - New people are allowed (`people`, and then `who`), when somebody has left. The keeper stays.
 - **One hand for the last Saturday.** `last: { me: "QdQc", him: "KhJh", run: "Jd8c3s5hKs", t: "...", x: "..." }`. On that evening everybody who has come plays exactly one hand with you, only the 2 of you. Choose cards that fit the story of the place and that ask the student for the skill of the place once more. The student has to be able to win it, or to lose less than others would. `t` is said before it, `x` after it, however it ends. The woman in uniform is there that evening, so the keeper may see her.
+
+## The second season at home
+
+The rooms of the home town have written nights too (`site/tales/home.js`), and for each room there is a second season in a file of its own: `kitchen2.js`, `bar2.js`, `club2.js`, `casino2.js`, `big2.js`.
+
+```
+Nt.more("kitchen", [ 10 nights ]);
+```
+
+- The nights come after the ones that are there, against the same 5 people in the same order. The order never changes, because progress is kept by their number. They are told in the next season that somebody plays there, also with an old save.
+- 10 nights tell one small story from beginning to end, about everyday things. It can be played before the journey or after it, so it gives nothing away and does not depend on anything.
+- An answer before a night can only change the `rule`, not the task. `test-career.js` has the list of the rules that work at home.
+- Difficulty: `node tools/nights.js kitchen:11 60 .8` plays night 11. The task should be done in 30 to 85 of 100 evenings. Then `node tools/test-career.js texts` and `node tools/test-career.js nights 1`.
 
 ## A stop without a card
 
