@@ -1,39 +1,28 @@
 """Vera's voice: every line of lines.js as a sound, and what her mouth does meanwhile. Kokoro-82M (Apache licence) speaks; the version of the model that also tells how long each sound lasts.
-  python -I voice.py model.onnx voice.bin [speed] [folder] [only these lines, a regular expression] [half tones lower]
+  python -I voice.py model.onnx af_bella.bin:.6,af_sarah.bin:.4 [speed] [folder] [only these lines, a regular expression] [half tones lower]
+The sounds of the words come from voices/make.py, which knows the rules that this voice has learned to speak with. The voice can be mixed from several.
 Writes data/voice.mp3 with all lines one after the other, and data/voice.json: { name: { a: where it begins, d: seconds, v: [[time, shape], ...] } }. The shapes are those of voice.js."""
-import json, os, re, subprocess, sys
+import importlib.util, json, os, re, subprocess, sys
 import numpy as np
-MODEL, VOICE = sys.argv[1:3]; SPEED = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0; OUT = sys.argv[4] if len(sys.argv) > 4 else '/tmp/s2/view/data'; ONLY = sys.argv[5] if len(sys.argv) > 5 else '.'; LOW = float(sys.argv[6]) if len(sys.argv) > 6 else 0
-SR = 24000; HERE = '/tmp/s2/view/lines.js'
+MODEL, VOICE = sys.argv[1:3]; SPEED = float(sys.argv[3]) if len(sys.argv) > 3 else 1.0; ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')); OUT = sys.argv[4] if len(sys.argv) > 4 else ROOT + '/backroom/page/data'; ONLY = sys.argv[5] if len(sys.argv) > 5 else '.'; LOW = float(sys.argv[6]) if len(sys.argv) > 6 else 0
+SR = 24000; HERE = ROOT + '/backroom/page/lines.js'
+spec = importlib.util.spec_from_file_location('make', ROOT + '/voices/make.py'); argv, sys.argv = sys.argv, ['make.py', '-', '-']; make = importlib.util.module_from_spec(spec); spec.loader.exec_module(make); sys.argv = argv
+def phonemes(text):
+    for a, b in make.WORDS: text = re.sub(a, b, text)
+    return make.phonemes(text)
 # how a line is said, where the letters alone would come out wrong
 SAY = {}
 def lines():
     s = open(HERE, encoding='utf-8').read(); return [(a, b or c) for a, b, c in re.findall(r"""\['(\w+)', (?:'((?:[^'\\]|\\.)*)'|"([^"]*)")""", s)]
-def phonemes(text):
-    import espeakng_loader; from phonemizer.backend.espeak.wrapper import EspeakWrapper; from phonemizer import phonemize
-    EspeakWrapper.set_library(espeakng_loader.get_library_path()); EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
-    # the pauses stay: the text is cut at its marks and put together again
-    out = ''
-    for part in re.findall(r"[^.,!?;:]+|[.,!?;:]+", text):
-        if re.match(r'[.,!?;:]', part): out = out.rstrip() + part[0] + ' '; continue
-        if part.strip(): out += phonemize(part.strip(), 'en-us', 'espeak', strip=True, preserve_punctuation=False, with_stress=True, language_switch='remove-flags')
-    p = out.strip().replace('ʲ', 'j').replace('r', 'ɹ').replace('x', 'k').replace('ɬ', 'l').replace('ɚ', 'əɹ').replace('ɐ', 'ə')
-    # the letters that this voice learned for double sounds
-    for a, b in (('eɪ', 'A'), ('aɪ', 'I'), ('aʊ', 'W'), ('oʊ', 'O'), ('əʊ', 'O'), ('ɔɪ', 'Y'), ('tʃ', 'ʧ'), ('dʒ', 'ʤ'), ('ɜːɹ', 'ɜɹ'), ('ɜː', 'ɜɹ'), ('ː', '')): p = p.replace(a, b)
-    p = re.sub('əl(?![ˈˌɑaæʌəɛeiɪɔoʊuAIOWY])', 'ᵊl', p).replace('ɹɹ', 'ɹ').replace('bˈO.', 'bˈW.')      # table has a short l, polite does not. To take a bow rhymes with now
-    p = p.replace('ˌAʧˈɛm', 'hˈəm')      # Hm. is a sound, not two letters
-    # small words that were joined to the next one
-    for a, b in (('ɔnðə', 'ɔn ðə'), ('ʌvðə', 'ʌv ðə'), ('ɪnðə', 'ɪn ðə'), ('fəɹə', 'fəɹ ə'), ('ðˈætwˌʌn', 'ðˈæt wˌʌn'), ('ðˈɪswˌʌn', 'ðˈɪs wˌʌn'), ('wʌzə', 'wʌz ə'), ('təbi', 'tə bi')): p = p.replace(a, b)
-    return p
-MOUTH = {**dict.fromkeys('ɑaæʌəɐᵊᵻɜ', 'A'), 'A': 'E', 'I': 'A', 'W': 'O', 'O': 'O', 'Y': 'O', **dict.fromkeys('ɛe', 'E'), **dict.fromkeys('iɪj', 'I'), **dict.fromkeys('ɔo', 'O'), **dict.fromkeys('uʊw', 'U'), **dict.fromkeys('mbp', 'M'), **dict.fromkeys('fv', 'F'), **dict.fromkeys('sz', 'S'), **dict.fromkeys('ʃʒʧʤɹ', 'R'), **dict.fromkeys('tdnlkɡgŋhθðɾʔ', 'T'), **dict.fromkeys(' .,!?;:—…', '_')}
+MOUTH = {**dict.fromkeys('ɑaæʌəɐᵊᵻɜ', 'A'), 'A': 'E', 'I': 'A', 'W': 'O', 'O': 'O', 'Y': 'O', **dict.fromkeys('ɛe', 'E'), **dict.fromkeys('iɪj', 'I'), **dict.fromkeys('ɔo', 'O'), **dict.fromkeys('uʊw', 'U'), **dict.fromkeys('mbp', 'M'), **dict.fromkeys('fv', 'F'), **dict.fromkeys('sz', 'S'), **dict.fromkeys('ʃʒʧʤɹ', 'R'), **dict.fromkeys('tdnlkɡgŋhθðɾʔT', 'T'), **dict.fromkeys(' .,!?;:—…', '_')}
 def main():
     todo = [x for x in lines() if re.search(ONLY, x[0])]; print(len(todo), 'lines')
     if MODEL == '-':
         for name, text in todo: print(name.ljust(9), text, '|', phonemes(SAY.get(name, text)))
         return
     import onnxruntime as ort, soundfile as sf
-    vocab = json.load(open(os.path.join(os.path.dirname(os.path.abspath(VOICE)), 'config.json'), encoding='utf-8')).get('vocab') or json.load(open(os.path.join(os.path.dirname(os.path.abspath(VOICE)), 'tokenizer.json'), encoding='utf-8'))['model']['vocab']
-    style = np.fromfile(VOICE, np.float32).reshape(-1, 1, 256); so = ort.SessionOptions(); so.intra_op_num_threads = 4; net = ort.InferenceSession(MODEL, so, providers=['CPUExecutionProvider']); names = [i.name for i in net.get_inputs()]; outs = [o.name for o in net.get_outputs()]; print(names, outs)
+    vocab = json.load(open(os.path.join(os.path.dirname(os.path.abspath(MODEL)), 'tokenizer.json'), encoding='utf-8'))['model']['vocab']; mix = [(f, float(w or 1)) for f, _, w in (x.partition(':') for x in VOICE.split(','))]
+    style = sum(np.fromfile(f, np.float32).reshape(-1, 1, 256) * w for f, w in mix) / sum(w for _, w in mix); so = ort.SessionOptions(); so.intra_op_num_threads = 4; net = ort.InferenceSession(MODEL, so, providers=['CPUExecutionProvider']); names = [i.name for i in net.get_inputs()]; outs = [o.name for o in net.get_outputs()]; print(names, outs)
     os.makedirs(OUT, exist_ok=True); path = OUT + '/voice.json'; book = {}; tape = [np.zeros(int(.2 * SR), np.float32)]; now = len(tape[0])
     for name, text in todo:
         p = phonemes(SAY.get(name, text)); lost = {c for c in p if c not in vocab}
@@ -54,6 +43,6 @@ def main():
             v.append([round(max(0, t), 3), s]); last = s
         d = len(w) / SR; v = [x for x in v if x[0] < d]; v.append([round(max(v[-1][0] + .05, d - .12), 3), '_']); book[name] = {'a': round(now / SR, 4), 'd': round(d, 3), 'v': v}; gap = np.zeros(int(.25 * SR), np.float32); tape += [w, gap]; now += len(w) + len(gap)
         print(name.ljust(9), f'{d:.2f} s, peak {np.abs(w).max():.2f}', ''.join(x[1] for x in v))
-    sf.write('/tmp/s2/cache/voice.wav', np.concatenate(tape), SR); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '/tmp/s2/cache/voice.wav', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', OUT + '/voice.mp3'], check=True)
+    sf.write(OUT + '/voice.wav', np.concatenate(tape), SR); subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', OUT + '/voice.wav', '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '64k', OUT + '/voice.mp3'], check=True); os.remove(OUT + '/voice.wav')
     json.dump(book, open(path, 'w'), separators=(',', ':')); print(round(sum(x['d'] for x in book.values()), 1), 'seconds in all')
 if __name__ == '__main__': main()

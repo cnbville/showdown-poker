@@ -31,13 +31,15 @@ window.addEventListener("load", () => setTimeout(() => {
     if (t !== was) tell("note VERSION card: " + (was = t)); if (c && c.href && !f) c.click(); if (!sit || !sit.offsetParent || !f.contentDocument.body.classList.contains("at-title")) return;
     if (!since) { since = Date.now(); tell("note VERSION at the table"); } else if (since > 1 && Date.now() - since > 6000) { since = 1; tell("note VERSION no key came"); sit.click(); }
   }, 250); }
+  // the voice of Sol, the coach, lies beside the room (js/speak.js). As soon as its files are here, Sol says one sentence. Going into the room ends what is being said, so there are a few tries
+  if (ROOM) { const wait = setInterval(async () => { if (!Speak.here()) return; clearInterval(wait); let yes = false; for (let i = 0; i < 8 && !yes; i++) { yes = await Speak.say(Sol.K.stories[0].t); await new Promise(r => setTimeout(r, 800)); } tell(`note VERSION Sol ${yes ? "speaks" : "is silent"}, sound ${Feel.about().state}`); }, 400); }
   // a hand at a table (js/feel.js): the first cards fly ten times slower, so that a picture can catch them. Then the hand goes on by itself, and the log says what was heard and what moved
   // And the file about the player (js/dossier.js): its hands lie in a database, and they have to be there again at the next start
   if (TABLE) { Dossier.Box.count().then(async n => { const at = await Dossier.where(); await Dossier.Box.add({ at: Date.now(), day: "2026-01-01", r: null, f: [], g: null, by: [] }); tell(`note VERSION the file: ${n} hands at the start, ${await Dossier.Box.count()} now, in a ${at}`); }).catch(e => tell("note VERSION the file does not open: " + e));
     const go = Element.prototype.animate; let moves = 0, slow = .1; Element.prototype.animate = function (...a) { const x = go.apply(this, a); if (this.closest(".tbl")) { moves++; x.playbackRate = slow; } return x; };
     location.hash = "table-home"; setTimeout(async () => { Tables.stop(); tell("note VERSION at a table"); await Feel.load(); setTimeout(() => {
-      slow = 1; location.hash = "play"; setTimeout(() => { location.hash = "table-home"; const act = setInterval(() => { const b = document.querySelector('#tb-dock [data-act="call"], #tb-dock [data-go="next"]'); if (b) b.click(); }, 700);
-        setTimeout(() => { clearInterval(act); Tables.stop(); setTimeout(() => { const f = Feel.about(); tell(`note VERSION a hand: sound ${f.state}, its file begins after ${f.zero.toFixed(3)} seconds, ${f.heard.length} sounds, ${moves} movements, ${document.querySelectorAll(".feel .g").length} left over`); }, 1500); }, 14000); }, 300); }, 8000); }, 60); }
+      slow = 1; location.hash = "play"; Feel.change("music", true); setTimeout(() => { location.hash = "table-home"; const act = setInterval(() => { const b = document.querySelector('#tb-dock [data-act="call"], #tb-dock [data-go="next"]'); if (b) b.click(); }, 700);
+        setTimeout(() => { clearInterval(act); const P = Air.now; tell(`note VERSION the place: ${Air.here() ? P ? `${P.key}, ${P.layers} go on, heard ${[...new Set(Air.heard)].join(" ")}` : "silent" : "its files are not here"}`); const R = Radio.now; tell(`note VERSION the music: ${R ? `${R.name}, a beat of ${Math.round(R.sec)} seconds` : "silent"}`); Tables.stop(); setTimeout(() => { const f = Feel.about(); tell(`note VERSION a hand: sound ${f.state}, its file begins after ${f.zero.toFixed(3)} seconds, ${f.heard.length} sounds, ${moves} movements, ${document.querySelectorAll(".feel .g").length} left over`); }, 1500); }, 14000); }, 300); }, 8000); }, 60); }
 }, 300));
 """
 
@@ -141,10 +143,12 @@ def visit(app, name):
 def table():
     """What moves and what can be heard at a table. The Macs at GitHub are set to "Reduce motion", so this copy does not ask for it."""
     calm = {n: re.sub(rb'\(prefers-reduced-motion: ?reduce\)', b'(max-width: 1px)', d) for n, d in build.site().items() if n.endswith(('.css', '.js'))}
-    app = copy(version('1.1.0', table=True, more=calm), 3, HOME + '/table')
+    app = copy(version('1.1.0', table=True, more=calm), 3, HOME + '/table', whole=True)
     with App(app) as a:
         a.hears('1.1.0 at a table'); time.sleep(1.5); picture('7 the cards fly'); time.sleep(1.5); picture('8 the cards are turned over'); said = a.hears(r'a hand: sound (\w+), its file begins after ([\d.]+) seconds, (\d+) sounds, (\d+) movements, (\d+) left over', 60)
         if said[1] != 'running' or not .01 < float(said[2]) < .2 or int(said[3]) < 10 or int(said[4]) < 30 or int(said[5]): raise SystemExit('The table does not move or sound as it should.')
+        # the air of the place (js/air.js) and the music for whoever switches it on (js/radio.js): both lie inside this copy
+        if build.ROOMS: a.hears(r'the place: kitchen, [1-9]\d* go on, heard \w+.*', 5); a.hears(r'the music: .+, a beat of 1\d\d seconds', 5); a.never(r'page: (warn |error )?(air|radio) ')
         a.never('page: .*feel'); file = a.hears(r'the file: (\d+) hands at the start, (\d+) now, in a (\w+)', 5); kept = int(file[2])
         if file[3] != 'database' or kept < 1: raise SystemExit('The hands of the player do not lie in a database.')
     with App(app) as a:
@@ -206,8 +210,8 @@ def rooms():
     app = copy(version('1.0.7', room=True), 3, HOME + '/room')
     with Server():
         offer('1.0.7', version('1.0.7', room=True), big=big)
-        with App(app) as a: a.hears('1.0.7 has all its big files', 60); a.hears('1.0.7 card: .*Vera is waiting'); assert here() == sorted(big) == sorted(Quiet.asked), 'every big file once'; visit(a, '5 the back room')
-    with App(app) as a: a.hears('looking failed: GitHub did not answer'); a.never('1.0.7 has all its big files'); visit(a, '6 the back room without a network')
+        with App(app) as a: a.hears('1.0.7 has all its big files', 60); a.hears('1.0.7 card: .*Vera is waiting'); assert here() == sorted(big) == sorted(Quiet.asked), 'every big file once'; visit(a, '5 the back room'); a.hears('Sol speaks, sound running')
+    with App(app) as a: a.hears('looking failed: GitHub did not answer'); a.never('1.0.7 has all its big files'); visit(a, '6 the back room without a network'); a.hears('Sol speaks, sound running')
     # a version with one more big file. This Mac has everything, so the new version waits until the new file is here too
     new = os.urandom(300000); name = build.fingerprint(new); more = {'backroom/data/new.png': new}; Quiet.asked.clear(); old, young = kept + '/' + 'a' * 64, kept + '/' + 'b' * 64
     for path in (old, young): open(path, 'w').close()

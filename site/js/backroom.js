@@ -17,7 +17,7 @@ function door() {
   const { need, have, busy, waits, failed } = s.big, some = `${mb(have)} of ${mb(need)} MB`;
   if (have >= need) { const g = kept(); return g ? { t: "Your chair is still warm", p: `You have ${plural(g.you, "chip")}, Vera has ${g.she}, after ${plural(g.hands, "hand")}.`, b: "Go on playing", go: "go" } : { t: "Vera is waiting", p: "Just the two of you under one lamp, with her voice and her music. You both start with 200 chips. Whoever has all of them at the end has won.", b: "Go in", go: "go" }; }
   if (busy) return { t: "The room is on its way", p: `${some} are here. Once all of it is, the room works without internet.`, k: have / need };
-  if (waits) return { t: `The room is ${mb(need)} MB big`, p: "This Mac is on a phone or has to save data, so the app waits. You can fetch the room now all the same.", b: "Fetch it now", go: "files" };
+  if (waits) return { t: "The room waits for better internet", p: `This Mac is on a phone or has to save data. With all its voices and the music the school needs ${mb(need - have)} MB more. You can fetch them now all the same.`, b: "Fetch it now", go: "files" };
   return { t: "The room is not all here yet", p: `${some} are here. ${failed || "The rest comes by itself as soon as there is internet."}`, b: failed ? "Try again" : "Fetch it now", go: "files", k: have / need };
 }
 function card() {

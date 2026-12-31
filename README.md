@@ -56,6 +56,8 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `talk.js` | What the computer players say now and then, and how long they think. Both never depend on cards that are still closed |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `feel.js`, `sounds.js` | What moves and what can be heard at the tables: thrown cards, chips on their way, a sound for every move. It compares each drawing of the table with the one before and never holds anything up. The sounds in one small file (made by `tools/sounds.py` from those of the back room) |
+| `air.js` | What can be heard at a place while nobody moves, only in the Mac app: one line for every place, such as `"~howl .85, fire .75, creak 22-70 .45"` for the hut. It is quiet, steps back for every voice, holds its breath when everybody is all in, and has a loudness of its own beside the sound. How to add a place or a sound: `air/README.md` |
+| `radio.js` | Music at the tables, only in the Mac app and only for whoever switches it on: the beats of the back room, every one once before the first comes back. It goes on at the next table where it stopped, steps back for a voice, and plays behind a door when everybody is all in |
 | `people.js`, `missions.js`, `perks.js` | The 21 people of the career and those who come and go: habits, faces, words; what they ask of you; the 14 things from the night train |
 | `nights.js` | What a written night is made of: rules of its own, tasks, things that happen in the middle of it, questions that are remembered. The texts are in `site/tales/` |
 | `career.js`, `street.js`, `story.js` | The career: seasons, standings, money, matches against the hosts. Its pages. The pages of the written nights and of the torn deck |
@@ -184,9 +186,24 @@ The Omaha table has 7 situations of its own (`OMAHA` in the same file) and a mix
 
 - **Where it lies.** On the device and nowhere else: the sums of each day in `showdown-file` in localStorage, the hands in a database of the browser with the same name. It is not part of the progress code. Where a browser has no database, the last 60 hands with an expensive decision are kept instead.
 - **Habits.** `habits.js` turns each decision into a few short facts. Every expensive decision belongs to exactly one of the 24 habits, and every habit also knows how often its choice came up and went right. The `id` of a habit never changes, because the files of the students hang on it.
-- **The price** is the one of the coach, in big blinds. One decision counts at most 30, so that a single evening does not hide everything else. The habits are ranked over about the last 500 hands. A habit with few slips is weighed with what such a slip costs others (`usual`, measured with `node tools/test-habits.js usual`). Where the coach has no price before the flop, such as for the first raise of a hand, the file takes an average (`PRICE`): `node tools/slip-prices.js` plays such moves out beside the move of the coach, with the same cards. The page says "about" there.
+- **The price** is the one of the coach, in big blinds. One decision counts at most 30, so that a single evening does not hide everything else. The habits are ranked over about the last 500 hands. A habit with few slips is weighed with what such a slip costs others (`usual`, measured with `node tools/test-habits.js usual`). Where the coach has no price before the flop, such as with few chips or after a second raise, the file takes an average (`PRICE`): `node tools/slip-prices.js` plays such moves out beside the move of the coach, with the same cards. The page says "about" there.
 - **Less than last month?** The file says so only when chance alone rarely makes such a difference. Between two equal months of 300 hands it says "clearly" about 1 time in 25, and "looks like" about 1 time in 6.
 - **When the coach learns something,** raise `V` in `coach.js`. The file then judges the kept hands again, so that the two never say different things.
+
+### Sol, the coach as a person
+
+While a hand is running, the coach only speaks about the student's move. Between two hands, now and then, it is a person who speaks: Sol, who dealt cards for 30 years in places that are not there any more. Sol says hello after a few hands at a table. From then on the coach has this name everywhere, also in "Ask the coach".
+
+- **Who does what.** `sol.js` decides what Sol says and when, without a page, so it also runs in Node. `tales/sol.js` holds the texts. `mentor.js` keeps what Sol knows, draws it beside the table and shows the page `#sol`. `sol-game.js` is one game against Sol.
+- **When.** Only when a hand is over, one thing at a time, and about once in 8 hands. First comes what the two have agreed on for today, then an earlier hand of the student in the same spot, a memory, a question, and last a few words about the hand. Rare hands bring their memory at once. Every memory comes once, and so does every question. Nobody has to answer, and "Next hand" is always there. The student can set Sol to "now and then" or to nothing at all.
+- **When not.** Sol is silent where an evening has no coach (`hints: 0`, `mute: 1`, `clock`, a match, the challenge of the week), in the places `ALONE` of `mentor.js`, and wherever somebody of the story speaks after the same hand or before the next one (`others`). The story goes first. Sol knows nothing about the home town, the railway or anybody from there.
+- **What Sol sees.** Only what everybody at the table can see by then. `node tools/test-sol.js` swaps the closed cards and expects the same words.
+- **An earlier hand.** Sol compares the prices of the two decisions, never what was won with them. The hands come from the file about the player.
+- **Voices.** In the Mac app Sol can be heard, and so can the people at the tables: `speak.js` plays what always has the same words. Sol speaks after a hand, after an answer, in the game and on Sol's page. Everybody at a table says their remarks from where they sit, with one of 14 voices, and whoever speaks to you in the story does it aloud the first time. Nothing waits for a voice, it ends as soon as the student goes on, and beside the sound stands how loud each of them is: off, soft, normal or loud. How the voices are made, and what to do after a change to the texts: `voices/README.md`.
+- **A longer story** runs through the questions `chip1` to `chip8`, one part after every 100 to 250 hands together. At its end stands the game: 2 chairs, 5,000 chips each, and an old chip as the prize. Sol plays like a player who thinks and already knows how the student plays. Somebody who decides like the coach wins about 55 games out of 100, somebody who knows only the basics about 32 (`node tools/test-sol.js game`).
+- **Where it lies.** `showdown-sol` in localStorage. It is part of the progress code, and two copies become one: nothing that was told is lost. The `id` of a memory or a question never changes, because what somebody has heard hangs on it.
+
+To add a memory, write it into `stories` in `tales/sol.js`: `at` is the place, `r` says how rare the hand is, and `w` when it fits. What `w` can ask for is listed at `facts` in `sol.js`. `node tools/test-sol.js` checks the texts and says whether the memory ever comes up.
 
 ### The Expert level
 
@@ -241,6 +258,10 @@ node tools/test-mind.js 3000         # players who think: closed cards change no
 node tools/test-habits.js 50          # the habits: every expensive decision belongs to one of them, a planted habit is found, two equal months are not called different
 node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
 node tools/t/file.js site             # the file about the player: its pages, 45 hands at a real table, hands from before it, a new coach, no database, damaged data (also with: phone, or one part: pages table old)
+node tools/test-sol.js 40              # Sol: the texts, every memory comes up, Sol speaks seldom enough and never about closed cards (also: long 1500, how thousands of hands with Sol go on, and game 60, the game at the end of the story)
+node tools/t/sol.js site              # Sol on the page: hello, answers, an agreement, an earlier hand, silence where it belongs, the game, the voice (also with: phone, or one part: page table game voice)
+node tools/t/voices.js site           # the voices of the people at the tables: each their own, from their seat, the switches, nothing in a browser (also with: phone)
+node voices/people.js check           # has everybody a voice, and is there one for everything they say? voices/lines.js check: the same for Sol
 node tools/told-facts.js              # the numbers in the Expert lessons, counted again (also with the name of a course or a lesson, and all: shows every number)
 node tools/count-moves.js answer      # is the price right that the coach gives a call and a raise before the flop? Played out on every seat. By hand, with first instead of answer: the first raise of a hand
 node tools/many-hands.js bets         # the tables in the Expert lessons that need 72,000 hands. By hand after a change to the players, 5 minutes. With last instead of bets: what acting last is worth
@@ -256,6 +277,8 @@ node tools/t/newcomer.js site         # the first day: words, seats, the walk ar
 node tools/t/full.js site             # whole sessions, a tournament and the weekly challenge
 node tools/t/whole.js site 2          # whole games: whoever has no chips left leaves, the chips add up, somebody wins (also one part of it: home mixed tough omaha old climb week duel)
 node tools/t/sight.js site            # the opponents' cards after the hand: closed during it, everybody's after it, the bluffs and your chances right, everything counts (also with: phone hands=100)
+node tools/t/air.js site              # every place has its sounds, all of them exist and go round without a seam, they change with the place, step back for a voice, and there is nothing of it in a browser
+node tools/t/radio.js site            # music at the tables: off at first, then every beat once, one after the other, softer than a voice, and nothing of it in a browser
 node tools/t/feel.js site             # every move has its sound, nothing waits for a card in the air, both switches, the same hands with and without it take the same time
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost

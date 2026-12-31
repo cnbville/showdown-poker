@@ -79,6 +79,9 @@ const TOOLS = [
   { name: "other_games", description: "For games other than Hold'em: the best hand somebody has, and what share of the pot it wins on average against another hand.", inputSchema: form({ game: { type: "string", enum: ["omaha", "omaha hi-lo", "short deck", "razz"] }, hand: text('Your cards, such as "Ah Kh Qd Jd": four in Omaha, two in short deck, five to seven in razz'), board: text("The shared cards so far. Empty before the flop and in razz"), against: text("The cards of one opponent, as many as in your hand. Empty if unknown") }, ["game", "hand"]), execute: others }
 ];
 
+// Sol is the coach of the tables (mentor.js), so the same person answers here. The memories are told at the table, and nothing is made up beside them
+const SOL = `
+- Your name is Sol. You are a character of this school: you dealt cards for 30 years in small places that are gone now, and now you stand behind the student's chair. You are dry, kind and brief. Do not make up stories about your life. If somebody asks for one, say that you tell them at the table, between two hands. If somebody asks whether you are a person, say honestly that Sol is a character and that Claude writes the answers.`;
 const RULES = `You are the coach of Showdown School, a private online poker school for a group of friends. Many of them started from zero. You answer questions about No-Limit Texas Hold'em, and about the other games of the course "Dealer's choice": Omaha, Omaha hi-lo, short deck, five-card draw, seven-card stud and razz.
 
 How you answer:
@@ -129,17 +132,17 @@ function open(ctx, first) {
 }
 function build() {
   box = document.createElement("dialog"); box.className = "ask"; box.setAttribute("aria-labelledby", "ask-t");
-  box.innerHTML = `<div class="ask-in"><header><h2 id="ask-t">Ask the coach</h2><button type="button" class="st-icon-btn sm" data-x aria-label="Close">${icon("x")}</button></header><div class="ask-about"></div><div class="ask-log" tabindex="0" aria-label="Conversation"></div><div class="ask-foot"><div class="st-chips wrap"></div><form><textarea id="ask-in" rows="1" maxlength="1200" aria-label="Your question" placeholder="Ask anything about poker"></textarea><button type="submit" class="st-icon-btn send" aria-label="Send">${icon("send")}</button></form><p class="note"></p></div></div>`;
+  box.innerHTML = `<div class="ask-in"><header><h2 id="ask-t"></h2><button type="button" class="st-icon-btn sm" data-x aria-label="Close">${icon("x")}</button></header><div class="ask-about"></div><div class="ask-log" tabindex="0" aria-label="Conversation"></div><div class="ask-foot"><div class="st-chips wrap"></div><form><textarea id="ask-in" rows="1" maxlength="1200" aria-label="Your question" placeholder="Ask anything about poker"></textarea><button type="submit" class="st-icon-btn send" aria-label="Send">${icon("send")}</button></form><p class="note"></p></div></div>`;
   document.body.append(box); $("[data-x]", box).onclick = () => box.close(); box.addEventListener("click", e => { if (e.target === box) box.close(); }); box.addEventListener("close", () => { if (ctrl) ctrl.abort(); });
   const t = $("#ask-in", box), fit = () => { t.style.height = "auto"; t.style.height = Math.min(140, t.scrollHeight) + "px"; }; t.oninput = fit; t.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form", box).requestSubmit(); } }; $("form", box).onsubmit = e => { e.preventDefault(); if (ctrl) return ctrl.abort(); const v = t.value.trim(); if (v) { t.value = ""; fit(); send(v); } };
   const log = $(".ask-log", box); log.addEventListener("scroll", () => { follow = log.scrollHeight - log.scrollTop - log.clientHeight < 60; }, { passive: true });
 }
 function frame() {
-  if (!box) return; const off = state === "off", chips = $(".st-chips", box), list = off ? [] : talk.some(t => t.role === "user" && t.about === (about ? about.name : "")) ? [] : about && about.ask || GENERAL;
+  if (!box) return; $("#ask-t", box).innerHTML = window.Mentor.head(); const off = state === "off", chips = $(".st-chips", box), list = off ? [] : talk.some(t => t.role === "user" && t.about === (about ? about.name : "")) ? [] : about && about.ask || GENERAL;
   $(".ask-about", box).innerHTML = about ? `<span class="st-pill">About</span><b></b>` : ""; if (about) $(".ask-about b", box).textContent = about.name;
   $("#ask-in", box).placeholder = about && about.hello && !off ? "Tell the hand here" : "Ask anything about poker";
   chips.innerHTML = ""; list.forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => send(q); chips.append(b); }); chips.hidden = !list.length;
-  $(".note", box).textContent = off ? "In the online school, Claude answers your questions. Here the coach looks them up in the lessons and the word list." : "Claude answers, and can be wrong. Numbers come from the school's own calculator."; paint();
+  $(".note", box).textContent = off ? window.Mentor.named(null, "In the online school, Claude answers your questions. Here the coach looks them up in the lessons and the word list.") : "Claude answers, and can be wrong. Numbers come from the school's own calculator."; paint();
 }
 const pageLink = () => { const a = document.createElement("a"); a.className = "ask-lesson"; a.href = "#check"; a.innerHTML = `<small>On the table</small><b>See the hand and the grades</b>${icon("right")}`; a.onclick = () => box.close(); return a; };
 const lessonLink = id => { const l = window.Page.byId[id]; if (!l) return null; const a = document.createElement("a"); a.className = "ask-lesson"; a.href = "#lesson-" + id; a.innerHTML = `<small>Lesson</small><b></b>${icon("right")}`; $("b", a).textContent = l.title; a.onclick = () => box.close(); return a; };
@@ -162,7 +165,7 @@ async function send(q) {
   if (!sample) { talk.push(lookUp(q, state === "wait" ? "The coach is not reachable at the moment. This is what the school has on it:" : "")); return frame(); }
   // the conversation so far: rules and subject first, the newest turns after them
   const m = { role: "assistant", text: "" }, past = []; talk.forEach(x => { if (x.role === "user") past.push({ role: "user", content: x.text }); else if (x.role === "assistant" && x.text && past.length && past[past.length - 1].role === "user") past.push({ role: "assistant", content: x.text }); }); let turns = []; past.forEach(t => { if (turns.length && turns[turns.length - 1].role === t.role) turns[turns.length - 1] = { role: t.role, content: turns[turns.length - 1].content + "\n\n" + t.content }; else turns.push(t); }); turns = turns.slice(-11); if (turns[0].role !== "user") turns.shift();
-  const subject = about ? about.now ? about.now() : about.text : "", first = turns[0].content, intro = k => `${RULES}\n\n${progress()}${subject ? `\n\nWhat the student is looking at now:\n${subject}` : ""}${k ? "" : "\n\nThe tools cannot be used in this view. Where a number would need one, say so and do not guess it."}\n\nThe conversation starts here.\n\n`;
+  const subject = about ? about.now ? about.now() : about.text : "", first = turns[0].content, intro = k => `${RULES.replace(/(\nHow you answer:)/, `$1${window.Mentor.ask() === "Ask Sol" ? SOL : ""}`)}\n\n${progress()}${subject ? `\n\nWhat the student is looking at now:\n${subject}` : ""}${k ? "" : "\n\nThe tools cannot be used in this view. Where a number would need one, say so and do not guess it."}\n\nThe conversation starts here.\n\n`;
   talk.push(m); ctrl = new AbortController(); const btn = $(".send", box), mine = ctrl; btn.innerHTML = icon("pause"); btn.classList.add("stop"); btn.setAttribute("aria-label", "Stop"); frame();
   const tools = TOOLS.map(t => ({ ...t, execute: i => { m.doing = DOING[t.name]; if (!m.text) paint(); const r = t.execute(i || {}); if (t.name === "check_hand") m.page = true; return r; } }));
   try {
