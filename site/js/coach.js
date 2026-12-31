@@ -40,10 +40,11 @@ function range(T, j, dead, known) {
   const hint = Sch.waiting(T, j), now = hint && B.boardInfo(T.board.map(c => ID[c])); // somebody has reached for the chips and still has to speak
   if (thinks(T.seats[j])) { const M = Mi(), H = M.holds(T, j, T.log.length).sum, a = [], b = [], w = []; let sum = 0; for (let h = 0; h < M.N; h++) if (H[h] > 1e-8 && !dead[M.A[h]] && !dead[M.Z[h]]) { sum += hint ? H[h] * hint[B.group(M.A[h], M.Z[h], now) & 7] : H[h]; a.push(M.A[h]); b.push(M.Z[h]); w.push(sum); } return { a, b, w, sum, ks: [["mind", 1]], mind: true }; }
   const ks = kinds(T.seats[j], known), odd = ks.length > 1 ? .008 : .002, loose = p => p * (1 - 2 * odd) + odd, codes = {}, moves = []; // people do odd things now and then
+  const told = T.seats[j].told ? Object.fromEntries(T.seats[j].told) : null, by = c => TOP[c] < .1 ? 3 : TOP[c] < .42 ? 2 : 0; // what their hands gave away with a move (sketch.js), once the student can read it: how much it speaks for every group of cards
   T.log.forEach((e, k) => { if (e.i === j && e.pot && e.a in SLOT) moves.push([e, k]); });
-  const pre = moves.filter(([e]) => !e.s).map(([e, k]) => [asked(B.askPre(T, j, k), T.seats[j], known), SLOT[e.a]]);
-  const sure = T.seats[j].out && Sch.strong(T, j); B.CODES.forEach(c => { codes[c] = ks.map(([k, w]) => pre.reduce((x, [q, a]) => x * loose(B.preOdds(k, q, c)[a]), sure && TOP[c] >= .1 ? .03 * w : w)); });
-  const boards = [null, 3, 4, 5].map(n => n && T.board.length >= n ? B.boardInfo(T.board.slice(0, n).map(c => ID[c])) : null), late = moves.filter(([e]) => e.s).map(([e, k]) => { const q = asked(B.askPost(T, j, k), T.seats[j], known), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : 0; return [q, SLOT[e.a], e.s, e.a === "bet" ? (f <= .42 ? 0 : f <= .8 ? 1 : 2) : -1, T.seats[j].out ? [0, 1, 2, 3, 4].map(c => Sch.weight(T, j, k, c)) : null]; });
+  const pre = moves.filter(([e]) => !e.s).map(([e, k]) => [asked(B.askPre(T, j, k), T.seats[j], known), SLOT[e.a], told && told[k]]);
+  const sure = T.seats[j].out && Sch.strong(T, j); B.CODES.forEach(c => { codes[c] = ks.map(([k, w]) => pre.reduce((x, [q, a, y]) => x * loose(B.preOdds(k, q, c)[a]) * (y ? y[by(c)] : 1), sure && TOP[c] >= .1 ? .03 * w : w)); });
+  const boards = [null, 3, 4, 5].map(n => n && T.board.length >= n ? B.boardInfo(T.board.slice(0, n).map(c => ID[c])) : null), late = moves.filter(([e]) => e.s).map(([e, k]) => { const q = asked(B.askPost(T, j, k), T.seats[j], known), f = e.a === "bet" ? e.n / e.pot / (q.own ? q.own.big : 1) : 0; return [q, SLOT[e.a], e.s, e.a === "bet" ? (f <= .42 ? 0 : f <= .8 ? 1 : 2) : -1, T.seats[j].out ? [0, 1, 2, 3, 4].map(c => Sch.weight(T, j, k, c)) : told && told[k] || null]; });
   const A = [], Z = [], W = []; let sum = 0;
   for (let a = 0; a < 52; a++) if (!dead[a]) for (let b = a + 1; b < 52; b++) if (!dead[b]) {
     const x = Math.max(a % 13, b % 13), y = Math.min(a % 13, b % 13), suited = Math.floor(a / 13) === Math.floor(b / 13), code = x === y ? P.RANKS[x] + P.RANKS[x] : P.RANKS[x] + P.RANKS[y] + (suited ? "s" : "o"), w0 = codes[code]; let g = -1, gs = 0, w = 0;
@@ -57,7 +58,7 @@ const draw = (R, u) => { let x = u * R.sum, lo = 0, hi = R.w.length - 1; while (
 /* ---------- playing the rest out many times ---------- */
 let cache = { key: "" };
 function scene(T, me, known, only) {
-  const s = T.seats[me], key = [T.hand, T.btn, me, s.cards.join(""), T.board.join(""), !!known, only || "", T.seats.map(x => x.style + (x.mind || "") + x.seen.n + "." + x.seen.v).join(), JSON.stringify(T.seats[me].mem || 0), Sch.key(T), T.log.map(e => e.i + e.a[0] + e.to).join()].join("|"); if (cache.key === key) return cache.v;
+  const s = T.seats[me], key = [T.hand, T.btn, me, s.cards.join(""), T.board.join(""), !!known, only || "", T.seats.map(x => x.style + (x.mind || "") + x.seen.n + "." + x.seen.v).join(), JSON.stringify(T.seats[me].mem || 0), Sch.key(T), T.seats.map(x => x.told ? JSON.stringify(x.told) : "").join(), T.log.map(e => e.i + e.a[0] + e.to).join()].join("|"); if (cache.key === key) return cache.v;
   const mine = s.cards.map(c => ID[c]), board = T.board.map(c => ID[c]), dead = new Uint8Array(52); [...mine, ...board].forEach(x => { dead[x] = 1; });
   const acted = new Set(T.log.filter(e => e.pot && (e.a === "call" || e.a === "raise")).map(e => e.i)), foes = T.seats.map((x, i) => i).filter(i => i !== me && !T.seats[i].fold && (!only || acted.has(i) || !T.seats[i].stack || only === "in" && T.seats[i].in > 0)), R = foes.map(j => range(T, j, dead, known)), rng = P.seeded(mix(...mine, ...board, T.log.length, foes.length)), n = foes.length > 2 ? 500 : 700, info = board.length ? B.boardInfo(board) : null;
   const used = dead.slice(), buf = new Array(7), need = 5 - board.length, runs = []; let share = 0;
