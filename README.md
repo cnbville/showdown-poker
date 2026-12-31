@@ -300,6 +300,8 @@ node tools/t/journey.js site          # every page of every place on a computer 
 node tools/test-places.js whole 3     # whole places from the first evening to the card, with everything saved and loaded in between (also: texts, or whole 3 mill)
 node tools/t/check.js site            # "Check a hand" (also with: phone)
 node tools/t/backroom.js site         # the back room: its card with a stand-in for the Mac app, the way in and the way out
+node tools/test-vera.js               # what Vera says there: 470 lines with their sounds, nothing twice in one evening, what she remembers, never a word that depends on closed cards
+node tools/t/vera.js                  # the same on the page: her questions with 2 buttons, her voice, and silence when the sound of the school is off
 node tools/t/back.js site             # going back to the place you left, headings (also with: phone)
 node tools/t/games.js site            # the other poker games (also with: phone)
 node tools/t/press.js site            # type into a field, then press a button straight away
