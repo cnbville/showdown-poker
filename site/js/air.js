@@ -68,9 +68,11 @@ const AIR = {
   saltmarsh: "breeze .5, goose 22-90 .32, frogs .28, ~sea .35, ~cow 120-320 .22, ~whistle 240-560 .22",
   saturday: "~train 90-240 .4, clock .5, ~steps 50-160 .3, creak 60-170 .3, ~gong 160-400 .18, ~few .25",
   silverpass: "~howl .4, whirr 45-140 .3, clock .4, vent .35, cat 120-340 .28, creak 80-220 .25",
+  booth: "neon .45, crickets .45, breeze .35, ~owl 60-180 .3, ~train 240-500 .2, ~dog 160-400 .15, paper 60-160 .2",
   bookbus: "rain .5, creak 25-80 .35, paper 20-70 .35, ~cow 45-150 .35, drips .25, ?~thunder 200-500 .2",
   lowwater: "sea .55, lap .45, breeze .4, gull 50-160 .25, steps 60-170 .2",
   roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
+  mole: "few .4, vent .3, glass 35-120 .35, steps 45-140 .3, dishes 60-190 .25, creak 50-160 .3, laugh 90-240 .22, door 180-440 .2",
   somebody: "clock .45, ~rain .3, paper 30-110 .28, creak 50-150 .3, ~car 70-190 .3, laugh 90-240 .2, door 160-420 .25, clap 240-560 .14",
   wrongstation: "clock .5, ~neon .35, typing 25-90 .3, steps 40-120 .3, phone 200-520 .2, door 150-380 .22",
   fleamarket: "breeze .3, few .5, bell 90-240 .15, dog 120-300 .15, coin 40-120 .2, hen 120-300 .12, paper 30-100 .3",
@@ -79,6 +81,7 @@ const AIR = {
   fairweather: "vent .35, ~city .45, lift 40-130 .4, steps 50-150 .3, clock .3, gong 120-300 .25, creak 90-240 .2",
   tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
+  laundry: "works .22, vent .3, neon .25, fountain .15, steam 50-150 .25, coin 25-80 .3, door 80-220 .3, ~car 40-140 .25",
   taxistand: "~rain .4, ~idle .4, crackle .12, clock .3, ~car 25-80 .35, door 70-200 .3, ~whistle 240-560 .15",
   swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
   topbank: "vent .55, ~city .5, lift 50-160 .35, clock .25, ~howl .2, ~jet 240-560 .2",
@@ -162,7 +165,7 @@ const later = (ms = 60) => { clearTimeout(soon); soon = setTimeout(look, ms); };
 let still = false, talking = 0; const lower = s => { const v = still ? .3 : talking ? .6 : 1; if (v !== low) { low = v; level(s); if (root.Radio) root.Radio.duck(still, !!talking, s); } };
 const hush = on => { if (on !== still) { still = on; lower(on ? .18 : 1.6); } }, under = sec => { clearTimeout(talking); talking = setTimeout(() => { talking = 0; lower(.9); }, sec * 1000); lower(.15); };
 const hand = () => { idle = Date.now(); if (asleep) { asleep = false; later(); } else if (!now) later(200); };
-for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, hand, { capture: true, passive: true }); hand();
+for (const t of ["pointerdown", "keydown", "pad-press"]) document.addEventListener(t, hand, { capture: true, passive: true }); hand();
 setInterval(() => { if (!asleep && Date.now() - idle > IDLE) { asleep = true; stop(3); if (root.Radio) root.Radio.look(false); } }, 20e3);
 root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(.15); if (root.Radio) root.Radio.look(false); } else later(300); });
 if (root.Update && root.Update.watch) root.Update.watch(() => later());

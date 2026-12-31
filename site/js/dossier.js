@@ -105,7 +105,7 @@ function old() {
   if (F.old || job) return job; F.old = true; const L = []; for (const k of ["", "-career", "-place", "-train", "-climb"]) { const X = read("showdown-table" + k); if (X && Array.isArray(X.hands)) X.hands.forEach(h => { if (h && h.r && Array.isArray(h.g) && h.r.v === 1) L.push({ h, kind: X.kind }); }); }
   L.sort((a, b) => a.h.at - b.h.at); save(); if (!L.length) return null; let done = 0; job = { of: L.length, get done() { return done; } }; job.all = (async () => {
     for (const { h, kind } of L) {
-      try { const r = h.r.y === me && Tb.checkRecord(h.r); if (r) { const flags = new Map(h.g.map(m => [m.k, m])), g = T.grades(r).map(m => { const o = flags.get(m.k) || {}; return { ...m, h: o.h || 0, ...(o.o ? { o: 1 } : {}) }; }), at = n0(h.at) || Date.now(), x = { ...h, r, g, at }, facts = factsOf(x, { kn: true, x: 0 }); load(); count(St.dayKey(new Date(at)), facts); if (!F.at || at < F.at) F.at = at; if (!F.coach) F.coach = VER; save(); await quiet(Box.add(pack(x, { kind, kn: true }, facts))); } } catch (e) {}
+      try { const r = h.r.y === me && Tb.checkRecord(h.r); if (r) { const flags = new Map(h.g.map(m => [m.k, m])), g = T.grades(r).map(m => { const o = flags.get(m.k) || {}; return { ...m, h: o.h || 0, ...(o.o ? { o: o.o } : {}), ...(o.d ? { d: 1 } : {}) }; }), at = n0(h.at) || Date.now(), x = { ...h, r, g, at }, facts = factsOf(x, { kn: true, x: 0 }); load(); count(St.dayKey(new Date(at)), facts); if (!F.at || at < F.at) F.at = at; if (!F.coach) F.coach = VER; save(); await quiet(Box.add(pack(x, { kind, kn: true }, facts))); } } catch (e) {}
       done++; await later(); if (job.tell) job.tell();
     }
     load(); swap(); if (F.work) F.opened = true; save(); job = null; again();

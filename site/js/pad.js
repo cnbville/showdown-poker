@@ -19,7 +19,7 @@ function moves(d) {
   const other = d !== document, one = (s, e = d) => [...e.querySelectorAll(s)].find(seen) || null;
   if (other) { if (one("#panel")) return null; if (!one("#act")) return one("#after") ? { next: one("#next") } : null; return { call: one("#call"), fold: one("#fold"), raise: one("#raise"), hint: one("#hint"), sizes: [...d.querySelectorAll("#sizes button")], size: parseFloat(d.getElementById("to").getAttribute("aria-valuetext")) || 0 }; }
   if (d.querySelector("dialog[open]")) return null; const call = one("#tb-dock [data-act=call], #hc-dock [data-act=call]"); if (!call) { const next = one("#tb-dock [data-go=next]"); return next ? { next } : null; }
-  const box = call.closest("#tb-dock, #hc-dock"); return { call, fold: one("[data-act=fold]", box), raise: one("[data-act=raise]", box), hint: one("[data-go=hint]", box), sizes: [...box.querySelectorAll("[data-to]")], size: window.Tables.size };
+  const box = call.closest("#tb-dock, #hc-dock"); return { call, fold: one("[data-act=fold]", box), raise: one("[data-act=raise]", box), hint: one("[data-go=hint], [data-bean]", box), sizes: [...box.querySelectorAll("[data-to]")], size: window.Tables.size };
 }
 // the part of the page that can be seen between the bar at the top and the one at the bottom
 const free = d => { const a = d === document && $(".bar"), b = d === document && $(".phonebar"), at = a ? a.getBoundingClientRect() : null, h = d.defaultView.innerHeight; return [at && at.bottom > 0 && at.top < 20 ? at.bottom : 0, b && seen(b) ? b.getBoundingClientRect().top : h]; };
@@ -87,7 +87,7 @@ function size(d, m, way) {
   const L = m.sizes.filter(seen).sort((a, b) => a.dataset.to - b.dataset.to), e = way === "right" ? L.find(x => x.dataset.to > m.size + .01) : L.reverse().find(x => x.dataset.to < m.size - .01); if (e) e.click();
 }
 function press(k, way, again) {
-  const d = room() || document, m = moves(d), c = chosen(d); use(d);
+  const d = room() || document, m = moves(d), c = chosen(d); use(d); if (!again) document.dispatchEvent(new Event("pad-press"));   // whoever plays with a controller is there, too: light and sounds stay awake (looks.js, air.js)
   if (way) return k < 16 && m && m.call && !c ? size(d, m, way) : walk(d, way, again); if (again) return;
   // a button that is out of sight is not pressed. The first time only brings it back
   const go = e => { if (!e) return; if (d === document && !inside(e, free(d))) return void e.scrollIntoView({ block: "center" }); mine = null; e.click(); };
