@@ -24,7 +24,7 @@ He pushes a cup of coffee over to you. There is a black fingerprint on it. “Yo
     { t: "Outlines", x: "First only draw what is there. Not what you think." },
     { t: "Shadows", x: "Half of what you see is only shadow. That belongs on the sheet, too." },
     { t: "Movement", x: "Nobody holds still. If somebody does, be careful." },
-    { t: "Two on one sheet", x: "As soon as somebody sits next to somebody, they are not alone any more." },
+    { t: "Side by side", x: "As soon as somebody sits next to somebody, they are not alone any more." },
     { t: "Against the light", x: "The light is never right. Draw all the same." },
     { t: "The mirror", x: "At some point somebody draws the one who has been looking the whole time." }],
   people: {
@@ -213,7 +213,7 @@ There is a new line below the notes tonight. It is for the trains.`,
       z: `“You never get that out of your hand,” says Kreszenz. “I once braked in the cinema.”
 She knows the evening primrose. It grows on the slope next to the tracks, near kilometer 3. “There was somebody,” she says. “3 weeks ago, in the evening. They went along the fence, very slowly, with one hand on the wire. And then they bent down to every flower, as if they were reading it.” “A man or a woman?” asks Sebald. “At 60 kilometers an hour,” says Kreszenz, “you do not see that.”` },
 
-    /* ---------- Two on one sheet ---------- */
+    /* ---------- Side by side ---------- */
     { t: "The neighbor", fl: ["Thistle", "head", 30, 1, .5, "#9a5f9c", "#6f8260", 9], who: ["Elfriede", "Traugott", "Mirela"], play: { Traugott: "lag" }, hands: 15,
       a: `Elfriede is a night nurse, and tonight she sits next to Traugott. He holds his cards in front of his chest like a passport, and a little too far over to her side. She tries not to look. She is a decent person. But she has eyes.
 And then her hand goes to the watch that nurses wear on their chest, and holds it.
