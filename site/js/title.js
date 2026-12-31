@@ -6,7 +6,7 @@ const { $, $$, esc, icon, plural } = window.UI, pages = window.PAGES = window.PA
 const MODES = [["home", "The home page"], ["title", "The title screen"]];
 let door = "home"; try { if (localStorage.getItem(KEY) === "title") door = "title"; } catch (e) {}
 // this file is read before app.js opens the first page. Whoever comes with an address goes there
-if (door === "title" && location.hash.length < 2) try { history.replaceState(null, "", "#title"); } catch (e) {}
+if (door === "title" && location.hash.length < 2) try { history.replaceState(null, "", "#title"); } catch (e) { location.replace("#title"); }
 const logo = () => { const a = $("a.st-brand"); if (a) a.setAttribute("href", door === "title" ? "#title" : "#home"); };
 // at whose table somebody sits: the place they belong to, or the room at home
 const tableOf = id => { const c = Pe.CAST[id], L = window.Looks.LOOK, p = c && c.place && window.Places.BOOK[c.place]; return p ? [p.id, p.air, p.of].find(k => k && L[k]) || "kitchen" : c ? (Pe.ROOMS[c.room] || {}).id || "kitchen" : "kitchen"; };
