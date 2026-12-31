@@ -105,7 +105,7 @@ const rnd = (a, b) => a + (b - a) * Math.random();
 let now = null, turn = 0, idle = 0, asleep = false, low = 1, soon = 0; const heard = [];
 function level(s) { const C = F().sound && F().room(); if (!now || !now.bus || !C) return; now.bus.gain.cancelScheduledValues(C.ctx.currentTime); now.bus.gain.setTargetAtTime(now.near * low * F().vol("air"), C.ctx.currentTime, s); }
 function stop(s = .5) {
-  turn++; const n = now; now = null; if (F()) F().stay(false); if (!n) return; n.clocks.forEach(clearTimeout); const C = n.bus && F().room(); if (!C) return; const t = C.ctx.currentTime; n.bus.gain.cancelScheduledValues(t); n.bus.gain.setTargetAtTime(0, t, s);
+  turn++; const n = now; now = null; if (F()) F().stay(false, "air"); if (!n) return; n.clocks.forEach(clearTimeout); const C = n.bus && F().room(); if (!C) return; const t = C.ctx.currentTime; n.bus.gain.cancelScheduledValues(t); n.bus.gain.setTargetAtTime(0, t, s);
   n.ends.forEach(e => { try { e.stop(t + s * 6); } catch (x) {} }); setTimeout(() => n.bus.disconnect(), s * 7000);
 }
 // one layer on its way to the ear: how loud, from where, and through a wall or not
@@ -115,7 +115,7 @@ function way(C, bus, l, x) {
 }
 async function start(key, near) {
   stop(1); if (!key || !app() || !F() || !F().sound || !F().air || document.hidden || asleep) return; const me = turn, n = now = { key, near, bus: null, ends: [], clocks: [] }; if (!await get() || me !== turn) return; const C = F().room(); if (!C) { now = null; return; } // before the first click nothing may be heard
-  const L = layers(key, new Date().toDateString()), bus = n.bus = C.ctx.createGain(); bus.gain.value = 0; bus.connect(C.out); F().stay(true); level(1.4);
+  const L = layers(key, new Date().toDateString()), bus = n.bus = C.ctx.createGain(); bus.gain.value = 0; bus.connect(C.out); F().stay(true, "air"); level(1.4);
   for (const l of L) {
     if (l.from) { const next = first => { n.clocks.push(setTimeout(() => { shot(C, n, l, me); next(false); }, rnd(first ? l.from * .3 : l.from, l.to) * 1000)); }; next(true); continue; }
     const at = list.loops[l.name]; if (!at) { console.warn("air", l.name); continue; }
@@ -136,16 +136,16 @@ function shot(C, n, l, me) {
 const B = () => root.Places && root.Places.BOOK, place = id => { const p = B() && B()[id]; return p ? AIR[p.id] ? p.id : p.of && AIR[p.of] ? p.of : "" : ""; };
 const facts = { place, person(id) { const c = root.People && root.People.CAST[id]; if (!c) return ""; if (c.place) return place(c.place); const r = root.People.ROOMS.find(r => r.boss === id || r.regs.includes(id)); return r ? r.id : ""; },
   room() { const R = root.Street && root.Street.run(), i = R && R.sn && R.ph !== "break" ? R.sn.r : R ? Math.min(R.open || 0, 5) : 0; return (root.People.ROOMS[i] || root.People.ROOMS[0]).id; } };
-function look() { if (!F() || !app()) return; const w = where(root.Page && root.Page.shown || location.hash.slice(1), root.Tables && root.Tables.X, facts), key = w && w[0] || ""; if (!key) { if (now) stop(.7); return; } if (now && now.key === key) { if (now.near !== w[1]) { now.near = w[1]; level(.8); } return; } start(key, w[1]); }
+function look() { if (!F() || !app()) return; const w = where(root.Page && root.Page.shown || location.hash.slice(1), root.Tables && root.Tables.X, facts), key = w && w[0] || ""; if (root.Radio) root.Radio.look(!!key && !asleep && !document.hidden); if (!key) { if (now) stop(.7); return; } if (now && now.key === key) { if (now.near !== w[1]) { now.near = w[1]; level(.8); } return; } start(key, w[1]); }
 const later = (ms = 60) => { clearTimeout(soon); soon = setTimeout(look, ms); };
 
 // everybody is all in: the room holds its breath. And whoever speaks is heard
-let still = false, talking = 0; const lower = s => { const v = still ? .3 : talking ? .6 : 1; if (v !== low) { low = v; level(s); } };
+let still = false, talking = 0; const lower = s => { const v = still ? .3 : talking ? .6 : 1; if (v !== low) { low = v; level(s); if (root.Radio) root.Radio.duck(still, !!talking, s); } };
 const hush = on => { if (on !== still) { still = on; lower(on ? .18 : 1.6); } }, under = sec => { clearTimeout(talking); talking = setTimeout(() => { talking = 0; lower(.9); }, sec * 1000); lower(.15); };
 const hand = () => { idle = Date.now(); if (asleep) { asleep = false; later(); } else if (!now) later(200); };
 for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, hand, { capture: true, passive: true }); hand();
-setInterval(() => { if (now && Date.now() - idle > IDLE) { asleep = true; stop(3); } }, 20e3);
-root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) stop(.15); else later(300); });
+setInterval(() => { if (!asleep && Date.now() - idle > IDLE) { asleep = true; stop(3); if (root.Radio) root.Radio.look(false); } }, 20e3);
+root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(.15); if (root.Radio) root.Radio.look(false); } else later(300); });
 if (root.Update && root.Update.watch) root.Update.watch(() => later());
 root.Air = { AIR, layers, here: app, look: later, level, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
 })(typeof self !== "undefined" ? self : this);

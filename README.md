@@ -57,6 +57,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `feel.js`, `sounds.js` | What moves and what can be heard at the tables: thrown cards, chips on their way, a sound for every move. It compares each drawing of the table with the one before and never holds anything up. The sounds in one small file (made by `tools/sounds.py` from those of the back room) |
 | `air.js` | What can be heard at a place while nobody moves, only in the Mac app: one line for every place, such as `"~howl .85, fire .75, creak 22-70 .45"` for the hut. It is quiet, steps back for every voice, holds its breath when everybody is all in, and has a loudness of its own beside the sound. How to add a place or a sound: `air/README.md` |
+| `radio.js` | Music at the tables, only in the Mac app and only for whoever switches it on: the beats of the back room, every one once before the first comes back. It goes on at the next table where it stopped, steps back for a voice, and plays behind a door when everybody is all in |
 | `people.js`, `missions.js`, `perks.js` | The 21 people of the career and those who come and go: habits, faces, words; what they ask of you; the 14 things from the night train |
 | `nights.js` | What a written night is made of: rules of its own, tasks, things that happen in the middle of it, questions that are remembered. The texts are in `site/tales/` |
 | `career.js`, `street.js`, `story.js` | The career: seasons, standings, money, matches against the hosts. Its pages. The pages of the written nights and of the torn deck |
@@ -271,6 +272,7 @@ node tools/t/full.js site             # whole sessions, a tournament and the wee
 node tools/t/whole.js site 2          # whole games: whoever has no chips left leaves, the chips add up, somebody wins (also one part of it: home mixed tough omaha old climb week duel)
 node tools/t/sight.js site            # the opponents' cards after the hand: closed during it, everybody's after it, the bluffs and your chances right, everything counts (also with: phone hands=100)
 node tools/t/air.js site              # every place has its sounds, all of them exist and go round without a seam, they change with the place, step back for a voice, and there is nothing of it in a browser
+node tools/t/radio.js site            # music at the tables: off at first, then every beat once, one after the other, softer than a voice, and nothing of it in a browser
 node tools/t/feel.js site             # every move has its sound, nothing waits for a card in the air, both switches, the same hands with and without it take the same time
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost

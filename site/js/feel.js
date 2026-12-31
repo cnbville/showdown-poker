@@ -5,7 +5,7 @@
 "use strict";
 const { $, $$, icon } = window.UI, KEY = "showdown-feel", still = matchMedia("(prefers-reduced-motion: reduce)");
 // what is on, and how loud: "sound" is everything together, the others have a loudness of their own on top
-const set = { sound: true, moves: true, voice: true, people: true, air: true }, vol = { sound: 1, voice: 1, people: 1, air: 1 };
+const set = { sound: true, moves: true, voice: true, people: true, air: true, music: false }, vol = { sound: 1, voice: 1, people: 1, air: 1, music: 1 };
 try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) { for (const k in set) if (typeof x[k] === "boolean") set[k] = x[k]; for (const k in vol) if (x.loud && x.loud[k] >= .2 && x.loud[k] <= 2) vol[k] = x.loud[k]; } } catch (e) {}
 // chance of its own: which cards come must not depend on how many sounds were played before them
 let seed = Date.now() % 1e6 + 1; const dice = () => (seed = seed * 16807 % 2147483647) / 2147483647, some = (lo, hi) => lo + (hi - lo) * dice();
@@ -14,7 +14,7 @@ const flies = () => set.moves && !still.matches && !document.hidden;
 /* ---------- sounds ---------- */
 // name: [the kind in sounds.js, how loud, how high]
 const KIND = { deal: ["land", .5, 1.12], card: ["land", .9, 1], turn: ["flip", .5, 1.1], away: ["deal", .6, .95], chip: ["chip", .8, 1], chips: ["chips", .9, 1], hit: ["hit", .6, 1], push: ["handle", .8, .92], gather: ["handle", .5, 1.05], rake: ["handle", .85, .95], knock: ["knock", .9, 1], heart: ["heart", .9, 1] };
-let ctx = null, tape = null, zero = 0, out = null, coming = null, rest = 0, soft = 1, until = 0, open = false; const before = {}, heard = [];
+let ctx = null, tape = null, zero = 0, out = null, coming = null, rest = 0, soft = 1, until = 0; const open = new Set(), before = {}, heard = [];
 // the file is fetched when the first table is drawn. A click at its beginning says where the times in it count from, because every browser puts a little silence of its own in front
 function load() {
   if (!set.sound) return Promise.resolve();
@@ -29,12 +29,12 @@ function wake() {
   const C = window.AudioContext || window.webkitAudioContext; if (!set.sound || !C) return;
   if (!ctx) { ctx = new C({ latencyHint: "interactive" }); const m = ctx.createDynamicsCompressor(); m.threshold.value = -12; m.ratio.value = 6; m.connect(ctx.destination); out = ctx.createGain(); out.gain.value = .8 * vol.sound; out.connect(m); }
   if (ctx.state !== "running") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
-  // after a while without a sound the way to the speakers is closed again, because it costs power. Not while somebody speaks (until) or a place can be heard (open)
-  clearTimeout(rest); if (!open) rest = setTimeout(() => { if (ctx.state === "running") ctx.suspend(); }, 20000 + Math.max(0, until - ctx.currentTime) * 1000);
+  // after a while without a sound the way to the speakers is closed again, because it costs power. Not while somebody speaks (until), and not while a place or music can be heard (open)
+  clearTimeout(rest); if (!open.size) rest = setTimeout(() => { if (ctx.state === "running") ctx.suspend(); }, 20000 + Math.max(0, until - ctx.currentTime) * 1000);
 }
-// for the air of a place (air.js): the way to the speakers, if there may be a sound now, and that it has to stay open
+// for the air of a place (air.js) and the music (radio.js): the way to the speakers, if there may be a sound now, and that it has to stay open
 function room() { if (!set.sound || document.hidden || !may()) return null; wake(); return ctx && { ctx, out }; }
-function stay(on) { if (open === on) return; open = on; if (ctx && ctx.state === "running") wake(); }
+function stay(on, who) { if (open.has(who) === on) return; if (on) open.add(who); else open.delete(who); if (ctx && ctx.state === "running") wake(); }
 // wait: begins in so many seconds. v: louder or softer. x: where on the table, from -1 at the left to 1 at the right
 function play(name, { wait = 0, v = 1, x = 0 } = {}) {
   if (!set.sound || !soft || document.hidden) return; heard.push(name); if (heard.length > 200) heard.shift(); if (!tape || !may()) return; wake(); if (!ctx) return;
@@ -172,19 +172,20 @@ function button(home) { const f = home && home.parentElement; if (!f || !f.class
 const STEPS = [[false, "Off"], [.5, "Soft"], [true, "Normal"], [1.6, "Loud"]], lit = (k, v) => String(v === false ? !set[k] : set[k] && (!(k in vol) || vol[k] === +v));
 // in the Mac app the people at the tables have a voice (speak.js), and Sol, the coach, as soon as you two have met
 const talks = () => !!window.Speak && window.Speak.here() && !!window.Mentor && window.Mentor.tab() === "Sol";
-const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}${window.Speak && window.Speak.here() ? row("people", "Their voices") : ""}${talks() ? row("voice", "Sol's voice") : ""}${window.Air && window.Air.here() ? row("air", "The place") : ""}`, row = (k, n) => `<div class="choice"><span>${n}</span><div class="st-chips wrap" role="group" aria-label="${n}">${(k in vol ? STEPS : [[true, "On"], [false, "Off"]]).map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${lit(k, v)}">${t}</button>`).join("")}</div></div>`;
+const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}${window.Speak && window.Speak.here() ? row("people", "Their voices") : ""}${talks() ? row("voice", "Sol's voice") : ""}${window.Air && window.Air.here() ? row("air", "The place") + row("music", "Music") + window.Radio.line() : ""}`, row = (k, n) => `<div class="choice"><span>${n}</span><div class="st-chips wrap" role="group" aria-label="${n}">${(k in vol ? STEPS : [[true, "On"], [false, "Off"]]).map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${lit(k, v)}">${t}</button>`).join("")}</div></div>`;
 // on: true or false, or how loud
 const said = t => t === "false" ? false : t === "true" ? true : +t;
 function change(what, on) {
   if (typeof on === "number") { vol[what] = on; on = true; } set[what] = on; try { localStorage.setItem(KEY, JSON.stringify({ ...set, loud: vol })); } catch (e) {} $$(".hear").forEach(face); $$(`[data-feel^="${what}:"]`).forEach(b => b.setAttribute("aria-pressed", lit(what, said(b.dataset.feel.slice(what.length + 1)))));
   if (what === "sound" && out) out.gain.setTargetAtTime(.8 * vol.sound, ctx.currentTime, .04);
   if ((what === "sound" || what === "air") && window.Air) if (on) { window.Air.look(); window.Air.level(.3); } else window.Air.stop(.2);
-  if (what !== "moves" && what !== "air" && !on && window.Speak) window.Speak.stop(); if (what === "voice" || what === "people" || what === "air") return;
+  if ((what === "sound" || what === "music") && window.Radio) { if (on) { window.Air.look(); window.Radio.level(); } else window.Radio.pause(.2); if (what === "music") $$(".beat-line").forEach(e => { e.hidden = !on; }); }
+  if ((what === "sound" || what === "voice" || what === "people") && !on && window.Speak) window.Speak.stop(); if (what !== "sound" && what !== "moves") return;
   if (what === "moves") $$(".tbl,.duel .felt").forEach(el => { el.classList.toggle("fly", flies()); el.classList.toggle("calm", !on); }); else if (on) { wake(); load().then(() => play("chips")); } else if (ctx && ctx.state === "running") ctx.suspend();
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-feel]"); if (!b) return; const [k, t] = b.dataset.feel.split(":"), v = said(t); change(k, k in vol && v ? +v : v);
   // whoever chooses how loud a voice is hears it at once
   const S = v && set.sound && window.Speak, T = window.Tables && window.Tables.X && window.Tables.X.T; if (S && k === "voice") S.say("I am here. Pretend that I am not."); if (S && k === "people" && T) S.seat(T.seats[1], "Let's play."); });
 document.addEventListener("keydown", e => { if (!e.key || e.key.toLowerCase() !== "m" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" || $("dialog[open]") || !$(".hear")) return; e.preventDefault(); change("sound", !set.sound); });
-window.Feel = { speak, mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get voice() { return set.voice; }, get people() { return set.people; }, get air() { return set.air; }, vol: k => vol[k], room, stay, where, talks, row, get moves() { return set.moves; } };
+window.Feel = { speak, mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get voice() { return set.voice; }, get people() { return set.people; }, get air() { return set.air; }, get music() { return set.music; }, vol: k => vol[k], room, stay, where, talks, row, get moves() { return set.moves; } };
 })();
