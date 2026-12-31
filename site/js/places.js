@@ -21,6 +21,7 @@ const SHAPES = {
   long: { name: "One long night", carry: "all", unit: "hour", how: "One table and one night, hour by hour. Everybody keeps their chips from one hour to the next, and every hour asks something else of you. Whoever has less than 40 chips left at the end of an hour gets 100 on credit. For you that costs a coin." },
   festival: { name: "A tournament over several days", carry: "me", unit: "day", how: "A big field that gets smaller every day. You keep your chips, and every day says how many you need to stay in." },
   ladder: { name: "A ladder", how: "One opponent after the other, each with rules of their own." },
+  evenings: { name: "Evening by evening", how: "Every evening stands for itself: you sit down with new chips, and each time you are asked for something else." },
   exam: { name: "An exam", how: "Every hand is written beforehand. It does not count how many chips you win, only how well you decide." },
   job: { name: "A job", carry: "purse", how: "You need a sum by a certain day. Every evening you choose where you sit down, and what you risk." },
   mystery: { name: "A riddle", how: "Somebody here is not telling the truth. Every evening brings a clue, and a task that is done brings a better one. In the end you say who it is." },
