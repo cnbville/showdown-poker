@@ -2,6 +2,7 @@
      node tools/spread.js pinestreet                      40 times each, by somebody who decides like the coach 3, 6 and 8.5 times out of 10
      node tools/spread.js halfway 80 .6 3,4               80 times, 6 times out of 10, only the evenings 3 and 4
      node tools/spread.js pinestreet 40 1 9 plain         somebody who always decides like the coach and does not go for the task: can both be had at the same time?
+     node tools/spread.js deepend 40 -1 all plain         somebody who knows the first courses and nothing else (basics.js)
    Every evening is played by itself, from a fresh start. For each player: how often it is reached, and in [ ] how far they got, from bad to good (10, 25, 40, 50, 60, 75 and 90 out of 100). */
 const os = require("os"), fs = require("fs"), path = require("path"), { spawn } = require("child_process"), js = f => require("../site/js/" + f), P = js("poker.js"), C = js("career.js"), Nt = js("nights.js"), Pl = js("places.js"), { evening } = require("./places.js");
 fs.readdirSync(path.join(__dirname, "../site/tales")).forEach(f => require("../site/tales/" + f));

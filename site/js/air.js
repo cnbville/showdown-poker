@@ -32,6 +32,7 @@ const AIR = {
   carriage: "~rails .8, creak 14-50 .5, clock .3, whistle 160-400 .2",
   claypit: "kiln .7, fire .45, chain 40-130 .25, few .25, ~siren 300-700 .15",
   clocktower: "tower .8, ~howl .35, creak 40-120 .35, bell 200-460 .4, steps 80-220 .25",
+  deepend: "lap .45, drips .5, vent .35, splash 40-130 .25, chain 120-320 .22, ~train 200-460 .3",
   fair: "hall .5, organ 50-140 .32, laugh 25-80 .35, clap 120-300 .25, ~sea .3, coin 60-160 .3",
   ferry: "lap .7, ~idle .35, gull 20-80 .35, chain 90-240 .3, bell 200-460 .2, cow 120-300 .25",
   foundry: "kiln .45, works .4, hammer 16-60 .4, steam 50-150 .28, horse 200-460 .2",
