@@ -52,3 +52,12 @@
 .an-chart,.an-legend{--yes:#1d7a3c;--mid:#1f6fd1}
 .st .an-chart .a-raise,.an-legend .a-raise{background:var(--yes);color:#fff}.st .an-chart .a-call,.an-legend .a-call{background:var(--mid);color:#fff}.st .an-chart .a-both,.an-legend .a-both{background:linear-gradient(135deg,var(--yes) 50%,var(--mid) 50%);color:#fff}
 .an-legend .a-fold{background:var(--fill-2)}
+/* beside a hand that is played back: what the others could hold, move by move (holds.js) */
+.hl-panel{display:grid;gap:14px;container-type:inline-size}.hl-panel h2{margin:0}
+.hl-say{margin:0;font-size:15px;line-height:1.5;min-height:3em}@container (min-width:640px){.hl-say{min-height:1.5em}}
+.hl-had{margin:0;padding:12px 14px;border-radius:var(--radius-md);background:var(--fill-1);font-size:14.500px;line-height:1.45}
+.st .rd-chart .had{outline:3px solid var(--gold);outline-offset:0;z-index:2;overflow:visible;font-weight:800}
+.hl-list{display:grid;gap:16px}
+.hl-panel .rd-win b{font-size:36px}.hl-panel .rd-list span{font-size:19px}.hl-panel .rd-list{gap:9px}
+.hl-panel .st-actions{margin:0}
+.decisions button{grid-template-columns:24px minmax(0,1fr) auto auto}.decisions small{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--fg2)}.decisions + .note{margin:10px 0 0}

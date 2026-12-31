@@ -50,6 +50,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `mind.js`, `pairs.js` | Players who think: what everybody can hold after all the moves, and what follows from it; how often each starting hand beats each other one (made by `tools/pairs.js`) |
 | `hard.js`, `trainer.js` | Difficult hands: the 11 situations, the search for a hand and the price of every move; the page around them |
 | `told.js`, `widgets-read.js` | A hand that a lesson tells: its table, every move so far and what everybody can hold after it. The tools of the Expert courses that show it: what they hold, every next card, every size of a bet, your answer to a raise, a plan for the chips |
+| `holds.js` | The same beside a hand of your own that is played back: what each of the others could hold, move by move, and what you could hold for the ones who think |
 | `talk.js` | What the computer players say now and then, and how long they think. Both never depend on cards that are still closed |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `people.js`, `missions.js`, `perks.js` | The 21 people of the career and those who come and go: habits, faces, words; what they ask of you; the 14 things from the night train |
@@ -150,6 +151,12 @@ When a hand is over, the cards of the computer players open, also of those who f
 
 Before the flop every answer to a raise is measured, because no chart says what a call against this player in this seat earns. `worth` in `coach.js` takes one raise in front of you: `CALL` and `COST` hold what a call wins and what one more raise costs when somebody stays, for 14 kinds of starting hands, by your seat and by who raised. `THINK` holds the same against a player who thinks, and an early raise has numbers of its own. `again` is for the raise that comes back at you after your own (`AGAIN`), and it asks first how often this player does that and with what (`often`). All of these numbers come from hands that were dealt again and again with the same cards for every move and played out to the end. After a change to `mind.js` or `bots.js` they have to be counted again.
 
+The same numbers give a move before the flop its price: `Coach.cost` is the difference to the coach's move in big blinds. It is null where nothing was counted, and then no page shows a price: for the first raise of a hand, for the best 4 hands, after 2 raises and with few chips.
+
+### After a hand
+
+The page of a hand that is over (`replay` in `tables.js`) shows every decision with its price and, move by move, what the others could hold (`holds.js`). It counts what somebody who watched well could know, and never looks at closed cards: `tools/t/holds.js` swaps them and expects the same page. Only with their cards open the real hand gets a gold ring and a line that says whether anybody could have expected it. The report of a session adds up what the decisions gave away, by street.
+
 ### Difficult hands
 
 `hard.js` deals hands at random and plays them, with the student played by the coach, until one of the 11 situations comes up. So the student always got there with cards that fit the moves, and nobody is set up to win or to lose. A hand counts as difficult when the second best move costs less than about a third of the pot, and the third is not just as good. "Same again" keeps the student's cards, the shared cards and the moves, and gives the others another hand that fits the same moves.
@@ -188,6 +195,7 @@ node tools/told-facts.js              # the numbers in the Expert lessons, count
 node tools/test-hard.js 200           # hands for the 11 difficult situations. With basics in front: what the basics give away there
 node tools/t/hard.js site             # the trainer on the page (also with: phone)
 node tools/t/reading.js site          # the tools of the Expert lessons: every button in every lesson, on a phone and on a computer
+node tools/t/holds.js site 30         # what the others could hold, beside a hand that is played back: every move for every player
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, bluffs 20: does every bluff it praises win more than a check or a fold, and as many folds as it says, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
