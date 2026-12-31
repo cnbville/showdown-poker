@@ -104,10 +104,12 @@ function ask(X, i, redraw) {
 /* ---------- when the evening is over ---------- */
 // what everybody was up to, and what it cost you. Strangers do not come back, so there is a hint for the next time. The people of the career do
 function report(X) {
-  const T = X.T, L = []; if (!T.seats.some(s => s.ploys)) return "";
+  const T = X.T, L = [], shy = []; if (!T.seats.some(s => s.ploys)) return "";
   T.seats.forEach((s, i) => { if (i === me) return; const did = (s.plot || {}).did || {}, n = esc(s.name), k = known(s), sum = z => z[2] > 0 ? `and cost you ${chips(T, z[2])} in all` : z[2] < 0 ? `and brought you ${chips(T, z[2])} in all` : "and cost you nothing"; k.forEach(id => { const z = did[id]; L.push(`<li class="ok"><span class="cx-tick">${icon("check")}</span><span><b>${n}: ${esc(BOOK[id].name)}</b><small>${z ? `It came up ${plural(z[0], "time")} ${sum(z)}.` : "You found it out."}</small></span></li>`); });
-    Object.keys(s.ploys || {}).filter(id => BOOK[id] && !k.includes(id)).forEach(id => { const z = did[id]; L.push(`<li><span class="cx-tick"></span><span><b>${n}: you have not found it</b><small>${z && z[0] > 1 ? `It came up ${plural(z[0], "time")} ${sum(z)}.` : "It hardly came up this time."}${s.who ? "" : ` Next time watch for this: ${esc(BOOK[id].signs[0])}`}</small></span></li>`); }); });
-  return L.length ? `<section class="st-glass st-panel cs-report"><h2>What they were up to</h2><ul class="cs-end">${L.join("")}</ul></section>` : "";
+    const left = Object.keys(s.ploys || {}).filter(id => BOOK[id] && !k.includes(id)), A = left.filter(id => did[id] && did[id][0] > 1); if (!A.length) { if (left.length) shy.push(n); return; }
+    L.push(`<li><span class="cx-tick"></span><span><b>${n}: ${A.length > 1 ? `${A.length} things you have not found` : "you have not found it"}</b><small>${A.map((id, j) => `${A.length < 2 ? "It" : j ? "Another one" : "One of them"} came up ${plural(did[id][0], "time")} ${sum(did[id])}.${s.who ? "" : ` Next time watch for this: ${esc(BOOK[id].signs[0])}`}`).join(" ")}</small></span></li>`); });
+  const last = shy.length ? `<p class="note">${shy.length > 1 ? `${shy.slice(0, -1).join(", ")} and ${shy[shy.length - 1]} are` : `${shy[0]} is`} up to something${L.length ? ", too" : ""}. It hardly came up this time.</p>` : "";
+  return L.length || last ? `<section class="st-glass st-panel cs-report"><h2>What they were up to</h2>${L.length ? `<ul class="cs-end">${L.join("")}</ul>` : ""}${last}</section>` : "";
 }
 // for the page of somebody in the career: what you know, and how much there is still to find
 function person(id, name, N) {
