@@ -17,7 +17,8 @@ In the Mac app you can hear Sol, the coach, and the people at the tables. What t
 node voices/lines.js check                       which sentences of Sol have no voice yet
 node voices/people.js check                      the same for everybody else
 node voices/lines.js > sol.json                  all that Sol has to read. For the others: people.js > people.json
-python3 -I voices/make.py sol.json MODEL         reads it. What it has read before lies in its cache
+python3 -I voices/make.py sol.json MODEL keep=voices/data     reads what is new, and puts it on one tape more
+python3 -I voices/make.py sol.json MODEL         puts all tapes together again. What it has read before lies in its cache
 python3 -I voices/hear.py sol.json WHISPER       listens to all of it and says where it heard something else
 ```
 
@@ -26,4 +27,4 @@ python3 -I voices/hear.py sol.json WHISPER       listens to all of it and says w
 - The voice has learned to speak from the sounds that `misaki` 0.7.4 writes down (Apache License 2.0). Other rules make it swallow small words: with those of espeak a speech recognizer heard "Have tried" for "I have tried".
 - `WORDS` in `make.py` holds what those rules get wrong, such as the names Ilse and Miramar, or "took a bow".
 - Sol is no he and no she, and neither is the voice: it is mixed from 2 voices of the model (`am_michael` and `af_heart`) and lies between them, at about 147 Hz.
-- Only a tape with a changed sentence is a new file. A Mac that has the others fetches that one alone.
+- A Mac fetches every file that has changed, once. So when somebody new comes, use `keep=voices/data`: the old tapes stay as they are, and only the new one has to be fetched. A sentence that nobody says any more stays on its tape, and that does no harm. Without `keep` nearly every tape changes, and everybody fetches 60 MB again.

@@ -12,18 +12,22 @@ const coded = (s, f) => String(s).replace(CODES, (m, pre, run) => /^(?:As|\d+s)$
 const RUNS = /(^|[^\w-])((?:10|[2-9TJQKA])(?:-(?:10|[2-9TJQKA]))+)(?![\w-])/g;
 // a sum like 12 − 4 = 8 goes to the next line only in front of its result
 const sums = s => s.replace(/ ([−×÷/+]) (?=[\d.($])/g, "\u00a0$1\u00a0").replace(/ = (?=[\d.($])/g, " =\u00a0");
-const md = s => sums(coded(esc(s), c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`)).replace(RUNS, '$1<span class="nw hy">$2</span>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+const md = s => sums(coded(esc(s), c => `<span class="cd ${tint(c)}">${P.label(c)}</span>`)).replace(RUNS, '$1<span class="nw hy">$2</span>').replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 const pct = (x, d) => (x * 100).toFixed(d == null ? 0 : d) + "%";
 const num = x => String(Math.round(x * 100) / 100);
 const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 const noun = (n, one, many) => Math.abs(n) === 1 ? one : many || one + "s", plural = (n, one, many) => `${n} ${noun(n, one, many)}`; // noun: where the number is written in another way, such as +1
 
 /* ---------- playing cards ---------- */
+/* The deck has two colors, or four for whoever wants to tell the suits apart at a glance: then diamonds are blue and clubs are green. tint: the classes of a card or a suit, the colors stand in school.css */
+const DECK = "showdown-deck", tint = c => ({ h: "red", d: "red dia", c: "clu" })[c.slice(-1)] || "", colors = () => document.documentElement.dataset.deck;
+function setDeck(n) { document.documentElement.dataset.deck = n === "4" ? "4" : "2"; try { localStorage.setItem(DECK, colors()); } catch (e) {} }
+try { document.documentElement.dataset.deck = localStorage.getItem(DECK) === "4" ? "4" : "2"; } catch (e) {}
 function card(c, cls, tag) {
   cls = cls || "";
   if (c === "back") return `<span class="pc back ${cls}" role="img" aria-label="Face-down card"></span>`;
   if (!c) return `<span class="pc slot ${cls}" aria-hidden="true"></span>`;
-  const s = c[1], lab = c[0] === "T" ? "10" : c[0], red = s === "h" || s === "d" ? "red" : "";
+  const s = c[1], lab = c[0] === "T" ? "10" : c[0], red = tint(c);
   const inner = `<span class="pc-i"><b>${lab}</b><i>${P.SYM[s]}</i></span><span class="pc-c">${P.SYM[s]}</span>`;
   if (tag) return `<button type="button" class="pc ${red} ${cls}" data-card="${c}" aria-label="${P.cardName(c)}">${inner}</button>`;
   return `<span class="pc ${red} ${cls}" role="img" aria-label="${P.cardName(c)}">${inner}</span>`;
@@ -171,5 +175,5 @@ function kept(el, draw, other) {
 // sliders are drawn in school.css, and the light part of the line needs to know how far the knob is (--at). A script that moves a slider does it with slideTo
 const along = i => i.style.setProperty("--at", i.max - i.min ? (i.value - i.min) / (i.max - i.min) : 1), slideTo = (i, v) => { i.value = v; along(i); };
 document.addEventListener("input", e => { if (e.target.type === "range") along(e.target); }, true);
-window.UI = { along, slideTo, calm, onto, toQuestion, toReasons, toCoach, stayOn, twice, kept, $, $$, esc, md, pct, num, noun, plural, capital, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
+window.UI = { along, slideTo, calm, onto, toQuestion, toReasons, toCoach, stayOn, twice, kept, $, $$, esc, md, pct, num, noun, plural, capital, tint, setDeck, get colors() { return colors(); }, card, cards, slots, hand, fan, felt, icon, toast, toastLater, say, nameAnswers, meter, gradePill, meaning, beside, closeTip, setFace };
 })();

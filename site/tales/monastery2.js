@@ -25,7 +25,7 @@ Paula pulls you into the house by your sleeve. She has dark rings under her eyes
 “Pea soup,” says the conductor.
 For 2 stops she does not say anything else. Then she turns down the light a little, although nobody has asked her to.`,
   parts: [
-    { t: "2 minutes past 9", by: "paula", a: `There are 2 tables in the warm room now, because the visitors need the long one for their thermos bottles. 3 people sit at each of them. Linus shakes your hand for a long time. He has not been allowed to say a word for 19 days, and he looks as if all of it was still in there.
+    { t: "2 minutes past 9", by: "paula", a: `There are 2 tables in the warm room now, because the visitors need the long one for their thermos bottles. 3 people sit at each of them. Linus shakes your hand for a good while. He has not been allowed to say a word for 19 days, and he looks as if all of it was still in there.
 HE LOSES ON PURPOSE, Paula writes on the small slate. WHOEVER LOSES THE MOST IS THE VOICE OF THE NEXT DAY. She wipes it off with her sleeve. FOR 21 YEARS HE NEVER LOST. AND NOW THIS.
 At the next table Matthias pushes all his chips into the middle, and he smiles.`,
       aim: { k: "win", n: 1, catch: 1, t: "Pick up when nobody is there: call or raise a bluff, and win the hand." },

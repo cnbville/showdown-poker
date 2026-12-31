@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "fourk", four: "K", name: "4 beds", shape: "long", hints: 4, f: ["night", 18], lesson: "pro-bluff-catching",
+Pl.add({ id: "fourk", four: "K", name: "4 beds", shape: "long", hints: 4, f: ["night", 18], lesson: "adv-defending",
   line: "4 beds with white sheets, and 4 people who can't sleep. The only one who can is sitting at the table.", skill: "Count the quiet hands",
   how: "Nigel sleeps for about 6 hands, and then he is awake for about 6 hands. While he sleeps, he folds nearly everything, so believe every bet of his. When he is awake, he plays nearly everything, and then an average hand is good enough to call him. So do not ask what kind of player he is. Count his hands. The other 4 play well, and you know them already: what you have found out about them is in your notebook.",
   who: ["signe", "aurel", "hart", "vera", "nigel"],
@@ -63,7 +63,7 @@ She puts one finger on the shoulder of the relief. “Tickets, please,” says N
       ev: [{ h: 7, who: "aurel", t: "The train stops. Aurel has his watch in his hand and one finger in the air. After exactly 2 minutes he lowers the finger. Nobody has ever heard a door close so softly." }, { h: 11, who: "nigel", t: "Nigel talks in his sleep. “Mind the step,” he says. And after a while: “Change here for everywhere.”" }, { h: 15, who: "aurel", t: "Aurel has been standing at her door for a minute. “One breath every 4 seconds,” he whispers when he comes back. “All the time. I have never heard anything that runs so well.”" }],
       w: "At 3 o'clock she is still asleep. Somebody has put a blanket over her shoulders. “That was not me,” says Aurel. “Me neither,” says Hart. Nobody else says anything, and so you know that it was one of the other 2. The chips have clicked for a whole hour, and a good part of that noise was yours.",
       l: "At 3 o'clock she is still asleep. Somebody has put a blanket over her shoulders. “That was not me,” says Aurel. “Me neither,” says Hart. Nobody else says anything, and so you know that it was one of the other 2. “You were very quiet,” whispers Aurel to you. “Almost too quiet. In the next hour you have to make more noise.”" },
-    { t: "10 past 3, a train without a train", by: "nigel", rule: { mute: 1, play: { nigel: { style: "tag", mind: 1, own: { bold: 1.05 }, ploys: { clock: .9 } } } }, a: `Then the wheels stop. There is no platform outside, and no light, only a red signal in the snow. It is so quiet that you can hear Aurel's watch.
+    { t: "10 past 3, a train without a train", by: "nigel", rule: { mute: 1, play: { nigel: { style: "tag", mind: 1, own: { bold: 1.05 }, ploys: { clock: .9 } } } }, a: `Then the wheels stop. There is no platform outside, and no light, only a red signal in the snow. The loudest thing in the car is Aurel's watch.
 “Now she is going to wake up,” whispers Signe.
 Nobody breathes. Then Aurel puts one finger on the table. Ta-dam, says the finger. Ta-dam. He has counted the rails, of course. Vera joins in with a stack of chips. Signe blows across the neck of a bottle, and that is the wind. Hart does the creaking, with his chair, and he is very good at it.
 4 grown people are playing a train, and behind the wall somebody sleeps on. The coach is drumming along, too, so you have to decide alone.

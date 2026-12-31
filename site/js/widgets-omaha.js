@@ -5,10 +5,10 @@
 "use strict";
 const { $, $$, esc, md, pct, felt, say, card, cards, toReasons } = window.UI, P = window.Poker, Tb = window.Table, O = window.Omaha, Oc = window.OmahaCoach, Td = window.Told, Ot = window.Others, { def, slider, bindSliders, big, refocus } = window.Widgets, { ID, CARD } = Tb, R = Math.random;
 let uid = 0;
-const ids = L => L.map(c => ID[c]), SUIT = c => `${c[0] === "T" ? "10" : c[0]}<i class="${"hd".includes(c[1]) ? "red" : ""}">${P.SYM[c[1]]}</i>`, show = L => `<span class="rd-cards">${L.map(SUIT).join(" ")}</span>`, deck = P.SUITS.split("").flatMap(s => P.RANKS.split("").reverse().map(r => r + s)), sort = L => L.slice().sort((a, b) => P.rv(b) - P.rv(a) || (a[1] < b[1] ? 1 : -1));
+const ids = L => L.map(c => ID[c]), SUIT = c => `${c[0] === "T" ? "10" : c[0]}<i class="${window.UI.tint(c)}">${P.SYM[c[1]]}</i>`, show = L => `<span class="rd-cards">${L.map(SUIT).join(" ")}</span>`, deck = P.SUITS.split("").flatMap(s => P.RANKS.split("").reverse().map(r => r + s)), sort = L => L.slice().sort((a, b) => P.rv(b) - P.rv(a) || (a[1] < b[1] ? 1 : -1));
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`, chance = x => (x <= 0 ? 0 : x >= 1 ? 100 : Math.min(99, Math.max(1, Math.round(x * 100)))) + "%", bb = x => `${Math.round(x * 10) / 10}bb`, plus = x => (x > .04 ? "+" : x < -.04 ? "\u2212" : "") + (Math.round(Math.abs(x) * 10) / 10).toFixed(1) + "bb";
 // all 52 cards as buttons. gone: cards that lie elsewhere, cls(c): how a card is marked, off: nothing can be tapped any more, on: the chosen ones
-const grid = (gone, on, cls, off) => `<div class="deck">${deck.map(c => `<button type="button" class="dk ${"hd".includes(c[1]) ? "red" : ""} ${gone.has(c) ? "gone" : cls(c)}" data-c="${c}" ${gone.has(c) || off ? "disabled" : ""} aria-pressed="${on.has(c)}" aria-label="${P.cardName(c)}">${c[0] === "T" ? "10" : c[0]}<i>${P.SYM[c[1]]}</i></button>`).join("")}</div>`;
+const grid = (gone, on, cls, off) => `<div class="deck">${deck.map(c => `<button type="button" class="dk ${window.UI.tint(c)} ${gone.has(c) ? "gone" : cls(c)}" data-c="${c}" ${gone.has(c) || off ? "disabled" : ""} aria-pressed="${on.has(c)}" aria-label="${P.cardName(c)}">${c[0] === "T" ? "10" : c[0]}<i>${P.SYM[c[1]]}</i></button>`).join("")}</div>`;
 
 /* ---------- 4 cards are 6 pairs ---------- */
 /* How good are 4 cards? A guess first, then what every 2 of them do together, and the place among all hands. hero: the first hand, the next ones are dealt */

@@ -27,7 +27,7 @@ The conductor looks at the window. Outside it is completely dark.
 “They must mean somebody else,” she says. But she opens the window by a hand, and it stays open until the next station.`,
   parts: [
     { t: "One thing about the bear", by: "fox", who: ["fox"], a: `“Then I am asking now,” you say.
-It gets so quiet that you can hear the ice. In 18 years nobody has ever said that in this house.
+4 masks turn toward you at the same moment. In 18 years nobody has ever said that in this house.
 “It has to cost something,” says the owl in the end. “A question that costs nothing is only curiosity. 2 chairs, one evening. Whoever wins against one of us gets the one thing that this one knows.”
 “And the others?” asks the hare.
 “Go outside and look at the lake.”
@@ -84,7 +84,7 @@ The fox looks at the last sentence for a long time. “Was that a joke?” asks 
 “Hm,” says the bear.
 Then the others go outside, because that is how it is done here. The bear deals. Even your coach says nothing tonight.`,
       must: { k: "spot", n: 1, t: "Win everything that the bear has." }, aim: { k: "win", n: 2, over: "bear", flop: 1, t: "After the flop win 2 hands in which the bear has bet or raised." },
-      ev: [{ h: 5, who: "bear", t: "“Do you miss it?” you ask. The bear writes for a long time, wipes half of it away and shows you the rest. “I always talked into a dark room,” it says. “I never knew if anybody was there.”" }, { h: 10, who: "bear", t: "You push the hare's book across the table. 9 years, every morning, word for word. The bear reads the first page, and then the next one. After a while the chalk falls on the floor, and nobody picks it up." }],
+      ev: [{ h: 5, who: "bear", t: "“Do you miss it?” you ask. The bear writes for a good while, wipes half of it away and shows you the rest. “I always talked into a dark room,” it says. “I never knew if anybody was there.”" }, { h: 10, who: "bear", t: "You push the hare's book across the table. 9 years, every morning, word for word. The bear reads the first page, and then the next one. After a while the chalk falls on the floor, and nobody picks it up." }],
       w: "At 4 the night bus stops at the lake. Tonight it does not take an envelope along. It takes the hare. “I know how it has to sound,” says the hare, very pale under the paper. “I have heard it more than 3,000 times.” On the slate stands the weather for the whole country, and below it one more line: “Take a breath at the end.”",
       l: "On the slate there is a small sun with a crown. At 4 the night bus stops at the lake. Tonight it does not take an envelope along. It takes the hare. “I know how it has to sound,” says the hare, very pale under the paper. “I have heard it more than 3,000 times.” The bear has written one more line: “Take a breath at the end.”" }
   ],

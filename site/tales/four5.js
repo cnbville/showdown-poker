@@ -55,7 +55,7 @@ It takes scissors for the wick, a steady hand, a match, and somebody who stands 
       w: "“You have held on to what is yours,” whispers Toni. “But alone it is no use to anybody.” So it takes all 4 of them. Ottilie cuts the wick, Amara holds the glass, the owl stands in the way. In Toni's tin there is one match. She has carried it for 22 winters, for somebody who needs it more. Then it burns. “5 more minutes,” whispers Ottilie and sits down.",
       l: "“You give away more than you should,” whispers Toni. “We all do that.” So it takes all 4 of them. Ottilie cuts the wick, Amara holds the glass, the owl stands in the way. In Toni's tin there is one match. She has carried it for 22 winters, for somebody who needs it more. Then it burns. “5 more minutes,” whispers Ottilie and sits down." }
   ],
-  match: { t: "The last one in the box", f: ["duel", 1500, 7], rule: { play: { torvald: { style: "tag", own: { bold: 1.1 } } } }, a: `It is so quiet that you can hear the flame. Ottilie is asleep with her cheek on the paper numbers. Toni sleeps with the rope in her hand, and Amara with 2 fingers on her own wrist. Even the owl is snoring. Each of them has a blanket.
+  match: { t: "The last one in the box", f: ["duel", 1500, 7], rule: { play: { torvald: { style: "tag", own: { bold: 1.1 } } } }, a: `Nobody is talking any more. Ottilie is asleep with her cheek on the paper numbers. Toni sleeps with the rope in her hand, and Amara with 2 fingers on her own wrist. Even the owl is snoring. Each of them has a blanket.
 Torvald does not have one any more. “It was out,” he says. “For 40 minutes.” Then he puts a box of matches on the table. “I light it every evening.”
 “So why must it not go out?” you ask.
 He looks at the 4 of them for a long time.

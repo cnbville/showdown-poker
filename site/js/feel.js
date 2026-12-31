@@ -15,14 +15,13 @@ const flies = () => set.moves && !still.matches && !document.hidden;
 // name: [the kind in sounds.js, how loud, how high]
 const KIND = { deal: ["land", .5, 1.12], card: ["land", .9, 1], turn: ["flip", .5, 1.1], away: ["deal", .6, .95], chip: ["chip", .8, 1], chips: ["chips", .9, 1], hit: ["hit", .6, 1], push: ["handle", .8, .92], gather: ["handle", .5, 1.05], rake: ["handle", .85, .95], knock: ["knock", .9, 1], heart: ["heart", .9, 1] };
 let ctx = null, tape = null, zero = 0, out = null, coming = null, rest = 0, soft = 1, until = 0; const open = new Set(), before = {}, heard = [];
-// the file is fetched when the first table is drawn. A click at its beginning says where the times in it count from, because every browser puts a little silence of its own in front
-function load() {
-  if (!set.sound) return Promise.resolve();
-  return coming || (coming = new Promise(ok => { if (window.Sounds) return ok(); const s = document.createElement("script"); s.src = "js/sounds.js"; s.onload = s.onerror = ok; document.head.append(s); }).then(() => {
-    const b = atob(window.Sounds.mp3), a = new Uint8Array(b.length), C = window.OfflineAudioContext || window.webkitOfflineAudioContext; for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i);
-    return new Promise((ok, no) => { const p = new C(1, 1, 44100).decodeAudioData(a.buffer, ok, no); if (p && p.catch) p.catch(no); });
-  }).then(x => { const d = x.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .3) i++; zero = i < d.length ? i / x.sampleRate : 0; tape = x; }).catch(() => {}));
-}
+// a file with many sounds inside a script. A click at its beginning says where the times in it count from, because every browser puts a little silence of its own in front
+const bring = (file, name) => new Promise(ok => { if (window[name]) return ok(); const s = document.createElement("script"); s.src = `js/${file}.js`; s.onload = s.onerror = ok; document.head.append(s); }).then(() => {
+  const b = atob(window[name].mp3), a = new Uint8Array(b.length), C = window.OfflineAudioContext || window.webkitOfflineAudioContext; for (let i = 0; i < a.length; i++) a[i] = b.charCodeAt(i);
+  return new Promise((ok, no) => { const p = new C(2, 1, 44100).decodeAudioData(a.buffer, ok, no); if (p && p.catch) p.catch(no); });
+}).then(x => { const d = x.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .3) i++; return [x, i < d.length ? i / x.sampleRate : 0]; });
+// the sounds of the table are fetched when the first one is drawn
+function load() { if (!set.sound) return Promise.resolve(); return coming || (coming = bring("sounds", "Sounds").then(([x, z]) => { zero = z; tape = x; }).catch(() => {})); }
 // a page may not make a sound before somebody has touched it. The app may
 const may = () => !!ctx || !!(navigator.userActivation && navigator.userActivation.hasBeenActive) || !!(window.webkit && window.Update);
 function wake() {
@@ -35,23 +34,41 @@ function wake() {
 // for the air of a place (air.js) and the music (radio.js): the way to the speakers, if there may be a sound now, and that it has to stay open
 function room() { if (!set.sound || document.hidden || !may()) return null; wake(); return ctx && { ctx, out }; }
 function stay(on, who) { if (open.has(who) === on) return; if (on) open.add(who); else open.delete(who); if (ctx && ctx.state === "running") wake(); }
+// what comes back from the walls of the place (hall.js). Your own heart and the short pieces of music are in no room
+const walls = end => { const w = end && window.Hall && window.Hall.into(ctx, out); if (w) end.connect(w); };
 // wait: begins in so many seconds. v: louder or softer. x: where on the table, from -1 at the left to 1 at the right
 function play(name, { wait = 0, v = 1, x = 0 } = {}) {
   if (!set.sound || !soft || document.hidden) return; heard.push(name); if (heard.length > 200) heard.shift(); if (!tape || !may()) return; wake(); if (!ctx) return;
   const [kind, loud, high] = KIND[name], l = window.Sounds.at[kind]; let i = Math.floor(dice() * l.length); if (l.length > 1 && i === before[kind]) i = (i + 1) % l.length; before[kind] = i;
   const s = ctx.createBufferSource(), g = ctx.createGain(); let end = g; s.buffer = tape; s.playbackRate.value = high * (kind === "heart" ? 1 : some(.95, 1.06)); g.gain.value = soft * v * loud * some(.88, 1); s.connect(g);
-  if (ctx.createStereoPanner) { end = ctx.createStereoPanner(); end.pan.value = Math.max(-.6, Math.min(.6, x * .7)); g.connect(end); } end.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(ctx.currentTime + wait, zero + l[i][0], l[i][1]);
+  if (ctx.createStereoPanner) { end = ctx.createStereoPanner(); end.pan.value = Math.max(-.6, Math.min(.6, x * .7)); g.connect(end); } end.connect(out); walls(kind === "heart" ? null : end); s.onended = () => { s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(ctx.currentTime + wait, zero + l[i][0], l[i][1]);
 }
 /* Somebody speaks: one long sound that can be ended at any time. It goes through the same door as the others, so the switch for the sound is its switch, too. wait: begins in so many seconds, done: it has come to its end.
    rate: how much higher and faster than recorded, x: where it comes from, v: how loud. Gives back what ends it, or null where nothing may be heard */
 function speak(buf, { wait = 0, done, rate = 1, x = 0, v = 1, kind = "people" } = {}) {
-  if (!set.sound || document.hidden || !may()) return null; wake(); if (!ctx) return null; const s = ctx.createBufferSource(), g = ctx.createGain(), at = ctx.currentTime + wait; let over = false; until = Math.max(until, at + buf.duration / rate); wake(); if (window.Air) window.Air.under(wait + buf.duration / rate); const loud = 1.1 * v * vol[kind]; let way = g;
-  s.buffer = buf; s.playbackRate.value = rate; g.gain.value = loud; s.connect(g); if (x && ctx.createStereoPanner) { way = ctx.createStereoPanner(); way.pan.value = Math.max(-.7, Math.min(.7, x * .8)); g.connect(way); } way.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); way.disconnect(); if (!over && done) done(); over = true; }; s.start(at);
+  if (!set.sound || document.hidden || !may()) return null; wake(); if (!ctx) return null; const s = ctx.createBufferSource(), g = ctx.createGain(), at = ctx.currentTime + wait; let over = false; until = Math.max(until, at + buf.duration / rate); wake(); if (window.Air) window.Air.under(wait + buf.duration / rate); const loud = 1.1 * v * (vol[kind] || 1); let way = g;
+  s.buffer = buf; s.playbackRate.value = rate; g.gain.value = loud; s.connect(g); if (x && ctx.createStereoPanner) { way = ctx.createStereoPanner(); way.pan.value = Math.max(-.7, Math.min(.7, x * .8)); g.connect(way); } way.connect(out); walls(kind === "piece" ? null : way); s.onended = () => { s.disconnect(); g.disconnect(); way.disconnect(); if (!over && done) done(); over = true; }; s.start(at);
   return () => { if (over) return; over = true; const t = ctx.currentTime; try { if (t < at) s.stop(); else { g.gain.setValueAtTime(loud, t); g.gain.linearRampToValueAtTime(0, t + .12); s.stop(t + .13); } } catch (e) {} };
 }
 // in the Mac app your own moves can also be felt: a small tap in the trackpad, while a finger lies on it. Apps before level 3 do not know the word
 const tap = wait => { const U = window.Update; if (set.moves && U && U.now && U.now.big && !document.hidden) setTimeout(() => U.tell("tap"), wait * 1000); };
 for (const t of ["pointerup", "click", "keydown"]) document.addEventListener(t, () => { if (set.sound && (!ctx || ctx.state !== "running") && $(".tbl, .tb-felt")) wake(); }, { capture: true, passive: true });
+
+/* ---------- the big moments ---------- */
+/* A short piece of music (stings.js) when an evening is over, when a card of the torn deck turns up and when a lesson is passed. Meanwhile the place and the music hold back, and whoever wants to say something waits.
+   [how loud, after how many seconds somebody may speak]. One that stands further down here goes first */
+const PIECE = { goal: [.55, .4], over: [.8, 1.8], learned: [.75, 1.4], won: [.85, 2.8], card: [.95, 4.2] }, ORDER = Object.keys(PIECE), rang = []; let pieces = null, now = null, talk = 0;
+async function sting(name, wait = 0) {
+  if (!set.sound || document.hidden || !PIECE[name] || now && ORDER.indexOf(name) <= ORDER.indexOf(now.name)) return false; if (now) now.end(); const me = now = { name, end: () => {} }, t = performance.now(), off = () => { if (now === me) now = null; }; rang.push(name); talk = t + (wait + PIECE[name][1]) * 1000;
+  const x = await (pieces || (pieces = bring("stings", "Stings").catch(() => { pieces = null; }))); if (!x || now !== me) { off(); return false; } if (!may() || document.hidden) { off(); return false; } wake(); if (!ctx) { off(); return false; }
+  const [at, len] = window.Stings.at[name], [buf, z] = x, r = buf.sampleRate, i = Math.round((z + at) * r), n = Math.round(len * r), cut = ctx.createBuffer(buf.numberOfChannels, n, r); for (let c = 0; c < buf.numberOfChannels; c++) cut.copyToChannel(buf.getChannelData(c).subarray(i, i + n), c);
+  const in_ = Math.max(0, wait - (performance.now() - t) / 1000), hush = on => { if (window.Air && name !== "goal") window.Air.hush(on); }, stop = speak(cut, { wait: in_, v: PIECE[name][0], kind: "piece", done: off }); if (!stop) { off(); return false; } let up = setTimeout(() => hush(false), (in_ + len * .7) * 1000); hush(true); me.end = () => { clearTimeout(up); stop(); hush(false); }; return true;
+}
+const free = () => Math.max(0, talk - performance.now());
+// a result that stands on the same page where a table was a moment ago has just happened. Whoever comes back to it later hears nothing
+const BIG = [[".tl-found", "card"], [".cx-result.won,.st-moment.won", "won"], [".cx-result", "over"]]; let table = "";
+function moment() { const v = $("#view"), t = $(".tbl", v) ? location.hash : ""; if (table && !t && table === location.hash) { const x = BIG.find(([q]) => $(q, v)); if (x) sting(x[1], .15); } table = t; }
+if ($("#view")) new MutationObserver(moment).observe($("#view"), { childList: true, subtree: true });
 
 /* ---------- what is new on the table ---------- */
 let due = false; const marks = new Map(), done = new WeakSet(), last = new WeakMap(), BLIND = /^(sb|bb|ante|bomb)$/;
@@ -172,7 +189,7 @@ function button(home) { const f = home && home.parentElement; if (!f || !f.class
 const STEPS = [[false, "Off"], [.5, "Soft"], [true, "Normal"], [1.6, "Loud"]], lit = (k, v) => String(v === false ? !set[k] : set[k] && (!(k in vol) || vol[k] === +v));
 // in the Mac app the people at the tables have a voice (speak.js), and Sol, the coach, as soon as you two have met
 const talks = () => !!window.Speak && window.Speak.here() && !!window.Mentor && window.Mentor.tab() === "Sol";
-const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}${window.Speak && window.Speak.here() ? row("people", "Their voices") : ""}${talks() ? row("voice", "Sol's voice") : ""}${window.Air && window.Air.here() ? row("air", "The place") + row("music", "Music") + window.Radio.line() : ""}`, row = (k, n) => `<div class="choice"><span>${n}</span><div class="st-chips wrap" role="group" aria-label="${n}">${(k in vol ? STEPS : [[true, "On"], [false, "Off"]]).map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${lit(k, v)}">${t}</button>`).join("")}</div></div>`;
+const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}${window.Speak && window.Speak.here() ? row("people", "Their voices") : ""}${talks() ? row("voice", "Sol's voice") : ""}${window.Air && window.Air.here() ? row("air", "The place") + row("music", "Music") + window.Radio.line() : ""}`, row = (k, n, words) => `<div class="choice"><span>${n}${words ? `<small>${words}</small>` : ""}</span><div class="st-chips wrap" role="group" aria-label="${n}">${(k in vol ? STEPS : [[true, "On"], [false, "Off"]]).map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${lit(k, v)}">${t}</button>`).join("")}</div></div>`;
 // on: true or false, or how loud
 const said = t => t === "false" ? false : t === "true" ? true : +t;
 function change(what, on) {
@@ -185,7 +202,7 @@ function change(what, on) {
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-feel]"); if (!b) return; const [k, t] = b.dataset.feel.split(":"), v = said(t); change(k, k in vol && v ? +v : v);
   // whoever chooses how loud a voice is hears it at once
-  const S = v && set.sound && window.Speak, T = window.Tables && window.Tables.X && window.Tables.X.T; if (S && k === "voice") S.say("I am here. Pretend that I am not."); if (S && k === "people" && T) S.seat(T.seats[1], "Let's play."); });
+  const S = v && set.sound && window.Speak, T = window.Tables && window.Tables.X && window.Tables.X.T; if (S && k === "voice") S.say("I am here. Pretend that I am not."); if (S && k === "people") S.seat(T ? T.seats[1] : { who: "joy", name: "Joy" }, "Let's play."); });
 document.addEventListener("keydown", e => { if (!e.key || e.key.toLowerCase() !== "m" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" || $("dialog[open]") || !$(".hear")) return; e.preventDefault(); change("sound", !set.sound); });
-window.Feel = { speak, mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get voice() { return set.voice; }, get people() { return set.people; }, get air() { return set.air; }, get music() { return set.music; }, vol: k => vol[k], room, stay, where, talks, row, get moves() { return set.moves; } };
+window.Feel = { sting, free, get piece() { return now && now.name; }, speak, mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard, rang }), get ready() { return !!tape; }, get sound() { return set.sound; }, get voice() { return set.voice; }, get people() { return set.people; }, get air() { return set.air; }, get music() { return set.music; }, vol: k => vol[k], room, stay, where, talks, row, still: () => still.matches, get moves() { return set.moves; } };
 })();

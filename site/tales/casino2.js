@@ -11,7 +11,7 @@ Nt.more("casino", [
 He pushes the dealer's button over to you. “Tonight you sit at the wheel. In every hand you see what the others do, and only then you have to know what you want.”`,
     rule: { btn: "me" }, aim: { k: "win", n: 3, t: "Win 3 hands, with the dealer's button in front of you in every hand." },
     ev: [{ h: 6, who: "yuki", t: "Yuki pushes a note over to Omar. “950 miles to go,” it says. “I want to be there.” Omar puts it behind his ear. “It is only a counter,” he says. When he thinks that nobody is looking, he reads it once more." },
-      { h: 11, who: "marta", t: "“How many people fit into a taxi?” asks Marta. It gets so quiet that you can hear the chips. Suddenly everybody at this table has something to do in town at night." }],
+      { h: 11, who: "marta", t: "“How many people fit into a taxi?” asks Marta. Nobody looks up. Suddenly everybody at this table has something to do in town at night." }],
     w: "“You look first, and then you go,” says Omar. “I would let you drive.” Later all of you stand in front of the door in the snow and bend down to the window of the taxi, one after the other. 999,050. It looks like a number that is holding its breath.",
     l: "“You had the best view of all,” says Omar, “and you looked at the radio.” Later all of you stand in front of the door in the snow and bend down to the window of the taxi, one after the other. 999,050. It looks like a number that is holding its breath." },
 
