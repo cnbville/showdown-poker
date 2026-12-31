@@ -1,0 +1,464 @@
+{
+ "read_me": "All numbers are units of the stage, 2000 wide and 1100 high, from the top left corner. cm: [x right of the middle of the table, z away from you behind the middle]. Left and right are as seen on the screen.",
+ "stage": {
+  "w": 2000,
+  "h": 1100,
+  "scale": "k = min(innerWidth / 2000, innerHeight / 1100), centred",
+  "paint_the_room_from": [-300, -100],
+  "to": [2300, 1200]
+ },
+ "camera": {
+  "vanishing_point": [1000, 180],
+  "horizon": 180,
+  "X": "1000 + 1500 * x / (150 + z)",
+  "Y": "180 + 1500 * (60 - h) / (150 + z)",
+  "units_per_cm": "1500 / (150 + z)",
+  "h": "cm above the felt"
+ },
+ "room": {
+  "neon": {"x": 170, "y": 96, "w": 520, "h": 70},
+  "bottle_boards": [
+   {"x": 1300, "y": 84, "w": 380, "h": 10},
+   {"x": 1300, "y": 240, "w": 380, "h": 10}
+  ],
+  "brick": {"w": 82, "h": 28},
+  "wall_is_black_below_y": 560,
+  "empty_chairs": [
+   {
+    "middle_x": 510,
+    "top": 446,
+    "w": 330
+   },
+   {
+    "middle_x": 1490,
+    "top": 446,
+    "w": 330
+   }
+  ],
+  "opponents_chair": {
+   "middle_x": 1000,
+   "top": 440,
+   "w": 330
+  }
+ },
+ "lamp": {
+  "rim": {"cx": 1000, "cy": 78, "rx": 272, "ry": 20},
+  "shade_width_at_top_edge": 300,
+  "light_on_felt": {"cx": 1000, "cy": 800, "rx": 900, "ry": 290}
+ },
+ "table": {
+  "shape": "two straight sides of 84 cm and two half circles",
+  "half_straight_cm": 42,
+  "radius_cm": {
+   "felt": 47,
+   "wood": 50,
+   "top_of_the_rail": 54,
+   "outside": 58,
+   "gold_line": 28
+  },
+  "rail_height_cm": 3.5,
+  "y": {
+   "rail_begins": 594,
+   "felt_begins": 637,
+   "gold_line_far": 686,
+   "middle": 780,
+   "gold_line_near": 918,
+   "felt_ends": 1054
+  },
+  "felt_x": [19, 1981],
+  "note": "the leather rail is cut off by the left and right edge of the screen"
+ },
+ "board": {
+  "card_cm": [12, 16.8],
+  "pitch_cm": 13.1,
+  "z_cm": -2,
+  "corners": [
+   [[691, 755], [806, 755], [783, 824], [654, 824]],
+   [[817, 755], [932, 755], [924, 824], [795, 824]],
+   [[942, 755], [1058, 755], [1064, 824], [936, 824]],
+   [[1068, 755], [1183, 755], [1205, 824], [1076, 824]],
+   [[1194, 755], [1309, 755], [1346, 824], [1217, 824]]
+  ]
+ },
+ "opponent_cards": {
+  "card_cm": [7.5, 10.5],
+  "face_down": [
+   [[936, 663], [996, 662], [999, 691], [935, 692]],
+   [[1004, 662], [1064, 663], [1065, 692], [1001, 691]]
+  ],
+  "shown_upright": [
+   {"cx": 953, "cy": 616, "w": 86, "h": 120, "turn": -3},
+   {"cx": 1047, "cy": 616, "w": 86, "h": 120, "turn": 3}
+  ],
+  "folded": [
+   [[899, 704], [964, 700], [977, 734], [908, 738]],
+   [[956, 704], [1021, 707], [1009, 741], [940, 737]]
+  ]
+ },
+ "chips": {
+  "opponent": [
+   {
+    "color": "blue",
+    "chips": 5,
+    "cm": [30.5, 35],
+    "foot": [1247, 667],
+    "width": 36,
+    "height_of_ellipse": 12,
+    "chip_thickness": 3.6
+   },
+   {
+    "color": "red",
+    "chips": 9,
+    "cm": [35.2, 33.5],
+    "foot": [1288, 671],
+    "width": 36,
+    "height_of_ellipse": 12,
+    "chip_thickness": 3.7
+   },
+   {
+    "color": "white",
+    "chips": 6,
+    "cm": [39.8, 36],
+    "foot": [1321, 664],
+    "width": 35,
+    "height_of_ellipse": 11,
+    "chip_thickness": 3.6
+   }
+  ],
+  "opponent_bet": [
+   {
+    "color": "red",
+    "chips": 3,
+    "cm": [15, 17.5],
+    "foot": [1134, 717],
+    "width": 39,
+    "height_of_ellipse": 14,
+    "chip_thickness": 4.0
+   },
+   {
+    "color": "blue",
+    "chips": 2,
+    "cm": [19.6, 16.3],
+    "foot": [1177, 721],
+    "width": 40,
+    "height_of_ellipse": 14,
+    "chip_thickness": 4.1
+   }
+  ],
+  "you": [
+   {
+    "color": "red",
+    "chips": 11,
+    "cm": [-42.2, -28.5],
+    "foot": [479, 921],
+    "width": 54,
+    "height_of_ellipse": 27,
+    "chip_thickness": 5.6
+   },
+   {
+    "color": "blue",
+    "chips": 6,
+    "cm": [-37.2, -31.5],
+    "foot": [529, 940],
+    "width": 56,
+    "height_of_ellipse": 28,
+    "chip_thickness": 5.7
+   },
+   {
+    "color": "green",
+    "chips": 8,
+    "cm": [-32.4, -28],
+    "foot": [602, 918],
+    "width": 54,
+    "height_of_ellipse": 27,
+    "chip_thickness": 5.5
+   }
+  ],
+  "your_bet": [
+   {
+    "color": "red",
+    "chips": 3,
+    "cm": [-40.5, -7],
+    "foot": [575, 810],
+    "width": 46,
+    "height_of_ellipse": 19,
+    "chip_thickness": 4.7
+   },
+   {
+    "color": "blue",
+    "chips": 2,
+    "cm": [-36, -8.6],
+    "foot": [618, 817],
+    "width": 47,
+    "height_of_ellipse": 20,
+    "chip_thickness": 4.8
+   }
+  ],
+  "pot": {
+   "box": [652, 690, 832, 746]
+  }
+ },
+ "deck": {
+  "corners": [[607, 662], [664, 664], [632, 693], [571, 690]],
+  "height": 17
+ },
+ "dealer_button": {"cx": 1366, "cy": 912, "w": 71, "h": 35},
+ "html": {
+  "your_cards": [
+   {"cx": 932, "cy": 976, "w": 150, "h": 210, "turn": -4},
+   {"cx": 1068, "cy": 976, "w": 150, "h": 210, "turn": 4}
+  ],
+  "your_hand_in_words": {"cx": 1000, "baseline": 854, "size": 25},
+  "fold": {"x": 1290, "y": 986, "w": 190, "h": 72},
+  "call": {"x": 1496, "y": 986, "w": 200, "h": 72},
+  "raise": {"x": 1712, "y": 986, "w": 240, "h": 72},
+  "bet_size": {"x": 1496, "y": 930, "w": 456, "h": 36},
+  "place_and_blinds": {"x": 48, "y": 984, "w": 360, "h": 76},
+  "your_chips_label": {"x": 456, "y": 966, "w": 168, "h": 40},
+  "pot_label": {"x": 496, "y": 700, "w": 144, "h": 42},
+  "opponent_bet_label": {"x": 1212, "y": 698, "w": 84, "h": 38},
+  "opponent_name": {"x": 1124, "y": 262, "w": 256, "h": 76},
+  "speech": {
+   "x": 556,
+   "y": 196,
+   "w": 312,
+   "h": 108,
+   "tail": [920, 298]
+  },
+  "menu": {"x": 1712, "y": 36, "w": 240, "h": 48}
+ },
+ "opponent": {
+  "head": 178,
+  "box": [730, 155, 1270, 697],
+  "face_in_heads": {
+   "skull": 0,
+   "hairline": 0.15,
+   "brows": 0.34,
+   "eyes": 0.45,
+   "nose": 0.67,
+   "mouth": 0.78,
+   "chin": 1,
+   "width_with_ears": 0.7,
+   "between_the_pupils": 0.27,
+   "one_eye": 0.15
+  },
+  "in_heads": {
+   "shoulder_to_shoulder": 1.5,
+   "upper_arm": 1,
+   "forearm": 0.75,
+   "elbow_to_elbow": 2.8
+  },
+  "poses": {
+   "rest": {
+    "seconds": 0.35,
+    "head_box": [938, 155, 1062, 332],
+    "eyes": [[976, 234], [1024, 234]],
+    "head_tilt_degrees": -0.0,
+    "neck": [1000, 318],
+    "shoulder_left": [869, 388],
+    "elbow_left": [754, 523],
+    "wrist_left": [844, 624],
+    "hand_box_left": [797, 576, 934, 698],
+    "shoulder_right": [1131, 388],
+    "elbow_right": [1246, 523],
+    "wrist_right": [1156, 624],
+    "hand_box_right": [1066, 576, 1203, 698]
+   },
+   "look": {
+    "seconds": 0.3,
+    "head_box": [934, 210, 1065, 398],
+    "eyes": [[975, 328], [1026, 328]],
+    "head_tilt_degrees": -0.0,
+    "neck": [1000, 352],
+    "shoulder_left": [866, 419],
+    "elbow_left": [741, 551],
+    "wrist_left": [882, 623],
+    "hand_box_left": [823, 582, 1039, 682],
+    "shoulder_right": [1134, 419],
+    "elbow_right": [1259, 551],
+    "wrist_right": [1118, 623],
+    "hand_box_right": [961, 582, 1177, 682]
+   },
+   "check": {
+    "seconds": 0.38,
+    "head_box": [938, 156, 1062, 334],
+    "eyes": [[976, 235], [1024, 235]],
+    "head_tilt_degrees": -0.0,
+    "neck": [1000, 319],
+    "shoulder_left": [869, 389],
+    "elbow_left": [755, 526],
+    "wrist_left": [844, 618],
+    "hand_box_left": [797, 571, 930, 649],
+    "shoulder_right": [1131, 389],
+    "elbow_right": [1248, 523],
+    "wrist_right": [1156, 624],
+    "hand_box_right": [1066, 576, 1203, 698]
+   },
+   "think": {
+    "seconds": 0.4,
+    "head_box": [942, 193, 1070, 378],
+    "eyes": [[980, 301], [1031, 298]],
+    "head_tilt_degrees": -2.9,
+    "neck": [1009, 342],
+    "shoulder_left": [872, 404],
+    "elbow_left": [812, 569],
+    "wrist_left": [966, 436],
+    "hand_box_left": [911, 339, 1059, 492],
+    "shoulder_right": [1140, 413],
+    "elbow_right": [1278, 533],
+    "wrist_right": [1156, 624],
+    "hand_box_right": [1066, 578, 1210, 698]
+   },
+   "call_take": {
+    "seconds": 0.25,
+    "head_box": [956, 176, 1091, 357],
+    "eyes": [[1022, 284], [1063, 283]],
+    "head_tilt_degrees": -2.5,
+    "neck": [1000, 323],
+    "shoulder_left": [868, 394],
+    "elbow_left": [748, 525],
+    "wrist_left": [844, 624],
+    "hand_box_left": [796, 576, 934, 698],
+    "shoulder_right": [1132, 393],
+    "elbow_right": [1252, 532],
+    "wrist_right": [1273, 563],
+    "hand_box_right": [1222, 534, 1318, 669]
+   },
+   "call_set": {
+    "seconds": 0.3,
+    "head_box": [935, 194, 1067, 380],
+    "eyes": [[991, 305], [1039, 304]],
+    "head_tilt_degrees": -1.4,
+    "neck": [993, 341],
+    "shoulder_left": [861, 408],
+    "elbow_left": [727, 531],
+    "wrist_left": [844, 624],
+    "hand_box_left": [790, 578, 934, 698],
+    "shoulder_right": [1126, 418],
+    "elbow_right": [1179, 580],
+    "wrist_right": [1174, 601],
+    "hand_box_right": [1116, 572, 1212, 720]
+   },
+   "raise_take": {
+    "seconds": 0.3,
+    "head_box": [1004, 204, 1143, 389],
+    "eyes": [[1072, 318], [1114, 316]],
+    "head_tilt_degrees": -3.3,
+    "neck": [1042, 347],
+    "shoulder_left": [902, 411],
+    "elbow_left": [949, 564],
+    "wrist_left": [1153, 616],
+    "hand_box_left": [1086, 580, 1292, 696],
+    "shoulder_right": [1164, 423],
+    "elbow_right": [1326, 513],
+    "wrist_right": [1347, 610],
+    "hand_box_right": [1266, 562, 1386, 694]
+   },
+   "raise_push": {
+    "seconds": 0.45,
+    "head_box": [956, 206, 1086, 396],
+    "eyes": [[995, 292], [1046, 292]],
+    "head_tilt_degrees": 0.1,
+    "neck": [1019, 370],
+    "shoulder_left": [880, 443],
+    "elbow_left": [874, 600],
+    "wrist_left": [1042, 647],
+    "hand_box_left": [978, 610, 1156, 743],
+    "shoulder_right": [1150, 442],
+    "elbow_right": [1269, 580],
+    "wrist_right": [1233, 646],
+    "hand_box_right": [1140, 604, 1265, 742]
+   },
+   "fold_take": {
+    "seconds": 0.2,
+    "head_box": [936, 185, 1064, 368],
+    "eyes": [[975, 298], [1025, 298]],
+    "head_tilt_degrees": -0.0,
+    "neck": [1000, 328],
+    "shoulder_left": [868, 398],
+    "elbow_left": [771, 542],
+    "wrist_left": [900, 616],
+    "hand_box_left": [843, 574, 1006, 692],
+    "shoulder_right": [1132, 398],
+    "elbow_right": [1258, 527],
+    "wrist_right": [1156, 624],
+    "hand_box_right": [1058, 577, 1206, 696]
+   },
+   "fold_push": {
+    "seconds": 0.3,
+    "head_box": [935, 187, 1063, 370],
+    "eyes": [[971, 297], [1021, 297]],
+    "head_tilt_degrees": 0.2,
+    "neck": [1000, 332],
+    "shoulder_left": [868, 406],
+    "elbow_left": [830, 575],
+    "wrist_left": [917, 636],
+    "hand_box_left": [869, 596, 996, 722],
+    "shoulder_right": [1133, 401],
+    "elbow_right": [1262, 528],
+    "wrist_right": [1156, 624],
+    "hand_box_right": [1066, 577, 1207, 698]
+   },
+   "show": {
+    "seconds": 0.5,
+    "head_box": [938, 150, 1061, 326],
+    "eyes": [[976, 229], [1024, 229]],
+    "head_tilt_degrees": -0.0,
+    "neck": [1000, 313],
+    "shoulder_left": [870, 386],
+    "elbow_left": [748, 499],
+    "wrist_left": [806, 650],
+    "hand_box_left": [769, 589, 930, 680],
+    "shoulder_right": [1130, 386],
+    "elbow_right": [1250, 500],
+    "wrist_right": [1198, 653],
+    "hand_box_right": [1069, 591, 1233, 681]
+   },
+   "win_reach": {
+    "seconds": 0.35,
+    "head_box": [890, 240, 1027, 433],
+    "eyes": [[919, 356], [970, 357]],
+    "head_tilt_degrees": 1.8,
+    "neck": [971, 384],
+    "shoulder_left": [842, 462],
+    "elbow_left": [710, 596],
+    "wrist_left": [662, 633],
+    "hand_box_left": [596, 599, 725, 744],
+    "shoulder_right": [1114, 452],
+    "elbow_right": [1137, 602],
+    "wrist_right": [973, 638],
+    "hand_box_right": [864, 604, 1040, 750]
+   },
+   "win_pull": {
+    "seconds": 0.45,
+    "head_box": [938, 161, 1062, 341],
+    "eyes": [[976, 242], [1024, 242]],
+    "head_tilt_degrees": -0.0,
+    "neck": [1000, 325],
+    "shoulder_left": [868, 395],
+    "elbow_left": [761, 537],
+    "wrist_left": [835, 602],
+    "hand_box_left": [791, 562, 929, 700],
+    "shoulder_right": [1132, 395],
+    "elbow_right": [1246, 532],
+    "wrist_right": [1156, 595],
+    "hand_box_right": [1083, 556, 1204, 694]
+   },
+   "lose": {
+    "seconds": 0.5,
+    "head_box": [935, 142, 1052, 308],
+    "eyes": [[973, 235], [1019, 233]],
+    "head_tilt_degrees": -2.7,
+    "neck": [995, 290],
+    "shoulder_left": [872, 358],
+    "elbow_left": [767, 483],
+    "wrist_left": [850, 607],
+    "hand_box_left": [806, 554, 949, 670],
+    "shoulder_right": [1122, 352],
+    "elbow_right": [1219, 481],
+    "wrist_right": [1142, 607],
+    "hand_box_right": [1030, 554, 1185, 667]
+   }
+  }
+ }
+}

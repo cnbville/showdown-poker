@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Things on the felt, in HTML</title>
+<!-- A small working example. It shows how HTML cards lie on the table exactly as the camera of the blueprint sees them.
+     Open it and press G: the outlines of the blueprint come and go. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0908; }
+  .stage { position: absolute; left: 50%; top: 50%; width: 2000px; height: 1100px; margin: -550px 0 0 -1000px; transform: scale(var(--k, 1)); perspective: 1500px; perspective-origin: 1000px 180px; }
+  .picture, .lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .lines[hidden] { display: none; }
+  /* The felt: a plane that lies down. On it 10 px are 1 cm. left = 10 * x, top = -10 * z. The middle of the table is 0, 0. */
+  .felt { position: absolute; left: 1000px; top: 780px; width: 0; height: 0; transform-style: preserve-3d; transform: rotateX(90deg); }
+  .felt > * { position: absolute; box-sizing: border-box; }
+  .card { width: 120px; height: 168px; margin: -84px 0 0 -60px; border-radius: 9px; background: #f6f1e6; color: #b0192c; font: 800 70px/1 Archivo, system-ui, sans-serif; padding: 6px 8px; }
+  .card.black { color: #17171a; }
+</style>
+<div class="stage">
+  <img class="picture" src="guide.png" alt="">
+  <div class="felt" id="felt"></div>
+  <img class="lines" src="lines.svg" alt="">
+</div>
+<script>
+  const stage = document.querySelector('.stage'), felt = document.getElementById('felt'), lines = document.querySelector('.lines');
+  const fit = () => stage.style.setProperty('--k', Math.min(innerWidth / 2000, innerHeight / 1100)); addEventListener('resize', fit); fit();
+  // x: cm to the right of the middle, z: cm away from you behind the middle
+  const put = (el, x, z) => { el.style.left = 10 * x + 'px'; el.style.top = -10 * z + 'px'; felt.append(el); return el; };
+  [['Q', 1], ['7', 0], ['2', 1], ['J', 0], ['10', 1]].forEach(([t, red], i) => { const c = document.createElement('div'); c.className = 'card' + (red ? '' : ' black'); c.textContent = t; put(c, (i - 2) * 13.1, -2); });
+  addEventListener('keydown', e => { if (e.key === 'g' || e.key === 'G') lines.hidden = !lines.hidden; });
+</script>
