@@ -141,7 +141,7 @@ async function start(key, near) {
 const last = {};
 function shot(C, n, l, me) {
   const V = list.shots[l.name]; if (!V || me !== turn || C.ctx.state !== "running") return; let i = Math.floor(Math.random() * V.length); if (V.length > 1 && i === last[l.name]) i = (i + 1) % V.length; last[l.name] = i;
-  sound(l.name).then(buf => { if (me !== turn) return; const s = C.ctx.createBufferSource(), g = way(C, n.bus, { ...l, v: l.v * rnd(.7, 1.05) }, rnd(-.75, .75)); s.buffer = buf; s.playbackRate.value = rnd(.95, 1.05); s.connect(g); s.onended = () => g.disconnect(); s.start(C.ctx.currentTime, V[i][0], V[i][1]); heard.push(l.name); if (heard.length > 200) heard.shift(); }).catch(e => console.warn("air", l.name, e));
+  sound(l.name).then(buf => { if (me !== turn) return; const s = C.ctx.createBufferSource(), g = way(C, n.bus, { ...l, v: l.v * rnd(.7, 1.05) }, rnd(-.75, .75)); s.buffer = buf; s.playbackRate.value = rnd(.95, 1.05); s.connect(g); s.onended = () => g.disconnect(); s.start(C.ctx.currentTime + (root.Looks && root.Looks.event(l.name) && l.name === "thunder" ? 1.3 : 0), V[i][0], V[i][1]); heard.push(l.name); if (heard.length > 200) heard.shift(); }).catch(e => console.warn("air", l.name, e));
 }
 
 /* What the page knows about places. A second visit has the air of the first one */
