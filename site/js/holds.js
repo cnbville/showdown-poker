@@ -10,7 +10,8 @@ function players(r) {
   const far = new Map(), bold = r.a.filter(e => e[0] !== r.y && (e[1] === "b" || e[1] === "r")).pop(); r.a.forEach(([i, a], k) => { if (i !== r.y && (a !== "f" || far.has(i))) far.set(i, a === "f" ? k : 1000 + k); });
   if (bold) far.set(bold[0], 1e6); return [...far].sort((a, b) => b[1] - a[1]).map(x => x[0]);
 }
-/* el: where the panel goes. o: { who: the name of the friend who played it, go(k): moves the hand }. Gives back at(k, cards): draws the panel after the first k moves. cards: what everybody really had, or null */
+/* el: where the panel goes. r: a record (Table.record). o: { who: the name of the friend who played it, go(k): moves the hand, and without it there are no buttons for that }.
+   Gives back at(k, cards): draws the panel after the first k moves. cards: what everybody really had, or null. For one spot out of a hand: Holds.mount(el, r, {})(k) */
 function mount(el, r, o) {
   const Td = window.Told, Rd = window.Reading, L = players(r), n = r.a.length, memo = new Map(); if (!L.length || !Td || !Rd) { el.hidden = true; return () => {}; }
   const you = o.who ? esc(o.who) : "you", You = o.who ? you : "You", name = i => r.n[i], minds = (r.th || []).some((x, i) => x && L.includes(i));
@@ -22,7 +23,7 @@ function mount(el, r, o) {
   };
   el.innerHTML = `<section class="st-glass st-panel hl-panel"><h2>What could they hold? <small></small></h2>${VIEWS.length > 1 ? `<div class="st-chips wrap" role="group" aria-label="Whose hands">${VIEWS.map(([i, t]) => `<button type="button" data-j="${i}" aria-pressed="${i === j}">${esc(t)}</button>`).join("")}</div>` : ""}
     <p class="hl-say" aria-live="polite"></p><div class="rd-wrap">${Rd.grid("Hands that fit the moves so far")}<div class="rd-side"><div class="hl-list"></div><p class="hl-had" hidden></p></div></div><p class="note rd-cell"></p>
-    <div class="st-actions"><button type="button" class="st-btn glass small" data-go="-1">Move back</button><button type="button" class="st-btn glass small" data-go="1">Next move</button></div></section>`;
+    ${o.go ? '<div class="st-actions"><button type="button" class="st-btn glass small" data-go="-1">Move back</button><button type="button" class="st-btn glass small" data-go="1">Next move</button></div>' : ""}</section>`;
   const box = $(".rd-chart", el), own = () => j === r.y;
   // how much of what they could have before move x is still there after it. The new card of the next street would hide some, so it counts on the old board
   const share = (x, was) => { const T = Tb.replay(r, x + 1), cards = Tb.replay(r, x).board.length; if (T.board.length > cards) T.board.length = cards; return was.sum ? Math.min(1, Td.read(T, r.y, j).sum / was.sum) : 1; };
@@ -45,7 +46,7 @@ function mount(el, r, o) {
       const x = R.names[window.Bots.CODES.indexOf(code)], b = $(`[data-h="${code}"]`, box); if (b) b.classList.add("had");
       h.innerHTML = `<b>${esc(name(j))} had ${window.UI.md(had[j].join(" "))}.</b> ${x > .62 ? "That fits what they did." : x > .2 ? "That fits, but only some of the time." : x > .02 ? "Somebody like that rarely plays it this way. You could hardly expect it." : "Nobody could have seen that coming."}`;
     }
-    $(".rd-cell", el).innerHTML = sel ? Rd.about(R, sel) : "The bigger the square, the more of that hand is left. Tap one."; $('[data-go="-1"]', el).disabled = !k; $('[data-go="1"]', el).disabled = k > n;
+    $(".rd-cell", el).innerHTML = sel ? Rd.about(R, sel) : "The bigger the square, the more of that hand is left. Tap one."; $$("[data-go]", el).forEach(b => { b.disabled = +b.dataset.go < 0 ? !k : k > n; });
   }
   Rd.walkGrid(box, h => { sel = sel === h ? "" : h; draw(); }); $$("[data-j]", el).forEach(b => { b.onclick = () => { j = +b.dataset.j; draw(); }; }); $$("[data-go]", el).forEach(b => { b.onclick = () => o.go(k + +b.dataset.go); });
   return (x, cards) => { k = x; had = cards; draw(); };

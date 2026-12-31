@@ -114,7 +114,7 @@ function again(T, rng) {
 function pick(done, was, rng) {
   const w = LIST.map(s => { const d = done[s.id], a = d && d.n >= 5 ? d.c / d.n / s.basics : 1; return s.id === was ? 0 : .35 + Math.min(2, a); }); let x = (rng || Math.random)() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) if ((x -= w[i]) < 0) return LIST[i].id; return LIST[0].id;
 }
-const PLAYED = "5,000"; // hands behind the numbers called basics
+const PLAYED = "6,000"; // hands behind the numbers called basics
 const Hard = { PLAYED, FIELD, LIST, spot, view, seat, worth, close, holds, find, again, pick, HANDS };
 if (node) module.exports = Hard; else root.Hard = Hard;
 })(typeof self !== "undefined" ? self : this);
