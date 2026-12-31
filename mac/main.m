@@ -437,6 +437,7 @@ static NSInteger bytes(NSArray<NSDictionary *> *list) { NSInteger sum = 0; for (
   else if ([what isEqual:@"use"]) [self use];
   else if ([what isEqual:@"files"]) [_updater fillAnyway];
   else if ([what isEqual:@"full"]) [_window toggleFullScreen:nil];
+  else if ([what isEqual:@"tap"]) [NSHapticFeedbackManager.defaultPerformer performFeedbackPattern:NSHapticFeedbackPatternLevelChange performanceTime:NSHapticFeedbackPerformanceTimeNow];   // a small tap under the finger, on a trackpad that has it
   else if ([what isEqual:@"download"]) [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:setting(@"SchoolDownload")]];
   else if ([what hasPrefix:@"note "]) note(@"page: %@", [what substringFromIndex:5]);
 }
