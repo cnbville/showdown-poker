@@ -5,7 +5,7 @@
 const Nt = typeof module !== "undefined" && module.exports ? require("../js/nights.js") : root.Nights;
 
 Nt.more("casino", [
-  { t: "999,050", a: `“999,050,” says Omar when he sits down. “That is what the counter in my taxi shows tonight. 26 years, and always the same car. 3 engines, 5 driver's doors, 1 driver.”
+  { t: "999,050", a: `“999,050,” says Omar when he sits down. “That is what the counter in my taxi shows tonight. 26 years, and always the same car. 3 engines, 5 driver's doors, one driver.”
 “And what comes after 999,999?” asks Marta.
 “Zeros,” says Omar. “It has only 6 wheels. The man who built it did not believe in me.”
 He pushes the dealer's button over to you. “Tonight you sit at the wheel. In every hand you see what the others do, and only then you have to know what you want.”`,
@@ -19,8 +19,8 @@ He pushes the dealer's button over to you. “Tonight you sit at the wheel. In e
 “I know you,” he says. “26 years ago you sat next to me. For 40 minutes, with your foot over the brake.”
 “41,” says the guest. “You did not look over your shoulder when you pulled out.”
 “I passed.”
-“Nobody is perfect,” says the guest and draws a table with 6 names on a napkin. “7 driving tests today, and I still can't stop. 1 mistake is allowed. With the 2nd one you walk home.”`,
-    aim: { k: "wrong", n: 1, t: "Make no more than 1 mistake in the whole night." },
+“Nobody is perfect,” says the guest and draws a table with 6 names on a napkin. “7 driving tests today, and I still can't stop. One mistake is allowed. With the 2nd one you walk home.”`,
+    aim: { k: "wrong", n: 1, t: "Make no more than one mistake in the whole night." },
     ev: [{ h: 5, t: "“No signal,” murmurs the guest when Yuki raises, and makes a line on the napkin. When Marta calls without looking at her cards, the guest needs a second napkin." },
       { h: 10, who: "omar", t: "“What happens to the ones who fail?” asks Omar. “They come back,” says the guest. “One of them needed 11 tries. Today she drives the school bus. On Fridays I ride along with her, just for fun.”" }],
     w: "“Passed,” says the guest, and gives you the pencil. It is not longer than a tooth. Then Omar drives the guest home. The taxi stands at the curb for a while. Omar looks over his shoulder, for the first time in 26 years, and only then he pulls out.",
@@ -45,13 +45,13 @@ Then she looks at your hands. “It is always the same. It gets loud, and everyb
     w: "“You stayed,” says Marta. “I could have used you on Rose Street.” On the way home she falls asleep on the back seat, before the first light. Omar drives around the block, and then around it once more, so that it is worth it.",
     l: "“You ran,” says Marta. “Everybody runs in the beginning. I dropped a whole tray.” On the way home she falls asleep on the back seat, before the first light. Omar drives around the block, and then around it once more, so that it is worth it." },
 
-  { t: "The board by the door", a: `Next to the door of the casino hangs a map of the town, and it is full of small flags. “I have opened a book,” says Cleo. “A flag costs 1 chip. The closest one to the place where it happens gets everything. We are at 214.”
+  { t: "The board by the door", a: `Next to the door of the casino hangs a map of the town, and it is full of small flags. “I have opened a book,” says Cleo. “A flag costs one chip. The closest one to the place where it happens gets everything. We are at 214.”
 “And where is yours?” you ask.
 “The house does not bet,” says Cleo. “The house does not ride along, either. I live upstairs. I haven't sat in a car for 10 years.”
 She sits down. “This week everybody in here loves the 9. I would like to see what it is good for.”`,
     aim: { k: "win", n: 1, card: "9", t: "Win a hand with a 9 among your own 2 cards." },
     ev: [{ h: 5, who: "cleo", t: "“People are calling the taxi who don't want to go anywhere,” says Cleo. “They only want to stand in front of their own house for a while. The mother of my doorman has 6 flags in her garden, and she is baking.”" },
-      { h: 11, who: "omar", t: "Omar has been standing in front of the map for a long time, with his cap in his hand. “And the day after?” he asks. “What will hang here then?” Cleo straightens a flag. “The price of the drinks,” she says." }],
+      { h: 11, who: "omar", t: "In the break Omar stands in front of the map for a long time, with his cap in his hand. “And the day after?” he asks. “What will hang here then?” Cleo straightens a flag. “The price of the drinks,” she says." }],
     w: "“So that is what it is good for,” says Cleo, and writes your name on a flag. You may choose any street. While you are still looking, Omar goes home. It is the first evening on which he has not told anybody the number.",
     l: "“Not good for much,” says Cleo. She writes your name on a flag anyway, and you may choose any street. While you are still looking, Omar goes home. It is the first evening on which he has not told anybody the number." },
 
@@ -97,7 +97,7 @@ Half the casino is sitting around in coats tonight, to be quicker at the door. M
 
   { t: "7 miles", a: `“999,993,” says Omar. On the way here a bicycle has passed him.
 Cleo has painted a sign for the door. “Back in 7 miles,” it says. In 10 years this house has not been closed for a single hour.
-The examiner is on the guest chair again, with a new pencil. “I sit in front,” says the guest. “I have one minute left over from the last time.”
+The examiner is on the guest chair again, with a new pencil. “I sit in front,” says the guest. “There is still one minute that we do not agree about.”
 That leaves the back seat, and there are 4 of you. “3 people were born on it,” says Marta. “Then 4 can sit on it.” Whoever is among the best tonight gets a place at the window.`,
     rule: { jar: 1 }, aim: { k: "top", n: 3, t: "Be one of the first 3 of the 6 at the end of the night." },
     ev: [{ h: 4, who: "cleo", t: "“The money from the flags goes to Nina,” says Cleo. “I have asked all 214 people. Only one had to think about it.” She looks at the doorman. “His mother.”" },

@@ -7,14 +7,15 @@ const Nt = typeof module !== "undefined" && module.exports ? require("../js/nigh
 Nt.more("big", [
   { t: "Other wishes", a: `Theo puts a pile of breakfast cards on the table, the kind that people hang on their door at night. Coffee or tea, an egg for 4 or for 6 minutes, and at the very bottom one line: other wishes.
 “Money is boring,” he says. “I have enough for all of us. Everybody writes down something that I can't buy. No names. And then we make sure that it happens.”
-“I know your handwriting,” says Zoe.
+“Vera knows every handwriting,” says Zoe.
 “Then with the left hand,” says Vera.
-Theo rubs his hands. “But first I want to see something from you. After that you may have your secrets.”`,
-    aim: { k: "image", t: "First show a good hand at the end of a hand, whether you win or not. After that take a pot because everybody folds to your bet." },
+“And now show me something,” says Theo and rubs his hands. “At least your cards.”
+“Not tonight,” says Vera. “Tonight all of us keep our secrets.”`,
+    aim: { k: "win", n: 2, quiet: 1, t: "Keep your secret: take 2 pots because everybody folds to you." },
     ev: [{ h: 5, who: "zoe", t: "6 cards hang on the window handle, with the writing to the glass. “On one of them somebody has ticked the egg, too,” says Zoe, who has peeked. “6 minutes. Who has a wish and orders an egg with it?”" },
       { h: 10, who: "theo", t: "“I once bought a restaurant because it was closed and I was hungry,” Theo tells you. “They cooked for me that same evening. 40 tables, and I was the only one there.” He laughs. “It was very quiet.”" }],
-    w: "“First I see something, and then I see nothing,” says Theo. “I could watch that all night!” Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”",
-    l: "“Tonight everybody has only secrets,” says Theo. Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”" },
+    w: "“You take the chips, and I don't even see a 4,” says Theo. He is really suffering. Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”",
+    l: "“At least I got to see something of you,” says Theo gratefully. Then he takes the first card from the handle and reads it out loud. “A letter. A real one, with a stamp.” Everybody looks at Zoe. “It wasn't me!” says Zoe. “What does a stamp even look like?”" },
 
   { t: "With a stamp", a: `Nobody knows who wants the letter. So everybody has to write to everybody, and that makes 5 each. Zoe has been writing since noon. She has ink on her chin. “How do you delete something?” she asks.
 “You cross it out,” says Lasse.
@@ -53,7 +54,7 @@ Lasse looks at his cards. “It is an art,” he says, “to leave something alo
   { t: "Without a face", a: `Vera has laid out 5 letters in front of her, all opened with a knife. “The first card was mine,” she says, before anybody can ask. “I look into faces the whole day, and in every face I see what it wants from me. A letter does not have one. I had to believe what it says.” She looks at Zoe. “I have read yours 3 times. Above all what is crossed out.”
 Then she turns the lamp around, and all of you sit in the dark. Only the cards have light.
 “Tonight there are no faces for you, either,” says Vera. “Read.”`,
-    rule: { secret: 1 }, aim: { k: "read", n: 2, t: "Say what somebody holds, and be right 2 times. You can say it above the buttons when only one player is left against you." },
+    rule: { secret: 1 }, aim: { k: "read", n: 1, t: "Say what somebody holds, and be right. You can say it above the buttons when only one player is left against you." },
     ev: [{ h: 5, who: "vera", t: "“Yours was the shortest,” says Vera into the dark, in the direction in which Lasse is sitting. “I needed a whole evening for it.” It cracks. “That is what I wanted,” says Lasse." },
       { h: 10, who: "theo", t: "“And mine?” asks Theo. “You write the way you bet,” says Vera. “Much too big.” For a while you hear nothing. “But you mean it,” she says." }],
     w: "“You can read,” says Vera. Before you go, she gives you an envelope. It has a stamp on it, although she could just have said it to you. You open it at home. “You look at the window when you have nothing,” it says. “I tell you that because I like you.”",
@@ -74,7 +75,7 @@ Then it is Zoe's turn. It sounds like a bicycle tire.
   { t: "7 and 2", a: `It still doesn't work. Zoe has been practicing for 8 days, and nobody has ever seen her in such a good mood. “I am really bad at it,” she tells everybody who comes in. “Not average. Bad!”
 Her spreadsheet has a new page. At the top is the whistle, and right below it a 7 and a 2, the worst hand that there is.
 “Whoever wins with those 2 tonight gets 12 chips from everybody,” says Zoe. “I would like to see you do something badly for once. And today I don't count the chips. I only count how often.”`,
-    rule: { bonus: { card: "72", pay: 12 } }, aim: { k: "most", n: 2, t: "Zoe only counts hands: be one of the 2 who win the most." },
+    rule: { bonus: { card: "72", pay: 12 } }, aim: { k: "most", n: 3, t: "Zoe only counts hands: be one of the 3 who win the most." },
     ev: [{ h: 5, who: "hart", t: "“May I?” asks Hart and puts 2 fingers into his mouth, very politely. Nothing comes out at all. Zoe pats him on the shoulder. “That's good,” she says. “Keep going like that.”" },
       { h: 10, who: "theo", t: "Theo takes the next card from the handle and laughs a little too loudly. “An invitation,” he reads. “Just like that. To whatever there is.” He looks around. “Now who of you never gets invited?” Nobody says anything. Vera looks at him, and then out of the window." }],
     w: "“Often is a number, too,” says Zoe and enters you. In the elevator Vera says: “He has 900 beds and 3 dining rooms. For 20 years nobody has asked him if he has eaten. Everybody thinks that he has.” Zoe takes the fingers out of her mouth. “Then we invite him,” she says. “Who of us can cook?” For 11 floors nobody says a word.",
@@ -94,7 +95,7 @@ At 8 somebody knocks. The owner of 3 hotels stands at the door of his own kitche
 He gets the good chair. He is not allowed to help. He eats 3 plates, and he does not reach for his wallet once, although you can see how hard it is.
 “And the rest?” asks Zoe and looks into the pot.
 “Everybody gets something,” says Lasse. “At cards, too.”`,
-    rule: { stack: 80 }, aim: { k: "all", t: "Everybody gets something: at the end all 6 of you still have chips." },
+    rule: { stack: 400 }, aim: { k: "all", t: "Everybody gets something: at the end all 6 of you still have chips." },
     ev: [{ h: 5, who: "theo", t: "Theo looks around in his kitchen like a tourist. “What is that?” he asks. “A dishwasher,” says Zoe. “And it is mine?” asks Theo." },
       { h: 10, who: "theo", t: "“Do you know what's missing here?” asks Theo. Everybody stops chewing. “Nobody is standing behind my chair,” says Theo, and he sounds so happy that Zoe has to look into the pot again." }],
     w: "“Everybody has something left,” says Lasse. That leaves the soup. So at midnight you go from door to door with it, through the whole hotel. On the 3rd floor a woman in a bathrobe asks who the man with the ladle is. “I'm new here,” says Theo.",
