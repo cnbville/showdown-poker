@@ -1,14 +1,14 @@
 name: Back room
 
 # The 3D room (backroom/) on real Macs, in the engine of Safari and in that of Chrome: pictures of it, and how fast it runs. On every branch but main.
-# A second job looks at the screen of a Mac with macOS 26: does the picture of Safari itself arrive there? By hand, that job can run alone (only: screen).
+# A second job opens it in the Safari of a Mac with macOS 26, which has a newer engine than Playwright: is it drawn right there? By hand, that job can run alone (only: screen).
 on:
   push:
     branches-ignore: [main]
     paths: ['backroom/**', '!**.md', '.github/workflows/backroom.yml']
   workflow_dispatch:
     inputs:
-      only: { description: 'screen: only what the screen of macOS 26 shows', required: false, default: '' }
+      only: { description: 'screen: only the Safari of macOS 26', required: false, default: '' }
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   screen:
-    name: What the screen shows (macOS 26)
+    name: The Safari of macOS 26
     runs-on: macos-26
     timeout-minutes: 10
     steps:

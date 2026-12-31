@@ -131,6 +131,8 @@ def visit(app, name):
     if came[1] == 'no 3D' and not chip: time.sleep(1); picture(name); return
     app.hears('at the table', 30); time.sleep(1); key(36); said = app.hears(r'back room: (\d+) pictures a second.*', patience); picture(name)
     if 'sound running, music' not in said[0] or chip and int(said[1]) < 5: raise SystemExit('The room does not run as it should.')
+    # the picture of the screen cannot tell: GitHub's Macs with macOS 26 show no drawing at all there, not even a red square in Safari (backroom/make/screen.py)
+    if not 12 < int(re.search(r'light (-?\d+) of', said[0])[1]) < 200: raise SystemExit('The room is drawn too dark or too bright.')
 
 def table():
     """What moves and what can be heard at a table. The Macs at GitHub are set to "Reduce motion", so this copy does not ask for it."""

@@ -1,7 +1,8 @@
-"""The room in the Safari of the Mac this runs on: does the picture really reach the screen? A page can draw everything well and the screen stays black.
+"""The room in the Safari of the Mac this runs on: is it drawn right, and does the picture reach the screen?
 python3 backroom/make/screen.py [folder for the pictures]     after python3 backroom/build.py, on a Mac without anybody in front of it
 
-Safari shows the room and a sheet with small test pictures. The page says how bright the picture is that it has drawn itself, and a photo of the screen says what has arrived."""
+Safari shows the room and before it a sheet with nine red squares. The page says how bright the picture is that it has drawn itself, and a photo of the screen says what has arrived.
+GitHub's Macs with macOS 26 show no drawing at all, in no window: the sheet stays empty too, although every square on it is red when the page asks. There only the page can tell."""
 import http.server, json, os, subprocess, sys, tempfile, threading, time, urllib.parse
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'out', 'backroom')); OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'out/pictures'); os.makedirs(OUT, exist_ok=True)
 said = []
@@ -38,19 +39,20 @@ class Page(http.server.SimpleHTTPRequestHandler):
             with open(ROOT + '/index.html', encoding='utf-8') as f: return self.text(f.read().replace('<head>', '<head>' + EYE, 1))
         return super().do_GET()
 
-def photo(name):
-    """A photo of the screen, and how bright it is in the middle of its right half, where the room is and no text"""
+def photo(name, red=False):
+    """A photo of the screen, and how bright it is in the middle of its right half, where the room is and no text. red: how much of the whole screen is as red as the squares on the sheet, in percent"""
     p = f'{OUT}/{name}.png'; subprocess.run(['screencapture', '-x', p], check=True); b = tempfile.mkdtemp() + '/x.bmp'; subprocess.run(['sips', '-s', 'format', 'bmp', '-Z', '400', p, '--out', b], stdout=subprocess.DEVNULL, check=True)
     d = open(b, 'rb').read(); at, w, h, bits = int.from_bytes(d[10:14], 'little'), int.from_bytes(d[18:22], 'little'), int.from_bytes(d[22:26], 'little', signed=True), int.from_bytes(d[28:30], 'little'); n = bits // 8; row = (w * n + 3) // 4 * 4; L = []
-    for y in range(int(abs(h) * .3), int(abs(h) * .7)):
-        for x in range(int(w * .5), int(w * .95)): i = at + (abs(h) - 1 - y if h > 0 else y) * row + x * n; L.append(sum(d[i:i + 3]) / 3)
-    m = sum(L) / len(L); print(f'  screen: {name}: {m:.1f} on average, {max(L):.0f} at most', flush=True); return m
+    top, end, left, right = (0, 1, 0, 1) if red else (.3, .7, .5, .95)
+    for y in range(int(abs(h) * top), int(abs(h) * end)):
+        for x in range(int(w * left), int(w * right)): i = at + (abs(h) - 1 - y if h > 0 else y) * row + x * n; b_, g, r = d[i:i + 3]; L.append(r > 180 and g < 110 and b_ < 100 if red else (r + g + b_) / 3)
+    m = sum(L) / len(L) * (100 if red else 1); print(f'  screen: {name}: {m:.1f}{" percent red" if red else " on average"}', flush=True); return m
 
 print('macOS', subprocess.run(['sw_vers', '-productVersion'], capture_output=True, text=True).stdout.strip(), os.uname().machine)
 s = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Page); threading.Thread(target=s.serve_forever, daemon=True).start(); at = f'http://127.0.0.1:{s.server_address[1]}'
-subprocess.run(['open', '-a', 'Safari', at + '/sheet'], check=True); time.sleep(12); photo('safari-sheet')
+subprocess.run(['open', '-a', 'Safari', at + '/sheet'], check=True); time.sleep(12); shows = photo('safari-sheet', True) > 3
 subprocess.run(['open', '-a', 'Safari', at + '/eye'], check=True); end = time.time() + 60
 while time.time() < end and sum(x['k'] == 'eye' and x.get('mean', 0) > 3 for x in said) < 3: time.sleep(1)
 light = photo('safari-room'); eyes = [x for x in said if x['k'] == 'eye' and x.get('gl')]
 if not eyes: print('the room has drawn nothing'); sys.exit(1)
-print('the page has drawn', eyes[-1]['mean'], 'and the screen shows', round(light, 1)); sys.exit(0 if light > 15 or eyes[-1]['mean'] < 3 else 1)
+drawn = eyes[-1]['mean']; print('the page has drawn', drawn, 'and the screen shows', round(light, 1), '' if shows else '(this Mac shows no drawings at all, not even the squares on the sheet)'); sys.exit(0 if drawn > 15 and (light > 15 or not shows) else 1)
