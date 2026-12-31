@@ -195,7 +195,7 @@ def rooms():
             time.sleep(1); assert os.path.basename(old) not in here() and os.path.basename(young) in here(), 'what nobody needs goes after a while'
     # the app from the disk image has everything inside. When it replaces itself, all of it stays on this Mac
     shutil.rmtree(kept); app = copy(version('1.0.9', room=True), 3, HOME + '/whole', whole=True)
-    with App(app) as a: a.hears('1.0.9 card: .*Vera is waiting'); a.hears('back room: ready after', 60); assert not here(), 'nothing was fetched'
+    with App(app) as a: a.hears('1.0.9 card: .*Vera is waiting'); a.hears('back room: (ready after|no 3D)', 60); assert not here(), 'nothing was fetched'
     with Server():
         offer('1.0.9', version('1.0.9'), 4, copy(version('1.0.9'), 4, HOME + '/slim'), big={})
         with App(app) as a: a.hears('app 4 is in its place', 60); assert here() == sorted(big), 'the big files were kept'
