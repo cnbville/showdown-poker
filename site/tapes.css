@@ -16,7 +16,7 @@
 .wt-card.shut{background:var(--fill-1);color:var(--fg2)}.wt-card.shut .wt-cas{opacity:.5}.wt-card.shut b{font-weight:600;font-size:15px}
 .wt-stars{display:inline-flex;gap:2px;padding-top:4px}.wt-stars svg{width:19px;height:19px;fill:var(--fill-3);stroke:none}.wt-stars .on{fill:#ffcf4a}
 .wt-big .wt-cas{width:104px;height:66px;grid-template-rows:20px 1fr}.wt-big .wt-cas::before{height:20px}.wt-big .wt-cas b{font-size:16px;line-height:20px}.wt-big .wt-cas i{width:21px;height:21px}
-.wt-row1{grid-template-columns:auto minmax(0,1fr) auto}.wt-row1 .cx-face.lg{--s:58px}
+.courserow.hd-card.wt-row1{grid-template-columns:auto minmax(0,1fr) auto;gap:0 22px;padding-left:24px}.courserow.hd-card.wt-row1 .cr-text{padding-inline:0}.wt-row1 .cx-face.lg{--s:58px}
 
 /* ---------- the letter ---------- */
 .wt-steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px;counter-reset:s}.wt-steps li{counter-increment:s;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 7px;border-radius:99px;font-size:14px;font-weight:600;color:var(--fg2);background:var(--fill-1)}
@@ -73,7 +73,7 @@
   .wt-room .tbl{height:clamp(300px, calc(100dvh - 380px), 440px)}.wt-cap{font-size:16.500px;min-height:48px}.st .w-bar .wt-mark{min-width:44px;padding-inline:12px}.wt-mark span{display:none}.wt-hands{gap:6px}.wt-hands button{min-width:42px;height:40px;padding:0 9px}
   .wt-line{grid-template-columns:78px minmax(calc(var(--n) * 5px),1fr);gap:8px}.wt-line > span:not(.wt-cells){display:none}.wt-line > b{font-size:13.500px;line-height:1.15}.wt-line em{display:block;font-style:normal;font-weight:500;font-size:11px;color:var(--fg2)}.wt-key .wt-pc{display:block}.wt-cells{gap:1px}.wt-cells i{height:24px}.wt-grid{gap:6px}
   .wt-steps{flex-wrap:nowrap}.wt-steps li{font-size:14px;padding:6px 7px}.wt-steps li[aria-current]{padding-right:14px}.wt-steps li:not([aria-current]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .wt-big{display:none}.wt-row1{grid-template-columns:auto minmax(0,1fr)}.wt-row1 .st-btn{grid-column:1/-1}
+  .wt-big{display:none}.courserow.hd-card.wt-row1{grid-template-columns:auto minmax(0,1fr);gap:0 16px;padding:0 16px 18px}.courserow.hd-card.wt-row1 .st-btn{grid-column:1/-1;margin-inline:0}
 }
 @media (max-width:960px){.st .wt-know{display:inline-flex;justify-self:start}}
 @media (prefers-reduced-motion:reduce){.wt-card,a.wt-card:hover{transition:none;transform:none}}
