@@ -4,7 +4,9 @@
 (function () {
 "use strict";
 const { $, $$, icon } = window.UI, KEY = "showdown-feel", still = matchMedia("(prefers-reduced-motion: reduce)");
-const set = { sound: true, moves: true, voice: true, people: true, air: true }; try { const x = JSON.parse(localStorage.getItem(KEY)); for (const k in set) if (x && typeof x[k] === "boolean") set[k] = x[k]; } catch (e) {}
+// what is on, and how loud: "sound" is everything together, the others have a loudness of their own on top
+const set = { sound: true, moves: true, voice: true, people: true, air: true }, vol = { sound: 1, voice: 1, people: 1, air: 1 };
+try { const x = JSON.parse(localStorage.getItem(KEY)); if (x) { for (const k in set) if (typeof x[k] === "boolean") set[k] = x[k]; for (const k in vol) if (x.loud && x.loud[k] >= .2 && x.loud[k] <= 2) vol[k] = x.loud[k]; } } catch (e) {}
 // chance of its own: which cards come must not depend on how many sounds were played before them
 let seed = Date.now() % 1e6 + 1; const dice = () => (seed = seed * 16807 % 2147483647) / 2147483647, some = (lo, hi) => lo + (hi - lo) * dice();
 const flies = () => set.moves && !still.matches && !document.hidden;
@@ -25,7 +27,7 @@ function load() {
 const may = () => !!ctx || !!(navigator.userActivation && navigator.userActivation.hasBeenActive) || !!(window.webkit && window.Update);
 function wake() {
   const C = window.AudioContext || window.webkitAudioContext; if (!set.sound || !C) return;
-  if (!ctx) { ctx = new C({ latencyHint: "interactive" }); const m = ctx.createDynamicsCompressor(); m.threshold.value = -12; m.ratio.value = 6; m.connect(ctx.destination); out = ctx.createGain(); out.gain.value = .8; out.connect(m); }
+  if (!ctx) { ctx = new C({ latencyHint: "interactive" }); const m = ctx.createDynamicsCompressor(); m.threshold.value = -12; m.ratio.value = 6; m.connect(ctx.destination); out = ctx.createGain(); out.gain.value = .8 * vol.sound; out.connect(m); }
   if (ctx.state !== "running") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
   // after a while without a sound the way to the speakers is closed again, because it costs power. Not while somebody speaks (until) or a place can be heard (open)
   clearTimeout(rest); if (!open) rest = setTimeout(() => { if (ctx.state === "running") ctx.suspend(); }, 20000 + Math.max(0, until - ctx.currentTime) * 1000);
@@ -42,8 +44,8 @@ function play(name, { wait = 0, v = 1, x = 0 } = {}) {
 }
 /* Somebody speaks: one long sound that can be ended at any time. It goes through the same door as the others, so the switch for the sound is its switch, too. wait: begins in so many seconds, done: it has come to its end.
    rate: how much higher and faster than recorded, x: where it comes from, v: how loud. Gives back what ends it, or null where nothing may be heard */
-function speak(buf, { wait = 0, done, rate = 1, x = 0, v = 1 } = {}) {
-  if (!set.sound || document.hidden || !may()) return null; wake(); if (!ctx) return null; const s = ctx.createBufferSource(), g = ctx.createGain(), at = ctx.currentTime + wait; let over = false; until = Math.max(until, at + buf.duration / rate); wake(); if (window.Air) window.Air.under(wait + buf.duration / rate); const loud = 1.1 * v; let way = g;
+function speak(buf, { wait = 0, done, rate = 1, x = 0, v = 1, kind = "people" } = {}) {
+  if (!set.sound || document.hidden || !may()) return null; wake(); if (!ctx) return null; const s = ctx.createBufferSource(), g = ctx.createGain(), at = ctx.currentTime + wait; let over = false; until = Math.max(until, at + buf.duration / rate); wake(); if (window.Air) window.Air.under(wait + buf.duration / rate); const loud = 1.1 * v * vol[kind]; let way = g;
   s.buffer = buf; s.playbackRate.value = rate; g.gain.value = loud; s.connect(g); if (x && ctx.createStereoPanner) { way = ctx.createStereoPanner(); way.pan.value = Math.max(-.7, Math.min(.7, x * .8)); g.connect(way); } way.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); way.disconnect(); if (!over && done) done(); over = true; }; s.start(at);
   return () => { if (over) return; over = true; const t = ctx.currentTime; try { if (t < at) s.stop(); else { g.gain.setValueAtTime(loud, t); g.gain.linearRampToValueAtTime(0, t + .12); s.stop(t + .13); } } catch (e) {} };
 }
@@ -166,17 +168,23 @@ function duel(box, G) {
 const face = b => { b.innerHTML = icon(set.sound ? "sound" : "mute"); b.setAttribute("aria-pressed", String(set.sound)); b.title = set.sound ? "Sound is on" : "Sound is off"; };
 // in the corner of the table that is free. Keeps its place while the table beside it is drawn again
 function button(home) { const f = home && home.parentElement; if (!f || !f.classList.contains("tb-felt") || $(".hear", f)) return; const b = document.createElement("button"); b.type = "button"; b.className = "hear"; b.setAttribute("aria-label", "Sound"); face(b); b.onclick = () => change("sound", !set.sound); f.append(b); }
-// two rows for the table settings
+// the rows for the table settings
+const STEPS = [[false, "Off"], [.5, "Soft"], [true, "Normal"], [1.6, "Loud"]], lit = (k, v) => String(v === false ? !set[k] : set[k] && (!(k in vol) || vol[k] === +v));
 // in the Mac app the people at the tables have a voice (speak.js), and Sol, the coach, as soon as you two have met
 const talks = () => !!window.Speak && window.Speak.here() && !!window.Mentor && window.Mentor.tab() === "Sol";
-const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}${window.Speak && window.Speak.here() ? row("people", "Their voices") : ""}${talks() ? row("voice", "Sol's voice") : ""}${window.Air && window.Air.here() ? row("air", "The place") : ""}`, row = (k, n) => `<div class="choice"><span>${n}</span><div class="st-chips wrap" role="group" aria-label="${n}">${[[true, "On"], [false, "Off"]].map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${set[k] === v}">${t}</button>`).join("")}</div></div>`;
+const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}${window.Speak && window.Speak.here() ? row("people", "Their voices") : ""}${talks() ? row("voice", "Sol's voice") : ""}${window.Air && window.Air.here() ? row("air", "The place") : ""}`, row = (k, n) => `<div class="choice"><span>${n}</span><div class="st-chips wrap" role="group" aria-label="${n}">${(k in vol ? STEPS : [[true, "On"], [false, "Off"]]).map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${lit(k, v)}">${t}</button>`).join("")}</div></div>`;
+// on: true or false, or how loud
+const said = t => t === "false" ? false : t === "true" ? true : +t;
 function change(what, on) {
-  set[what] = on; try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) {} $$(".hear").forEach(face); $$(`[data-feel^="${what}:"]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.feel === `${what}:${on}`)));
-  if ((what === "sound" || what === "air") && window.Air) if (on) window.Air.look(); else window.Air.stop(.2);
+  if (typeof on === "number") { vol[what] = on; on = true; } set[what] = on; try { localStorage.setItem(KEY, JSON.stringify({ ...set, loud: vol })); } catch (e) {} $$(".hear").forEach(face); $$(`[data-feel^="${what}:"]`).forEach(b => b.setAttribute("aria-pressed", lit(what, said(b.dataset.feel.slice(what.length + 1)))));
+  if (what === "sound" && out) out.gain.setTargetAtTime(.8 * vol.sound, ctx.currentTime, .04);
+  if ((what === "sound" || what === "air") && window.Air) if (on) { window.Air.look(); window.Air.level(.3); } else window.Air.stop(.2);
   if (what !== "moves" && what !== "air" && !on && window.Speak) window.Speak.stop(); if (what === "voice" || what === "people" || what === "air") return;
   if (what === "moves") $$(".tbl,.duel .felt").forEach(el => { el.classList.toggle("fly", flies()); el.classList.toggle("calm", !on); }); else if (on) { wake(); load().then(() => play("chips")); } else if (ctx && ctx.state === "running") ctx.suspend();
 }
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-feel]"); if (b) { const [k, v] = b.dataset.feel.split(":"); change(k, v === "true"); } });
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-feel]"); if (!b) return; const [k, t] = b.dataset.feel.split(":"), v = said(t); change(k, k in vol && v ? +v : v);
+  // whoever chooses how loud a voice is hears it at once
+  const S = v && set.sound && window.Speak, T = window.Tables && window.Tables.X && window.Tables.X.T; if (S && k === "voice") S.say("I am here. Pretend that I am not."); if (S && k === "people" && T) S.seat(T.seats[1], "Let's play."); });
 document.addEventListener("keydown", e => { if (!e.key || e.key.toLowerCase() !== "m" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" || $("dialog[open]") || !$(".hear")) return; e.preventDefault(); change("sound", !set.sound); });
-window.Feel = { speak, mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get voice() { return set.voice; }, get people() { return set.people; }, get air() { return set.air; }, room, stay, where, talks, row, get moves() { return set.moves; } };
+window.Feel = { speak, mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get voice() { return set.voice; }, get people() { return set.people; }, get air() { return set.air; }, vol: k => vol[k], room, stay, where, talks, row, get moves() { return set.moves; } };
 })();

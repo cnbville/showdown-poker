@@ -103,7 +103,7 @@ const rnd = (a, b) => a + (b - a) * Math.random();
 
 /* now: { key, near, bus, ends: what has to be stopped, clocks: what is going to happen }. low: 1 as usual, less while somebody speaks or everybody is all in */
 let now = null, turn = 0, idle = 0, asleep = false, low = 1, soon = 0; const heard = [];
-function level(s) { const C = F().sound && F().room(); if (!now || !now.bus || !C) return; now.bus.gain.cancelScheduledValues(C.ctx.currentTime); now.bus.gain.setTargetAtTime(now.near * low, C.ctx.currentTime, s); }
+function level(s) { const C = F().sound && F().room(); if (!now || !now.bus || !C) return; now.bus.gain.cancelScheduledValues(C.ctx.currentTime); now.bus.gain.setTargetAtTime(now.near * low * F().vol("air"), C.ctx.currentTime, s); }
 function stop(s = .5) {
   turn++; const n = now; now = null; if (F()) F().stay(false); if (!n) return; n.clocks.forEach(clearTimeout); const C = n.bus && F().room(); if (!C) return; const t = C.ctx.currentTime; n.bus.gain.cancelScheduledValues(t); n.bus.gain.setTargetAtTime(0, t, s);
   n.ends.forEach(e => { try { e.stop(t + s * 6); } catch (x) {} }); setTimeout(() => n.bus.disconnect(), s * 7000);
@@ -147,5 +147,5 @@ for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, hand, {
 setInterval(() => { if (now && Date.now() - idle > IDLE) { asleep = true; stop(3); } }, 20e3);
 root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) stop(.15); else later(300); });
 if (root.Update && root.Update.watch) root.Update.watch(() => later());
-root.Air = { AIR, layers, here: app, look: later, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
+root.Air = { AIR, layers, here: app, look: later, level, stop, hush, under, heard, get list() { return list; }, get now() { return now && { key: now.key, near: now.near, low, on: !!now.bus, layers: now.ends.length }; } };
 })(typeof self !== "undefined" ? self : this);

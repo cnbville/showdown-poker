@@ -46,7 +46,7 @@ async function play(L, m, f, o) {
 const say = (text, wait = 0) => tell(mark(text), wait);
 async function tell(m, wait = 0, pressed = false) {
   quiet(near); const me = near.turn; if (!here() || !F() || !F().sound) return false; await load(); const f = find(m); if (!f || me !== near.turn || !pressed && !(f.sol ? F().voice : F().people)) return false;
-  return play(near, m, f, { wait, rate: f.l[3] || 1 });
+  return play(near, m, f, { wait, rate: f.l[3] || 1, kind: f.sol ? "voice" : "people" });
 }
 /* Somebody at the table says something: their own voice, from where they sit. seat: a seat of table.js, with "who" for people who have a name in the story. x: from -1 at the left to 1 at the right */
 const number = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
