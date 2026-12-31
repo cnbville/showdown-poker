@@ -218,6 +218,6 @@ function face(id, size) {
 /* Somebody who belongs to a place of the journey (places.js), not to a room of the career: the same fields, and face: what they look like */
 function join(place, people) { for (const id in people) { const { face, ...p } = people[id]; CAST[id] = { ...p, id, own: p.own === null ? null : one(p.own), temper: p.temper || 0, guest: true, place }; FACES[id] = face; IDS.push(id); } }
 const at = name => IDS.find(id => CAST[id].name === name) || "";
-const People = { join, one, ROOMS, CAST, BOSSES, IDS, HOME, FACES, NEVER, hello, seat, face, at };
+const People = { join, one, ROOMS, CAST, BOSSES, IDS, HOME, FACES, HERS, made, NEVER, hello, seat, face, at };
 if (node) module.exports = People; else root.People = People;
 })(typeof self !== "undefined" ? self : this);

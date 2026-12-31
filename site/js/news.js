@@ -3,7 +3,8 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.3";
 const NEW = [
-  ["map", "31 places, and a card in every one", "154 new people and 341 evenings, each written by itself: a ferry, a fair, an airport in the snow, a lighthouse. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
+  ["map", "35 places, and a card in every one", "170 new people and 379 evenings, each written by itself: a ferry, a fair, an opera, an airport in the snow. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
+  ["tapes", "Wanda's tapes", "60 recorded evenings, each with a letter. Watch the hands, say who is up to what, and then take a chair at that table. The letters are not always right", "#4c1d95", ["9h", "9s"]],
   ["file", "Your file", "The habits that cost you the most, each with its price. One of them is the next to work on, and your own hands come back to be played again", "#0f766e", ["Kh", "9h"]],
   ["course-raised-twice", "Expert", "4 new courses and 26 lessons for after Advanced: raises before the flop, acting first, the fourth card and the last card. New tools show what the others can hold after every move", "#5b21b6", ["Qs", "Qh"]],
   ["play", "What could they hold?", "Open Review after a hand: all the hands that the others could have, move by move, and what each of your moves gave away. Now also before the flop", "#0e5a6b", ["Kd", "9s"]],

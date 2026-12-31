@@ -17,9 +17,10 @@ order.forEach((id, i) => {
   c.lessons.forEach(l => l.blocks.filter(b => b.t === "terms").forEach(b => b.items.forEach(t => taught(t, l.id))));
   fs.writeFileSync(path.join(out, name), `// Course ${i + 1}: ${c.title}\n(window.School = window.School || { courses: [], glossary: [] }).courses.push(${JSON.stringify(c, null, 1)});\n`); files.push(name);
 });
-fs.writeFileSync(path.join(out, "glossary.js"), `(window.School = window.School || { courses: [], glossary: [] }).glossary = ${JSON.stringify([...terms.values()].sort((a, b) => a.term.localeCompare(b.term)), null, 1)};\n`); files.push("glossary.js", "watch.js");
+fs.writeFileSync(path.join(out, "glossary.js"), `(window.School = window.School || { courses: [], glossary: [] }).glossary = ${JSON.stringify([...terms.values()].sort((a, b) => a.term.localeCompare(b.term)), null, 1)};\n`); files.push("glossary.js", "watch.js", "tapes.js");
 const p = path.join(root, "site", "index.html"); let h = fs.readFileSync(p, "utf8");
 h = h.replace(/<!-- courses -->[\s\S]*?(?=<script src="js\/ui\.js">)/, `<!-- courses -->\n${files.map(f => `<script src="content/${f}"></script>`).join("\n")}\n`); fs.writeFileSync(p, h);
 console.log(files.join(" "), terms.size, "terms");
+require("./build-tapes.js"); // the tapes of Wanda
 require("./build-watch.js"); // the hands to watch
 const old = fs.readdirSync(out).filter(f => !files.includes(f)); if (old.length) console.log("no longer used in site/content:", old.join(" "));
