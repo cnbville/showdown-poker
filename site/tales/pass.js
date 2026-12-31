@@ -81,7 +81,7 @@ Nobody says a word. “Until then,” says Henrike, “12 seconds for each move.
       w: "The conductor comes back with a kettle full of snow. She sees the card from the head office lying on the table, and she sees all your faces. “Milk?” she asks Henrike. “Please,” says Henrike. She drinks, burns her tongue and puts the cup down. “It is good tea,” she says, and it sounds as if that makes everything harder.",
       l: "“12 seconds are more than most people need,” says Henrike, “and less than they would like.” The conductor comes back with a kettle full of snow. She sees the card from the head office on the table, and she sees all your faces. “Milk?” she asks Henrike. “Please,” says Henrike. It is good tea, and that seems to make everything harder for her." },
     { t: "2 o'clock: The lamp", by: "arvid", rule: { rake: 2, mute: 1 }, a: `At 10 past 2 the light goes out. The battery has held out for 5 hours, and it did not have to. Now there is only the stove, and it paints everything red.
-You hear the conductor breathe in. Then you do not hear anything for a long time.
+You hear the conductor breathe in. Then you do not hear anything for quite a while.
 “It is only the battery,” says Toni.
 “Yes,” says the conductor. “Of course.” She goes on dealing. She does it in the dark exactly as well as in the light, as if she had never needed the light for it.
 In this hour nobody can help you to look. How well you have played you will only find out at the end of it.`,
@@ -115,7 +115,7 @@ Then she puts both hands on the edge of the table and begins to shake it, very e
     { t: "6 o'clock: The last pieces", by: "toni", who: ["gustav", "liesel", "henrike", "emil", "toni"], rule: { rake: 2, blinds: [2, 4] }, a: `The driver comes over from the engine, with coal dust on his nose. “I am not late,” says Emil. “I am waiting.” Then he takes Arvid's chair.
 The basket is empty. What is still there lies in front of you.
 “What will it be like today?” Liesel asks Gustav, and everybody holds their breath.
-Gustav looks at the black window for a long time. “I do not know,” he says. He has never said that before, not once in 40 years.
+Gustav looks at the black window for a good while. “I do not know,” he says. He has never said that before, not once in 40 years.
 At 20 past 6 there is a bright line at the top of the window, as thin as a hair. Nobody says anything, so that he does not have to take it back.`,
       must: { k: "net", n: 0, t: "Do not lose any chips in the last hour." }, aim: { k: "win", n: 1, pot: 120, t: "Win a pot with 120 chips or more." },
       ev: [{ h: 6, who: "emil", t: "“You could catch up 4 minutes in one night,” says Henrike. “In one hour,” says Emil. “Then why do you not do it?” Emil warms his hands and thinks about it. “Nobody who got on has ever complained,” he says." }, { h: 14, who: "toni", t: "Somebody is knocking on the roof. It is the people from the valley, with shovels. Everybody jumps up, only Toni stays where she is. “They will find the door,” she says and looks at her cards. “I am still in this hand.”" }],

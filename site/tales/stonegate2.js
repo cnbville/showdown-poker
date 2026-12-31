@@ -50,7 +50,7 @@ Quirin has thought up a rule in honor of the town. Whoever wins with an ace and 
       w: "“1412 was a good year,” says Quirin and writes down your hands, with the date. Marit walks around the gate with you. “I have opened 200 doors,” she says. “Behind every one of them there was somebody who did not want to say something. Usually it was not even important. It had only been closed for so long.”",
       l: "“1412 was not a good year, either,” says Quirin, to comfort you. “It rained.” Marit walks around the gate with you. “I have opened 200 doors,” she says. “Behind every one of them there was somebody who did not want to say something. Usually it was not even important. It had only been closed for so long.”" },
     { t: "It was the wind", by: "xenia", who: ["arno", "xenia"], rule: { btn: "me" }, a: `Xenia has 5 statements in front of her. Who closed the door on Sunday? All 5 have written the same thing: IT WAS THE WIND.
-“We are 9 yards below the street,” says Xenia. “There is no window here.” She licks her finger and holds it up into the air. She waits for a long time.
+“We are 9 yards below the street,” says Xenia. “There is no window here.” She licks her finger and holds it up into the air. She waits for a good while.
 “Perhaps it has stopped,” says Arno.
 There has been another vote, too. Tonight you have the button in every hand, and you may always speak last. It was 3 to 2. “Then we can hear it when it gets quiet,” says Xenia. She does not look at Arno when she says it.`,
       aim: { k: "win", n: 1, catch: 1, t: "Listen to Arno: call or raise a bluff, and win the hand." },

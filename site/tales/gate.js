@@ -48,7 +48,7 @@ You push open a heavy door, and you are standing in an airport. 4,000 people are
 “She turned around,” you say, “and flew one more round.”
 “And then she came back?”
 “Yes.”
-“One round,” says the conductor. She looks out into the snow for a long time. “I have lost count of mine.”`,
+“One round,” says the conductor. She looks out into the snow for a good while. “I have lost count of mine.”`,
   parts: [
     { t: "3 hands", by: "noemi", who: ["leopold", "hermine", "+callers", "+rocks", "+callers"], a: `Noemi draws a 1 on a piece of cardboard. “I have 9 tables,” she says quietly. “And in the old hangar I have a small plane with 9 seats. At 20 to 6 the weather will open up. Perhaps, and only for 20 minutes.” She looks at the crowd. “Everybody tells me that they have to leave tonight. I can judge clouds. Strangers I cannot.”
 She presses a paper cup with chips into your hand. “You go from table to table. At every one of them you find out who really has to leave.”

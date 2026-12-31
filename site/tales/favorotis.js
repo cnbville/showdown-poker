@@ -52,7 +52,7 @@ Otis looks at it the way other people look at a dentist.
 Hinnerk pushes the hook into the middle of the table. “If you win, the place is his,” he says. “Then Otis can pull him out, after all that time.” He does not look at anybody. “But he should be careful. The Mayor doesn't see well any more, on the left. If you come from the left, he gets a fright.”
 You look at him.
 “When you pull him out, I mean,” says Hinnerk quickly.`,
-    w: "“Then it is Otis's place,” says Hinnerk, and his voice is not quite right. “Tell him about the left side.” “I know,” says Otis. “I have been sitting on the right for 9 years.” It gets so quiet that you can hear the river. “You have no hook on it,” says Hinnerk slowly. “No,” says Otis. “And you?” “I only wanted to win,” says Hinnerk, “so that you don't get him.”",
+    w: "“Then it is Otis's place,” says Hinnerk, and his voice is not quite right. “Tell him about the left side.” “I know,” says Otis. “I have been sitting on the right for 9 years.” The river runs past as if it had not heard anything. “You have no hook on it,” says Hinnerk slowly. “No,” says Otis. “And you?” “I only wanted to win,” says Hinnerk, “so that you don't get him.”",
     l: "“One more year,” says Hinnerk. But he does not take the hook. He looks at Otis, who is looking into the water, on the right side. He looks at him for a long time. Then he pushes all the chips back into the middle. “It isn't quite light yet,” he says. “There is time for another one.”" }
 });
 })(typeof self !== "undefined" ? self : this);

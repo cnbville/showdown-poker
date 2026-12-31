@@ -7,7 +7,7 @@ Pl.add({ id: "saltmarsh", name: "Saltmarsh", at: "in the salt marsh", color: "#3
   line: "Land so flat that they saw you coming on Monday.", skill: "Show them what they are supposed to see",
   how: "The people here look at you all the time, and they remember every hand that you have shown. So use it. When everybody has just seen a good hand from you, they believe you, and a bluff works more often than elsewhere. When everybody has just seen a bluff, they do not believe you any more. Then you only bet when you have something, and they pay for it. The last hand that you have shown is always the most important one.",
   card: ["2h", 18, "What a lamp is for", `Piet unscrews the bottom of his lamp. Between the metal and the felt lies a playing card. It smells of oil.
-“22 years ago the sea had eaten a hole into the railway, and I stood in front of it with this lamp and stopped the train,” he says. “A woman in uniform got off. She looked into the hole for a long time. Then she said: turn off your lamp. What do you see? Nothing, I said. And I do not see you any more, she said. That is the difference. A lamp is not there so that you see something. It is there so that somebody sees you.”
+“22 years ago the sea had eaten a hole into the railway, and I stood in front of it with this lamp and stopped the train,” he says. “A woman in uniform got off. She looked into the hole for quite a while. Then she said: turn off your lamp. What do you see? Nothing, I said. And I do not see you any more, she said. That is the difference. A lamp is not there so that you see something. It is there so that somebody sees you.”
 He holds the card out to where you are standing. “People look at you anyway,” he says. “So you can just as well show them something.”`],
   who: ["maren", "hauke", "wiebke", "folkert", "piet"],
   people: {
@@ -49,7 +49,7 @@ Maren writes you into her notebook. Geese 412, seals 9, visitors 1. Then all of 
 The next high tide like that comes on Friday in a week. He has it on the calendar, next to his sister's birthday.
 “New dikes and new people have to be looked at every day,” he says. “You sit right next to me.”`,
       aim: { k: "image", t: "Show them a pair or better at the end of a hand. After that take a pot because everybody folds to your bet." },
-      ev: [{ h: 7, who: "hauke", t: "Hauke gets up, goes to the window and looks at one spot in the dark for a long time. “A sheep,” he says and sits down again." }, { h: 15, who: "piet", t: "Piet reaches for the salt without looking at it. It stands exactly where his hand arrives. A moment before, Wiebke has moved it there by an inch. You have seen it. She has seen that you have seen it." }],
+      ev: [{ h: 7, who: "hauke", t: "Hauke gets up, goes to the window and looks at one spot in the dark for a good while. “A sheep,” he says and sits down again." }, { h: 15, who: "piet", t: "Piet reaches for the salt without looking at it. It stands exactly where his hand arrives. A moment before, Wiebke has moved it there by an inch. You have seen it. She has seen that you have seen it." }],
       w: "“I have walked along the way you play, from one end to the other and back,” says Hauke. “I did not find a hole.” He takes his lantern and his shovel and goes out once more. “That makes me nervous,” he says at the door.",
       l: "“There,” says Hauke and puts his finger on your last bet. “That is where it gets in.” He does not mean it badly. He says the same thing to the dike before he repairs it." },
     { t: "10 past 2", rule: { late: 1 }, a: `“At 10 past 2 nobody deals,” says Wiebke. “Then the night train comes by, and Piet goes out with the lamp.”
@@ -83,7 +83,7 @@ She opens her notebook. Behind the geese is a column without a name, with a smal
       aim: { k: "win", n: 5, quiet: 1, t: "Win 5 hands because everybody folds." },
       ev: [{ h: 4, who: "hauke", t: "“And what do we do when it happens again?” asks Hauke quietly. “It was only once,” says Wiebke. “A molehill was also only once,” says Hauke." }, { h: 9, who: "folkert", t: "14 steps on the stairs, not one too many. “Weather!” says Folkert much too loudly when the door opens. “Yes,” says Piet and sits down in his place. “There is a lot of it.”" }],
       w: "Maren thinks for a long time before she puts something into the empty field. It is not a tick and not a dash. “A question mark,” she says. “In 9 years I have not needed a single one. With you I have needed 3 tonight.”",
-      l: "Maren has won. She thinks for a long time before she puts something into the empty field. It is not a tick and not a dash. “A question mark,” she says. “In 9 years I have not needed a single one.”" },
+      l: "Maren has won. She thinks for quite a while before she puts something into the empty field. It is not a tick and not a dash. “A question mark,” she says. “In 9 years I have not needed a single one.”" },
     { t: "10 steps behind", rule: { clock: 20 }, a: `Every morning at 6 Piet walks along the dike. Every morning at 6 Hauke walks along the dike as well, 10 steps behind him, with his shovel. “Because of the molehills,” he says.
 “There are no moles up there,” you say. “It is all stone.”
 “Yes,” says Hauke.

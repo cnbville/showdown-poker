@@ -69,7 +69,7 @@ You have seen a lot of bluffs at this table. Nobody believes this one, and nobod
     c: { t: `“And you?” Walt asks you. “Everybody has brought one. Where is yours?”`, o: [
       { l: "Put the bottle opener from your keys next to the lions", mk: "opener", r: `Walt turns it over, twice. “With this one you can at least open something,” he says. He does not give it back.` },
       { l: "Say that you like to knock", r: `Walt looks up. He does not say anything. But he fills your glass himself, right to the top, and nobody can remember when he last did that for somebody.` }] },
-    ev: [{ h: 9, who: "walt", t: `It is so quiet that you can hear the refrigerator.
+    ev: [{ h: 9, who: "walt", t: `For a whole hand only the refrigerator has something to say.
 “I can hear all of you think,” says Rita at last.
 “Rita,” says Walt.
 Outside somebody walks past. Walt listens until the steps are gone. “New shoes,” he says, to nobody.` }],
