@@ -70,9 +70,9 @@ function act(S, i, a, to) {
 function next(S) { S.street++; S.bet = 0; S.step = S.bb; S.raises = 0; S.agg = 0; if (S.lead >= 0) S.prev = S.lead; S.lead = -1; for (let k = 0; k < S.n; k++) { S.inn[k] = 0; S.done[k] = false; S.acted[k] = -1; } return seek(S, S.btn); }
 const isLast = (S, i) => { const d = j => (j - S.btn - 1 + S.n) % S.n; for (let k = 0; k < S.n; k++) if (k !== i && !S.out[k] && d(k) > d(i)) return false; return true; };
 // the same facts as Bots.askPost
-function facts(S, i, who, im) {
+function facts(S, i, who, im, kinds) {
   const call = Math.min(owes(S, i), S.st[i]), all = reach(S, i, call), before = Math.max(1, all - call), opp = S.out.reduce((a, x, k) => a + (k !== i && !x ? 1 : 0), 0), f = call / before; let img = 0, prey = 0; if (im) { if (call && S.lead === im.me && i !== im.me) img = im.doubt; else if (!call && opp === 1 && i !== im.me && !S.out[im.me]) prey = im.soft; }
-  return { own: who.own, n: S.dealt, img, prey, street: S.street, opp, agg: S.agg, done: S.lead >= 0 && !S.st[S.lead], lead: S.prev === i, call, pot: all, f, last: isLast(S, i), stack: S.st[i] };
+  return { own: who.own, n: S.dealt, by: S.lead >= 0 && S.lead !== i && kinds && kinds[S.lead] !== "you" ? kinds[S.lead] : "", img, prey, street: S.street, opp, agg: S.agg, done: S.lead >= 0 && !S.st[S.lead], lead: S.prev === i, call, pot: all, f, last: isLast(S, i), stack: S.st[i] };
 }
 // what seat me gets back in the end. score: the rank of everybody's hand
 function paid(S, me, score) {
@@ -90,7 +90,7 @@ const quickRng = a => () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a 
 function ahead(T, me, moves, rounds) { const J = plan(T, me, moves, rounds); while (!J.step()); return J.result(); }
 function plan(T, me, moves, rounds) {
   const board = ids(T.board), mine = ids(T.seats[me].cards), S0 = short(T), foes = T.seats.map((s, i) => i !== me && s.pos && !s.fold ? i : -1).filter(i => i >= 0), H = range(T, me, foes), sums = H.map(h => { const c = new Float64Array(h.p.n); let a = 0; for (let k = 0; k < h.p.n; k++) c[k] = a += h.w[k]; return c; });
-  const seed = mix(T.hand, T.log.length, me, ...board, ...mine), rng = quickRng(seed), im = { me, ...(B.image(T, me) || { doubt: 0, soft: 0 }) }, style = T.seats.map((s, i) => i === me ? "tag" : Ob.kind(s)), who = T.seats.map((s, i) => i === me ? {} : { own: s.own });
+  const seed = mix(T.hand, T.log.length, me, ...board, ...mine), rng = quickRng(seed), im = { me, ...(B.image(T, me) || { doubt: 0, soft: 0 }) }, style = T.seats.map((s, i) => i === me ? "you" : Ob.kind(s)), who = T.seats.map((s, i) => i === me ? {} : { own: s.own });
   const used = new Uint8Array(52); [...board, ...mine].forEach(c => { used[c] = 1; }); const deck = []; for (let c = 0; c < 52; c++) if (!used[c]) deck.push(c);
   const pick = k => { const c = sums[k], x = rng() * c[c.length - 1]; let a = 0, b = c.length - 1; while (a < b) { const m = a + b >> 1; if (c[m] < x) a = m + 1; else b = m; } return a; };
   // the ways the board can go on: on the flop every card for the turn with some for the river
@@ -106,7 +106,7 @@ function plan(T, me, moves, rounds) {
         if (!moves[m].a) { vals[m] = 0; continue; } const r = quickRng(s0), S = copy(S0), had = S.st[me]; let i = act(S, me, moves[m].a, moves[m].to), first = true;
         for (;;) {
           if (i === -2) break; if (i === -1) { if (first) first = false; if (S.street === 3) break; i = next(S); continue; }
-          const st = S.street, q = facts(S, i, who[i], im), w = i === me ? myF[st] : st === T.street ? now[i] : f[i][st] || (f[i][st] = O.read(L[st], ...cards[i])), p = Ob.odds(style[i], q, w), x = r();
+          const st = S.street, q = facts(S, i, who[i], im, style), w = i === me ? myF[st] : st === T.street ? now[i] : f[i][st] || (f[i][st] = O.read(L[st], ...cards[i])), p = Ob.odds(style[i], q, w), x = r();
           i = act(S, i, x < p[0] && q.call ? 0 : x < p[0] + p[1] || !mayRaise(S, i) ? 1 : 2, x < p[0] + p[1] ? 0 : sizeOf(S, i, style[i], who[i].own, q, r)); if (S.out[me]) break;
         }
         vals[m] = paid(S, me, score) - (had - S.st[me]); if (first && i === -2 && !S.out[me]) folds[m]++; else if (vals[m] > 0) wins[m]++;

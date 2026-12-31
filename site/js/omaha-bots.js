@@ -4,7 +4,7 @@
 (function (root) {
 "use strict";
 const node = typeof module !== "undefined" && module.exports, Tb = node ? require("./table.js") : root.Table, B = node ? require("./bots.js") : root.Bots, O = node ? require("./omaha.js") : root.Omaha, { ID } = Tb;
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), soft = (x, lim, w) => clamp((lim - x) / Math.max(.012, lim * (w || .3)) + .5, 0, 1), rise = (x, w) => 1 / (1 + Math.exp(-x / w)), kind = s => B.KINDS.includes(s.style) ? s.style : "tag";
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), soft = (x, lim, w) => clamp((lim - x) / Math.max(.012, lim * (w || .3)) + .5, 0, 1), rise = (x, w) => 1 / (1 + Math.exp(-x / w)), kind = s => B.KINDS.includes(s.style) ? s.style : s.you ? "you" : "tag"; // "you": how the coach lets you go on after a move, a steady player who knows the others
 
 /* ---------- before the flop ---------- */
 /* Everything is the place of a hand among all hands: .2 is the best fifth. open: comes in with a raise, by seat. limp: only calls when nobody raised. call: against a raise, a third more when they act last. big: against a big blind of
@@ -13,7 +13,8 @@ const PRE = {
   rock: { open: { UTG: .035, HJ: .04, CO: .05, BTN: .07, SB: .06 }, limp: .17, call: .13, big: .24, three: .012, back: .8, price: .05 },
   tag: { open: { UTG: .14, HJ: .18, CO: .26, BTN: .4, SB: .3 }, limp: 0, call: .19, big: .38, three: .035, back: .62, price: .01 },
   lag: { open: { UTG: .27, HJ: .33, CO: .44, BTN: .6, SB: .48 }, limp: 0, call: .36, big: .58, three: .085, back: .8, price: -.01 },
-  station: { open: { UTG: .025, HJ: .025, CO: .03, BTN: .035, SB: .03 }, limp: .6, call: .46, big: .74, three: .012, back: .95, price: -.05 }
+  station: { open: { UTG: .025, HJ: .025, CO: .03, BTN: .035, SB: .03 }, limp: .6, call: .46, big: .74, three: .012, back: .95, price: -.05 },
+  you: { open: { UTG: .14, HJ: .18, CO: .26, BTN: .4, SB: .3 }, limp: 0, call: .19, big: .38, three: .035, back: .62, price: 0 }
 };
 /* How often a hand wins against one of the best w hands when all the cards come. A row for each part of the hands (up to .02, .06, .12 ... of all hands), a column for w = .03, .06, .12, .25, .5 and 1.
    Counted on 280,000 hands. In Omaha the hands lie close together: hardly any of them has less than a third against another one, so whoever has put in a good part of their chips mostly has to pay the rest */
@@ -36,19 +37,25 @@ function plain(S, style, q, x, seat, bold, glue, tri) {
 }
 
 /* ---------- after the flop ---------- */
-/* need: how much of the price a hand must be worth to stay in, 1 is just right. doubt: how often they take a bet for a bluff. blur: how exactly they see all that. bet: from which place on they bet a good hand against 1, 2 and more players, value: how often then.
-   semi: how often they bet a big draw, air: a bet with nothing against 1 and 2 players after they had the lead, stab: when nobody wanted the pot. up: how good a hand must be to raise, and how often, with a draw. size: parts of the pot */
+/* need: how much of the price a hand must be worth to stay in, 1 is just right. doubt: how often they take a bet of a stranger for a bluff. reads: how well they know who bets what (READ), crowd: how much they mind that several people are in.
+   blur: how exactly they see all that. bet: from which place on they bet a good hand against 1, 2 and more players, value: how often then. semi: how often they bet a big draw, air: a bet with nothing against 1 and 2 players after they had the lead,
+   stab: when nobody wanted the pot. up: how good a hand must be to raise, and how often, with a draw. size: parts of the pot */
 const POST = {
-  rock: { need: 1.15, doubt: .12, blur: .05, bet: [.88, .92, .95], value: .74, semi: .1, air: [.08, 0], stab: .03, up: [.8, .6, .02], size: [.6, .75, 1] },
-  tag: { need: 1, doubt: .27, blur: .045, bet: [.76, .84, .89], value: .86, semi: .5, air: [.4, .12], stab: .16, up: [.68, .72, .2], size: [.6, .75, 1] },
-  lag: { need: .92, doubt: .34, blur: .055, bet: [.66, .76, .83], value: .88, semi: .72, air: [.66, .3], stab: .34, up: [.6, .75, .42], size: [.75, 1, 1] },
-  station: { need: .72, doubt: .36, blur: .07, bet: [.9, .92, .94], value: .55, semi: .1, air: [.06, .02], stab: .05, up: [.84, .4, .03], size: [.4, .5, .75] }
+  rock: { need: 1.15, doubt: .12, reads: .3, crowd: 1, blur: .05, bet: [.88, .92, .95], value: .74, semi: .1, air: [.08, 0], stab: .03, up: [.8, .6, .02], size: [.6, .75, 1] },
+  tag: { need: 1, doubt: .27, reads: .7, crowd: .9, blur: .045, bet: [.76, .84, .89], value: .86, semi: .5, air: [.4, .12], stab: .16, up: [.68, .72, .2], size: [.6, .75, 1] },
+  lag: { need: .92, doubt: .34, reads: .6, crowd: .8, blur: .055, bet: [.66, .76, .83], value: .88, semi: .72, air: [.66, .3], stab: .34, up: [.6, .75, .42], size: [.75, 1, 1] },
+  station: { need: .72, doubt: .36, reads: .1, crowd: .45, blur: .07, bet: [.9, .92, .94], value: .55, semi: .1, air: [.06, .02], stab: .05, up: [.84, .4, .03], size: [.4, .5, .75] },
+  you: { need: 1, doubt: .27, reads: 1, crowd: 1, blur: .03, bet: [.76, .84, .89], value: .86, semi: .5, air: [.4, .12], stab: .16, up: [.68, .72, .2], size: [.6, .75, 1] }
 };
-// how often a hand wins against those who bet, as this player sees it. With only 2 or 3 people everybody plays more hands, so a bet means less (few). f: what the hand is worth (Omaha.read), doubt: how often they take a bet for a bluff
-function chance(q, f, doubt) {
-  const few = { 2: 1.8, 3: 1.3 }[q.n] || 1, firm = q.agg > 1 ? 1 : clamp(.3 + .3 * q.f, .3, .65) / (q.n === 2 ? 1.2 : 1), eq = f.s * (1 - firm) + f.t * firm, room = clamp((q.stack - q.call) / Math.max(1, q.pot), 0, 1); // the better the hand they show, the more only the best ones count
-  const b = clamp((doubt || 0) * few * (q.agg > 1 ? .5 : 1) * (q.street === 3 ? 1.15 : .8) * (1 + (q.img || 0)), 0, .7); // a bluff loses to nearly everything that is worth something
-  return (eq * (1 - b) + b * clamp((f.now - .2) / .5, 0, .95)) * .92 ** Math.max(0, q.opp - 1) + (q.street < 3 ? .2 * f.top * (1 - f.now) * room : 0); // and a draw to the best hand still gets paid when it comes in
+/* What a bet says, by who makes it and on which street: the share that is a bluff, and how much the rest is like the very best hands (1) or just like good ones (0). MANY: what is left of a chance for every further person in the pot, by street.
+   Counted on 17,000 bets of these players against the hands that everybody really held (tools/omaha-check.js reads) */
+const READ = { rock: [[0, .9], [.1, .8], [0, .9]], tag: [[.1, 0], [.2, .1], [.25, .5]], lag: [[.2, 0], [.4, 0], [.4, .1]], station: [[.1, .6], [.2, .8], [.15, 1]] }, MANY = [.75, .73, .68];
+// how often a hand wins against those who bet, as this player sees it. With only 2 or 3 people everybody plays more hands, so a bet says less and all chances lie closer together (wide). f: what the hand is worth (Omaha.read)
+function chance(q, f, S) {
+  const wide = { 2: .13, 3: .1, 4: .05 }[q.n] || 0, know = q.by ? S.reads : 0, [b1, f1] = q.by ? READ[q.by][q.street - 1] : [0, 0], room = clamp((q.stack - q.call) / Math.max(1, q.pot), 0, 1);
+  const firm = q.agg > 1 ? 1 : (1 - know) * clamp(.3 + .3 * q.f, .3, .65) + know * f1, eq = f.s * (1 - firm) + f.t * firm; // the better the hand they show, the more only the best ones count
+  const b = clamp(((1 - know) * S.doubt * (q.street === 3 ? 1.15 : .8) + know * b1) * (q.agg > 1 ? .5 : 1) * (1 + (q.img || 0)), 0, .7); // a bluff loses to nearly everything that is worth something
+  return (wide + (1 - 1.3 * wide) * (eq * (1 - b) + b * clamp((f.now - .2) / .5, 0, .95))) * MANY[q.street - 1] ** (S.crowd * Math.max(0, q.opp - 1)) + (q.street < 3 ? .2 * f.top * (1 - f.now) * room : 0); // and a draw to the best hand still gets paid when it comes in
 }
 const draw = (q, f) => q.street < 3 && f.top >= .28 && f.now < .8;
 function post(style, q, f) {
@@ -59,7 +66,7 @@ function post(style, q, f) {
     const idle = (q.lead ? q.street === 3 ? .7 : 1 : 0) * (S.air[k] || 0) || (q.last || q.street > 1 ? S.stab * (k ? .35 ** k : 1) : 0); if (f.z < from) p = Math.max(p, lean(clamp(idle * (1 + .8 * (q.prey || 0)), 0, .95), bold) * (q.street === 3 && f.z > .45 ? .35 : 1)); // a middling hand rather sees the end for free
     p = clamp(p, 0, .97); return [0, 1 - p, p];
   }
-  const e = chance(q, f, S.doubt), need = q.call / (q.pot + q.call) * S.need / glue, stay = q.done && q.call >= q.stack * .98 ? rise(e - need, S.blur) : rise(e - need - .01 * (3 - q.street), S.blur);
+  const e = chance(q, f, S), need = q.call / (q.pot + q.call) * S.need / glue, stay = q.done && q.call >= q.stack * .98 ? rise(e - need, S.blur) : rise(e - need - .01 * (3 - q.street), S.blur);
   let up = f.t >= S.up[0] - .1 ? clamp((f.t - S.up[0]) / .12 + .5, 0, 1) * lean(S.up[1], sly) : 0; if (D && f.e > .5 && q.agg < 2) up = Math.max(up, lean(S.up[2], bold) * (k ? .6 : 1)); if (q.agg > 2) up *= f.t > .8 ? 1 : .3;
   up = Math.min(up, .95); return [Math.min(1 - up, 1 - stay), Math.max(0, stay - up), up];
 }
@@ -70,7 +77,11 @@ const ids = L => L.map(c => ID[c]), hand = s => O.read, cache = new WeakMap();
 // what the cards of a seat are worth on the board as it was on a street
 function worth(T, i, street) { const s = T.seats[i], b = T.board.slice(0, (street || T.street) + 2); let m = cache.get(s.cards); if (!m) cache.set(s.cards, m = {}); return m[b.length] || (m[b.length] = O.read(O.look(ids(b)), ...ids(s.cards))); }
 const place = s => { let m = cache.get(s.cards); if (!m) cache.set(s.cards, m = {}); return m.x == null ? m.x = O.start(ids(s.cards)) : m.x; };
-const facts = (T, i, k) => { const s = k == null ? T.street : T.log[k].s; return s ? { ...B.askPost(T, i, k), n: T.seats.reduce((a, x) => a + (x.pos ? 1 : 0), 0) } : { street: 0, ...B.askPre(T, i, k) }; };
+// n: how many people got cards, by: what kind of player made the last bet on this street, nothing if it was you
+function facts(T, i, k) {
+  const s = k == null ? T.street : T.log[k].s; if (!s) return { street: 0, ...B.askPre(T, i, k) }; let j = (k == null ? T.log.length : k) - 1; while (j >= 0 && T.log[j].s === s && T.log[j].a !== "bet" && T.log[j].a !== "raise") j--;
+  const of = j >= 0 && T.log[j].s === s && T.log[j].i !== i ? T.seats[T.log[j].i] : null; return { ...B.askPost(T, i, k), n: T.seats.reduce((a, x) => a + (x.pos ? 1 : 0), 0), by: of && !of.you ? kind(of) : "" };
+}
 function decide(T, i, rng) {
   const s = T.seats[i], L = Tb.legal(T), style = kind(s), r = rng || (() => Tb.rand(T)), q = facts(T, i), p = odds(style, q, T.street ? worth(T, i) : place(s)), x = r(), big = s.own ? s.own.big : 1; let to = 0;
   if (x < p[0] && !L.check) return { a: "fold" }; if (x < p[0] + p[1] || !L.raise) return { a: L.check ? "check" : "call" };
