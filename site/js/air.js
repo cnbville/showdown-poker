@@ -79,6 +79,7 @@ const AIR = {
   fairweather: "vent .35, ~city .45, lift 40-130 .4, steps 50-150 .3, clock .3, gong 120-300 .25, creak 90-240 .2",
   tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
+  rex: "neon .22, vent .3, ~city .35, whirr 30-90 .3, paper 60-180 .22, steps 50-150 .3, door 120-320 .25, ~train 200-420 .25",
   laundry: "works .22, vent .3, neon .25, fountain .15, steam 50-150 .25, coin 25-80 .3, door 80-220 .3, ~car 40-140 .25",
   taxistand: "~rain .4, ~idle .4, crackle .12, clock .3, ~car 25-80 .35, door 70-200 .3, ~whistle 240-560 .15",
   swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
