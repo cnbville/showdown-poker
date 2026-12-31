@@ -36,6 +36,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `engine/` | Hand values, odds and opening charts, copied into `site/js/` by the build |
 | `tools/` | The format of the lessons (`SPEC.md`), the checker, the build step and the tests |
 | `mac/` | The Mac app |
+| `backroom/` | The back room: one table in 3D with one person across from you. Only in the Mac app |
 
 ### In `site/js/`
 
@@ -62,6 +63,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
 | `check.js`, `climb.js`, `mycharts.js`, `sprint.js`, `choice.js`, `widgets-*.js` | Check a hand, The climb, the opening charts that fill in, the 60-second sprint, rule cards for eleven games, the tools of single lessons |
 | `update.js`, `desk.js` | What the page shows about updates in the Mac app; installing the online school from the Claude app |
+| `backroom.js` | The door to the back room: the card on the Play page and the window it opens in |
 | `app.js` | Pages, navigation, Home, Courses, Library, You |
 
 ### How the games end
@@ -186,6 +188,7 @@ node tools/t/climb.js site 8          # whole years of The climb (also with: pho
 node tools/t/career.js site           # the story: the first night, questions, masks, a clock, a match for a card, the night train, all of it without internet (also with: phone)
 node tools/test-career.js careers 200 # whole careers: does the money add up, do the standings, can everything be saved (also: texts, nights 5, train 40)
 node tools/t/check.js site            # "Check a hand" (also with: phone)
+node tools/t/backroom.js site         # the back room: its card with a stand-in for the Mac app, the way in and the way out
 node tools/t/back.js site             # going back to the place you left, headings (also with: phone)
 node tools/t/games.js site            # the other poker games (also with: phone)
 node tools/t/press.js site            # type into a field, then press a button straight away

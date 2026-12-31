@@ -18,7 +18,8 @@ import { Brain } from './brain.js';
 import { Game, fresh } from './game.js';
 const q = new URLSearchParams(location.search), TEST = q.has('test'), SCHOOL = q.has('school') && parent !== window && parent.Backroom, body = document.body, calm = matchMedia('(prefers-reduced-motion: reduce)');
 const keep = { get(k) { try { return JSON.parse(localStorage.getItem('backroom-' + k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem('backroom-' + k) : localStorage.setItem('backroom-' + k, JSON.stringify(v)); } catch { /* then it is forgotten */ } } };
-function fail(e) { const t = `${e.message} ${e.stack || ''}`; console.log('FAIL', t); if (SCHOOL) SCHOOL.note(t); }
+if (SCHOOL) { const log = console.log; console.log = (...a) => { log(...a); SCHOOL.note(a.join(' ')); }; }   // in the app nobody sees the console, but the app keeps a log
+const fail = e => console.log('FAIL', `${e.message} ${e.stack || ''}`);
 function trouble(t, again = true) { const e = $('trouble'); e.firstElementChild.textContent = t; e.lastElementChild.hidden = !again; e.lastElementChild.onclick = () => location.reload(); e.hidden = false; $('load').hidden = true; }
 
 // ---- fetching, with a bar that shows what has really come

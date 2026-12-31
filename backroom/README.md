@@ -1,6 +1,8 @@
 # The back room
 
-One 3D room, one lamp, one other person: a try at how the school could look as a game. You sit across from Vera and play Texas hold'em until one of you has all the chips. It is a page of its own. Nothing in `site/` knows about it, and the Mac app does not have it.
+One 3D room, one lamp, one other person: a try at how the school could look as a game. You sit across from Vera and play Texas hold'em until one of you has all the chips.
+
+It is a page of its own with its own chips. In the Mac app it is one more table on the Play page, next to all the others: `site/js/backroom.js` has the card and the window it opens in, `mac/README.md` tells how its big files reach a Mac. There it works without internet. The school in a browser does not have it. The address `index.html?school` says that the room is inside the school: then the button for the whole screen asks the app, and there is a way back.
 
 The rules, the players, the coach and the style sheet come from the school. `build.py` copies them, so the room always plays with the newest ones.
 
@@ -48,12 +50,12 @@ What Vera says and how long she thinks never depends on cards that are still clo
 | --- | --- |
 | `evening.cjs` | Plays whole evenings without a picture and looks for errors and for chips that do not add up: `node backroom/make/evening.cjs 200 7` |
 | `keys.cjs` | The keys, the settings, going on where you stopped |
-| `scene.cjs` | A picture of any moment of an evening |
+| `scene.cjs` | A picture of any moment of an evening. `page/card.webp`, the picture on the card in the school, was made with it |
 | `mac.cjs` | The page on a real Mac: pictures, speed, how long it takes to load, and what each part of a picture costs. The workflow Back room runs it |
 | `duel.js` | How Vera plays when only two sit at the table, in numbers |
 | `art/` | How the room, Vera, the music and the sounds were made. The scripts belong to a workshop in `/tmp/s2`, with Blender as a Python package (`bpy`) and the packages `anny`, `scipy` and `soundfile`; `all_vera.sh` has the order for Vera |
 
-The tests need Playwright with Chromium, and `python3 backroom/build.py` first.
+The tests need Playwright with Chromium, and `python3 backroom/build.py` first. The door in the school has a test of its own, `tools/t/backroom.js`.
 
 ## Where things come from
 
