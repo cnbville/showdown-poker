@@ -184,8 +184,10 @@
   .duel .felt{min-height:clamp(420px, calc(100vh - 430px - var(--strip, 0px)), 760px);align-content:space-evenly}.duel .felt .pc{--w:clamp(56px, 7.6vh, 104px)}.duel .felt .pc.lg{--w:clamp(70px, 9.6vh, 132px)}
   .tbl .plate{min-width:clamp(124px, 12.6cqw, 196px);max-width:clamp(150px, 15.6cqw, 240px);padding:clamp(7px, .8cqw, 12px) clamp(12px, 1.2cqw, 18px);border-radius:clamp(16px, 1.7cqw, 24px)}
   .tbl .pl-top b{font-size:clamp(14px, 1.45cqw, 20px)}.tbl .pl-top i{font-size:clamp(10.5px, 1.05cqw, 14px)}.tbl .stk{font-size:clamp(21px, 2.3cqw, 34px)}.tbl .plate small{font-size:clamp(12px, 1.2cqw, 16px);max-width:clamp(132px, 13.6cqw, 210px)}
-  .tbl .mid{gap:clamp(9px, 1cqw, 16px)}.tbl .mid .pc{--w:clamp(60px, 7.2cqw, 112px)}.tbl .mid .made{font-size:clamp(14px, 1.5cqw, 21px)}.tbl .pot{font-size:clamp(14px, 1.5cqw, 21px)}
+  .tbl .mid{gap:clamp(9px, 1cqw, 16px)}.tbl .mid .pc{--w:clamp(56px, min(7.2cqw, 11.6cqh), 112px)}.tbl .mid .made{font-size:clamp(14px, 1.5cqw, 21px)}.tbl .pot{font-size:clamp(14px, 1.5cqw, 21px)}
   .tbl .sp.me .open .pc.lg{--w:clamp(78px, 8.6cqw, 134px)}.tbl .sp.me .plate{min-width:clamp(200px, 20cqw, 300px);max-width:none}
   .tbl .sp.shown:not(.me) .open .pc{--w:clamp(44px, 5cqw, 76px)}
-  .tbl .bt{font-size:clamp(15px, 1.6cqw, 23px)}.tbl .bt .chip{width:clamp(19px, 2cqw, 29px);height:clamp(19px, 2cqw, 29px)}.tbl .b0{left:calc(50% + 41px + clamp(78px, 8.6cqw, 134px))}
+  .tbl .bt{font-size:clamp(15px, 1.6cqw, 23px)}.tbl .bt .chip{width:clamp(19px, 2cqw, 29px);height:clamp(19px, 2cqw, 29px)}
+  /* the chips grow with the table, so they lie further away from open cards: beside yours, beside those of the seat at the top, and outside of the five in the middle */
+  .tbl{--off:clamp(41px, 4.6cqw, 70px)}.tbl .b0{left:calc(50% + var(--off) + clamp(78px, 8.6cqw, 134px))}.tbl:has(.s3.shown) .b3{left:calc(50% + var(--off) + clamp(46px, 5.1cqw, 78px))}.tbl .b2{left:29.5%;top:32%}.tbl .b4{left:70.5%;top:32%}
 }
