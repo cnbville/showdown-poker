@@ -34,18 +34,20 @@ function wake() {
 // for the air of a place (air.js) and the music (radio.js): the way to the speakers, if there may be a sound now, and that it has to stay open
 function room() { if (!set.sound || document.hidden || !may()) return null; wake(); return ctx && { ctx, out }; }
 function stay(on, who) { if (open.has(who) === on) return; if (on) open.add(who); else open.delete(who); if (ctx && ctx.state === "running") wake(); }
+// what comes back from the walls of the place (hall.js). Your own heart and the short pieces of music are in no room
+const walls = end => { const w = end && window.Hall && window.Hall.into(ctx, out); if (w) end.connect(w); };
 // wait: begins in so many seconds. v: louder or softer. x: where on the table, from -1 at the left to 1 at the right
 function play(name, { wait = 0, v = 1, x = 0 } = {}) {
   if (!set.sound || !soft || document.hidden) return; heard.push(name); if (heard.length > 200) heard.shift(); if (!tape || !may()) return; wake(); if (!ctx) return;
   const [kind, loud, high] = KIND[name], l = window.Sounds.at[kind]; let i = Math.floor(dice() * l.length); if (l.length > 1 && i === before[kind]) i = (i + 1) % l.length; before[kind] = i;
   const s = ctx.createBufferSource(), g = ctx.createGain(); let end = g; s.buffer = tape; s.playbackRate.value = high * (kind === "heart" ? 1 : some(.95, 1.06)); g.gain.value = soft * v * loud * some(.88, 1); s.connect(g);
-  if (ctx.createStereoPanner) { end = ctx.createStereoPanner(); end.pan.value = Math.max(-.6, Math.min(.6, x * .7)); g.connect(end); } end.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(ctx.currentTime + wait, zero + l[i][0], l[i][1]);
+  if (ctx.createStereoPanner) { end = ctx.createStereoPanner(); end.pan.value = Math.max(-.6, Math.min(.6, x * .7)); g.connect(end); } end.connect(out); walls(kind === "heart" ? null : end); s.onended = () => { s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(ctx.currentTime + wait, zero + l[i][0], l[i][1]);
 }
 /* Somebody speaks: one long sound that can be ended at any time. It goes through the same door as the others, so the switch for the sound is its switch, too. wait: begins in so many seconds, done: it has come to its end.
    rate: how much higher and faster than recorded, x: where it comes from, v: how loud. Gives back what ends it, or null where nothing may be heard */
 function speak(buf, { wait = 0, done, rate = 1, x = 0, v = 1, kind = "people" } = {}) {
   if (!set.sound || document.hidden || !may()) return null; wake(); if (!ctx) return null; const s = ctx.createBufferSource(), g = ctx.createGain(), at = ctx.currentTime + wait; let over = false; until = Math.max(until, at + buf.duration / rate); wake(); if (window.Air) window.Air.under(wait + buf.duration / rate); const loud = 1.1 * v * (vol[kind] || 1); let way = g;
-  s.buffer = buf; s.playbackRate.value = rate; g.gain.value = loud; s.connect(g); if (x && ctx.createStereoPanner) { way = ctx.createStereoPanner(); way.pan.value = Math.max(-.7, Math.min(.7, x * .8)); g.connect(way); } way.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); way.disconnect(); if (!over && done) done(); over = true; }; s.start(at);
+  s.buffer = buf; s.playbackRate.value = rate; g.gain.value = loud; s.connect(g); if (x && ctx.createStereoPanner) { way = ctx.createStereoPanner(); way.pan.value = Math.max(-.7, Math.min(.7, x * .8)); g.connect(way); } way.connect(out); walls(kind === "piece" ? null : way); s.onended = () => { s.disconnect(); g.disconnect(); way.disconnect(); if (!over && done) done(); over = true; }; s.start(at);
   return () => { if (over) return; over = true; const t = ctx.currentTime; try { if (t < at) s.stop(); else { g.gain.setValueAtTime(loud, t); g.gain.linearRampToValueAtTime(0, t + .12); s.stop(t + .13); } } catch (e) {} };
 }
 // in the Mac app your own moves can also be felt: a small tap in the trackpad, while a finger lies on it. Apps before level 3 do not know the word
