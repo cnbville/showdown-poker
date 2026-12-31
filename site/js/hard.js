@@ -52,31 +52,33 @@ const LIST = [
 // adds: how many cards give you a straight or more. part looks at all pairs of cards there are and takes a while, the other two are quick
 const run4 = (T, st) => T.run.slice(0, st + 2), nums = L => L.map(c => ID[c]), part4 = (T, st) => Oc.partOf(T.seats[me].cards, run4(T, st)), top4 = (T, x) => Ob.place(T.seats[me]) <= x, rank4 = (T, st) => Tb.rank4(nums(T.seats[me].cards), nums(run4(T, st))) >> 20;
 const adds = (T, st) => { const h = nums(T.seats[me].cards), b = nums(run4(T, st)), had = Tb.rank4(h, b) >> 20; let n = 0; for (let c = 0; c < 52; c++) if (!h.includes(c) && !b.includes(c) && Tb.rank4(h, [...b, c]) >> 20 > Math.max(3, had)) n++; return n; }, aces = T => T.seats[me].cards.filter(c => c[0] === "A").length === 2;
+// two pair or three of a kind of your own: two pair does not count when one of them lies among the shared cards, three of a kind not when all three do
+const own4 = (T, st) => { const r = rank4(T, st), b = run4(T, st).map(c => c[0]), same = Math.max(...b.map(x => b.filter(y => y === x).length)); return r === 2 ? same < 2 : r === 3 && same < 3; };
 // can somebody have a straight or a flush with these shared cards?
 const made4 = b => O.pairs(b.map(c => ID[c])).some(r => r >> 20 === 4 || r >> 20 === 5);
 /* Seven situations of the Omaha table (omaha.js). They have a mix of their own, because the rules are other ones. is: as above, with part, rank and adds of your cards on this street. go: here the question is whether to go on at all, so the fold has to be close.
    lead: you bet what is worth a bet on the way there, or it would take ages until somebody raises you. w: who sits there, when it is not the usual mix. skip: how many of the hands with this best move are left out */
 const OMAHA = [
-  { id: "omadraw", name: "A big draw", line: "You have nothing yet, but many cards can make a straight or a flush. Somebody bets the flop.", lesson: "om-big-draws", more: "om-pot-bets", basics: 1, last: 1, color: "#1f4fbf", art: ["Js", "Td"],
+  { id: "omadraw", name: "A big draw", line: "You have nothing yet, but many cards can make a straight or a flush. Somebody bets the flop.", lesson: "om-big-draws", more: "om-pot-bets", basics: 6.7, last: 1, color: "#1f4fbf", art: ["Js", "Td"],
     deal: T => top4(T, .5) && rank4(T, 1) < 2 && adds(T, 1) >= 11, is: x => x.st === 1 && x.call && x.foes < 3,
     think: ["How many cards help you, and how many of them give you the best hand there can be?", "How often do they fold when you raise? Every fold wins the pot without a card.", "Can you pay the next bet too when no good card comes?"] },
-  { id: "omasecond", name: "Second best at the end", line: "You have a straight or a flush, but there is a better one. All the cards are out, and somebody bets big.", lesson: "om-nuts", more: "om-crowd", basics: 1, last: 3, go: 1, color: "#a71930", art: ["9h", "8h"],
+  { id: "omasecond", name: "Second best at the end", line: "You have a straight or a flush, but there is a better one. All the cards are out, and somebody bets big.", lesson: "om-nuts", more: "om-crowd", basics: 9, last: 3, go: 1, color: "#a71930", art: ["9h", "8h"],
     deal: T => top4(T, .5) && [4, 5].includes(rank4(T, 3)), is: x => x.st === 3 && x.call && x.q.f >= .6 && !x.nuts(),
     think: ["How many hands beat you, and would this player have come this far with them?", "Does this player bet missed draws, or only the best hands?", "How often do you have to win? Against a full bet one time in three."] },
-  { id: "omaturn", name: "The turn helps the others", line: "Two pair or three of a kind on the flop. Now the turn makes a straight or a flush possible, and somebody bets.", lesson: "om-sets", more: "om-one-hand", basics: 1, last: 2, go: 1, color: "#8a6a12", art: ["9s", "9d"],
-    deal: T => top4(T, .5) && [2, 3].includes(rank4(T, 1)) && [2, 3].includes(rank4(T, 2)) && !made4(run4(T, 1)) && made4(run4(T, 2)) && part4(T, 1) === 3 && part4(T, 2) === 3, is: x => x.st === 2 && x.call,
+  { id: "omaturn", name: "The turn helps the others", line: "Two pair or three of a kind on the flop. Now the turn makes a straight or a flush possible, and somebody bets.", lesson: "om-sets", more: "om-one-hand", basics: 11.8, last: 2, go: 1, color: "#8a6a12", art: ["9s", "9d"],
+    deal: T => top4(T, .5) && [2, 3].includes(rank4(T, 2)) && own4(T, 1) && !made4(run4(T, 1)) && made4(run4(T, 2)) && own4(T, 2), is: x => x.st === 2 && x.call,
     think: ["Who had the draw? Somebody who called on the flop, or the one who bets now?", "How many cards give you a full house? With three of a kind there are 10, with two pair only 4.", "What does it cost if another full bet comes on the last card?"] },
-  { id: "omaaces", name: "Aces without help", line: "You raised with a pair of aces, and the flop did nothing for you. It is still only one pair.", lesson: "om-aces", more: "om-first-raise", basics: 1, last: 1, skip: { raise: .6 }, color: "#7a1f5c", art: ["As", "Ah"],
+  { id: "omaaces", name: "Aces without help", line: "You raised with a pair of aces, and the flop did nothing for you. It is still only one pair.", lesson: "om-aces", more: "om-first-raise", basics: 3.8, last: 1, skip: { raise: .6 }, color: "#7a1f5c", art: ["As", "Ah"],
     deal: T => aces(T) && rank4(T, 1) < 3 && part4(T, 1) < 3, is: x => x.st === 1 && x.foes < 4 && x.raised,
     think: ["Did this flop help the hands that call a raise?", "How many people are still in? Against three of them one pair of aces wins about one time in four.", "Is there a second way to win: the ace of a suit, a straight that can come?"] },
-  { id: "omacrowd", name: "Three or more on the flop", line: "At least three others see the flop, and each of them has 6 pairs of cards. You have something. Is it enough?", lesson: "om-crowd", more: "om-sets", basics: 1, last: 1, w: { station: 1.6, rock: .4, lag: 1.4, tag: .8 }, color: "#5b21b6", art: ["Kd", "9c"],
-    deal: T => top4(T, .5) && ([2, 3].includes(rank4(T, 1)) ? part4(T, 1) === 3 : rank4(T, 1) < 2 && adds(T, 1) >= 9), is: x => x.st === 1 && x.foes >= 3,
+  { id: "omacrowd", name: "Three or more on the flop", line: "At least three others see the flop, and each of them has 6 pairs of cards. You have something. Is it enough?", lesson: "om-crowd", more: "om-sets", basics: 4.4, last: 1, w: { station: 1.6, rock: .4, lag: 1.4, tag: .8 }, color: "#5b21b6", art: ["Kd", "9c"],
+    deal: T => top4(T, .5) && (own4(T, 1) || rank4(T, 1) < 2 && adds(T, 1) >= 9), is: x => x.st === 1 && x.foes >= 3,
     think: ["How likely is it that one of them has more than you, or gets there?", "Who still acts after you?", "If you bet and two of them stay, what do they have?"] },
-  { id: "omamissed", name: "The draw did not come", line: "All the cards are out and you have nothing. The other player has stopped betting. You can still win, but only with a bet.", lesson: "om-blockers", more: "om-crowd", basics: 1, last: 3, skip: { check: .55 }, color: "#155e75", art: ["Ah", "Qd"],
+  { id: "omamissed", name: "The draw did not come", line: "All the cards are out and you have nothing. The other player has stopped betting. You can still win, but only with a bet.", lesson: "om-blockers", more: "om-crowd", basics: 1.9, last: 3, skip: { check: .55 }, color: "#155e75", art: ["Ah", "Qd"],
     deal: T => top4(T, .5) && rank4(T, 3) < 2 && adds(T, 1) >= 8, is: x => x.st === 3 && !x.call && x.foes === 1 && x.part === 0 && x.pot >= 6,
     think: ["Do you hold a card that they would need for the best hand?", "What have your moves looked like so far?", "Is this somebody who lets a hand go? Against a player who calls a lot the best bluff is none."] },
-  { id: "omaraised", name: "They raise you", line: "You bet, and somebody raises. The next full bet could already be for all the chips.", lesson: "om-pot-bets", more: "om-crowd", basics: 1, last: 2, go: 1, lead: 1, skip: { fold: .5 }, color: "#8a3b12", art: ["Ks", "Kh"],
-    deal: T => top4(T, .5) && rank4(T, 1) < 4 && part4(T, 1) > 0, is: x => x.st < 3 && x.call && x.q.agg >= 2 && x.led(x.st),
+  { id: "omaraised", name: "They raise you", line: "You bet, and somebody raises. The next full bet could already be for all the chips.", lesson: "om-pot-bets", more: "om-crowd", basics: 8.6, last: 2, go: 1, lead: 1, w: { station: .4, rock: .5, lag: 2, tag: 1.4 }, skip: { fold: .5 }, color: "#8a3b12", art: ["Ks", "Kh"],
+    deal: T => top4(T, .4) && (own4(T, 1) || rank4(T, 1) < 2 && adds(T, 1) >= 12), is: x => x.st < 3 && x.call && x.q.agg >= 2 && x.led(x.st),
     think: ["With what would you raise here in their place?", "If you call, how big is the next full bet?", "How many cards still make your hand better?"] }
 ].map(s => ({ ...s, game: "omaha" }));
 const spot = id => LIST.find(x => x.id === id) || OMAHA.find(x => x.id === id);
@@ -166,7 +168,7 @@ function again4(T, rng) {
 function pick(done, was, rng, list = LIST) {
   const w = list.map(s => { const d = done[s.id], a = d && d.n >= 5 ? d.c / d.n / s.basics : 1; return s.id === was ? 0 : .35 + Math.min(2, a); }); let x = (rng || Math.random)() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < w.length; i++) if ((x -= w[i]) < 0) return list[i].id; return list[0].id;
 }
-const PLAYED = "6,000"; // hands behind the numbers called basics
-const Hard = { PLAYED, FIELD, LIST, OMAHA, spot, view, seat, worth, close, holds, find, again, pick, HANDS };
+const PLAYED = "6,000", PLAYED4 = "2,000"; // hands behind the numbers called basics, with 2 and with 4 cards
+const Hard = { PLAYED, PLAYED4, FIELD, LIST, OMAHA, spot, view, seat, worth, close, holds, find, again, pick, HANDS };
 if (node) module.exports = Hard; else root.Hard = Hard;
 })(typeof self !== "undefined" ? self : this);
