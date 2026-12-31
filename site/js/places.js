@@ -33,17 +33,29 @@ const TRIO = [[0, 1], [2, 3], [4, 0], [1, 2], [3, 4], [0, 2], [1, 3], [2, 4], [3
 /* A place: { id, card: [which, its number in pencil, title, what the keeper says], name, at: "at the Old Mill", color, color2, line: for the map, skill: what it asks for, shape, after: how many cards you need before the train stops there,
    who: five ids in the order in which you meet them, the keeper last, people: { id: everything people.js knows about somebody, face }, guests: the same for people who only come for an evening, f: the usual evening, hints: how often you may ask the coach in an evening, eyes, a: you arrive, b: you leave again, with the card,
    shows: what is really printed on the card, copy: the card is only a copy, the real one is with Hart. parts: the evenings, mid: after so many of them you are half way, match: the evening for the card. top: up to which place in the standings you may play for the card, clean: how good clean play has to be. need, step: the sum of a job, and how much a coin is worth. purse: what you bring. A chair costs what you sit down with (mine, stack or 200), so many times as a chip is worth there (mul). An answer may cost or bring something by itself (o.purse), and it can be there only for somebody with a mark (o.if, "!mark" for somebody without it). times: how much each of your chips counts in the match. liar: who it is in a riddle, wrong: what happens when you name somebody else: { id: text } }.
+   A second visit: { id: "mill2", of: "mill", after, letter: [who writes, the letter], chair: [title, what the keeper says], and shape, line, skill, how, lesson, mid, hints, f, a, b, parts, match as in every place }. It opens when the first visit is over and you have enough cards. There is no card in it: in the end the keeper promises to come on the last Saturday of the year.
+   Name, colors and people are the ones of the first visit. people: only who is new there, who: when somebody else sits there now. now: { id: { own, habit, beat, sign, first, ... } }: who has changed since then, and how. Their habit is unknown again. Everybody comes back with a new scheme.
+   last: { me, him, run, t, x }: one hand between the 2 of you on that Saturday, your cards, theirs, the shared ones, and what the keeper says before and after it.
    An evening: a night of nights.js (t, a, rule, aim, ev, c, w, l), and besides f: ["night", hands], ["cup", chips, how many hands the blinds stay the same] or ["duel", chips, hands]. who: who sits there, ids or "+callers" for a stranger of that kind. must: what the evening asks for, like a task.
    quiz: [{ h: after which hand, who, t, o: [[answer, 1 for right or 0, what comes back], ...] }]: a question before the next hand. clue: [the good one, the other one]. mul: how much a chip is worth in a job. by: whose face stands next to the title. duel and cup end when somebody has everything. w is told when the evening went well, l when it did not */
 const BOOK = {}, LIST = [];
-function add(p) { Pe.join(p.id, p.people); if (p.guests) Pe.join(p.id, p.guests); [...p.parts, p.match].forEach((n, k) => { n.k = k; n.at = p.id; }); p.suit = p.card[0][1]; BOOK[p.id] = p; LIST.push(p); return p; }
-const shape = p => SHAPES[p.shape], unit = p => shape(p).unit || "evening", cardsOf = R => Object.values(R.cards).filter(x => x > 0).length, open = (R, p) => !!R.pl[p.id] || cardsOf(R) >= p.after;
+function add(p) {
+  const q = p.of && BOOK[p.of]; if (q) { p = { ...Object.fromEntries(["name", "at", "color", "color2", "who", "boss", "eyes", "clean", "lesson"].filter(k => q[k] !== undefined).map(k => [k, q[k]])), people: {}, ...p }; q.more = p.id; for (const x in p.now || {}) if (p.now[x].own) p.now[x].own = Pe.one(p.now[x].own); }
+  Pe.join(p.id, p.people); if (p.guests) Pe.join(p.id, p.guests); [...p.parts, p.match].forEach((n, k) => { n.k = k; n.at = p.id; }); BOOK[p.id] = p; LIST.push(p); return p; }
+const shape = p => SHAPES[p.shape], unit = p => shape(p).unit || "evening", cardsOf = R => Object.values(R.cards).filter(x => x > 0).length, was = (R, id) => (R.pl[id] || {}).won > 0, open = (R, p) => !!R.pl[p.id] || cardsOf(R) >= p.after && (!p.of || was(R, p.of));
+// who has promised to come on the last Saturday of the year
+const coming = R => LIST.filter(p => p.of && was(R, p.id)).map(p => p.who[4]);
+/* Whoever has changed since your first visit: their habit, how they play and what they say (now, in a second visit). It counts from the day you are back there */
+const FORMER = {}; function wear(R) { for (const p of LIST) for (const id in p.now || {}) { const c = CAST[id], old = FORMER[id] = FORMER[id] || Object.fromEntries(Object.keys(p.now[id]).map(k => [k, c[k]])); Object.assign(c, R && R.pl[p.id] ? p.now[id] : old); } return R; }
 
 /* ---------- how far you are ---------- */
 /* k: the next evening. c: coins. n: how many evenings you have played here, with the ones you had to play again. t: the standings, as in a season of the career. purse: your chips, or what you have earned. st: everybody's chips in the long night. ch: [evening, what you answered before it].
    log: by evening [what it asked for 1, 0, or -1 for nothing, the task, chips, score, points or place]. did: the tasks you have ever done here, as bits, told: how many evenings you have seen. mid: how it stood in the middle. open: you may play for the card. say: who you have named, ask: extra questions to the coach. im: what they remember of you. tries: matches, won: the day you got the card, prize: what came with it. over: the match is won */
 const fresh = p => ({ k: 0, c: COINS, n: 0, t: shape(p).by ? Object.fromEntries([YOU, ...p.who].map(id => [id, [0, 0, 0, 0, 0]])) : null, purse: p.purse || CHIPS, st: null, ch: null, log: [], did: 0, told: 0, mid: null, open: 0, say: "", ask: 0, im: [], tries: 0, won: 0, prize: 0, backs: 0, over: 0 });
-const of = (R, id) => R.pl[id] || fresh(BOOK[id]), start = (R, id) => R.pl[id] = R.pl[id] || fresh(BOOK[id]);
+const of = (R, id) => R.pl[id] || fresh(BOOK[id]);
+function start(R, id) {
+  if (R.pl[id]) return R.pl[id]; const p = BOOK[id]; R.pl[id] = fresh(p); if (p.of) p.who.filter(x => !p.people[x]).forEach(x => { const N = Sch.anew(x, R.nb[x]); if (N) R.nb[x] = N; if (p.now && p.now[x]) Object.assign(C.person(R, x), { k: 0, r: 0, n: 0 }); }); wear(R); return R.pl[id];
+}
 // whatever was saved may be broken or from an older version
 function fix(x, p) {
   const f = fresh(p), n = p.parts.length; if (!x || typeof x !== "object") return null; const nums = (a, k, hi) => Array.from({ length: k }, (_, i) => int((Array.isArray(a) ? a : [])[i], -hi, hi, 0)), all = [YOU, ...p.who];
@@ -63,7 +75,7 @@ const seat = (R, id) => { const N = R.nb && R.nb[id]; return { ...Sch.come(Pe.se
 const nameOf = (N, id) => id === YOU ? "You" : CAST[id] ? CAST[id].name : (N.foes.find(f => f.id === id) || { name: "Somebody" }).name;
 // what waits for you next: the evening with everything your answer has changed, or the match
 function tonight(R, id) {
-  const p = BOOK[id], s = of(R, id), match = s.k >= p.parts.length, n = match ? p.match : p.parts[s.k], o = n.c && s.ch && s.ch[0] === s.k ? n.c.o[s.ch[1]] : null, rule = { ...(n.rule || {}), ...(o && o.rule || {}) }, f = o && o.f || n.f || p.f || ["night", HANDS];
+  wear(R); const p = BOOK[id], s = of(R, id), match = s.k >= p.parts.length, n = match ? p.match : p.parts[s.k], o = n.c && s.ch && s.ch[0] === s.k ? n.c.o[s.ch[1]] : null, rule = { ...(n.rule || {}), ...(o && o.rule || {}) }, f = o && o.f || n.f || p.f || ["night", HANDS];
   const g = P.seeded(Tb.mix(R.seed, LIST.indexOf(p) + 1, s.k, 17)), taken = new Set([...Object.values(CAST).map(x => x.name), "Sami"]), three = !match && shape(p).by === "three", foes = (o && o.who || n.who || (match && f[0] === "duel" ? [p.who[4]] : three ? pair(p, s.k) : p.who)).map((x, i) => x[0] === "+" ? { ...stranger(x.slice(1), g, taken), id: "new" + i } : { ...seat(R, x), id: x });
   const rest = three && f[0] === "night" ? p.who.filter(x => !foes.some(y => y.id === x)) : []; // whoever does not sit with you plays at the second table
   return { id, k: s.k, match, n, chosen: o, rule, kind: f[0], f, rest: rest.length > 1 ? rest : [], foes: Nt.dress(foes.length > 2 && !rule.seats ? P.shuffle(foes, g) : foes, rule), foe: match ? p.who[4] : shape(p).by === "duel" ? p.who[s.k % 5] : foes.length === 1 ? foes[0].id : "", mul: o && o.mul || n.mul || 1, must: o && o.must || n.must || (match ? { k: "spot", n: 1, t: "Win the match" } : null), aim: o && o.aim || n.aim || null, last: s.k === p.parts.length - 1 };
@@ -183,7 +195,7 @@ function leave(X, R, rng) {
   S.net = N.net; S.score = X.moves ? Math.round(N.score) : 0; S.spot = X.fm === "night" ? 0 : y.place; S.early = X.early ? 1 : 0; S.must = X.must ? Nt.end(X, N, X.must) : null; S.aim = X.aim ? Nt.end(X, N) : null; s.n++; s.told = Math.max(s.told, X.part + 1); const n = part(X); let pts = 0;
   S.later = (n.ev || []).filter(e => e.h > (X.away && !X.full ? X.away : X.hand)).map(e => ({ who: e.who, t: Nt.tell(e.t, R) })).filter(e => e.t);
   if (X.match) {
-    s.tries++; if (S.must) { S.win = 1; s.won = s.won || R.d; if (!(R.cards[p.card[0]] > 0)) { S.card = p.card[0]; R.cards[S.card] = R.d; s.prize = S.prize = prize(R, s); R.m += S.prize; R.top = Math.max(R.top, C.total(R)); } s.over = 1; return X.rep = S; }
+    s.tries++; if (S.must) { S.win = 1; const new1 = p.card ? !(R.cards[p.card[0]] > 0) : !s.won; s.won = s.won || R.d; if (new1) { if (p.card) { S.card = p.card[0]; R.cards[S.card] = R.d; } else S.chair = 1; s.prize = S.prize = prize(R, s); R.m += S.prize; R.top = Math.max(R.top, C.total(R)); } s.over = 1; return X.rep = S; }
     S.w = 0; lose(R, p.id, S); return X.rep = S;
   }
   if (by) S.was = C.place({ t: s.t });
@@ -218,6 +230,6 @@ function buy(R, id, what, who) { const s = R.pl[id]; if (!s || s.c < 1) return f
 function again(R, id) { const s = R.pl[id], f = fresh(BOOK[id]); R.pl[id] = { ...f, did: s.did, told: s.told, won: s.won, prize: s.prize, im: s.im, n: s.n, tries: s.tries, backs: s.backs }; return R.pl[id]; }
 const clues = (R, id) => { const p = BOOK[id], s = of(R, id); return s.log.map((l, k) => p.parts[k].clue ? { k, good: l[1] || l[0] > 0 ? 1 : 0, t: p.parts[k].clue[l[1] || l[0] > 0 ? 0 : 1] } : null).filter(Boolean); };
 
-const Places = { seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, answer, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
+const Places = { was, coming, wear, seat, unit, pair, chips, beside, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, answer, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
 if (node) module.exports = Places; else root.Places = Places;
 })(typeof self !== "undefined" ? self : this);
