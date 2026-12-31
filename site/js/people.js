@@ -101,7 +101,7 @@ function hello(id, m, n) {
 // the plans of everybody (schemes.js), when that file is there
 const NEVER = 10000, plans = id => { let S = root.Schemes; if (node) try { S = require("./schemes.js"); } catch (e) { S = null; } return S && S.WHO[id] || null; };
 function seat(id, o) {
-  const p = CAST[id], calm = IDS.indexOf(id) * 3 % 5, ploys = p.ploys || plans(id); o = o || {}; return { name: p.name, who: id, style: p.style, base: p.style, temper: p.temper, gear: "", shift: .05, ...(p.adapt ? { adapt: true } : {}), ...(p.mind || o.mind ? { mind: 1 } : {}), ...(ploys ? { ploys: { ...ploys } } : {}), ...(p.turn ? { turn: { ...p.turn } } : {}), ...(p.own ? { own: { ...p.own, at: o.known ? -calm : NEVER + calm } } : {}) };
+  const p = CAST[id], calm = IDS.indexOf(id) * 3 % 5, ploys = p.ploys || plans(id); o = o || {}; return { name: p.name, who: id, style: p.style, base: p.style, temper: p.temper, gear: "", shift: .05, ...(p.adapt ? { adapt: true } : {}), ...(p.mind || o.mind ? { mind: 1 } : {}), ...(ploys ? { ploys: { ...ploys } } : {}), ...(p.turn ? { turn: { ...p.turn } } : {}), ...(p.luck ? { luck: p.luck } : {}), ...(p.own ? { own: { ...p.own, at: o.known ? -calm : NEVER + calm } } : {}) };
 }
 
 /* ---------- faces ---------- */

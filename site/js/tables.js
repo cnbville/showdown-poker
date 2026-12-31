@@ -70,6 +70,8 @@ const dice = T => X.kind === "week" ? P.seeded(Tb.mix(weekSeed(), T.hand, T.log.
 // moves that are written beforehand, where a hand begins in the middle (places.js, given)
 const forced = take => own() && own().given ? own().given(X, take) : null;
 function bot() { const T = X.T, i = T.turn, h = own(), m = forced(true) || ahead(T) || B.decide(T, i, dice(T)); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || i === me || X.kind === "week" || hard() ? null : t ? { i, t, k: T.log.length } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); }
+// a new card, or your own move: somebody who still has to speak can already give something away (schemes.js, reach)
+function hush() { const t = X.kind === "week" || hard() || X.T.over ? null : window.Schemes.said(X.T); if (t) X.talk = t; }
 // Somebody gives something away with the time they take (schemes.js, clock), so they decide before the wait, and the move is kept until then. how: how long they take, or 0
 const ahead = T => X.next && X.next.k === T.log.length && X.next.h === T.hand ? X.next.m : null;
 function pause(T) {
@@ -88,7 +90,7 @@ function deep(T, to) {
 function play(a, to) {
   const T = X.T, L = Tb.legal(T); if (!L || T.turn !== me) return; const m = { k: count(T), p: Tb.pot(T) / T.bb, h: hint ? 1 : 0, ...Co.judge(T, me, a, to, known()), ...deep(T, a === "raise" ? to : 0) }; if (own() && own().trust) own().trust(X, m, a);
   X.g.push(m); if (!hint) window.MyCharts.played(T, me, a); hint = null; fresh = new Set();
-  Tb.act(T, a, to); weigh(); save(); if (T.seats[me].fold) skip = false; drawTable(); drawDock(); drawSide(); if (coach() === "each") { say(`${named(m)}.${Co.better(m, T.bb)}${gave(m)} ${m.why}`); if (X.kind !== "week") hear(); } tick();
+  Tb.act(T, a, to); hush(); weigh(); save(); if (T.seats[me].fold) skip = false; drawTable(); drawDock(); drawSide(); if (coach() === "each") { say(`${named(m)}.${Co.better(m, T.bb)}${gave(m)} ${m.why}`); if (X.kind !== "week") hear(); } tick();
 }
 // somebody gets up in the middle of a hand: the cards are thrown away, and the others play it to its end
 function finish() { const T = X.T; clearTimeout(timer); skip = true; delete X.so; while (!T.over) { if (T.todo) Tb.step(T); else if (T.turn === me) Tb.act(T, "fold", 0); else bot(); } ended(); }
@@ -97,7 +99,7 @@ function tick() {
   clearTimeout(timer); if (!X || !root || !root.isConnected || window.Tour.on) return; const T = X.T;
   if (T.over) return ended(); if (!T.todo && T.turn === me && !forced()) return yourTurn();
   const away = T.seats[me].fold, heard = talking() ? set.fast ? 700 : 1500 : 0, wait = Math.max(heard, away ? set.fast ? 90 : 220 + 160 * Math.random() : T.todo ? T.todo === "end" ? 420 : T.face ? 1000 : 520 : pause(T) || (set.fast ? 240 : Talk.think(T)));
-  timer = setTimeout(() => { if (!root || !root.isConnected) return; fresh = new Set(); if (T.todo) { const n = T.board.length; Tb.step(T); fresh = new Set(T.board.slice(n)); } else bot(); drawTable(); drawSeen(); drawLog(); drawWait(); tick(); }, wait);
+  timer = setTimeout(() => { if (!root || !root.isConnected) return; fresh = new Set(); if (T.todo) { const n = T.board.length; Tb.step(T); fresh = new Set(T.board.slice(n)); hush(); } else bot(); drawTable(); drawSeen(); drawLog(); drawWait(); tick(); }, wait);
 }
 // somebody says something: it stays in the air until the next move
 const talking = () => X.talk && !X.T.over && !X.T.face && X.talk.k === X.T.log.length ? X.talk : null;
