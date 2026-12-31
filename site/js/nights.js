@@ -125,6 +125,8 @@ const KINDS = {
   lay: { hand(H, a) { if (Ms.right(H, a.least || 2) && (!a.own || H.my.some(e => e.s && up(e))) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
   // first they see a pair or better from you, then everybody folds to you
   image: { hand(H, a) { if (a.q && H.win && !H.T.result.show && H.my.some(up)) a.ok = 1; if (H.show && H.end >> 8) a.q = 1; }, far: (X, a) => a.ok > 0 ? "done" : a.q ? "they have seen a good hand, now make them fold" : "they have not seen a good hand yet" },
+  // how often you stay when somebody bets after the flop: at least n of 100 bets answered with a call or a raise, and at least so many bets (min)
+  stay: { hand(H, a) { H.my.forEach(e => { if (!e.s || !(e.call > 0)) return; a.seen = (a.seen || 0) + 1; if (e.a !== "fold") a.q++; }); }, end: (X, a) => (a.seen || 0) >= (a.min || 4) && a.q / a.seen * 100 >= a.n, far: (X, a) => a.seen ? `${a.q} of ${a.seen} ${a.seen === 1 ? "bet" : "bets"} answered` : "nobody has bet yet" },
   // chips from somebody, all hands of the night together
   take: { hand(H, a, X, F) { const i = seatOf(X, a.who); a.sum = (a.sum || 0) + (F[i] || 0); a.q = Math.round(a.sum); if (a.q >= a.n) a.ok = 1; }, far: (X, a) => a.ok > 0 ? "done" : `${a.q} of ${a.n} chips` },
   guard: { hand(H, a, X, F) { const i = seatOf(X, a.who); a.sum = (a.sum || 0) + (F[i] || 0); a.q = Math.round(a.sum); }, end: (X, a) => a.q >= -a.n, far: (X, a) => a.q < 0 ? `${-a.q} lost so far` : "nothing lost so far" },
