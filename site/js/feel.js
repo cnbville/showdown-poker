@@ -156,5 +156,5 @@ function change(what, on) {
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-feel]"); if (b) { const [k, v] = b.dataset.feel.split(":"); change(k, v === "true"); } });
 document.addEventListener("keydown", e => { if (!e.key || e.key.toLowerCase() !== "m" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" || $("dialog[open]") || !$(".hear")) return; e.preventDefault(); change("sound", !set.sound); });
-window.Feel = { mark, duel, rows, change, load, heard, get ready() { return !!tape; }, get sound() { return set.sound; }, get moves() { return set.moves; } };
+window.Feel = { mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get moves() { return set.moves; } };
 })();
