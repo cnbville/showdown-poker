@@ -41,7 +41,7 @@ She thinks about it until the last light is gone. “I do not know,” she says.
 “I got out.”
 “While the car was moving?”
 “It was moving very slowly,” says Egil. “That was part of the problem.”
-He comes along in every hand, and he never says by himself what he has. If you wait for him, you will wait for a long time.`,
+He comes along in every hand, and he never says by himself what he has. If you wait for him, you will wait for a good while.`,
       must: { k: "net", n: -10, t: "Do not lose more than 10 chips against Egil." }, aim: { k: "win", n: 1, bets: 3, t: "Egil never begins. So bet on the flop, on the turn and on the river in the same hand, and win it." },
       ev: [{ h: 6, who: "egil", t: "On a nail behind Egil hangs his license, with its face to the wall. “2,600 people have passed their test with me,” he says. “I always told them what they did wrong. All of them. On the first day.” He thinks about it. “They came back on the 2nd day,” he says. “I never understood why.”" }, { h: 14, who: "egil", t: "“What does somebody like that do wrong?” you ask. “I do not know,” says Egil. “I did not ask her that.” His foot steps on something under the table that is not there. “You think that I should have asked her that,” he says." }],
       w: "“You go straight ahead, and you do not stop in the middle,” says Egil. “I would let you pass.” Late in the evening he takes his license off the nail. He turns it around and looks at his picture in it. He is 28 there, and he has his eyes shut. Then he hangs it up again, with the face to the front.",
@@ -78,7 +78,7 @@ Elin looks at you as if you had shown her a room in her own house that she has n
       l: "“I said nothing, and you paid me for it,” says Elin. She has to sit down. “So this is what it is like.” She turns off the lamp, and then she stands there in the dark for a moment. “If they would only ask me again,” she says. “I would have more to say. I always have more. It is only that nobody is there any more by then.”" },
     { t: "6 tables, one table", by: "birger", who: ["birger", "egil", "mirja", "halvard", "elin"], a: `On Sunday the power goes out, and there is only one lamp with oil in it. So you push the 6 tables together. Everybody looks at the lamp, and nobody looks at anybody.
 Then Birger clears his throat, and it sounds like the snowplow. “Do they taste good?” he asks, without turning around.
-Elin opens her mouth. And then she waits. One second. It is so quiet that you can hear the oil.
+Elin opens her mouth. And then she waits. One second. Only the oil goes on hissing.
 “I got up at 4 for it,” says Birger into the silence. “It was your birthday.”
 “They are terrible,” says Elin. “I eat one every morning.”
 Birger turns around with his whole chair. “Why?” he asks.

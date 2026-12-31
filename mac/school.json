@@ -5,7 +5,7 @@
   "repository": "cnbville/showdown-poker",
   "about": "A poker school for friends.",
   "level": 3,
-  "rooms": { "backroom": "backroom/build.py" },
+  "rooms": { "backroom": "backroom/build.py", "voices": "voices/build.py", "air": "air/build.py" },
   "menu": [
     [["Home", "home", "1"], ["Courses", "courses", "2"], ["Play", "play", "3"], ["Class", "class", "4"], ["Library", "library", "5"], ["You", "you", "6"], ["Hand Rankings", "library-hands", "r"]],
     [["Home Game", "table-home", "t"], ["Tournament", "table-sng", "g"], ["The Back Room", "backroom", "b"], ["Today's Five", "daily", "d"], ["All Drills", "train", "l"], ["Hands to Watch", "watch"]],

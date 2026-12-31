@@ -258,7 +258,7 @@ Yuki has underlined the last sentence twice.` }],
 You think about telling her that this is a bad idea. She looks at you, and you can see that she knows.`,
     aim: { k: "team", who: "marta", n: 0, t: "You and Marta together do not lose any chips tonight." },
     c: { t: "The envelope lies between the 2 of you.", o: [
-      { l: "Tell her to put half of it back", mk: "half", rule: { foe: ["marta", 100] }, r: "She looks at the envelope for a long time. Then she takes out half of the notes and puts them into her shoe. “Happy?” she asks." },
+      { l: "Tell her to put half of it back", mk: "half", rule: { foe: ["marta", 100] }, r: "She looks at the envelope for quite a while. Then she takes out half of the notes and puts them into her shoe. “Happy?” she asks." },
       { l: "It is her money", r: "You say nothing. “Right,” says Marta, as if you had, and she buys chips for all of it." }] },
     ev: [{ h: 8, who: "marta", t: "“I've written to the granddaughter,” says Marta. “The one with the inn. She says that the card hangs above the bar now, in a frame. And that a man in a gray suit was there and wanted to buy it.” She shrugs. “She says that he was very polite. And very sad.”" }],
     w: "{half?Marta takes the notes out of her shoe and puts them back into the envelope.|Marta puts everything back into the envelope.} “To the sea,” she says. A few weeks later a postcard arrives, with nothing on it but a very bad drawing of a wave.",

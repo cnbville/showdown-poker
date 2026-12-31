@@ -80,14 +80,16 @@ function work(L) {
   for (const f of L) for (const { id, bad } of H.read(f)) if (id === w.id) { w.n++; if (bad) { w.x++; w.c = Math.round((w.c + Math.min(H.MOST, f.c)) * 10) / 10; } w.last = [...w.last, bad ? 0 : 1].slice(-12); hit = { id, bad: bad || !!(hit && hit.bad), c: (hit ? hit.c : 0) + (bad ? f.c : 0) }; }
   if (hit && w.n >= 15 && (w.x / w.n <= .1 || w.n >= 30 && w.c / w.hands * 100 <= w.v / 3)) { F.closed[w.id] = { at: Date.now(), v: w.v }; hit.closed = true; F.work = null; swap(); hit.next = F.work ? F.work.id : ""; } return hit;
 }
-let news = { key: "", hit: null, opened: false };
+let news = { key: "", hit: null, opened: false, all: [] };
 /* X: the table of tables.js when a hand is over, with that hand in front of X.hands. known: could you see how the others play? Difficult hands are practice and do not count, and a hand without you in it does not either */
 function hand(X, known) {
   try {
     const s = X.T.seats[me], h = X.hands[0]; if (X.kind === "hard" || !s.pos || !h) return; if (!F.old) old(); load(); const now = h.at || Date.now(), x = mood(now), kn = !!known, L = factsOf(h, { kn, x }), day = St.dayKey(new Date(now)); if (!F.at) F.at = now; if (!F.coach) F.coach = VER;
-    const had = F.work; count(day, L); const hit = work(L); sat(now, h.net / h.r.bl[1]); news = { key: `${X.kind}:${h.at}`, hit, opened: !had && !!F.work && !F.opened }; if (news.opened) F.opened = true; save(); quiet(Box.add(pack(h, { kind: X.kind, kn, sch: X.T.seats.some(y => y.ploys) }, L)));
+    const had = F.work; count(day, L); const hit = work(L); sat(now, h.net / h.r.bl[1]); news = { key: `${X.kind}:${h.at}`, hit, opened: !had && !!F.work && !F.opened, all: L.flatMap(f => H.read(f).map(x => ({ id: x.id, bad: x.bad, f }))) }; if (news.opened) F.opened = true; save(); quiet(Box.add(pack(h, { kind: X.kind, kn, sch: X.T.seats.some(y => y.ploys) }, L)));
   } catch (e) { console.warn("file", e); }
 }
+// what came up in the hand that is just over, right and wrong: { id: the habit, bad, f: the facts }, and the habit that was closed with it. Sol speaks about both (mentor.js)
+const fresh = X => X.hands[0] && news.key === `${X.kind}:${X.hands[0].at}`, hits = X => fresh(X) ? news.all : [], closed = X => fresh(X) && news.hit && news.hit.closed ? news.hit.id : "";
 // the word at the table when the hand is over: only when the habit came up that is being worked on
 function line(X) {
   const h = X.hands[0]; if (!h || news.key !== `${X.kind}:${h.at}`) return ""; const { hit, opened } = news, w = F.work;
@@ -126,7 +128,7 @@ function judge() {
   })(); return job;
 }
 const again = () => { if (/^(file|habit-)/.test(pg() && pg().shown || "")) pg().refresh(); };
-function forget() { try { localStorage.removeItem(KEY); } catch (e) {} F = tidy(null); F.old = true; keep(KEY, F); news = { key: "", hit: null, opened: false }; return quiet(Box.clear()); }
+function forget() { try { localStorage.removeItem(KEY); } catch (e) {} F = tidy(null); F.old = true; keep(KEY, F); news = { key: "", hit: null, opened: false, all: [] }; return quiet(Box.clear()); }
 
 /* ---------- numbers and words ---------- */
 const big = v => v < 10 ? (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, "") : String(Math.round(v)), bbs = v => `${big(v)} ${big(v) === "1" ? "big blind" : "big blinds"}`, times = n => n === 1 ? "once" : n === 2 ? "twice" : `${n} times`, count_ = n => n.toLocaleString("en-US");
@@ -285,5 +287,5 @@ function card() {
   load(); const n = all().n, w = F.work, R = recent(), v = w ? H.rate(R, w.id).v : 0; return `<a class="courserow wide pf-card" href="#file"><span class="cr-text"><b>Your file</b><small>${n < START ? `The coach writes down what your decisions give away. After ${START} hands it names the first habit to work on. ${n ? `${plural(n, "hand")} so far.` : ""}` : w ? `Work on this next: ${esc(H.BY[w.id].name[0].toLowerCase() + H.BY[w.id].name.slice(1))}.` : "Nothing stands out right now."}</small></span>${n >= START && w ? `<span class="pf-mini"><b>${big(v)}</b><small>big blinds in 100 hands</small></span>` : `<span class="pf-mini thin"><b>${n < START ? `${n}/${START}` : big(H.rate(R).v)}</b><small>${n < START ? "hands" : "big blinds in 100 hands"}</small></span>`}</a>`;
 }
 pages.push({ re: /^file$/, tab: "you", run: page }, { re: new RegExp(`^habit-(${H.ids.join("|")})$`), tab: "you", run: m => habit(m[1]) }, { re: new RegExp(`^again(?:-(${H.ids.join("|")}))?$`), tab: "you", run: m => drill(m[1] || "") }, { re: /^hand-f(\d+)$/, tab: "you", run: m => open(+m[1]) });
-window.Dossier = { hand, line, card, forget, Box, where: () => db().then(d => d ? "database" : "storage"), all, recent, span, two, periods, begin(id) { load(); begin(id, true); save(); }, old, judge, get state() { return load(); }, set state(x) { F = tidy(x); save(); }, get job() { return job; }, get again() { return Q; }, tidy, START, VER };
+window.Dossier = { hand, line, hits, closed, card, forget, Box, where: () => db().then(d => d ? "database" : "storage"), all, recent, span, two, periods, begin(id) { load(); begin(id, true); save(); }, old, judge, get state() { return load(); }, set state(x) { F = tidy(x); save(); }, get job() { return job; }, get again() { return Q; }, tidy, START, VER };
 })();

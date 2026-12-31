@@ -130,7 +130,7 @@ const LIST = [
     look: "Before you raise a bet, name two worse hands that would pay. If you find none, call or fold." }
 ];
 const BY = Object.fromEntries(LIST.map(h => [h.id, h])), ids = LIST.map(h => h.id);
-/* What a wrong move before the flop costs where the coach names no price: the first raise of a hand, its size, few chips, a second raise. Averages in big blinds: such moves were played out many thousands of times beside
+/* What a wrong move before the flop costs where the coach names no price: with few chips, after a second raise, with the best hands against a raise, and the first raise at a table for two or where prizes are near. Averages in big blinds: such moves were played out many thousands of times beside
    the move of the coach, with the same cards, and everybody played on by habit (tools/slip-prices.js). By what you did, sometimes by seat, and by kind of hand: the best five, big pairs and good aces, smaller pairs, AT and two big cards,
    suited cards that go together and small suited aces, what is just good enough for a late seat, weak, poor and hopeless. 0: it cost nothing that could be measured. V goes up when the numbers change */
 const V = 1, TOP = ["AA", "KK", "QQ", "AKs", "AKo"], kind = code => { if (TOP.includes(code)) return 0; const n = Co.sortOf(code); return n === 0 ? 1 : n < 3 ? 2 : n === 3 || n === 8 ? 3 : n < 8 ? 4 : n < 11 ? 5 : n - 5; };

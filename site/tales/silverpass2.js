@@ -83,7 +83,7 @@ After the 11th hand he will get up. “That is a quarter of an hour too early,�
 “I have never made light,” says Ilse. “In 30 years I have only ever collected it.” She looks at the switch as if it was a small animal that could bite.
 Outside it is getting bright, very slowly, as if it had to come from far away. The longest night is over. Until 16 minutes to 4 it is still 20 hours.
 “Now only you and I,” says Ilse. “Whoever wins may count to 4.”`,
-    w: `“You knew what I still had,” says Ilse, “and what had been gone for a long time.” So the switch is yours, and you give it to Hjalmar. He wipes his hands on his apron, first the left one and then the right one.
+    w: `“You knew what I still had,” says Ilse, “and what had been gone for quite a while.” So the switch is yours, and you give it to Hjalmar. He wipes his hands on his apron, first the left one and then the right one.
 “4 seconds?” he asks. “4,” says Ilse. “More would not be polite. She has to work.”
 Then he puts the big pot on the stove, because it is morning, and because he has 2 jobs from now on. On the slate next to the door it says: TOMORROW. DAGNY SAYS: SOUP.`,
     l: `“You were still counting on hands that I had not had for a long time,” says Ilse. “You have to cross out more bravely.” She rubs her eyes. Behind her Hjalmar puts the big pot on the stove, because it is morning.
