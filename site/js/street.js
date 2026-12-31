@@ -35,7 +35,7 @@ function street() {
   view().innerHTML = p.room(`<header class="cx-top"><nav class="cx-nav">${back("play", "Play")}<a class="st-btn glass small" href="#people">${icon("people")}People</a></nav>
       <div class="cx-title"><span class="st-label">${phase(R)}</span><h1>${esc(r.name)}</h1><p>${esc(R.ph === "break" && !R.sc ? "Your chair is free." : r.line)}</p></div>
       <div class="cx-money"><small>Your money</small><b>${usd(C.total(R))}</b><span>${money(R)}</span></div></header>
-    <div class="cx-grid"><div class="stack">${first}${quiet ? extras(R) : ""}${asks(R, i)}</div><aside class="stack">${R.ph !== "break" ? table6(R) : ""}${door(R)}${window.Journey.ways(R)}${window.Story.panel(R)}${R.ph === "season" && R.perk ? bag(R) : ""}</aside></div>
+    <div class="cx-grid cx-street"><div class="stack">${first}${quiet ? extras(R) : ""}${asks(R, i)}</div><aside class="stack"><div class="wing">${R.ph !== "break" ? table6(R) : ""}${door(R)}</div><div class="wing">${window.Journey.ways(R)}${window.Story.panel(R)}${R.ph === "season" && R.perk ? bag(R) : ""}</div></aside></div>
     ${doors(R, i)}<div class="cx-two">${mirror(R)}${past(R)}</div>`, "page-room cx-room");
   bind(R);
 }
