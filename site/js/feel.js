@@ -83,8 +83,8 @@ const throwIn = (find, from, t, open, k, slot) => ({ t, d: (FLY + (open ? TURN :
 } });
 // a card that is turned over where it lies
 const turnUp = (find, t) => ({ t, d: 200, go(el, P, now) { const n = find(el); if (!n) return; const z = spot(el, n), g = ghost(el, back(z.w)); g.style.translate = to(z); run(g.firstChild, [{ scale: "1 1" }, { scale: "0 1" }], t, 100, now, "ease-in", "both").onfinish = () => g.remove(); run(n, [{ scale: "0 1" }, { scale: "1 1" }], t + 100, 100, now, "ease-out"); } });
-// two cards that somebody gives up
-const giveUp = (cards, pot, t, k) => cards.slice(0, 2).map((a, c) => pass(back(Math.min(34, a.w)), a, () => ({ x: pot.x + (a.x - pot.x) * .38, y: pot.y + 30 + (a.y - pot.y - 30) * .38 }), t + c * 40, 420 * k, { gone: .4, ease: "cubic-bezier(.3,.6,.4,1)" }));
+// the cards that somebody gives up
+const giveUp = (cards, pot, t, k) => cards.slice(0, 4).map((a, c) => pass(back(Math.min(34, a.w)), a, () => ({ x: pot.x + (a.x - pot.x) * .38, y: pot.y + 30 + (a.y - pot.y - 30) * .38 }), t + c * 40, 420 * k, { gone: .4, ease: "cubic-bezier(.3,.6,.4,1)" }));
 // two knocks on the table: the plate goes down with each of them
 const nod = (find, t) => ({ t, d: 260, go(el, P, now) { const n = find(el); if (n) run(n, [{ translate: "0px 0px" }, { translate: "0px 3px" }, { translate: "0px 0px" }, { translate: "0px 3px" }, { translate: "0px 0px" }], t, 260, now, "ease-in-out"); } });
 // words that would give the cards away before they are open

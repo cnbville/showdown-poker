@@ -19,7 +19,7 @@ const TYPICAL = { station: [.53, .03], rock: [.14, .03], lag: [.5, .3], tag: [.1
 const BLUFFS = { station: .14, rock: .05, lag: .44, tag: .28 };
 // somebody who thinks (mind.js) picks hands by the seat and bets by what the others can hold. So both kinds of them are closer together, and other words and numbers fit (measured in tools/test-mind.js)
 const MINDS = { tag: { short: "Picks hands by seat, bets the good ones and bluffs now and then", seen: [.28, .22], bluffs: .3 }, lag: { short: "Plays more hands than most and bluffs more often", seen: [.33, .26], bluffs: .35 } };
-const minds = s => s.mind ? MINDS[s.style] : null, typical = s => (minds(s) || { seen: TYPICAL[s.style] }).seen, bluffy = s => (minds(s) || { bluffs: BLUFFS[s.style] }).bluffs, short = (s, k) => (s.mind && MINDS[k] || STYLES[k]).short;
+const minds = s => s.mind ? MINDS[s.style] : null, typical = s => s.four ? four().TYPICAL[s.style] : (minds(s) || { seen: TYPICAL[s.style] }).seen, bluffy = s => s.four ? four().BLUFFS[s.style] : (minds(s) || { bluffs: BLUFFS[s.style] }).bluffs, short = (s, k) => (s.mind && MINDS[k] || STYLES[k]).short;
 
 /* ---------- starting hands from best to worst ---------- */
 const TOP = {}; { // a hand counts by its high card, with extra for pairs, suits and cards that are close together
@@ -169,6 +169,7 @@ function group(a, b, B) {
 /* A bluff: a bet or a raise after the flop with nothing made yet. A pair that lies on the table belongs to everybody. e: a move from the log of T.
    1 with nothing at all, 2 with a strong draw, 0 for every other move */
 function bluffed(T, e) {
+  if (T.game) return four().bluffed(T, e);
   const c = T.seats[e.i] ? T.seats[e.i].cards : []; if (!e.s || e.a !== "bet" && e.a !== "raise" || c.length !== 2) return 0;
   const b = boardInfo(T.board.slice(0, e.s + 2).map(x => ID[x])), g = group(ID[c[0]], ID[c[1]], b); return (g & 7) < 2 && g >> 8 <= b.cat ? (g & 7) + 1 : 0;
 }
@@ -255,6 +256,7 @@ function remember(T) {
     if (!person(s) || !s.pos) return; const m = s.mem = (s.mem || []).filter(([h]) => T.hand - h < 30), add = k => { m.push([T.hand, k]); out.push({ i, k }); };
     const mine = T.log.filter(e => e.i === i && e.s), aggr = mine.filter(e => e.a === "bet" || e.a === "raise"), faced = mine.filter(e => e.call > 0), seen = r.show && !s.fold && s.cards.length === 2;
     m.push([T.hand, T.log.some(e => e.i === i && !e.s && e.a === "raise") ? "R" : "N", of]);
+    if (T.game) return four().remember(T, i, r.show && !s.fold, add);
     if (faced.length) add(faced.some(e => e.a === "fold") ? "F" : "K");
     if (seen && mine.some(e => e.a === "check" && e.st > 0 && (group(ID[s.cards[0]], ID[s.cards[1]], boardInfo(T.board.slice(0, e.s + 2).map(x => ID[x]))) & 7) === 4)) add("S");
     if (aggr.length && seen) { const e = aggr[aggr.length - 1], b = bluffed(T, e); if (b) add(b === 1 ? "B" : "D"); else if ((group(ID[s.cards[0]], ID[s.cards[1]], boardInfo(T.board.map(x => ID[x]))) & 7) >= 3) add("V"); }
@@ -268,7 +270,9 @@ function remember(T) {
 // the first raise before the flop in big blinds, drawn anew each time. Hardly anybody raises the same every time, and the size says nothing about the cards
 const thinker = () => node ? require("./mind.js") : root.Mind;
 const OPEN = { station: [2, 3, 3, 4, 5], rock: [3, 3, 3, 4], tag: [2.5, 2.5, 2.5, 3], lag: [2.5, 3, 3, 3.5, 4] };
+const four = () => node ? require("./omaha-bots.js") : root.OmahaBots; // the players at the Omaha table
 function decide(T, i, rng) {
+  if (T.game) return four().decide(T, i, rng);
   // somebody who only plays a part (schemes.js) acts like the person they are, once the time has come. What a plan did to the move and what somebody shows with it is kept with the table
   const real = T.seats[i].turn ? Sch.real(T, i) : T, why = T.seats[i].ploys ? [] : null, kept = (m, slot, c, ids) => { if (why) { Sch.mark(T, i, why, slot, ids); Sch.show(T, i, m.a, c, r); } return m; };
   const s = real.seats[i], L = Tb.legal(T), style = KINDS.includes(s.style) ? s.style : "tag", r = rng || (() => Tb.rand(T)), bb = T.bb, pot = Tb.pot(T), big = s.own ? s.own.big : 1, some = () => .9 + .3 * r(); let p, to = 0;

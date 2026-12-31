@@ -5,7 +5,7 @@ const Pl = typeof module !== "undefined" && module.exports ? require("../js/plac
 // an evening of the exam: everybody has their own chair and the same chips in every hand, nobody helps, and the hands are written
 const exam = (deals, more) => ({ seats: 1, even: 1, hints: 0, mute: 1, ...(more || {}), deals });
 
-Pl.add({ id: "pinestreet", name: "Pine Street", at: "on Pine Street", color: "#2f6b57", color2: "#3d3558", shape: "exam", after: 5, mid: 6, hints: 0, f: ["night", 12], lesson: "the-complete-player-pro-review",
+Pl.add({ id: "pinestreet", name: "Pine Street", at: "on Pine Street", color: "#2f6b57", color2: "#3d3558", shape: "exam", after: 5, mid: 6, hints: 0, f: ["night", 12], lesson: "pro-review",
   line: "A school for people who deal cards. The teacher does not say a word.", skill: "Play without any help",
   how: "Nobody helps you here. There are no hints, and you hear only at the end of an evening how well you have decided. The hands are written beforehand, and everybody gets the same chips again before every hand, so luck does not count. Ask yourself the same 3 questions before every move. What do I have? What does it cost? What could the others have? If you can answer them, you know what to do, and nobody has to tell you.",
   card: ["Jc", 25, "This one is cold", `Abel holds the jack of clubs between 2 fingers for a moment before he gives it to you.

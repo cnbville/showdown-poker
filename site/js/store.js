@@ -7,7 +7,7 @@ const listeners = new Set();
 const blank = () => ({ v: 2, epoch: 0, name: "", board: false, last: "", start: "", at: { name: 0, board: 0, last: 0, start: 0 }, days: {}, lessons: {}, exams: {}, certs: {}, miss: {}, drills: {}, spots: {}, daily: {}, today: { day: "", marks: [] }, play: { hands: 0, net: 0, best: 0, total: 0, matches: 0, won: 0 },
   // the full table: hands, result in big blinds, moves graded, points, moves by topic; tournaments; guessed players; tables won, by table. week: the challenge, by week. watch: hands watched
   // luck: k hands outside of tournaments measured, their result, and what luck did in all-ins (ai of them), in big blinds
-  table: { hands: 0, net: 0, n: 0, p: 0, topics: {}, sng: 0, won: 0, paid: 0, guess: 0, right: 0, home: 0, mixed: 0, tough: 0, wild: 0, night: 0, k: 0, res: 0, luck: 0, ai: 0 }, week: {}, watch: {},
+  table: { hands: 0, net: 0, n: 0, p: 0, topics: {}, sng: 0, won: 0, paid: 0, guess: 0, right: 0, home: 0, mixed: 0, tough: 0, wild: 0, night: 0, omaha: 0, k: 0, res: 0, luck: 0, ai: 0 }, week: {}, watch: {},
   // hands at the edge of the opening charts [asked, right, right in a row, day]; the 60-second sprint; cards of the deck with the time they were earned
   cells: {}, sprint: { best: 0, n: 0, at: 0 }, cards: {},
   // the climb: years finished, the most money at the end of one, the best room (1 to 5); the year that is being played, and when it was changed
@@ -83,7 +83,7 @@ function merge(a, b) {
   for (const k in b.hard) { const x = m.hard[k], y = b.hard[k]; if (!x || y.n > x.n) m.hard[k] = { ...y, r: y.r.slice() }; }
   if (b.play.hands > m.play.hands) m.play = { ...b.play };
   for (const k in b.certs) m.certs[k] = m.certs[k] ? Math.min(m.certs[k], b.certs[k]) : b.certs[k];
-  { const x = m.table, y = b.table, big = y.hands > x.hands ? y : x; m.table = { ...big, topics: { ...big.topics } }; for (const k of ["sng", "won", "paid", "guess", "right", "home", "mixed", "tough", "wild", "night"]) m.table[k] = Math.max(x[k], y[k]); }
+  { const x = m.table, y = b.table, big = y.hands > x.hands ? y : x; m.table = { ...big, topics: { ...big.topics } }; for (const k of ["sng", "won", "paid", "guess", "right", "home", "mixed", "tough", "wild", "night", "omaha"]) m.table[k] = Math.max(x[k] || 0, y[k] || 0); }
   { const x = m.circuit, y = b.circuit; x.top = Math.max(x.top, y.top); for (const k in y.best) x.best[k] = x.best[k] ? Math.min(x.best[k], y.best[k]) : y.best[k]; for (const k in y.won) x.won[k] = Math.max(x.won[k] || 0, y.won[k]); const t = y.today || { day: "", best: 0 }; if (t.day > x.today.day) x.today = { ...t }; else if (t.day === x.today.day && t.best && (!x.today.best || t.best < x.today.best)) x.today.best = t.best; }
   for (const k in b.week) { const x = m.week[k], y = b.week[k]; if (!x || y.at < x.at) m.week[k] = { ...y }; } // the first try is the one that counts
   for (const k in b.watch) m.watch[k] = m.watch[k] ? Math.min(m.watch[k], b.watch[k]) : b.watch[k];

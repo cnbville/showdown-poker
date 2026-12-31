@@ -16,13 +16,16 @@ function toward(T, X, r) {
   if (a.k === "guard") return inn && T.street && !L.check && c < 3 && seen && seen.i === at ? no : inn && T.street && L.check && c < 3 ? no : null;
   if (a.k === "keep") return inn && foes === 1 ? no : null;
   if (a.k === "image") return a.q && T.street && L.check && foes < 3 && c < 2 ? bet(.6) : null;
+  if (a.k === "lay" && a.own && T.street && L.check && c > 1 && L.raise && !T.log.some(e => e.i === me && e.s && (e.a === "bet" || e.a === "raise"))) return bet(.6); // bet it first, then let go
   if (a.k === "lay") return T.street && !L.check && c && c < 4 && L.call >= pot * (c > 2 ? .45 : .2) ? no : !T.street && !L.check && t < .35 && L.call <= 3 * T.bb ? go : null;
   if (a.k === "take") return T.street && inn && L.check && c > 2 ? bet(.7) : null;
   if (a.k !== "win") return null;
+  if (a.big) return T.street > 1 && c > 2 && L.check ? bet(1.3) : null; // more than the pot, with a good hand
   if (a.cr) { const mine = T.log.some(e => e.i === me && e.s === T.street && e.a === "check"); return T.street && c > 1 ? L.check ? T.log.some(e => e.s < T.street && e.i > 0 && (e.a === "raise" || e.a === "bet")) && r() < .8 ? no : null : mine && L.raise ? bet(1) : null : null; }
   if (a.trap) { const mine = T.log.some(e => e.i === me && e.s && e.a === "check"); return T.street && c > 1 ? L.check ? T.street < 3 && !mine ? no : bet(.6) : go : null; }
   if (a.bets) return T.street && c > 2 ? L.check ? bet(.5) : bet(1) : null;
   if (a.calls) return T.street && c > 1 ? L.check ? no : seen && (!at || at < 0 || seen.i === at || c > 2) ? go : null : !T.street && inn && !L.check && t < .5 && L.call <= 4 * T.bb ? go : null;
+  if (a.under) return T.street && c > 1 ? L.check ? no : pot + L.call <= a.under ? go : null : null; // a small pot: check, and call what still fits
   if (a.card) { const has = s.cards.some(x => a.card.includes(x[0])); return has && !T.street && (first || L.call <= 2 * T.bb) && t < .85 ? L.raise && first ? open() : go : has && T.street && L.check && foes < 3 ? bet(.6) : null; }
   if (a.pos) { const here = { late: ["CO", "BTN"], blind: ["SB", "BB"] }[a.pos].includes(s.pos); return here && !T.street && first && L.raise && t < .6 ? open() : here && !T.street && !L.check && t < .5 && L.call <= 3 * T.bb ? go : here && T.street && L.check && foes < 3 ? bet(.6) : null; }
   if (a.quiet) return !T.street && first && L.raise && t < .4 ? open() : T.street && L.check && foes < 3 && c < 3 ? bet(.6) : null;

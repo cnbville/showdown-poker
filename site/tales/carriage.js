@@ -12,7 +12,7 @@ const chair = (id, n, t, x, more) => {
   return { who: others, rule: { stack: 400, ...(id === "vera" ? { mine: 160 } : { foe: ["vera", 160] }), seats: 1, play: Object.fromEntries(others.filter(x => THEN[x]).map(x => [x, THEN[x]])), ...more, deals: { 1: { pos: POS[k], me: CARDS[id], run: "As7sKh2h", with: Object.fromEntries(others.map(x => [x, CARDS[x]])), so: MOVES.slice(0, n).join(" "), odd: 1, lamp: 4, who: "alma", t, x } } } };
 };
 
-Pl.add({ id: "carriage", name: "The last carriage", at: "in the last carriage", color: "#3b2f63", color2: "#8a5a1c", shape: "ladder", known: 4, after: 46, mid: 3, hints: 4, eyes: 1, f: ["night", 14], lesson: "the-complete-player-pro-review",
+Pl.add({ id: "carriage", name: "The last carriage", at: "in the last carriage", color: "#3b2f63", color2: "#8a5a1c", shape: "ladder", known: 4, after: 46, mid: 3, hints: 4, eyes: 1, f: ["night", 14], lesson: "pro-review",
   line: "All the way at the back of the night train there is a door that has always been locked. Tonight there is light behind it.", skill: "Everything you have learned",
   how: "She has taught more than 50 people how to play, and every one of them does something that she does. What she does herself is wait. When she checks and calls, that does not mean that she has nothing. It means that she wants to see how much you put in by yourself. So take her calls seriously. Bet your good hands, and stop when she has called 2 times and you only have one pair. And ask yourself in every hand what she sees when she looks at you.",
   card: ["As", 14, "The first card on the table", `“The 14th,” says Alma. “The first one that we all could see. Everything began with it.” She puts the ace of spades into your hand.
