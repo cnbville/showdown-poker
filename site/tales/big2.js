@@ -54,7 +54,7 @@ Lasse looks at his cards. “It is an art,” he says, “to leave something alo
   { t: "Without a face", a: `Vera has laid out 5 letters in front of her, all opened with a knife. “The first card was mine,” she says, before anybody can ask. “I look into faces the whole day, and in every face I see what it wants from me. A letter does not have one. I had to believe what it says.” She looks at Zoe. “I have read yours 3 times. Above all what is crossed out.”
 Then she turns the lamp around, and all of you sit in the dark. Only the cards have light.
 “Tonight there are no faces for you, either,” says Vera. “Read.”`,
-    rule: { secret: 1 }, aim: { k: "read", n: 2, t: "Say what somebody holds, and be right 2 times. You can say it above the buttons when only one player is left against you." },
+    rule: { secret: 1 }, aim: { k: "read", n: 1, t: "Say what somebody holds, and be right. You can say it above the buttons when only one player is left against you." },
     ev: [{ h: 5, who: "vera", t: "“Yours was the shortest,” says Vera into the dark, in the direction in which Lasse is sitting. “I needed a whole evening for it.” It cracks. “That is what I wanted,” says Lasse." },
       { h: 10, who: "theo", t: "“And mine?” asks Theo. “You write the way you bet,” says Vera. “Much too big.” For a while you hear nothing. “But you mean it,” she says." }],
     w: "“You can read,” says Vera. Before you go, she gives you an envelope. It has a stamp on it, although she could just have said it to you. You open it at home. “You look at the window when you have nothing,” it says. “I tell you that because I like you.”",
