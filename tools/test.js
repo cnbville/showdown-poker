@@ -1,5 +1,5 @@
 // npm test: the quick checks that every new version has to pass, side by side. The longer ones are listed in the README
-const { spawn } = require("child_process"), fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), W = 3;
+const { spawn } = require("child_process"), fs = require("fs"), path = require("path"), root = path.join(__dirname, ".."), W = +process.env.W || 3;
 const courses = fs.readdirSync(path.join(root, "content")).filter(f => /^([a-z].*|_glossary)\.json$/.test(f)).map(f => "content/" + f);
 // the places of the journey, a few for every job
 const places = fs.readdirSync(path.join(root, "site/tales")).filter(f => /Pl\.add\(\{ id: "/.test(fs.readFileSync(path.join(root, "site/tales", f), "utf8"))).map(f => f.replace(".js", "")), some = n => Array.from({ length: Math.ceil(places.length / n) }, (_, k) => places.slice(k * n, k * n + n));
@@ -15,6 +15,8 @@ const JOBS = [
   ["the texts of the story", "tools/test-career.js", "texts"], ["every written night with every answer", "tools/test-career.js", "nights", "1"], ["whole careers", "tools/test-career.js", "careers", "24"], ["trips on the night train", "tools/test-career.js", "train", "8"],
   ["the texts of the places", "tools/test-places.js", "texts"], ["a season for 3", "tools/test-places.js", "three", "2"], ["a seat on the boat", "tools/test-places.js", "boat", "3"], ["the questions after a hand", "tools/t/asks.js", "site"], ...some(6).map(L => ["whole places: " + L.join(", "), "tools/test-places.js", "whole", "1", ...L]), ...some(8).map(L => ["the pages of " + L.join(", "), "tools/t/journey.js", "site", ...L]),
   ["the coach against the lessons", "tools/test-coach.js", "lessons"], ["the numbers in the lessons", "tools/told-facts.js"], ["the words of the coach against its numbers", "tools/test-coach.js", "words", "400"], ["the bluffs that the coach praises", "tools/test-coach.js", "bluffs", "20"], ["the coach with few chips and with two players", "tools/test-coach.js", "few", "6000"], ["the practice table", "tools/test-play.js", "10000"], ["every option there played out", "tools/test-duel.js", "20000"], ["the same with few chips", "tools/test-duel.js", "10000", "--have=24,176"], ["the same against few chips", "tools/test-duel.js", "10000", "--have=176,24"], ["the drills", "tools/t/gen.js", "200"], ...courses.map(f => [f, "tools/validate.js", f])];
+// PART=2/3 runs the second third of the list, so that three computers can share the work. ONLY="tales|places" runs what has these words in its name or its command
+const { PART, ONLY } = process.env, [k, n] = (PART || "1/1").split("/").map(Number), chosen = JOBS.filter((j, i) => i % n === k - 1 && (!ONLY || new RegExp(ONLY).test(j.join(" ")))); JOBS.length = 0; JOBS.push(...chosen);
 let next = 0, bad = 0; const again = [];
 /* GitHub's machines are so slow on some days that a page is not there within 30 seconds. So there, and only there, a job that fails gets a second try at the end, alone, with nothing running beside it.
    What is really broken fails both times, and what the first try has said stands in the log */
