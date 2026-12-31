@@ -11,6 +11,8 @@
   .side{display:flex;flex-direction:column;gap:20px;min-width:0;position:sticky;top:calc(var(--under) + 28px);max-height:calc(100vh - var(--under) - 40px);overflow-y:auto;scrollbar-width:none;padding-bottom:26px;-webkit-mask-image:linear-gradient(#000 calc(100% - 26px), transparent);mask-image:linear-gradient(#000 calc(100% - 26px), transparent)}
   .stage{display:grid}
   .plain-page{padding-block:28px 40px}.page-room{padding-block:28px 72px;min-height:calc(100vh - var(--under))}#say{top:0}.cx-room .st-wrap{padding-block:0 30px}
+  /* their bar is hidden in one way in each browser, never in two (school.css) */
+  :is(.side,.lesson-side)::-webkit-scrollbar{display:none}@supports selector(::-webkit-scrollbar){.side,.lesson-room .lesson-side{scrollbar-width:auto}}
   /* the head of a page, one below the other */
   .side :is(.page-head,.you-head,.cx-title,.lesson-head) h1{font-size:clamp(30px, 2.36vw, 49px);line-height:.98;overflow-wrap:break-word}
   .side :is(.page-head,.you-head,.cx-title,.lesson-head) p{font-size:15.5px;line-height:1.45}
@@ -49,12 +51,15 @@
   .lo-story .nx-lights{height:clamp(96px, 7.4vw, 180px);gap:clamp(6px, .6vw, 12px)}.lo-story .nx-lights i{width:clamp(8px, .75vw, 16px)}
   .lo-story .cx-banner .cx-face.xl{--s:clamp(96px, 7.4vw, 180px)}.lo-story .cx-banner-text b{font-size:clamp(28px, 2.1vw, 48px)}
   .play-page .stage > .lo-half{grid-column:span 3;align-content:start}
-  .play-page .stage > .lo-events{grid-column:span 4}.play-page .stage > .lo-year{grid-column:span 2}.play-page .stage > :is(.lo-events,.lo-year){grid-template-rows:auto minmax(0,1fr)}
+  .play-page .stage > .lo-events{grid-column:span 4}.play-page .stage > .lo-year{grid-column:span 2}.play-page .stage > :is(.lo-events,.lo-year){grid-template-rows:auto minmax(0,1fr)}.lo-events .tablegrid{grid-template-columns:repeat(2, minmax(0,1fr))}
   .lo-year > .cl-banner{grid-template:auto minmax(0,1fr) / minmax(0,1fr) auto;gap:14px 18px;padding:clamp(18px, 1.4vw, 30px) clamp(18px, 1.4vw, 30px) 0}.lo-year > .cl-banner .cr-text{padding:0}.lo-year > .cl-banner .st-btn{grid-area:1/2;align-self:start}
-  .lo-year > .cl-banner .cl-stairs{grid-area:2/1/3/3;width:auto;align-self:end}
+  .lo-year > .cl-banner .cl-stairs{grid-area:2/1/3/3;grid-template-rows:minmax(0,1fr);width:auto;align-self:stretch}.lo-year > .cl-banner .cl-stairs i{height:calc(24% + var(--h) * 19%)}
   .lo-cases{grid-template-columns:repeat(2, minmax(0,1fr))}.lo-cases > h2,.lo-cases > h2 ~ :last-child:nth-child(even){grid-column:1/-1}
   .lo-more .pair{grid-template-columns:repeat(6, minmax(0,1fr))}.lo-more .pair > *{grid-column:span 2}.lo-more .pair > :nth-child(n+4){grid-column:span 3}
 
+  /* ---------- the big tournament: its 3 sizes beside each other, then its parts, then the people ---------- */
+  .big-page .stage{grid-template-columns:repeat(6, minmax(0,1fr));gap:clamp(16px, 1.2vw, 26px)}.big-page .stage > *{grid-column:span 2}.big-page .stage > :is(.daily,.big-six){grid-column:1/-1}.big-page .stage > :is(.big-table,.big-people):nth-last-child(-n+2):not(:has(~ .big-past)):not(.big-past){grid-column:span 3}
+  .big-six ol{grid-template-columns:repeat(3, minmax(0,1fr));gap:22px clamp(20px, 2vw, 44px)}
   /* ---------- a course: its picture stays on the left, the lessons run on the right ---------- */
   #view:has(> .course-hero){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start}
   .course-hero{position:sticky;top:var(--under);min-height:calc(100vh - var(--under));display:grid;grid-template-rows:minmax(120px,1fr) auto;align-items:stretch}
@@ -147,7 +152,6 @@
   body.ranks-open .spread,body.ranks-open .spread:is(.only-text, .only-art, .over) > *{grid-template-columns:minmax(0,1fr)}body.ranks-open .spread:not(.only-text, .only-art, .over, .flow) > *{position:static}
   .stage .courselist > :last-child:nth-child(odd){grid-column:1/-1}
   .st .lo-half > a.om-banner{grid-template-columns:minmax(0,1fr) auto;padding:22px 24px}.lo-half > .om-banner .fan{--fw:46px;grid-column:1/-1;justify-content:flex-start;padding:4px 0 6px 18px;margin:0}
-  .lo-events .tablecard{min-height:270px}
   .cx-street{grid-template-rows:auto minmax(0,1fr)}.cx-street > aside{display:contents}.cx-street > .stack{grid-area:1/1}.cx-street .wing{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-5)}
   .cx-street .wing:first-child{grid-area:1/2/3/3}.cx-street .wing:last-child{grid-area:2/1;grid-template-columns:repeat(2, minmax(0,1fr));align-items:start}
 }
@@ -177,6 +181,7 @@
   .stage .cc-stops,.stage .courselist:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}
   .lo-cases{grid-template-columns:repeat(6, minmax(0,1fr))}.lo-cases > :not(h2){grid-column:span 2}.lo-cases > :nth-child(n+5),.lo-cases > h2 ~ :last-child:nth-child(even){grid-column:span 3}
   .stage:has(> .cx-banner):has(> .wt-intro) > :is(.cx-banner,.wt-intro){grid-column:auto}
+  .big-end{grid-template-columns:repeat(3, minmax(0,1fr))}.big-end > .last{grid-column:auto;grid-template-columns:minmax(0,1fr)}
 }
 /* the column beside a table or a story has two wings, next to each other once there is room for them */
 @media (min-width:1700px){

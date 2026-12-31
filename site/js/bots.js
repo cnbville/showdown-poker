@@ -49,7 +49,7 @@ function askPre(T, i, k) {
   const e = k == null ? null : T.log[k], L = e ? null : Tb.legal(T), st = Tb.story(T, k), s = T.seats[i], bb = T.bb, gone = new Set(); let done = false; T.log.slice(0, k == null ? undefined : k).forEach(x => { if (x.a === "fold") gone.add(x.i); if (x.a === "raise") done = x.all; });
   const dealt = T.seats.filter(x => x.pos), rest = T.seats.filter((x, j) => x.pos && j !== i && !gone.has(j)), call = (e ? e.call : L.call) / bb, stack = (e ? e.st : s.stack) / bb, eff = Math.min(s.from, Math.max(0, ...rest.map(x => x.from))) / bb;
   const by = st.raises ? st.last : -1, pimg = by >= 0 && by !== i && person(T.seats[by]) ? image(T, by).pre : 0;
-  return { own: s.own, pimg, pos: s.pos, n: dealt.length, raises: st.raises, limp: st.limp.length, opener: st.opener >= 0 ? T.seats[st.opener].pos : "", to: st.to / bb, callers: st.call.length, mine: st.who.includes(i), call, pot: (e ? e.pot : Tb.reach(T, i, L.call)) / bb, stack, eff, ante: T.ante > 0, late: ["CO", "BTN", "SB"].includes(s.pos), jam: st.raises > 0 && call > .6 * Math.min(stack, eff), done: st.raises > 0 && (done || call >= stack), last: st.raises ? ORDER.indexOf(s.pos) > ORDER.indexOf(T.seats[st.last].pos) : s.pos === "BTN", ...(s.ploys ? { s: Sch.facts(T, i, k) } : {}) };
+  return { own: s.own, pimg, pos: s.pos, n: dealt.length, raises: st.raises, limp: st.limp.length, opener: st.opener >= 0 ? T.seats[st.opener].pos : "", to: st.to / bb, callers: st.call.length, mine: st.who.includes(i), call, pot: (e ? e.pot : Tb.reach(T, i, L.call)) / bb, stack, eff, ante: T.ante > 0, late: ["CO", "BTN", "SB"].includes(s.pos), jam: st.raises > 0 && call > .6 * Math.min(stack, eff), done: st.raises > 0 && (done || call >= stack), last: st.raises ? ORDER.indexOf(s.pos) > ORDER.indexOf(T.seats[st.last].pos) : s.pos === "BTN", ...(s.fear ? { fear: s.fear } : {}), ...(s.ploys ? { s: Sch.facts(T, i, k) } : {}) };
 }
 // after the flop. big: how large the bet to call is, 0 small, 1 normal, 2 big
 function askPost(T, i, k) {
@@ -59,7 +59,7 @@ function askPost(T, i, k) {
   // a person bet into this player: what the table has seen of them. Nobody bet, and only a person is left: how easily that person gives up
   const of = call && lead >= 0 && lead !== i && person(T.seats[lead]) ? image(T, lead) : null, img = of ? of.doubt : 0, fed = of ? of.fed : 0; let prey = 0;
   if (!call && opp === 1) { const gone = new Set(); for (let j = 0; j < end; j++) if (log[j].a === "fold") gone.add(log[j].i); const o = T.seats.findIndex((x, j) => j !== i && x.pos && !gone.has(j)); if (o >= 0 && person(T.seats[o])) prey = image(T, o).soft; }
-  return { own: T.seats[i].own, img, fed, prey, street, opp, agg, done, lead: prev === i, call, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: lastAt(T, i, end), bets: bets.size, stack: e ? e.st : T.seats[i].stack, ...(T.seats[i].ploys ? { s: Sch.facts(T, i, k) } : {}) };
+  return { own: T.seats[i].own, img, fed, prey, street, opp, agg, done, lead: prev === i, call, pot, f, big: f <= .42 ? 0 : f <= .8 ? 1 : 2, last: lastAt(T, i, end), bets: bets.size, stack: e ? e.st : T.seats[i].stack, ...(T.seats[i].fear ? { fear: T.seats[i].fear } : {}), ...(T.seats[i].ploys ? { s: Sch.facts(T, i, k) } : {}) };
 }
 function lastAt(T, i, end) { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n, gone = new Set(); for (let j = 0; j < end; j++) if (T.log[j].a === "fold") gone.add(T.log[j].i); return T.seats.every((s, j) => !s.pos || gone.has(j) || j === i || d(j) < d(i)); }
 
@@ -197,7 +197,12 @@ const CALL = { // chance to stay in, by group, street and size of the bet
 const FACE = [[.6, .9, .74, .9, 1], [.4, .8, .62, .82, 1], [.3, .7, .5, .75, 1]]; // staying in against a raise, compared with a plain bet, by street and group: somebody who raises every bet with nothing must not win by it
 const HUGE = { station: 1.1, rock: 1.5, tag: 1.3, lag: 1.15 }; // a bet of more than the pot: the bigger it is, the fewer stay in. Twice the pot gets about half as many calls as the pot, five times the pot about a fifth
 // what somebody is up to (schemes.js) comes on top of the style. q.s: the plans of this seat, or of all of them only those that have come out when somebody else asks
-const post = (style, q, g, why) => { const p = usual(style, q, g); return q.s ? Sch.post(p, q, g, why) : p; }, sizes = (style, q, c) => q.s ? Sch.sizes(SIZE[style][c], q, c) : SIZE[style][c];
+// the same after the flop: the more of the chips a call takes, the more often even a good pair goes away, and nobody who is afraid bluffs much
+const shy = (p, q, c) => {
+  const x = q.fear; if (x < 0) return q.call || c > 2 ? p : [0, 1 - Math.min(.95, p[2] * (1 - .5 * x)), Math.min(.95, p[2] * (1 - .5 * x))]; if (!q.call) { const up = p[2] * (1 - x * [.5, .4, .4, .15, 0][c]); return [0, 1 - up, up]; }
+  const k = x * [.6, .5, .6, .4, .04][c] * Math.min(1, .25 + 2 * q.call / Math.max(1, q.stack)); return [p[0] + (p[1] + p[2]) * k, p[1] * (1 - k), p[2] * (1 - k)];
+};
+const post = (style, q, g, why) => { let p = usual(style, q, g); if (q.fear) p = shy(p, q, g & 7); return q.s ? Sch.post(p, q, g, why) : p; }, sizes = (style, q, c) => q.s ? Sch.sizes(SIZE[style][c], q, c) : SIZE[style][c];
 // [fold, call or check, bet or raise] for a group g (see above) in situation q
 function usual(style, q, g) {
   const c = g & 7, st = q.street - 1; if (!q.call) {
@@ -223,10 +228,16 @@ function wary(p, x, t, style) {
   if (x > 0) { const add = p[0] * x * .5 * soft(t, .4), up = style === "lag" || style === "tag" ? .3 : .1; return [p[0] - add, p[1] + add * (1 - up), p[2] + add * up]; }
   const cut = t < .03 ? 0 : -x * .5, f = p[1] * cut, g = p[2] * cut * .6; return [p[0] + f + g, p[1] - f, p[2] - g];
 }
+/* Close to the prizes of a big tournament (field.js) people let go of hands that they play at any other time, most of all against a raise. With the best hands nobody is afraid. fear: 0 to 1, by what losing
+   costs this person in prize money, and by the style. Below 0: somebody with the most chips at the table who knows that the others are afraid, and raises more */
+const afraid = (p, q, t) => {
+  const x = q.fear; if (x < 0) { if (q.raises) return p; const up = (p[0] + p[1]) * -x * (t < .6 ? .45 : .2), k = 1 - up / Math.max(1e-9, p[0] + p[1]); return [p[0] * k, p[1] * k, p[2] + up]; }
+  const c = x * clamp(t / .05, .08, 1) * (q.raises ? .75 : .35), gone = (p[1] + p[2]) * c; return q.call ? [p[0] + gone, p[1] * (1 - c), p[2] * (1 - c)] : [p[0], p[1] + p[2] * c, p[2] * (1 - c)];
+};
 const preOdds = (style, q, code, why) => {
   const o = q.own, t = o ? TOP[code] / Math.sqrt(o.glue) : TOP[code]; let p = PRE[style](q, code, t); if (o && t > .1 && p[2] && p[2] < 1 && !q.jam) { const up = lean(p[2], o.bold), k = (1 - up) / (1 - p[2]); p = [p[0] * k, p[1] * k, up]; }
   if (o && o.blind && !q.raises && !q.jam) p = p.map((x, k) => x * (1 - o.blind) + (k === 2 ? o.blind : 0)); // raises that often without a look at the cards (people.js, Rita)
-  if (q.pimg && q.raises && !q.jam) p = wary(p, EAR[style] * q.pimg, TOP[code], style); if (q.s) p = Sch.pre(p, q, TOP[code], why, code); const last = q.n === 2 && !q.raises && q.call && q.eff <= 3, lim = (last ? (q.eff <= 2 ? 1.3 : .85) : cheap(q)) * PRICE[style], stay = lim ? soft(TOP[code], lim) : 0; if (stay <= 1 - p[0]) return p;
+  if (q.pimg && q.raises && !q.jam) p = wary(p, EAR[style] * q.pimg, TOP[code], style); if (q.fear) p = afraid(p, q, TOP[code]); if (q.s) p = Sch.pre(p, q, TOP[code], why, code); const last = q.n === 2 && !q.raises && q.call && q.eff <= 3, lim = (last ? (q.eff <= 2 ? 1.3 : .85) : cheap(q)) * PRICE[style], stay = lim ? soft(TOP[code], lim) : 0; if (stay <= 1 - p[0]) return p;
   return last ? [1 - stay, 0, stay] : [1 - stay, stay - p[2], p[2]]; // last: only two players, and one of them has next to nothing left. So the button puts it in
 };
 
