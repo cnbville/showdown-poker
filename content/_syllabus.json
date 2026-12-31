@@ -478,6 +478,172 @@
    ]
   },
   {
+   "id": "raised-twice",
+   "title": "Raised twice",
+   "level": "Expert",
+   "tagline": "Every answer to a raise, and the big pots after it",
+   "about": "The pots that were raised again before the flop decide most big evenings. After this course you have an answer to every raise from every seat, know who re-raises with what, and play the flop with few chips behind.",
+   "lessons": [
+    {
+     "id": "rt-answers",
+     "title": "Every answer to a raise",
+     "objective": "Answer a raise from any seat with any stack, and know when a call is the wrong middle way."
+    },
+    {
+     "id": "rt-squeeze",
+     "title": "A raise and a call in front of you",
+     "objective": "Know why a raise and a call can be weaker than one raise, and pick the hands and the size for a squeeze."
+    },
+    {
+     "id": "rt-raised-again",
+     "title": "They raise you again",
+     "objective": "Tell from the player how strong a re-raise is, and answer with a fold, a call or one more raise."
+    },
+    {
+     "id": "rt-you-raised-last",
+     "title": "The flop after your re-raise",
+     "objective": "Bet the flops that fit your re-raise and check the ones that fit the caller."
+    },
+    {
+     "id": "rt-you-called",
+     "title": "You called the re-raise",
+     "objective": "Answer one, two and three bets after you called a re-raise."
+    },
+    {
+     "id": "rt-commit",
+     "title": "One bet from all-in",
+     "objective": "Count what is left before you bet, so that no bet leaves you without an answer."
+    },
+    {
+     "id": "rt-three-raises",
+     "title": "Three raises and more",
+     "objective": "Know what a third raise means from each kind of player, and play the flop with 2 pots behind."
+    }
+   ]
+  },
+  {
+   "id": "acting-first",
+   "title": "Acting first",
+   "level": "Expert",
+   "tagline": "Win from the harder seat",
+   "about": "After this course you know what the seat costs, how to answer the first bet, when to check a strong hand, how to raise on the turn, and what to do when nobody wants the pot.",
+   "lessons": [
+    {
+     "id": "af-price",
+     "title": "What it costs to act first",
+     "objective": "Name what the last player can do and you cannot, and what that costs in chips."
+    },
+    {
+     "id": "af-first-bet",
+     "title": "Answer the first bet",
+     "objective": "Defend often enough against a bet on the flop when you act first."
+    },
+    {
+     "id": "af-good-hands",
+     "title": "Check your good hands too",
+     "objective": "Know when a check earns more than a bet with a strong hand."
+    },
+    {
+     "id": "af-check-raise",
+     "title": "The raise on the turn",
+     "objective": "Raise on the turn after a check, with the right hands and at the right time."
+    },
+    {
+     "id": "af-they-checked",
+     "title": "They checked behind you",
+     "objective": "Take the pot when the player who raised before the flop gives up on it."
+    },
+    {
+     "id": "af-blinds",
+     "title": "Blind against blind",
+     "objective": "Play the pots in which only the 2 blinds are left."
+    },
+    {
+     "id": "af-crowd",
+     "title": "Somebody behind you",
+     "objective": "Act in the middle of pots with 3 players."
+    }
+   ]
+  },
+  {
+   "id": "the-fourth-card",
+   "title": "The fourth card",
+   "level": "Expert",
+   "tagline": "The bet that decides how big the pot gets",
+   "about": "After this course you know who is still in the hand after the flop, which cards change it, when to bet a second time, and what to do when they bet again or raise.",
+   "lessons": [
+    {
+     "id": "tc-who-is-left",
+     "title": "Who is still here",
+     "objective": "Say what a call on the flop can still be."
+    },
+    {
+     "id": "tc-next-card",
+     "title": "Every next card",
+     "objective": "Sort the 47 cards that can come before one of them does."
+    },
+    {
+     "id": "tc-second-bet",
+     "title": "The second bet",
+     "objective": "Decide when to bet again after a call."
+    },
+    {
+     "id": "tc-they-bet-again",
+     "title": "They bet again",
+     "objective": "Answer a second bet with a pair."
+    },
+    {
+     "id": "tc-one-card",
+     "title": "One card to come",
+     "objective": "Price a draw with one card to come."
+    },
+    {
+     "id": "tc-raised",
+     "title": "Raised on the turn",
+     "objective": "Answer a raise on the turn with a good pair."
+    }
+   ]
+  },
+  {
+   "id": "the-last-card",
+   "title": "The last card",
+   "level": "Expert",
+   "tagline": "What to do when no more cards come",
+   "about": "On the last card there is no more luck, only decisions. After this course you know which hands want to be paid, which only want to see the cards and which have to bet, and you answer a big bet or a raise with a count.",
+   "lessons": [
+    {
+     "id": "lc-three-kinds",
+     "title": "Three kinds of hands",
+     "objective": "Sort your hand into get paid, see the cards or make them fold."
+    },
+    {
+     "id": "lc-thin",
+     "title": "One pair, one more bet",
+     "objective": "Bet one pair when enough worse hands pay."
+    },
+    {
+     "id": "lc-overbet",
+     "title": "More than the pot",
+     "objective": "Know which hands bet more than the pot, and what it does to the others."
+    },
+    {
+     "id": "lc-missed",
+     "title": "The draw that missed",
+     "objective": "Pick the missed draws that bluff, and the price."
+    },
+    {
+     "id": "lc-big-bet",
+     "title": "They bet big",
+     "objective": "Count what beats you before you call a big bet."
+    },
+    {
+     "id": "lc-raised",
+     "title": "Raised at the very end",
+     "objective": "Answer a raise on the last card, and use it yourself."
+    }
+   ]
+  },
+  {
    "id": "other-games",
    "title": "Dealer's choice",
    "level": "Game night",

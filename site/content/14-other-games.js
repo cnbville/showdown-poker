@@ -1,4 +1,4 @@
-// Course 10: Dealer's choice
+// Course 14: Dealer's choice
 (window.School = window.School || { courses: [], glossary: [] }).courses.push({
  "id": "other-games",
  "title": "Dealer's choice",

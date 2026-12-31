@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, and a deck of cards that somebody tore apart. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -48,7 +48,10 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
 | `mind.js`, `pairs.js` | Players who think: what everybody can hold after all the moves, and what follows from it; how often each starting hand beats each other one (made by `tools/pairs.js`) |
-| `hard.js`, `trainer.js` | Difficult hands: the eight situations, the search for a hand and the price of every move; the page around them |
+| `hard.js`, `trainer.js` | Difficult hands: the 11 situations, the search for a hand and the price of every move; the page around them |
+| `habits.js`, `dossier.js` | The file about the player: 24 habits, the facts of a decision and the sums over days; the hands on the device, the pages, the word at the table and "Your hands again" |
+| `told.js`, `widgets-read.js` | A hand that a lesson tells: its table, every move so far and what everybody can hold after it. The tools of the Expert courses that show it: what they hold, every next card, every size of a bet, your answer to a raise, a plan for the chips |
+| `holds.js` | The same beside a hand of your own that is played back: what each of the others could hold, move by move, and what you could hold for the ones who think |
 | `talk.js` | What the computer players say now and then, and how long they think. Both never depend on cards that are still closed |
 | `oval.js`, `tables.js`, `tour.js`, `lobby.js` | The drawn table, the games with report and replay, the walk around the table for somebody new, the Play page |
 | `feel.js`, `sounds.js` | What moves and what can be heard at the tables: thrown cards, chips on their way, a sound for every move. It compares each drawing of the table with the one before and never holds anything up. The sounds in one small file (made by `tools/sounds.py` from those of the back room) |
@@ -146,11 +149,37 @@ Vera (`adapt`) looks at what you do every 5 hands from the 10th and picks the st
 
 When a hand is over, the cards of the computer players open, also of those who folded (setting "Their cards": "After the hand" or "Hidden", and the button under the table). During a hand they stay closed at every table, so every decision and every win counts.
 
+### How the coach answers a raise
+
+Before the flop every answer to a raise is measured, because no chart says what a call against this player in this seat earns. `worth` in `coach.js` takes one raise in front of you: `CALL` and `COST` hold what a call wins and what one more raise costs when somebody stays, for 14 kinds of starting hands, by your seat and by who raised. `THINK` holds the same against a player who thinks, and an early raise has numbers of its own. `again` is for the raise that comes back at you after your own (`AGAIN`), and it asks first how often this player does that and with what (`often`). All of these numbers come from hands that were dealt again and again with the same cards for every move and played out to the end. After a change to `mind.js` or `bots.js` they have to be counted again.
+
+The same numbers give a move before the flop its price: `Coach.cost` is the difference to the coach's move in big blinds. It is null where nothing was counted, and then no page shows a price: for the first raise of a hand, for the best 4 hands, after 2 raises and with few chips.
+
+### After a hand
+
+The page of a hand that is over (`replay` in `tables.js`) shows every decision with its price and, move by move, what the others could hold (`holds.js`). It counts what somebody who watched well could know, and never looks at closed cards: `tools/t/holds.js` swaps them and expects the same page. Only with their cards open the real hand gets a gold ring and a line that says whether anybody could have expected it. The report of a session adds up what the decisions gave away, by street.
+
 ### Difficult hands
 
-`hard.js` deals hands at random and plays them, with the student played by the coach, until one of the eight situations comes up. So the student always got there with cards that fit the moves, and nobody is set up to win or to lose. A hand counts as difficult when the second best move costs less than about a third of the pot, and the third is not just as good. "Same again" keeps the student's cards, the shared cards and the moves, and gives the others another hand that fits the same moves.
+`hard.js` deals hands at random and plays them, with the student played by the coach, until one of the 11 situations comes up. So the student always got there with cards that fit the moves, and nobody is set up to win or to lose. A hand counts as difficult when the second best move costs less than about a third of the pot, and the third is not just as good. "Same again" keeps the student's cards, the shared cards and the moves, and gives the others another hand that fits the same moves.
 
 Beside the student's own number stands `basics`: what somebody gives away per decision there who plays only the basics. It is measured with `node tools/test-hard.js basics`. Measure it again after a change to the coach or to the players. The names in `id` are what the progress hangs on, so they never change.
+
+### The file about the player
+
+"Your file" keeps what the decisions of the student give away, and says what to work on next. Every hand from the tables goes in, also from the career, the journey and a table with friends. Difficult hands are practice and stay out, and so do moves with a hint.
+
+- **Where it lies.** On the device and nowhere else: the sums of each day in `showdown-file` in localStorage, the hands in a database of the browser with the same name. It is not part of the progress code. Where a browser has no database, the last 60 hands with an expensive decision are kept instead.
+- **Habits.** `habits.js` turns each decision into a few short facts. Every expensive decision belongs to exactly one of the 24 habits, and every habit also knows how often its choice came up and went right. The `id` of a habit never changes, because the files of the students hang on it.
+- **The price** is the one of the coach, in big blinds. One decision counts at most 30, so that a single evening does not hide everything else. The habits are ranked over about the last 500 hands. A habit with few slips is weighed with what such a slip costs others (`usual`, measured with `node tools/test-habits.js usual`). Where the coach has no price before the flop, such as for the first raise of a hand, the file takes an average (`PRICE`): `node tools/slip-prices.js` plays such moves out beside the move of the coach, with the same cards. The page says "about" there.
+- **Less than last month?** The file says so only when chance alone rarely makes such a difference. Between two equal months of 300 hands it says "clearly" about 1 time in 25, and "looks like" about 1 time in 6.
+- **When the coach learns something,** raise `V` in `coach.js`. The file then judges the kept hands again, so that the two never say different things.
+
+### The Expert level
+
+Four courses with 26 lessons go on where Advanced ends: raises before the flop, acting first, the fourth card and the last card. A lesson there tells a hand with a short line of moves (`told.js`, for example `BTN r2.5, BB c, BB k, BTN b3.5`), and its tools count what everybody can hold after each of them. So a lesson never says what a range looks like, it shows what the players of this school really do.
+
+Every decision in these courses is also a test: `tools/coach-spots.js` tells the hand to the coach and compares the grade of every option (`node tools/test-coach.js lessons`). And every number in the texts that comes from a tool or from the coach is counted again by `node tools/told-facts.js`. When it says OUT OF DATE, the players or the coach have changed, and the text has to follow.
 
 ## Change a lesson
 
@@ -174,8 +203,15 @@ node tools/test-bots.js 12000         # how the computer players behave, that yo
 node tools/test-schemes.js all        # the schemes: texts, closed cards, how often they show, the hints of the notebook, the coach (each part alone: texts, closed, signs, notes, coach, yours; pays 9000 ids=trap: is it worth knowing?)
 node tools/t/schemes.js site          # the notebook and the book on the page: a remark, a wrong and a right answer, two who belong together, the career (also with: phone)
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
-node tools/test-hard.js 200           # hands for the eight difficult situations. With basics in front: what the basics give away there
+node tools/test-habits.js 50          # the habits: every expensive decision belongs to one of them, a planted habit is found, two equal months are not called different
+node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
+node tools/t/file.js site             # the file about the player: its pages, 45 hands at a real table, hands from before it, a new coach, no database, damaged data (also with: phone, or one part: pages table old)
+node tools/told-facts.js              # the numbers in the Expert lessons, counted again (also with the name of a course or a lesson, and all: shows every number)
+node tools/many-hands.js bets         # the tables in the Expert lessons that need 72,000 hands. By hand after a change to the players, 5 minutes. With last instead of bets: what acting last is worth
+node tools/test-hard.js 200           # hands for the 11 difficult situations. With basics in front: what the basics give away there
 node tools/t/hard.js site             # the trainer on the page (also with: phone)
+node tools/t/reading.js site          # the tools of the Expert lessons: every button in every lesson, on a phone and on a computer
+node tools/t/holds.js site 30         # what the others could hold, beside a hand that is played back: every move for every player
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, bluffs 20: does every bluff it praises win more than a check or a fold, and as many folds as it says, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each

@@ -130,6 +130,8 @@ const KINDS = {
   who: { end: (X, a) => X.pick > 0 && X.ids[X.pick] === a.of, far: X => X.pick > 0 ? `you say: ${X.T.seats[X.pick].name}` : "you have not said anything yet" },
   net: { end: (X, a, N) => N.net >= a.n, far: (X, a) => `${sg(mineNow(X))}, ${a.n > 0 ? `${sg(a.n)} is the goal` : a.n < 0 ? `${sg(a.n)} is the limit` : "0 is enough"}` },
   top: { end: (X, a) => place(X) <= a.n, far: X => `you are ${ord(place(X))}` },
+  // win more hands than the others, however small: be one of the first n. A pot that is split counts for everybody who gets a part of it, and with equally many hands you are ahead
+  most: { hand(H, a, X) { a.w = a.w || []; new Set(H.T.result.pots.filter(p => !p.back).flatMap(p => p.win || [])).forEach(i => { a.w[i] = (a.w[i] || 0) + 1; }); a.w = X.T.seats.map((_, i) => a.w[i] || 0); }, end: (X, a) => { const w = a.w || [0]; return 1 + w.filter((x, i) => i !== me && x > w[me]).length <= a.n; }, far: (X, a) => { const w = a.w || [0]; return `you have won ${w[me]} ${w[me] === 1 ? "hand" : "hands"}, the best of the others ${Math.max(0, ...w.filter((_, i) => i !== me))}`; } },
   ahead: { end: (X, a, N) => a.of.filter(id => N.net > net(X, seatOf(X, id))).length >= (a.n || a.of.length), far: (X, a) => { const n = a.of.filter(id => mineNow(X) > net(X, seatOf(X, id))).length; return `ahead of ${n} of ${a.of.length}`; } },
   // nobody at the table loses everything, you included
   all: { end: X => X.T.seats.every((s, i) => i === me ? !X.broke : had(s) > 0), far: X => { const n = X.T.seats.filter((s, i) => had(s) + (X.T.over ? 0 : s.all) > 0).length; return `${n} of ${X.T.seats.length} still have chips`; } },

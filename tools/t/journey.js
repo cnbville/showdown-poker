@@ -13,7 +13,7 @@ let bad = 0, n = 0; const ok = (c, t, x) => { n++; if (!c && bad++ < 40) console
     await p.goto(site.url + "index.html#home"); await p.waitForSelector("h1"); const all = await set(() => window.Places.LIST.map(x => x.id)), L = ids.length ? ids : all; ids.forEach(id => ok(all.includes(id), "a place that is in index.html", id)); await set(() => { window.Street.keep(window.Career.fresh(7)); }); await go("map"); await look("the line without a card");
     for (const id of L.filter(id => all.includes(id))) {
       // nobody has been here yet
-      await go("place-" + id); await look(`${id}, still closed`); await set(id => { const P = window.Places, p = P.BOOK[id], R = window.Career.fresh(7); let k = 0; for (const s of "hdsc") for (const r of "23456789TJQKA") if (k < p.after && (!p.card || r + s !== p.card[0])) { R.cards[r + s] = 3; k++; } R.sc = 2; R.d = 9; if (p.of) Object.assign(P.start(R, p.of), { k: 9, told: 9, won: 1, over: 1 }); window.Street.keep(R); }, id);
+      await go("place-" + id); await look(`${id}, still closed`); await set(id => { const P = window.Places, p = P.BOOK[id], R = window.Career.fresh(7); let k = 0; for (const s of "hdsc") for (const r of "23456789TJQKA") if (k < p.after && (!p.card || r + s !== p.card[0])) { R.cards[r + s] = 3; k++; } R.sc = 2; R.d = 9; if (p.of || p.needs) Object.assign(P.start(R, p.of || p.needs), { k: 9, told: 9, won: 1, over: 1 }); window.Street.keep(R); }, id);
       await go("map"); await look(`the line, ${id} is open`); await go("place-" + id); await look(`${id}, the arrival`); await p.click("[data-jo-in]"); await p.waitForTimeout(40); const parts = await set(id => window.Places.BOOK[id].parts.length, id);
       // every evening, with coins and without
       for (let k = 0; k <= parts; k++) {
