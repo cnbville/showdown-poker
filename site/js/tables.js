@@ -57,7 +57,7 @@ function deal() {
   if (X.kind === "week") { T.r = Tb.mix(weekSeed(), T.hand + 1); T.seats.forEach(s => { s.stack = START; }); }
   // a game that was begun before that rule: everybody is filled up one last time
   else if (T.kind === "cash" && !T.ko && !h) { T.seats.forEach((s, i) => Tb.topUp(T, i, START)); T.ko = true; T.up = GAMES[X.kind].win ? T.sb : 0; }
-  Tb.deal(T, h && X.deal || undefined); delete X.deal; if (h) h.dealt(X); X.talk = window.Schemes.said(T); fresh = new Set(T.seats[me].cards); fresh.add("back"); save();
+  Tb.deal(T, h && X.deal || undefined); delete X.deal; if (h) h.dealt(X); aloud(X.talk = window.Schemes.said(T), .7); fresh = new Set(T.seats[me].cards); fresh.add("back"); save();
 }
 /* Difficult hands (hard.js): every hand is a table of its own, and you sit down in the middle of it. trainer.js looks for the next one while you play.
    x: { id: the situation, T: the table at your turn }, same: the situation of the hand before once more, with other cards for the others */
@@ -70,9 +70,11 @@ const weekSeed = () => { const [y, n] = X.week.split("-").map(Number); return Tb
 const dice = T => X.kind === "week" ? P.seeded(Tb.mix(weekSeed(), T.hand, T.log.length, T.turn, 31)) : own() ? own().dice(X, T) : undefined;
 // moves that are written beforehand, where a hand begins in the middle (places.js, given)
 const forced = take => own() && own().given ? own().given(X, take) : null;
-function bot() { const T = X.T, i = T.turn, h = own(), m = forced(true) || ahead(T) || B.decide(T, i, dice(T)); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || i === me || X.kind === "week" || X.kind === "sol" || hard() ? null : t ? { i, t, k: T.log.length } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); }
+function bot() { const T = X.T, i = T.turn, h = own(), m = forced(true) || ahead(T) || B.decide(T, i, dice(T)); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || i === me || X.kind === "week" || X.kind === "sol" || hard() ? null : t ? { i, t, k: T.log.length } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); aloud(X.talk); }
 // a new card, or your own move: somebody who still has to speak can already give something away (schemes.js, reach)
-function hush() { const t = X.kind === "week" || hard() || X.T.over ? null : window.Schemes.said(X.T); if (t) X.talk = t; }
+function hush() { const t = X.kind === "week" || hard() || X.T.over ? null : window.Schemes.said(X.T); if (t) aloud(X.talk = t); }
+// in the Mac app it is also heard, from where they sit (speak.js). It takes nobody's time: the game goes on
+function aloud(w, wait) { if (w && !skip) window.Speak.seat(X.T.seats[w.i], w.t, { wait, x: window.Feel.where(w.i) }); }
 // Somebody gives something away with the time they take (schemes.js, clock), so they decide before the wait, and the move is kept until then. how: how long they take, or 0
 const ahead = T => X.next && X.next.k === T.log.length && X.next.h === T.hand ? X.next.m : null;
 function pause(T) {
@@ -132,7 +134,7 @@ function ended() {
     X.hunted = []; if (X.bounty != null && T.result.net[me] > 0) { X.hunted = T.result.out.filter(i => i !== me); X.bounty += X.hunted.length; if (X.hunted.length) St.addXp(10 * X.hunted.length); }
     // players who sat down with a temper or a second style may change now (bots.js)
     if (!X.done && !T.end && !T.plain && X.kind !== "week" && X.kind !== "climb" && !hard()) X.moods = B.moods(T, Math.random);
-    if (X.kind !== "week" && X.kind !== "sol" && !hard()) X.quote = window.Case.quote(X) || Talk.end(T, me, X.said = X.said || [], { moods: X.moods, open: sees() });
+    if (X.kind !== "week" && X.kind !== "sol" && !hard()) X.quote = window.Case.quote(X) || Talk.end(T, me, X.said = X.said || [], { moods: X.moods, open: sees() }); aloud(X.quote, 1);
     if (X.kind === "climb" && T.hand >= X.goal) X.done = true;
     if (X.kind === "week" && T.hand >= WEEK_HANDS) { X.done = true; X.first = St.weekly(X.week, score(X), X.net, X.hands.slice(0, WEEK_HANDS).reverse().map(h => [half(h.net / h.bb), h.g.length ? Math.round(h.g.reduce((a, m) => a + (m.g === "best" ? 1 : m.g === "ok" ? .5 : 0), 0) / h.g.length * 100) : -1])); if (window.Klass && X.first) window.Klass.weekly(X); }
     window.Mentor.after(X, { open: sees(), skip }); save(); say(`${O.result(T, me)} ${had()} ${hard() ? given() : ""} ${quote()} ${leaving()} ${changes()} ${noticed()} ${learned()} ${window.Case.line(X)} ${X.g.length && coach() !== "off" ? `${plural(X.g.filter(m => m.g === "best").length, "move")} of ${X.g.length} matched the coach.` : ""} ${window.Mentor.line(X)}`);

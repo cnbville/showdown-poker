@@ -4,7 +4,7 @@
 (function () {
 "use strict";
 const { $, $$, icon } = window.UI, KEY = "showdown-feel", still = matchMedia("(prefers-reduced-motion: reduce)");
-const set = { sound: true, moves: true }; try { const x = JSON.parse(localStorage.getItem(KEY)); for (const k in set) if (x && typeof x[k] === "boolean") set[k] = x[k]; } catch (e) {}
+const set = { sound: true, moves: true, voice: true, people: true }; try { const x = JSON.parse(localStorage.getItem(KEY)); for (const k in set) if (x && typeof x[k] === "boolean") set[k] = x[k]; } catch (e) {}
 // chance of its own: which cards come must not depend on how many sounds were played before them
 let seed = Date.now() % 1e6 + 1; const dice = () => (seed = seed * 16807 % 2147483647) / 2147483647, some = (lo, hi) => lo + (hi - lo) * dice();
 const flies = () => set.moves && !still.matches && !document.hidden;
@@ -12,7 +12,7 @@ const flies = () => set.moves && !still.matches && !document.hidden;
 /* ---------- sounds ---------- */
 // name: [the kind in sounds.js, how loud, how high]
 const KIND = { deal: ["land", .5, 1.12], card: ["land", .9, 1], turn: ["flip", .5, 1.1], away: ["deal", .6, .95], chip: ["chip", .8, 1], chips: ["chips", .9, 1], hit: ["hit", .6, 1], push: ["handle", .8, .92], gather: ["handle", .5, 1.05], rake: ["handle", .85, .95], knock: ["knock", .9, 1], heart: ["heart", .9, 1] };
-let ctx = null, tape = null, zero = 0, out = null, coming = null, rest = 0, soft = 1; const before = {}, heard = [];
+let ctx = null, tape = null, zero = 0, out = null, coming = null, rest = 0, soft = 1, until = 0; const before = {}, heard = [];
 // the file is fetched when the first table is drawn. A click at its beginning says where the times in it count from, because every browser puts a little silence of its own in front
 function load() {
   if (!set.sound) return Promise.resolve();
@@ -27,7 +27,8 @@ function wake() {
   const C = window.AudioContext || window.webkitAudioContext; if (!set.sound || !C) return;
   if (!ctx) { ctx = new C({ latencyHint: "interactive" }); const m = ctx.createDynamicsCompressor(); m.threshold.value = -12; m.ratio.value = 6; m.connect(ctx.destination); out = ctx.createGain(); out.gain.value = .8; out.connect(m); }
   if (ctx.state !== "running") { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); }
-  clearTimeout(rest); rest = setTimeout(() => { if (ctx.state === "running") ctx.suspend(); }, 20000);
+  // after a while without a sound the way to the speakers is closed again, because it costs power. Not while somebody speaks (until)
+  clearTimeout(rest); rest = setTimeout(() => { if (ctx.state === "running") ctx.suspend(); }, 20000 + Math.max(0, until - ctx.currentTime) * 1000);
 }
 // wait: begins in so many seconds. v: louder or softer. x: where on the table, from -1 at the left to 1 at the right
 function play(name, { wait = 0, v = 1, x = 0 } = {}) {
@@ -35,6 +36,13 @@ function play(name, { wait = 0, v = 1, x = 0 } = {}) {
   const [kind, loud, high] = KIND[name], l = window.Sounds.at[kind]; let i = Math.floor(dice() * l.length); if (l.length > 1 && i === before[kind]) i = (i + 1) % l.length; before[kind] = i;
   const s = ctx.createBufferSource(), g = ctx.createGain(); let end = g; s.buffer = tape; s.playbackRate.value = high * (kind === "heart" ? 1 : some(.95, 1.06)); g.gain.value = soft * v * loud * some(.88, 1); s.connect(g);
   if (ctx.createStereoPanner) { end = ctx.createStereoPanner(); end.pan.value = Math.max(-.6, Math.min(.6, x * .7)); g.connect(end); } end.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); end.disconnect(); }; s.start(ctx.currentTime + wait, zero + l[i][0], l[i][1]);
+}
+/* Somebody speaks: one long sound that can be ended at any time. It goes through the same door as the others, so the switch for the sound is its switch, too. wait: begins in so many seconds, done: it has come to its end.
+   rate: how much higher and faster than recorded, x: where it comes from, v: how loud. Gives back what ends it, or null where nothing may be heard */
+function speak(buf, { wait = 0, done, rate = 1, x = 0, v = 1 } = {}) {
+  if (!set.sound || document.hidden || !may()) return null; wake(); if (!ctx) return null; const s = ctx.createBufferSource(), g = ctx.createGain(), at = ctx.currentTime + wait; let over = false; until = Math.max(until, at + buf.duration / rate); wake(); const loud = 1.1 * v; let way = g;
+  s.buffer = buf; s.playbackRate.value = rate; g.gain.value = loud; s.connect(g); if (x && ctx.createStereoPanner) { way = ctx.createStereoPanner(); way.pan.value = Math.max(-.7, Math.min(.7, x * .8)); g.connect(way); } way.connect(out); s.onended = () => { s.disconnect(); g.disconnect(); way.disconnect(); if (!over && done) done(); over = true; }; s.start(at);
+  return () => { if (over) return; over = true; const t = ctx.currentTime; try { if (t < at) s.stop(); else { g.gain.setValueAtTime(loud, t); g.gain.linearRampToValueAtTime(0, t + .12); s.stop(t + .13); } } catch (e) {} };
 }
 // in the Mac app your own moves can also be felt: a small tap in the trackpad, while a finger lies on it. Apps before level 3 do not know the word
 const tap = wait => { const U = window.Update; if (set.moves && U && U.now && U.now.big && !document.hidden) setTimeout(() => U.tell("tap"), wait * 1000); };
@@ -84,13 +92,15 @@ const later = (what, t) => ({ t, d: 160, go(el, P, now) { const n = $(what, el);
 const ring = (at, t) => ({ t, d: 900, go(el, P, now) { const z = at(P); if (!z) return; const g = ghost(el, `<span class="ring" style="width:${z.w}px;height:${z.h}px"></span>`); g.style.translate = to(z); run(g, [{ scale: "1", opacity: 0 }, { scale: "1.03", opacity: 1, offset: .15 }, { scale: "1.22", opacity: 0 }], t, 900, now, "ease-out", "both").onfinish = () => g.remove(); } });
 // the pot goes to a winner
 function rake(fx, from, at, t, size, x, mine) { const n = Math.min(6, many(size) + 1); for (let m = 0; m < n; m++) fx.push(pass(pile(Math.min(3, n)), { x: from.x + some(-7, 7), y: from.y + some(-4, 4) }, P => { const z = at(P); return z && { x: z.x + some(-14, 14), y: z.y }; }, t + m * 55, 400, { ease: "cubic-bezier(.5,.05,.3,1)" })); const w = flies() ? (t - performance.now()) / 1000 : 0; play("rake", { wait: Math.max(0, w), x, v: mine ? 1 : .75 }); play("chips", { wait: Math.max(0, w) + (flies() ? .33 : .15), v: mine ? .95 : .65, x }); }
+// where a seat is on the last table that was drawn: from -1 at the left to 1 at the right
+let spots = null; const where = i => spots && spots.plate[i] ? spots.plate[i].x / spots.w * 2 - 1 : 0;
 // the light at the edge of the table goes down while somebody is all-in, and up again after the hand
 function dusk(cloth, on, was) { if (!cloth || !on && !was) return; const d = document.createElement("div"); d.className = "dusk"; cloth.append(d); if (on !== was) d.animate([{ opacity: was ? 1 : 0 }, { opacity: on ? 1 : 0 }], { duration: 420, fill: "both" }).onfinish = () => { if (!on) d.remove(); }; }
 
 function drawn(el, s) {
   const home = el.parentElement, t = performance.now(), fly = flies(), stage = home.closest(".w-stage"), V = window.Voice; el.classList.toggle("fly", fly); el.classList.toggle("calm", !set.moves);
   soft = !stage ? 1 : V && V.sounds && home.closest(".begun") ? .5 : 0; button(home); load(); // where a hand is told (watch.js) the table is quieter than the voice, and silent without it
-  const P = places(el, s), w = last.get(home), o = w && w.s, st = { s, P, fx: [], at: t, dark: false }; last.set(home, st); s.seats.forEach((x, i) => { const c = x.in && $(".bt.b" + s.slot[i] + " .chip", el); if (c) c.classList.add("n" + many(x.in / s.bb)); }); if (!P.pot || !P.deck) return;
+  const P = places(el, s), w = last.get(home), o = w && w.s, st = { s, P, fx: [], at: t, dark: false }; last.set(home, st); spots = P; s.seats.forEach((x, i) => { const c = x.in && $(".bt.b" + s.slot[i] + " .chip", el); if (c) c.classList.add("n" + many(x.in / s.bb)); }); if (!P.pot || !P.deck) return;
   const same = !!o && o.who === s.who && o.btn === s.btn && s.keys.length >= o.keys.length && !(o.over && !s.over) && o.keys.every((x, i) => x === s.keys[i]), news = same ? s.log.slice(o.keys.length) : [], begins = !same && s.log.length > 0 && !s.over && s.log.every(e => BLIND.test(e.a));
   const k = same && t - w.at < 330 ? .6 : 1, side = p => p ? p.x / P.w * 2 - 1 : 0, sec = ms => (fly ? ms : 0) / 1000, card = (i, c) => x => { const p = $$(".sp", x)[i]; return p && $$(".hand .pc", p)[c]; }, fx = st.fx; if (same) { fx.push(...w.fx.filter(f => f.t + f.d > t)); st.lands = w.lands; if (!news.length) st.at = w.at; }
   // chips from a player to the place in front of the seat, where had lay before
@@ -153,12 +163,15 @@ const face = b => { b.innerHTML = icon(set.sound ? "sound" : "mute"); b.setAttri
 // in the corner of the table that is free. Keeps its place while the table beside it is drawn again
 function button(home) { const f = home && home.parentElement; if (!f || !f.classList.contains("tb-felt") || $(".hear", f)) return; const b = document.createElement("button"); b.type = "button"; b.className = "hear"; b.setAttribute("aria-label", "Sound"); face(b); b.onclick = () => change("sound", !set.sound); f.append(b); }
 // two rows for the table settings
-const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}`, row = (k, n) => `<div class="choice"><span>${n}</span><div class="st-chips wrap" role="group" aria-label="${n}">${[[true, "On"], [false, "Off"]].map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${set[k] === v}">${t}</button>`).join("")}</div></div>`;
+// in the Mac app the people at the tables have a voice (speak.js), and Sol, the coach, as soon as you two have met
+const talks = () => !!window.Speak && window.Speak.here() && !!window.Mentor && window.Mentor.tab() === "Sol";
+const rows = () => `${row("sound", "Sound")}${still.matches ? '<p class="note explain">Your device asks for less motion, so cards and chips do not fly here.</p>' : row("moves", "Movement")}${window.Speak && window.Speak.here() ? row("people", "Their voices") : ""}${talks() ? row("voice", "Sol's voice") : ""}`, row = (k, n) => `<div class="choice"><span>${n}</span><div class="st-chips wrap" role="group" aria-label="${n}">${[[true, "On"], [false, "Off"]].map(([v, t]) => `<button type="button" data-feel="${k}:${v}" aria-pressed="${set[k] === v}">${t}</button>`).join("")}</div></div>`;
 function change(what, on) {
   set[what] = on; try { localStorage.setItem(KEY, JSON.stringify(set)); } catch (e) {} $$(".hear").forEach(face); $$(`[data-feel^="${what}:"]`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.feel === `${what}:${on}`)));
+  if (what !== "moves" && !on && window.Speak) window.Speak.stop(); if (what === "voice" || what === "people") return;
   if (what === "moves") $$(".tbl,.duel .felt").forEach(el => { el.classList.toggle("fly", flies()); el.classList.toggle("calm", !on); }); else if (on) { wake(); load().then(() => play("chips")); } else if (ctx && ctx.state === "running") ctx.suspend();
 }
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-feel]"); if (b) { const [k, v] = b.dataset.feel.split(":"); change(k, v === "true"); } });
 document.addEventListener("keydown", e => { if (!e.key || e.key.toLowerCase() !== "m" || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" || $("dialog[open]") || !$(".hear")) return; e.preventDefault(); change("sound", !set.sound); });
-window.Feel = { mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get moves() { return set.moves; } };
+window.Feel = { speak, mark, duel, rows, change, load, heard, about: () => ({ ready: !!tape, zero, state: ctx ? ctx.state : "silent", heard }), get ready() { return !!tape; }, get sound() { return set.sound; }, get voice() { return set.voice; }, get people() { return set.people; }, where, talks, row, get moves() { return set.moves; } };
 })();

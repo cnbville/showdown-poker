@@ -18,7 +18,7 @@ const him = id => ({ he: "him", she: "her" }[(CAST[id] || {}).he] || "them"), hi
 const name = (R, id, sn) => C.nameOf(R, id, sn), faceOf = (R, id) => id === NEW ? C.newcomer(R, R.sn).name : id;
 // a face in a circle. For you there is only an outline: nobody knows what you look like
 const face = (id, cls) => `<span class="cx-face ${cls || ""}${id === YOU ? " me" : ""}">${id === YOU ? icon("person") : Pe.face(id)}</span>`, faceIn = (R, id, cls) => face(id === YOU ? YOU : faceOf(R, id), cls);
-const quote = (t, id) => t ? `<p class="cx-quote">“${esc(t)}”${id ? `<cite>${esc(CAST[id].name)}</cite>` : ""}</p>` : "";
+const quote = (t, id) => t ? `<p class="cx-quote">“${esc(t)}”${window.Speak.quote(t)}${id ? `<cite>${esc(CAST[id].name)}</cite>` : ""}</p>` : "";
 const lessonLink = (id, text) => { const l = id && pg().byId[id]; return l ? `<a href="#lesson-${id}"><b>${esc(text || l.title)}</b></a>` : ""; };
 const back = (h, t) => pg().back(h, t), many = a => a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
 const nth = n => O.nth(n), clock = "23:40";

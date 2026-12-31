@@ -3,7 +3,7 @@
    This file is the table (tables.js asks it, like the career and the journey), the end of a game, and the card on Sol's page. mentor.js keeps the score. */
 (function () {
 "use strict";
-const { $, $$, esc, icon, plural, noun } = window.UI, T = window.Tables, Sol = window.Sol, M = window.Mentor, Pe = window.People, St = window.Store, Co = window.Coach, pg = () => window.Page, me = 0;
+const { $, $$, esc, icon, plural, noun } = window.UI, T = window.Tables, Sol = window.Sol, M = window.Mentor, Pe = window.People, St = window.Store, Co = window.Coach, V = window.Speak, pg = () => window.Page, me = 0;
 const face = () => Pe.face("sol"), free = S => !!S.said.chip7, day = () => Sol.dayOf(new Date());
 // the chip: red, with a fish that has one fin left
 const EDGE = Array.from({ length: 8 }, (_, k) => `<rect x="43" y="1.500" width="14" height="12" rx="2" transform="rotate(${k * 45} 50 50)"/>`).join("");
@@ -11,16 +11,16 @@ const chip = `<svg class="sol-coin" viewBox="0 0 100 100" aria-hidden="true"><ci
 const score = S => `${S.game.w} : ${S.game.n - S.game.w}`, running = () => { const X = T.own("sol"); return X && X.T && !X.rep ? X : null; };
 // what the last table remembers of you. Sol stood behind your chair there, so Sol knows it as well
 function eye() { try { const L = ["", "-career", "-train", "-place", "-climb"].map(k => { try { return JSON.parse(localStorage.getItem("showdown-table" + k)); } catch (e) { return null; } }).filter(x => x && x.T && Array.isArray(x.T.seats) && Array.isArray(x.T.seats[me].mem) && x.T.seats[me].mem.length).sort((a, b) => (b.at || 0) - (a.at || 0)); return L[0] ? { mem: L[0].T.seats[me].mem, hand: L[0].T.hand } : {}; } catch (e) { return {}; } }
-const says = (t, more) => t ? `<div class="sol-say ${more}">${more === "sol-side" ? "" : face()}<div>${more === "sol-side" ? "" : '<b class="sol-name">Sol</b>'}<p>${esc(t)}</p></div></div>` : "";
+const says = (t, more) => t ? `<div class="sol-say ${more}">${more === "sol-side" ? "" : face()}<div>${more === "sol-side" ? "" : '<b class="sol-name">Sol</b>'}<p>${esc(t)}${V.ear(t)}</p></div></div>` : "";
 
 const table = {
   back: ["sol", "Sol"], alone: "Nobody is standing behind your chair. Sol sits across from you. You hear about your decisions when the game is over.",
   begin() { const S = M.state; if (!free(S)) return null; return { T: Sol.table(eye()), hand: 0, mute: 1, hints: 0, name: "One game", G: { n: 0, said: [], last: 0, folds: 0 }, word: Sol.before(S) }; },
   same: X => !X.rep, lost() { pg().go("sol"); },
-  before(X) { X.hand++; if (X.hand > 1) X.word = ""; }, dealt() {}, dice: () => undefined, watch() {},
+  before(X) { X.hand++; if (X.hand > 1) X.word = ""; else V.say(X.word, .9); }, dealt() {}, dice: () => undefined, watch() {},
   ended(X) {
     const t = X.T, S = M.state, now = new Date(), f = Sol.facts(t, { open: T.sees(), g: X.g, now, x: X.sol }), D = window.Dossier; X.sol = Sol.step(X.sol, f, now); Sol.meet(S, f, X.g, now); M.state = S;
-    X.G.n++; X.G.folds = f.fold === 0 ? X.G.folds + 1 : 0; X.word = M.much ? Sol.chat(X.G, Sol.across(t, f, X.G), D.hits(X), D.state.work ? D.state.work.id : "") : ""; if (t.seats[me].place || t.end) X.done = true;
+    X.G.n++; X.G.folds = f.fold === 0 ? X.G.folds + 1 : 0; X.word = M.much ? Sol.chat(X.G, Sol.across(t, f, X.G), D.hits(X), D.state.work ? D.state.work.id : "") : ""; if (X.word) V.say(X.word, 1.1); if (t.seats[me].place || t.end) X.done = true;
   },
   head(X, H) { const t = X.T, left = t.per - (t.hand - 1) % t.per; return `Hand ${X.hand} · ${H("blinds ")}${Co.chips(t.sb, t.bb)}/${Co.chips(t.bb, t.bb)}${H(` · up in ${plural(left, "hand")}`)}`; },
   top: X => X.hand === 1 && !X.g.length ? says(X.word, "sol-dock") : "", bind() {}, hints: () => false, hint: () => false, last: X => X.done ? "See the result" : "Next hand", ready: () => true, text: () => "",
@@ -33,7 +33,7 @@ const table = {
 
 /* ---------- the end of a game ---------- */
 function finish(root, X) {
-  T.stop(); if (!X.rep) { const S = M.state, won = X.T.seats[me].place === 1; X.rep = Sol.settle(S, won, day()); M.state = S; T.save(); St.addXp(won ? 40 : 10); }
+  T.stop(); if (!X.rep) { const S = M.state, won = X.T.seats[me].place === 1; X.rep = Sol.settle(S, won, day()); M.state = S; T.save(); St.addXp(won ? 40 : 10); V.say(X.rep.t, 1); }
   const S = M.state, R = X.rep, pc = T.score(X), bad = T.worst(X.hands), title = R.won ? R.had ? "You keep the chip" : "The chip is yours" : R.had ? "Sol takes the chip back" : "The chip stays with Sol";
   window.Ask.item = { kind: "session", name: "Your game against Sol", get text() { return `The student is looking at the end of a game for two against you, Sol. ${table.rule()} The student has ${R.won ? "won" : "lost"} it after ${plural(X.hands.length, "hand")}. ${X.moves ? `${pc}% of the decisions match the best move.` : ""} Games so far: the student ${S.game.w}, Sol ${S.game.n - S.game.w}.${bad.length ? `\nThe hands with the most expensive doubtful moves:\n\n${bad.slice(0, 3).map(({ h }) => T.told(h.r, h.g)).join("\n\n")}` : ""}`; }, ask: ["What costs me the most?", "What did I do well?", "How do I play with 2 chairs?"] };
   root.innerHTML = `<header class="crumbs table-head"><a class="st-btn glass small back" href="#sol">${icon("left")}Sol</a><h1>One game</h1></header>

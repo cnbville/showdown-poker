@@ -31,6 +31,8 @@ window.addEventListener("load", () => setTimeout(() => {
     if (t !== was) tell("note VERSION card: " + (was = t)); if (c && c.href && !f) c.click(); if (!sit || !sit.offsetParent || !f.contentDocument.body.classList.contains("at-title")) return;
     if (!since) { since = Date.now(); tell("note VERSION at the table"); } else if (since > 1 && Date.now() - since > 6000) { since = 1; tell("note VERSION no key came"); sit.click(); }
   }, 250); }
+  // the voice of Sol, the coach, lies beside the room (js/speak.js). As soon as its files are here, Sol says one sentence. Going into the room ends what is being said, so there are a few tries
+  if (ROOM) { const wait = setInterval(async () => { if (!Speak.here()) return; clearInterval(wait); let yes = false; for (let i = 0; i < 8 && !yes; i++) { yes = await Speak.say(Sol.K.stories[0].t); await new Promise(r => setTimeout(r, 800)); } tell(`note VERSION Sol ${yes ? "speaks" : "is silent"}, sound ${Feel.about().state}`); }, 400); }
   // a hand at a table (js/feel.js): the first cards fly ten times slower, so that a picture can catch them. Then the hand goes on by itself, and the log says what was heard and what moved
   // And the file about the player (js/dossier.js): its hands lie in a database, and they have to be there again at the next start
   if (TABLE) { Dossier.Box.count().then(async n => { const at = await Dossier.where(); await Dossier.Box.add({ at: Date.now(), day: "2026-01-01", r: null, f: [], g: null, by: [] }); tell(`note VERSION the file: ${n} hands at the start, ${await Dossier.Box.count()} now, in a ${at}`); }).catch(e => tell("note VERSION the file does not open: " + e));
@@ -206,8 +208,8 @@ def rooms():
     app = copy(version('1.0.7', room=True), 3, HOME + '/room')
     with Server():
         offer('1.0.7', version('1.0.7', room=True), big=big)
-        with App(app) as a: a.hears('1.0.7 has all its big files', 60); a.hears('1.0.7 card: .*Vera is waiting'); assert here() == sorted(big) == sorted(Quiet.asked), 'every big file once'; visit(a, '5 the back room')
-    with App(app) as a: a.hears('looking failed: GitHub did not answer'); a.never('1.0.7 has all its big files'); visit(a, '6 the back room without a network')
+        with App(app) as a: a.hears('1.0.7 has all its big files', 60); a.hears('1.0.7 card: .*Vera is waiting'); assert here() == sorted(big) == sorted(Quiet.asked), 'every big file once'; visit(a, '5 the back room'); a.hears('Sol speaks, sound running')
+    with App(app) as a: a.hears('looking failed: GitHub did not answer'); a.never('1.0.7 has all its big files'); visit(a, '6 the back room without a network'); a.hears('Sol speaks, sound running')
     # a version with one more big file. This Mac has everything, so the new version waits until the new file is here too
     new = os.urandom(300000); name = build.fingerprint(new); more = {'backroom/data/new.png': new}; Quiet.asked.clear(); old, young = kept + '/' + 'a' * 64, kept + '/' + 'b' * 64
     for path in (old, young): open(path, 'w').close()
