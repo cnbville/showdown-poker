@@ -51,8 +51,40 @@
      ]
     },
     {
-     "t": "p",
-     "text": "Change one thing at a time and watch the colors move. Start with the seat of the raise. Then turn the player from somebody who thinks into somebody careful."
+     "t": "table",
+     "head": [
+      "They raised from",
+      "You raise again",
+      "You call",
+      "You fold"
+     ],
+     "rows": [
+      [
+       "UTG",
+       "3%",
+       "14%",
+       "84%"
+      ],
+      [
+       "HJ",
+       "3%",
+       "17%",
+       "80%"
+      ],
+      [
+       "CO",
+       "15%",
+       "26%",
+       "59%"
+      ],
+      [
+       "BTN",
+       "16%",
+       "37%",
+       "48%"
+      ]
+     ],
+     "caption": "The big blind against a raise to 2.5bb by somebody who thinks. In the chart above, change one thing at a time and watch the colors move: first the seat of the raise, then the player."
     },
     {
      "t": "h",

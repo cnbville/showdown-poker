@@ -3,6 +3,7 @@
 "use strict";
 const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.2";
 const NEW = [
+  ["course-raised-twice", "Expert", "4 new courses and 26 lessons for after Advanced: raises before the flop, acting first, the fourth card and the last card. New tools show what the others can hold after every move", "#5b21b6", ["Qs", "Qh"]],
   ["schemes", "A whole deck of schemes", "17 new ones: somebody who has not looked at the cards, somebody who always says the opposite, a lucky number, and people who play in waves. Now there is one for every card", "#1e4d7a", ["Qd", "3h"]],
   ["backroom", "The back room", "A table in 3D under one lamp, and Vera across from you. She talks, she has her own music, and all of it works without internet", "#5a2a12", ["As", "Jh"]],
   ["map", "The train stops for you", "7 places along the line, 35 new people and 74 evenings, each written by itself. Win your first card of the torn deck, and the journey begins", "#2f6b57", ["Jc", "Qc"]],
