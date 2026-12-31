@@ -18,11 +18,17 @@ export class Hud {
   tag(k, t, small = '') { const g = this.tags[k]; if (t == null) { if (g.on) { g.on = false; g.e.classList.remove('on'); } return; } const key = small + '|' + t; if (g.key !== key) { g.key = key; g.e.replaceChildren(); if (small) g.e.append(make('small', '', small)); g.e.append(String(t)); g.w = 0; } if (!g.on) { g.on = true; g.e.classList.add('on'); } }
   clear(...l) { (l.length ? l : Object.keys(this.tags)).forEach(k => this.tag(k, null)); }
   place(head, dt = 0) {
-    if (this.saying) { const was = this.saying; this.saying = Math.max(0, was - dt); if (was > .3 && this.saying <= .3) $('say').classList.remove('on'); }
+    if (this.saying && !this.asking) { const was = this.saying; this.saying = Math.max(0, was - dt); if (was > .3 && this.saying <= .3) $('say').classList.remove('on'); }
     const W = this.cam.stage.w, H = this.cam.stage.h; for (const k in this.tags) { const g = this.tags[k]; if (!g.on) continue; if (!g.w) { g.w = g.e.offsetWidth; g.h = g.e.offsetHeight; } const [v, ax, ay] = SPOTS[k]; this.cam.at(v, g.at); const x = Math.min(W - g.w - 6, Math.max(6, g.at.x - g.w * ax)), y = g.at.y - g.h * ay; g.e.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; }
     if (this.saying) { const s = this.sayAt, e = $('say'); if (!s.w) { s.w = e.offsetWidth; s.h = e.offsetHeight; } this.head.copy(head); this.head.x += .155; this.head.y += .045; this.cam.at(this.head, s); const x = Math.max(16, Math.min(W - s.w - 16, s.x + 6)), y = Math.max(70, Math.min(H * .5, s.y - s.h * .72)); s.sx = s.sx == null ? x : s.sx + (x - s.sx) * .12; s.sy = s.sy == null ? y : s.sy + (y - s.sy) * .12; e.style.transform = `translate3d(${s.sx.toFixed(1)}px,${s.sy.toFixed(1)}px,0)`; }
   }
   say(t, d) { const e = $('say'); e.textContent = t; this.saying = Math.max(1.6, d + 1.2); Object.assign(this.sayAt, { w: 0, sx: null, sy: null }); e.classList.add('on'); }
+  // a question of hers with 2 answers. It stays beside her until one is pressed or until it is taken away. A click that was meant for the button before does not count
+  ask(list, done) {
+    const e = $('reply'); clearTimeout(this.soon); if (!list) { if (this.asking) { this.asking = null; e.hidden = true; this.saying = .31; } return; }
+    this.asking = done; [...e.children].forEach((b, i) => { b.firstElementChild.textContent = list[i]; b.onclick = () => this.reply(i); }); e.inert = true; e.hidden = false; this.soon = setTimeout(() => { e.inert = false; }, 650);
+  }
+  reply(i) { const f = this.asking; if (f && !$('reply').inert) { this.click && this.click(); f(i); } }
   // ---- your side
   where(t) { text($('where'), t); }
   have(t) { $('mine').hidden = !t && $('note').hidden; $('have').hidden = !t; if (t) text($('have').lastElementChild, t); }
@@ -45,7 +51,7 @@ export class Hud {
   // ---- keys and panels
   key(e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return; if (this.panelOpen) { if (e.key === 'Escape') this.panel(null); return; } const k = e.key.length === 1 ? e.key.toUpperCase() : e.key, typing = e.target.matches && e.target.matches('input'), onButton = e.target.matches && e.target.matches('button');
-    if (k === 'M') return this.onMute && this.onMute(); if (k === 'N' && !e.repeat) return this.onSkip && this.onSkip(); if (e.code === 'Space' || e.key === 'Enter') { if (onButton && !e.repeat) return; if (this.go && !e.repeat) { e.preventDefault(); return this.go(); } if (e.code === 'Space') { e.preventDefault(); if (!this.pick) this.hurry && this.hurry(true); } return; }
+    if (k === 'M') return this.onMute && this.onMute(); if (k === 'N' && !e.repeat) return this.onSkip && this.onSkip(); if (this.asking && (k === '1' || k === '2')) return this.reply(+k - 1); if (e.code === 'Space' || e.key === 'Enter') { if (onButton && !e.repeat) return; if (this.go && !e.repeat) { e.preventDefault(); return this.go(); } if (e.code === 'Space') { e.preventDefault(); if (!this.pick) this.hurry && this.hurry(true); } return; }
     if (this.pick && this.pick[k] && !e.repeat | /^Arrow/.test(k)) { if (typing && /^Arrow/.test(k)) return; e.preventDefault(); this.pick[k](e.shiftKey); }
   }
   panel(name) { this.panelOpen = !!name; $('panel').hidden = !name; if (!name) { this.back && this.back.focus && this.back.focus({ preventScroll: true }); return; } this.back = document.activeElement; $('p-set').hidden = name !== 'set'; $('p-words').hidden = name !== 'words'; $('panel').querySelector('.x').focus({ preventScroll: true }); this.onPanel && this.onPanel(name); }

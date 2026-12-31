@@ -67,7 +67,11 @@ const AIR = {
   saltmarsh: "breeze .5, goose 22-90 .32, frogs .28, ~sea .35, ~cow 120-320 .22, ~whistle 240-560 .22",
   saturday: "~train 90-240 .4, clock .5, ~steps 50-160 .3, creak 60-170 .3, ~gong 160-400 .18, ~few .25",
   silverpass: "~howl .4, whirr 45-140 .3, clock .4, vent .35, cat 120-340 .28, creak 80-220 .25",
+  lowwater: "sea .55, lap .45, breeze .4, gull 50-160 .25, steps 60-170 .2",
   roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
+  somebody: "clock .45, ~rain .3, paper 30-110 .28, creak 50-150 .3, ~car 70-190 .3, laugh 90-240 .2, door 160-420 .25, clap 240-560 .14",
+  wrongstation: "clock .5, ~neon .35, typing 25-90 .3, steps 40-120 .3, phone 200-520 .2, door 150-380 .22",
+  tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
   swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
   topbank: "vent .55, ~city .5, lift 50-160 .35, clock .25, ~howl .2, ~jet 240-560 .2",
@@ -87,6 +91,7 @@ const home = (p, room) => [p.id, p.air, p.of, p.favor && room(p.favor), p.four &
 const QUICK = { home: "kitchen", mixed: "bar", tough: "club", wild: "casino", night: "bar", sng: "casino", week: "club", omaha: "club" };
 function where(hash, X, o) {
   let m; const h = String(hash || ""); if ((m = h.match(/^table-([a-z]+)$/))) return QUICK[m[1]] ? [QUICK[m[1]], 1] : null;
+  if (h === "settings") return ["kitchen", .85]; // to compare how loud it is
   if (h === "night") return [o.room(), 1]; if (h === "career" || h === "people") return [o.room(), .5]; if ((m = h.match(/^room-([a-z]+)$/))) return AIR[m[1]] ? [m[1], .6] : null;
   if (h === "evening") { const p = X && X.kind === "place" && o.place(X.place); return p ? [p, 1] : null; } if ((m = h.match(/^place-([a-z0-9]+)$/))) { const p = o.place(m[1]); return p ? [p, .6] : null; } if ((m = h.match(/^person-([a-z0-9]+)$/))) { const p = o.person(m[1]); return p ? [p, .5] : null; }
   if (h === "stop") return ["train", 1]; if (h === "night-train") return ["train", .6]; if (h === "map") return ["map", .6]; if (h === "sol-game") return ["sol", 1]; if (h === "lake-table") return ["lake", 1]; if (h === "lake" || h === "lake-end") return ["lake", .6];

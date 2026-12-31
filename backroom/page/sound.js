@@ -37,7 +37,7 @@ export class Sound {
   tense(on) { if (this.dark) this.dark.frequency.setTargetAtTime(on ? SHUT : OPEN, this.c.currentTime, on ? .7 : 1.2); }
   buzz() { if (this.humG) { const t = this.c.currentTime, g = this.humG.gain; g.cancelScheduledValues(t); g.setValueAtTime(.020, t); g.setTargetAtTime(.0045, t + .06, .05); } }
   // her voice: gives back when it began, so that her mouth can follow it
-  speak(buf, from = 0, long = buf.duration) { if (!this.c || this.c.state !== 'running') return null; this.hush(); const s = this.c.createBufferSource(), p = this.c.createStereoPanner ? this.c.createStereoPanner() : null; s.buffer = buf; if (p) { p.pan.value = .02; s.connect(p); p.connect(this.bus.voice); p.connect(this.send.voice); } else { s.connect(this.bus.voice); s.connect(this.send.voice); } s.start(0, from, long); this.voice = s; return this.c.currentTime; }
+  speak(buf) { if (!this.c || this.c.state !== 'running') return null; this.hush(); const s = this.c.createBufferSource(), p = this.c.createStereoPanner ? this.c.createStereoPanner() : null; s.buffer = buf; if (p) { p.pan.value = .02; s.connect(p); p.connect(this.bus.voice); p.connect(this.send.voice); } else { s.connect(this.bus.voice); s.connect(this.send.voice); } s.start(); this.voice = s; return this.c.currentTime; }
   hush() { if (this.voice) { try { this.voice.stop(); } catch { /* already over */ } this.voice = null; } }
   sleep(on) { if (!this.c || !this.playing) return; on ? this.c.suspend() : this.c.resume(); }
 }

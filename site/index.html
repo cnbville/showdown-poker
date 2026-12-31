@@ -25,6 +25,8 @@
 <link rel="stylesheet" href="feel.css">
 <link rel="stylesheet" href="dossier.css">
 <link rel="stylesheet" href="sol.css">
+<link rel="stylesheet" href="settings.css">
+<link rel="stylesheet" href="looks.css">
 </head>
 <body class="st">
 <button type="button" class="skip" id="skip">Skip the menu</button>
@@ -33,7 +35,7 @@
   <nav class="st-tabs" aria-label="Main">
     <a href="#home" data-tab="home">Home</a><a href="#courses" data-tab="courses">Courses</a><a href="#play" data-tab="play">Play</a><a href="#class" data-tab="class">Class</a><a href="#library" data-tab="library">Library</a><a href="#you" data-tab="you">You</a>
   </nav>
-  <div class="bar-tools"><button type="button" class="st-btn glass small ranks-btn" data-ranks="" aria-expanded="false" aria-label="Hand rankings"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.200 6.300l7-2a1.500 1.500 0 0 1 1.800 1l3.300 11.500a1.500 1.500 0 0 1-1 1.800l-7 2a1.500 1.500 0 0 1-1.900-1L3.200 8.200a1.500 1.500 0 0 1 1-1.900zM15 4.500h3.500A1.500 1.500 0 0 1 20 6v11a1.500 1.500 0 0 1-1.500 1.500h-.6L15 8z"/></svg><span>Hand rankings</span></button><button type="button" class="st-btn glass small ask-btn" data-ask="" aria-label="Ask the coach"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2.500 2.500 0 0 1 2.500 2.500v8A2.500 2.500 0 0 1 19 17h-7l-5 4v-4H5a2.500 2.500 0 0 1-2.500-2.500v-8A2.500 2.500 0 0 1 5 4z"/></svg><span>Ask the coach</span></button><a class="st-icon-btn sm find-btn" href="#search" aria-label="Search the school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a><a class="st-icon-btn sm lib-btn" href="#library" data-tab="library" aria-label="Library"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></a></div>
+  <div class="bar-tools"><button type="button" class="st-btn glass small ranks-btn" data-ranks="" aria-expanded="false" aria-label="Hand rankings"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.200 6.300l7-2a1.500 1.500 0 0 1 1.800 1l3.300 11.500a1.500 1.500 0 0 1-1 1.800l-7 2a1.500 1.500 0 0 1-1.900-1L3.200 8.200a1.500 1.500 0 0 1 1-1.900zM15 4.500h3.500A1.500 1.500 0 0 1 20 6v11a1.500 1.500 0 0 1-1.500 1.500h-.6L15 8z"/></svg><span>Hand rankings</span></button><button type="button" class="st-btn glass small ask-btn" data-ask="" aria-label="Ask the coach"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 4h14a2.500 2.500 0 0 1 2.500 2.500v8A2.500 2.500 0 0 1 19 17h-7l-5 4v-4H5a2.500 2.500 0 0 1-2.500-2.500v-8A2.500 2.500 0 0 1 5 4z"/></svg><span>Ask the coach</span></button><a class="st-icon-btn sm find-btn" href="#search" aria-label="Search the school"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg></a><a class="st-icon-btn sm se-door" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7.5h7.500M18.500 7.500H20M4 16.500h1.500M12.500 16.500H20"/><circle cx="15" cy="7.500" r="2.600"/><circle cx="9" cy="16.500" r="2.600"/></svg></a><a class="st-icon-btn sm lib-btn" href="#library" data-tab="library" aria-label="Library"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></a></div>
 </div></header>
 <main id="view"><div class="st-wrap"><p class="note" style="padding-block:80px">Shuffling up. The school is loading.</p></div></main>
 <nav class="phonebar st-tabbar" aria-label="Main">
@@ -117,12 +119,14 @@
 <script src="tales/favorivy.js"></script>
 <script src="tales/favorlasse.js"></script>
 <script src="tales/favorlou.js"></script>
+<script src="tales/favormarta.js"></script>
 <script src="tales/favornico.js"></script>
 <script src="tales/favoromar.js"></script>
 <script src="tales/favorotis.js"></script>
 <script src="tales/favorpriya.js"></script>
 <script src="tales/favorrita.js"></script>
 <script src="tales/favorsam.js"></script>
+<script src="tales/favortheo.js"></script>
 <script src="tales/favoryuki.js"></script>
 <script src="tales/favorzoe.js"></script>
 <script src="tales/ferry.js"></script>
@@ -166,12 +170,15 @@
 <script src="tales/roomseven.js"></script>
 <script src="tales/saltmarsh.js"></script>
 <script src="tales/silverpass.js"></script>
+<script src="tales/somebody.js"></script>
 <script src="tales/stonegate.js"></script>
 <script src="tales/swan.js"></script>
 <script src="tales/topbank.js"></script>
+<script src="tales/tugboat.js"></script>
 <script src="tales/vineyard.js"></script>
 <script src="tales/wedding.js"></script>
 <script src="tales/windmere.js"></script>
+<script src="tales/wrongstation.js"></script>
 <script src="tales/annes2.js"></script>
 <script src="tales/bar2.js"></script>
 <script src="tales/big2.js"></script>
@@ -239,7 +246,7 @@
 <script src="js/tables.js"></script>
 <script src="js/trainer.js"></script>
 <script src="js/dossier.js"></script>
-<script src="js/sol.js"></script><script src="tales/sol.js"></script><script src="js/speak.js"></script><script src="js/air.js"></script><script src="js/radio.js"></script><script src="js/mentor.js"></script><script src="js/sol-game.js"></script>
+<script src="js/sol.js"></script><script src="tales/sol.js"></script><script src="js/speak.js"></script><script src="js/air.js"></script><script src="js/looks.js"></script><script src="js/hall.js"></script><script src="js/radio.js"></script><script src="js/mentor.js"></script><script src="js/sol-game.js"></script>
 <script src="js/backroom.js"></script>
 <script src="js/lobby.js"></script>
 <script src="js/circuit.js"></script>
@@ -259,6 +266,7 @@
 <script src="js/watch.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/desk.js"></script>
+<script src="js/settings.js"></script>
 <script src="js/drills.js"></script>
 <script src="js/vocab.js"></script>
 <script src="js/mycharts.js"></script>

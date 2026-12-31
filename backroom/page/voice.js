@@ -1,5 +1,4 @@
-// Vera speaks: the words on the screen, her mouth, her brows, and her voice when there is a sound for the line.
-import { LINES } from './lines.js';
+// Vera speaks: the words on the screen, her mouth, her brows, and her voice when there is a sound for the line. Which line it is, talk.js decides.
 import { rnd, clamp } from './move.js';
 const two = (n, v) => ({ [n + 'Left']: v, [n + 'Right']: v });
 // what a mouth does for a sound
@@ -15,22 +14,25 @@ export function guess(text) {
   const o = []; let t = .06; const s = text.toLowerCase(); for (let i = 0; i < s.length; i++) { const c = s[i], p = PAIR[s.slice(i, i + 2)]; if (/[.!?]/.test(c)) { o.push([t, '_']); t += i === s.length - 1 ? .1 : .34; continue; } if (c === ',') { o.push([t, '_']); t += .18; continue; } if (c === ' ') { t += .028; continue; } if (!/[a-z]/.test(c)) continue; const v = p || ONE[c] || 'T'; if (p) i++; if (c === 'e' && !p && !/[a-z]/.test(s[i + 1] || ' ')) continue; o.push([t, v]); t += /[AEIOU]/.test(v) ? .092 : .058; } return { d: t, v: o };
 }
 export class Voice {
-  constructor({ clock, act, sound, show }) { Object.assign(this, { clock, act, sound, show }); this.used = {}; this.cur = null; this.files = {}; this.end = -9; this.level = 0; this.said = []; }
-  // the list of the lines that have a sound: { id: { a: where it begins in the file, d: seconds, v: [[time, shape], ...] } }
-  async load(get) { try { const l = JSON.parse(new TextDecoder().decode(await get('data/voice.json', true))), b = await get('data/voice.mp3', true); if (!this.sound.c) return; const buf = await new Promise((ok, no) => { const p = this.sound.c.decodeAudioData(b, ok, no); p && p.then && p.then(ok, no); }); for (const id in l) this.files[id] = { ...l[id], buf }; } catch (e) { console.log('she stays silent', e.message); } }
+  constructor({ clock, act, sound, show }) { Object.assign(this, { clock, act, sound, show }); this.cur = null; this.book = null; this.hold = false; this.choose = () => null; this.end = -9; this.level = 0; this.said = []; }
+  // the list of the lines that have a sound: { frame: bytes, lines: { id: { a: first frame, n: how many, d: seconds, v: [[time, shape], ...] } } }. All of them together would be half an hour of numbers in memory, so
+  // the file stays as it is, and the piece with one line is only turned into sound when she says it. All its pieces have the same length, so it can be cut without reading the rest
+  async load(get) { try { const l = JSON.parse(new TextDecoder().decode(await get('data/voice.json', true))), b = await get('data/voice.mp3', true); if (this.sound.c) { this.tape = b; this.book = l; } } catch (e) { console.log('she stays silent', e.message); } }
+  piece(f) { const k = this.book.frame; return new Promise((ok, no) => { const p = this.sound.c.decodeAudioData(this.tape.slice(f.a * k, (f.a + f.n) * k), ok, no); p && p.catch && p.catch(no); }); }
   get busy() { return !!this.cur; }
   since() { return this.clock.now - this.end; }
-  // one line of a kind, never the same again before all of them were used. p: how often she says anything at all
+  // one line of a kind. p: how often she says anything at all. hold: she has asked something and waits for the answer
   say(kind, p = 1, o = {}) {
-    if (this.cur && !o.now || p < 1 && (Math.random() > p || this.since() < (o.gap == null ? 7 : o.gap))) return null; const all = LINES[kind], u = this.used[kind] || (this.used[kind] = []); let l = all.filter(x => !u.includes(x[0])); if (!l.length) { u.length = 0; l = all; } const [id, text, mood] = l[Math.floor(Math.random() * l.length)]; u.push(id); return this.speak(id, text, mood, o);
+    if ((this.cur || this.hold) && !o.now || p < 1 && (Math.random() > p || this.since() < (o.gap == null ? 7 : o.gap))) return null; const l = this.choose(kind); return l ? this.speak(l[0], l[1], l[2], o) : null;
   }
   speak(id, text, mood, o = {}) {
-    this.stop(); const f = this.files[id], g = f || guess(text), at = f ? this.sound.speak(f.buf, f.a, f.d) : null; const c = this.cur = { id, text, mood, d: g.d, v: g.v, at, t0: this.clock.now, i: -1, loud: 1 }; this.said.push(id); this.show(text, g.d); this.sound.duck(true); this.act.feel(mood, 1, g.d + (o.hold == null ? 1.6 : o.hold)); if (!o.away) this.act.look('you'); this.act.nod(rnd(.03, .07)); this.act.b.roll.to = rnd(-.06, .06); return new Promise(ok => { c.ok = ok; });
+    this.stop(); const f = this.book && this.book.lines[id], g = f || guess(text), c = this.cur = { id, text, mood, d: g.d, v: g.v, at: null, t0: this.clock.now, i: -1, loud: 1, wait: !!f }, go = buf => { if (this.cur === c && c.wait) { c.wait = false; c.t0 = this.clock.now; if (buf) c.at = this.sound.speak(buf); } }; if (f) this.piece(f).then(go, e => { console.log('voice', e.message); go(); }); this.said.push(id); this.show(text, g.d); this.sound.duck(true); this.act.feel(mood, 1, g.d + (o.hold == null ? 1.6 : o.hold)); if (!o.away) this.act.look('you'); this.act.nod(rnd(.03, .07)); this.act.b.roll.to = rnd(-.06, .06); return new Promise(ok => { c.ok = ok; });
   }
   stop() { const c = this.cur; if (!c) return; this.cur = null; this.end = this.clock.now; this.sound.hush(); this.sound.duck(false); this.act.speech = {}; this.act.browTalk = 0; c.ok && c.ok(); }
   update(dt) {
     const c = this.cur, A = this.act; this.level += ((c ? 1 : 0) - this.level) * (1 - Math.exp(-dt * 8)); A.talkK = this.level; if (!c) { return; }
-    const t = c.at != null ? this.sound.c.currentTime - c.at : this.clock.now - c.t0; if (t > c.d + .08) { this.stop(); return; }
+    // the mouth waits for the sound, but not for ever
+    if (c.wait) { if (this.clock.now - c.t0 < .8) return; c.wait = false; c.t0 = this.clock.now; } const t = c.at != null ? this.sound.c.currentTime - c.at : this.clock.now - c.t0; if (t > c.d + .08) { this.stop(); return; }
     while (c.i + 1 < c.v.length && c.v[c.i + 1][0] <= t + .035) { c.i++; const v = c.v[c.i][1]; if (v === '_') c.loud = rnd(.88, 1.12); else if (Math.random() < .07) A.nod(rnd(.02, .05)); if (c.i && c.v[c.i - 1][1] === '_') this.up = rnd(.10, .32); }
     const s = SHAPE[c.i < 0 ? '_' : c.v[c.i][1]] || {}, out = {}; for (const k in s) out[k] = s[k] * c.loud; A.speech = out; this.up = (this.up || 0) * Math.exp(-dt * 3.2); A.browTalk = clamp(this.up, 0, .4);
   }

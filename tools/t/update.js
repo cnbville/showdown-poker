@@ -34,7 +34,7 @@ const FIRST = { version: "3.7.4", date: "2026-12-25", ready: "", busy: false, lo
 
   p = await open("#home"); await p.said(); await p.evaluate(() => setTimeout(() => { throw new Error("oops"); })); await p.waitForTimeout(60); s = await p.said(); ok(s.length === 1 && /^note .*oops/.test(s[0]), "errors reach the log of the app", s); await p.close();
 
-  for (const w of [400, 440, 480, 520, 700, 761, 780, 800, 900, 901, 1000, 1081, 1140, 1141, 1320]) { p = await open("#library", true, w); await p.mouse.click(w / 2, 600); await p.show({ ready: "3.7.5" });
+  for (const w of [400, 440, 480, 520, 700, 761, 780, 800, 900, 901, 1000, 1081, 1140, 1190, 1191, 1320]) { p = await open("#library", true, w); await p.mouse.click(w / 2, 600); await p.show({ ready: "3.7.5" });
     const over = await p.evaluate(() => { const B = document.querySelector(".bar .inner"), r = B.getBoundingClientRect(), K = [...B.querySelectorAll("a, button")].filter(x => x.offsetParent).map(x => [x.textContent.trim() || x.getAttribute("aria-label"), x.getBoundingClientRect()]), out = []; if (document.documentElement.scrollWidth > innerWidth) out.push("the page scrolls sideways"); K.forEach(([n, a], i) => { if (a.right > r.right + 1 || a.left < r.left - 1) out.push(n + " sticks out"); if (a.height > 60) out.push(n + " is squeezed"); K.slice(i + 1).forEach(([m, c]) => { if (a.right > c.left + 1 && c.right > a.left + 1 && a.bottom > c.top + 1 && c.bottom > a.top + 1) out.push(n + " covers " + m); }); }); return out; });
     ok(!over.length, "the top bar at " + w, over); if ([400, 761, 1081].includes(w)) await p.pic("bar-" + w); await p.close(); }
   await b.close(); site.close(); console.log(bad ? bad + " problems" : "all good"); process.exit(bad ? 1 : 0);

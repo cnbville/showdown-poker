@@ -84,7 +84,7 @@ function log(T, me, own = true, air) {
 }
 // every round has a heading, with the cards that came. rows: { s: the round, t: the move, me: is it yours, cards: on the line of the deal }
 const feed = rows => { let s = -1; return `<ol class="st-feed log">${rows.map((r, k) => { const head = r.s !== s || r.cards, now = k === rows.length - 1 ? " now" : ""; s = r.s;
-  return `${head ? `<li class="log-head${r.cards ? now : ""}"><strong>${STREET[r.s] || "Showdown"}</strong>${r.cards ? `<span>${r.cards.map(c => `<span class="cd${/[hd]$/.test(c) ? " r" : ""}">${P.label(c)}</span>`).join(" ")}</span>` : ""}</li>` : ""}${r.cards ? "" : `<li class="${r.me ? "me" : r.sign ? "sign" : ""}${now}"><b>${esc(r.t)}</b></li>`}`; }).join("")}</ol>`; };
+  return `${head ? `<li class="log-head${r.cards ? now : ""}"><strong>${STREET[r.s] || "Showdown"}</strong>${r.cards ? `<span>${r.cards.map(c => `<span class="cd ${window.UI.tint(c)}">${P.label(c)}</span>`).join(" ")}</span>` : ""}</li>` : ""}${r.cards ? "" : `<li class="${r.me ? "me" : r.sign ? "sign" : ""}${now}"><b>${esc(r.t)}</b></li>`}`; }).join("")}</ol>`; };
 const logHTML = (T, me, own, air) => feed(log(T, me, own, air));
 
 window.Oval = { html, holds, inWords, theirs, seat, players, style, styled, word, said, result, broke, winners, log, feed, logHTML, slotOf, nth, STREET };
