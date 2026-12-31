@@ -53,3 +53,5 @@
 @media (prefers-reduced-motion:reduce){.jo-out #tb-table{animation:none;opacity:.45}}
 /* everybody who has come for one hand */
 .cx-crowd.jo-crowd{flex-wrap:wrap;row-gap:10px}
+/* the torn deck is on the table: where your 2 cards come from */
+.jo-torn{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin:0 0 8px}.jo-torn b{color:var(--text)}
