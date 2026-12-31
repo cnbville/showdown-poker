@@ -81,7 +81,7 @@ Her spreadsheet has a new page. At the top is the whistle, and right below it a 
     w: "“Often is a number, too,” says Zoe and enters you. In the elevator Vera says: “He has 900 beds and 3 dining rooms. For 20 years nobody has asked him if he has eaten. Everybody thinks that he has.” Zoe takes the fingers out of her mouth. “Then we invite him,” she says. “Who of us can cook?” For 11 floors nobody says a word.",
     l: "“Rarely is a number, too,” says Zoe and enters you. In the elevator Vera says: “He has 900 beds and 3 dining rooms. For 20 years nobody has asked him if he has eaten. Everybody thinks that he has.” Zoe takes the fingers out of her mouth. “Then we invite him,” she says. “Who of us can cook?” For 11 floors nobody says a word." },
 
-  { t: "The tablecloth", a: `Nobody can cook. Vera has lived in hotels for 20 years, Zoe owns one fork, and Lasse knows one recipe. And Theo must not find out anything. When he comes in, everybody stops talking. By now he looks into every mirror, in case he has something on his face.
+  { t: "The tablecloth", a: `Nobody can cook. Vera has lived in hotels for 20 years, Zoe keeps her cables in the oven, and Lasse knows one recipe. And Theo must not find out anything. When he comes in, everybody stops talking. By now he looks into every mirror, in case he has something on his face.
 Hart has taken on the tablecloth. He is ironing it in the corridor, in his jacket, and he does it better than the hotel. “I travel a lot,” he says. “You learn that on the way.”
 He holds it up against the light. “Not one spot,” he says. “Let us see how long.”`,
     aim: { k: "guard", who: "hart", n: 8, t: "Not one spot: do not lose more than 8 chips to Hart, all hands together." },
