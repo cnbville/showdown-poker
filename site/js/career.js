@@ -6,7 +6,7 @@
 "use strict";
 const node = typeof module !== "undefined" && module.exports, get = (f, n) => node ? require(f) : root[n];
 const P = get("./poker.js", "Poker"), Tb = get("./table.js", "Table"), B = get("./bots.js", "Bots"), Co = get("./coach.js", "Coach"), Pe = get("./people.js", "People"), Ms = get("./missions.js", "Missions"), Pk = get("./perks.js", "Perks"), Nt = get("./nights.js", "Nights"), Sch = get("./schemes.js", "Schemes");
-if (node) require("../tales/home.js");
+if (node) ["home", "kitchen2", "bar2", "club2", "casino2", "big2"].filter(f => require("fs").existsSync(`${__dirname}/../tales/${f}.js`)).forEach(f => require(`../tales/${f}.js`));
 const { ROOMS, CAST, BOSSES } = Pe, { mix } = Tb;
 /* Money in cents. HANDS: how long a night is. TAIL: the last hands of it, for people who get tired. CLEAN: how good your decisions have to be for the point for clean play, by room, out of 100. The computer players are graded by the same coach */
 const START = 10000, LOAN = 2000, HANDS = Nt.HANDS, TAIL = Nt.TAIL, CHIPS = Nt.CHIPS, VOUCH = 3, CLEAN = [82, 84, 85, 86, 87, 0], NIGHTS = 10, FIRST = 5, me = 0, YOU = "you", NEW = "new";
