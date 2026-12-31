@@ -800,17 +800,17 @@
       [
        "Somebody wild",
        "43%",
-       "45%"
+       "44%"
       ],
       [
        "Somebody who thinks",
        "27%",
-       "61%"
+       "60%"
       ],
       [
        "A steady player",
-       "23%",
-       "73%"
+       "22%",
+       "71%"
       ],
       [
        "Somebody who calls a lot",
@@ -819,8 +819,8 @@
       ],
       [
        "Somebody careful",
-       "3%",
-       "93%"
+       "1%",
+       "96%"
       ]
      ],
      "caption": "Counted in 72,000 hands of the school's players. The rest are weaker pairs."
@@ -1014,7 +1014,7 @@
       "Somebody wild"
      ],
      "answer": 2,
-     "why": "43 of 100 second bets of the wild players were nothing or a draw, and only 3 of 100 of the careful ones."
+     "why": "43 of 100 second bets of the wild players were nothing or a draw, and only about 1 of 100 of the careful ones."
     },
     {
      "q": "You called on the flop with a pair of sevens. The turn brings a jack, and they bet again. Why fold now?",
@@ -1326,9 +1326,9 @@
      "rows": [
       [
        "Nothing or a draw",
-       "13%",
-       "22%",
-       "39%"
+       "12%",
+       "25%",
+       "38%"
       ],
       [
        "A weaker pair",
@@ -1338,15 +1338,15 @@
       ],
       [
        "One good pair",
-       "28%",
-       "16%",
+       "30%",
+       "13%",
        "15%"
       ],
       [
        "2 pair or better",
        "55%",
-       "59%",
-       "35%"
+       "58%",
+       "36%"
       ]
      ],
      "caption": "Counted in 72,000 hands on all kinds of boards."

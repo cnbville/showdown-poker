@@ -18,6 +18,7 @@ module.exports.opens = [
   ["folded", "table-home", "?[data-act='fold']"],
   ["priced", "hard-second", 5000, "?[data-act='call']", 1500],
   ["paid", "hard-bigbet", 8000, "?[data-act='call']", 2500],
+  ["held", "hard-bigbet", 8000, "?[data-act='call']", 2500, "?a[href^='#hand-h']", 800, "?.hl-panel [data-go='-1']"],
   ["raised", "table-mixed", "?[data-to]", "?[data-act='raise']"],
   ["night", "nights", "#n-new"],
   ["players", "check", ".hc-more summary"],
