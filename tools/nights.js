@@ -9,7 +9,8 @@ const inLag = T => T.seats.some((s, i) => i && s.pos && !s.fold && /lag/.test(s.
 /* Somebody who has read the task and goes for it where it makes some sense. Gives back a move, or nothing when the task does not matter here */
 function toward(T, X, r) {
   const a = X.aim; if (!a || a.ok && !["net", "keep"].includes(a.k)) return null; const L = Tb.legal(T), s = T.seats[me], g = T.street ? Ms.look(T, me, T.street) : 0, c = g & 7, pot = Tb.pot(T), bet = f => ({ a: L.raise ? "raise" : L.check ? "check" : "call", to: L.raise ? Tb.fit(T, L.bet ? pot * f : T.bet * 3) : 0 }), t = B.TOP[P.codeOf(s.cards)], foes = T.seats.filter((x, i) => i && !x.fold && x.pos).length, st = Tb.story(T), first = !st.raises && !st.limp.length, i = a.who || a.over || a.lost && a.lost[0], at = i ? X.ids.indexOf(i) : -1, inn = at > 0 && T.seats[at].pos && !T.seats[at].fold, no = { a: L.check ? "check" : "fold", to: 0 }, go = { a: L.check ? "check" : "call", to: 0 }, seen = T.log.filter(e => e.s === T.street && (e.a === "bet" || e.a === "raise")).pop(), open = () => ({ a: "raise", to: Tb.fit(T, 3 * T.bb) });
-  if (a.k === "few") return !T.street && !L.check && t > (a.q >= a.n - 1 ? .06 : .14) ? no : null;
+  if (a.k === "few" && (X.hand < (a.from || 1) || a.to && X.hand > a.to)) return null; if (a.k === "few") return !T.street && !L.check && t > (a.q >= a.n - 1 ? .06 : .14) ? no : null;
+  if (a.k === "often") { const now = X.hand >= (a.from || 1) && (!a.to || X.hand <= a.to); return now && !T.street && !L.check && first && L.raise && t < .5 ? open() : null; }
   if (a.k === "never") { if (T.street || L.check) return null; return t < (st.raises ? .07 : .2) && L.raise ? st.raises ? bet(1) : open() : no; }
   if (a.k === "net" && a.n < 0) return !T.street && !L.check && t > .22 ? no : null;
   if (a.k === "guard") return inn && T.street && !L.check && c < 3 && seen && seen.i === at ? no : inn && T.street && L.check && c < 3 ? no : null;
@@ -18,6 +19,8 @@ function toward(T, X, r) {
   if (a.k === "lay") return T.street && !L.check && c && c < 4 && L.call >= pot * (c > 2 ? .45 : .2) ? no : !T.street && !L.check && t < .35 && L.call <= 3 * T.bb ? go : null;
   if (a.k === "take") return T.street && inn && L.check && c > 2 ? bet(.7) : null;
   if (a.k !== "win") return null;
+  if (a.cr) { const mine = T.log.some(e => e.i === me && e.s === T.street && e.a === "check"); return T.street && c > 1 ? L.check ? T.log.some(e => e.s < T.street && e.i > 0 && (e.a === "raise" || e.a === "bet")) && r() < .8 ? no : null : mine && L.raise ? bet(1) : null : null; }
+  if (a.trap) { const mine = T.log.some(e => e.i === me && e.s && e.a === "check"); return T.street && c > 1 ? L.check ? T.street < 3 && !mine ? no : bet(.6) : go : null; }
   if (a.bets) return T.street && c > 2 ? L.check ? bet(.5) : bet(1) : null;
   if (a.calls) return T.street && c > 1 ? L.check ? no : seen && (!at || at < 0 || seen.i === at || c > 2) ? go : null : !T.street && inn && !L.check && t < .5 && L.call <= 4 * T.bb ? go : null;
   if (a.card) { const has = s.cards.some(x => a.card.includes(x[0])); return has && !T.street && (first || L.call <= 2 * T.bb) && t < .85 ? L.raise && first ? open() : go : has && T.street && L.check && foes < 3 ? bet(.6) : null; }
@@ -32,8 +35,8 @@ function toward(T, X, r) {
 // what somebody says about a stranger or about the one they are looking for, from what everybody can count
 const share = s => [s.seen.v / Math.max(1, s.seen.n), s.seen.r / Math.max(1, s.seen.n)], USUAL = { station: [.45, .05], rock: [.13, .08], lag: [.38, .28], tag: [.22, .17] };
 function think(X, r) {
-  const a = X.aim, T = X.T; if (!a || a.ok) return; if (a.k === "guess" && X.hand >= 8) { const i = X.ids.indexOf(a.who), s = T.seats[i]; if (s.seen.n < 8 || X.guessed[i]) return; const [v, u] = share(s), k = Object.entries(USUAL).sort(([, x], [, y]) => Math.hypot(x[0] - v, (x[1] - u) * 1.5) - Math.hypot(y[0] - v, (y[1] - u) * 1.5))[0][0]; X.guessed[i] = k; s.known = true; Nt.styled(X, i, s.style === k || s.base === k || !!s.mind && /ag/.test(k)); }
-  if (a.k === "who") { const out = Nt.night(...X.tale).ev.filter(e => e.h <= X.hand).flatMap(e => [...e.t.matchAll(/\{@(\w+)\}/g)].map(m => m[1])), L = T.seats.map((s, i) => i).filter(i => i && (!a.among || a.among.includes(X.ids[i])) && !out.includes(X.ids[i])), off = i => { const [v, u] = share(T.seats[i]), x = a.among ? USUAL[Pe.CAST[X.ids[i]].style] : USUAL[Pe.CAST[a.of].style], d = Math.hypot(v - x[0], (u - x[1]) * 1.5); return a.among ? -d : d; }; X.pick = L.sort((x, y) => off(x) - off(y))[0]; }
+  const a = X.aim, T = X.T; if (!a || a.ok) return; if (a.k === "guess" && X.hand >= 8) { const i = a.who ? X.ids.indexOf(a.who) : T.seats.findIndex((s, i) => i && !X.guessed[i] && s.seen.n >= 8), s = T.seats[i]; if (!s || s.seen.n < 8 || X.guessed[i]) return; const [v, u] = share(s), k = Object.entries(USUAL).sort(([, x], [, y]) => Math.hypot(x[0] - v, (x[1] - u) * 1.5) - Math.hypot(y[0] - v, (y[1] - u) * 1.5))[0][0]; X.guessed[i] = k; s.known = true; Nt.styled(X, i, s.style === k || s.base === k || !!s.mind && /ag/.test(k)); }
+  if (a.k === "who") { const out = ((X.tale && Nt.night(...X.tale) || {}).ev || []).filter(e => e.h <= X.hand).flatMap(e => [...e.t.matchAll(/\{@(\w+)\}/g)].map(m => m[1])), L = T.seats.map((s, i) => i).filter(i => i && (!a.among || a.among.includes(X.ids[i])) && !out.includes(X.ids[i])), off = i => { const [v, u] = share(T.seats[i]), x = a.among ? USUAL[Pe.CAST[X.ids[i]].style] : USUAL[Pe.CAST[a.of].style], d = Math.hypot(v - x[0], (u - x[1]) * 1.5); return a.among ? -d : d; }; X.pick = L.sort((x, y) => off(x) - off(y))[0]; }
 }
 // one night, as often as it is asked for
 function night(id, k, N, q, blind, seed) {

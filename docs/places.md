@@ -1,0 +1,187 @@
+# How to write a place
+
+> **This talks about the story.** Whoever wants to play it should stop here.
+
+A place is one card of the torn deck: about 11 evenings that are written one by one, 5 new people, and a match against the keeper. The plan of all 52 is in `docs/world.md`. The rules are in `site/js/places.js` (places) and `site/js/nights.js` (evenings and tasks), the comments there are the reference. The easiest start is to copy the place that is most like yours: `mill.js` (knockouts), `post.js` (run), `foxglove.js` and `redbarn.js` (season), `claypit.js` (long night).
+
+## What a place has to be
+
+1. **Met for the first time.** Every evening has its own idea: a story that goes on, and a rule, a guest, a question or a task that no other evening of the place has. If 2 evenings could change places, one of them is too weak.
+2. **About one skill.** The keeper learned it from Alma, the people at the table reward it, the tasks ask for it, and in the best case the story is about the same thing. Clay Pit: "bet good hands for more than feels right", and Teo who does not dare to ask for help. Red Barn: "wait until they run into you", and everybody waits, for a foal and for a boy.
+3. **Worth telling.** Something is at stake for the people here, not for the player. It turns around once in the middle, it is over at the end, and the last page makes somebody smile. Warm, dry humor. No villains, except in gray. No crime, no blood, nothing about sex, drugs or politics. Nobody dies during the story.
+4. **A piece of the big story.** One thing about Alma or Hart comes out, and it has to be true or a lie that can be found out. Read "What has been said already" in `docs/world.md` first, and write down there what your place has said. Never say that Alma is the conductor, that Joy cheated, or that Hart is Joy's son. The player may guess it.
+
+## The numbers
+
+- 10 to 12 evenings and a match. 3,000 words or more. At least 2 evenings with a question before you sit down (`c`), at least 1 guest or strangers, at least 5 different kinds of tasks, and at least 5 evenings with a rule.
+- An evening has 18 to 26 hands, a knockout game takes as long as it takes. An exam has 12 to 16 hands.
+- 2 or 3 things happen during the evening (`ev`), one after the other, before the last hand.
+- `after`: how many cards somebody needs before the train stops there. The home town gives 7. Clubs 1 to 6, diamonds 3 to 14, hearts 8 to 24, spades 18 to 40. Easy places early.
+
+## The texts
+
+- Short plain sentences. American English. Present tense. "You" for the player, never a gender for the player.
+- Digits for every number from 2 up ("2 pair", "3 hands", "the 7th letter"), "one" for 1. The test refuses the words two to thousand.
+- Round quotation marks “ ” and a straight apostrophe. No dashes between thoughts. No big words (epic, legendary, amazing). No statistics that are not measured.
+- Paragraphs are separated by a line break inside the text. `a` has 60 to 110 words, `w` and `l` 30 to 60, an event 15 to 45, a title at most 35 letters.
+- **The story goes on either way.** `w` is told when the evening went well, `l` when it did not. Whatever has to be known later must be in `a`, in `ev`, or in both. In a season `w` means that you beat the opponent of the evening, elsewhere it means that you did what the evening asks for (`must`).
+- No poker word that the lessons do not explain. Say what a hand is, not its nickname.
+- What people say at the table never tells the player what to do in this hand.
+- `{mark?This|That}` depends on an answer from before (`mk` in an answer) or on a card (`{9c?...|...}`). Start a mark with the id of your place.
+
+## The people
+
+- 5 in `people`, the keeper last, in `who` in the order in which you meet them. Somebody who comes for one evening goes into `guests`, written in the same way.
+- Ids are first names in small letters, and nobody has the name of somebody else. Taken so far: the home town joy sam nico edda gus walt rita otis lou magnus frank priya ivy cleo omar yuki marta vera theo zoe lasse hart nell, the clubs hedwig ole milan nadja teo rolf enno caspar philippa mathilde henny tilda jost pim agnes bram wendel dorothea lotte fergus ottilie anton liv baldwin cora juno selma hanno yara bertil abel gunvor gunda sixten lova mo ria, the strangers ada bruno carla dev elif finn greta hugo ines jonas kira luca mona nils olga pavel rosa sami tara viktor, only mentioned albert karl agata renate friedrich bella tannen, and the names of all keepers in `docs/world.md`. The test finds doubles.
+- `he`: she, he or they. `style`: station (calls too much), rock (waits), lag (bets too much), tag (plays well). `mind: 1` makes somebody think about what you could have, only for tag and lag. At most 3 of 5 with the same style.
+- `own`: how much more or less than usual, 1 is normal: `bold` bets and bluffs (.5 to 1.5), `glue` calls (.7 to 1.6), `sly` waits with good hands (.5 to 1.8), `big` size of the bets (.8 to 1.3), `blind` defends the blinds. `temper` 0 to .8: how fast somebody gets upset.
+- `ploys` and `next`: what they are up to, see the next chapter. Everybody has a scheme.
+- `sign`: something that everybody sees or hears before a bluff (`on: "air"`) or a good hand (`on: "good"`), see Bram in `mill.js`. One person in every 2nd place at most.
+- `habit` and `beat` have to be true: what the numbers above make this person do, and what wins chips against it.
+- `first` is what somebody says when you meet them, `up` when you have won a lot from them, `down` when you have lost a lot, `seen` when they have seen you bluff, `ok` when they like you.
+- `face`: skin, hair [color, cut], top [color, kind], back (one color for the whole place). Cuts: short messy part slick crop bald crown back beanie cap buzz tied bob long tail straight curls fringe big knot. Kinds: tee shirt hood jacket roll open knit cardigan high bow vee blazer check braces. Extras: beard full thin tash goatee, glasses round square half dark, hat (color), phones, earring (color), brow up down, mouth flat smile grin, age 1 2, jaw round long wide, lips (color), cheeks, stubble, streak, tired, chain. Beanie and cap need a hat. Mix skin colors, ages and faces, and give nobody a look that fits a cliché.
+
+## What they are up to
+
+The habit is what everybody says about somebody. The scheme is what nobody has noticed yet, and the player finds it out at the table. Everybody gets one, `ploys: { block: .85 }`, and a list of 3 for later, `next: ["isolate", "delay", "hunter"]`: when the player knows everything about somebody and it no longer works, that person gives it up and comes back with the next one. Without `next` the game takes 3 that fit. What each of the 35 schemes does: `docs/schemes.md`.
+
+1. Write the habit first. Then ask what this person would be secretly proud of, or does without noticing it. The scheme must not contradict `habit` and `beat`, because both are true at the same time.
+2. It has to be unusual for the style, or nobody can notice it. The number says how hard it is to find, 1 easy, 5 hard. Clubs 1 to 3, diamonds and hearts 2 to 4, spades up to 5.
+
+| Style | What fits |
+| --- | --- |
+| all | rush 2, click 2, actor 2, dark 2, truth 3, liar 3, clock 3, reach 3, score 3, tell 4, gears 4 |
+| station | lead 1, checkraise 1, sheriff 1, stab 2, revenge 2, once 2, delay 3, block 3, scale 3, price 3, scare 3, semi 3, mirror 4, thin 4 |
+| rock | steal 1, isolate 1, checkraise 1, lead 1, sheriff 1, resteal 2, squeeze 2, over 2, stab 2, bully 2, limptrap 3, float 3, delay 3, block 3, scale 3, visit 1, guard 2, early 2, once 2, suits 2, price 3, lucky 3, scare 3, semi 3, mirror 4, shows 4, thin 4 |
+| lag | sheriff 1, resteal 2, squeeze 2, barrel 2, over 2, revenge 2, trap 3, scale 3, needle 3, small 4, advert 4, hunter 4, sleeper 5, visit 1, guard 2, once 2, suits 2, price 3, lucky 3, mirror 4 |
+| tag | everything that rock has except lead, and barrel 2, revenge 2, trap 3, needle 3, small 4, advert 4, hunter 4, sleeper 5 |
+| tag or lag with `mind` | checkraise 1, lead 1, squeeze 2, barrel 2, over 2, stab 2, bully 2, limptrap 3, trap 3, float 3, delay 3, block 3, needle 3, small 4, hunter 4, sleeper 5, study 5, guard 2, early 2, once 2, scare 3, semi 3, lucky 3, shows 4, thin 4 |
+
+3. 5 people, 5 different schemes. One each is enough. A second one only for a keeper, or for somebody who is at the table every evening.
+
+| Somebody who | could have |
+| --- | --- |
+| waits, says little, is never in a hurry | limptrap, click, trap, over, thin |
+| cannot wait, is always first | lead, squeeze, clock, barrel, early, once |
+| cannot lie | truth, scale, actor, tell, reach |
+| looks more harmless than they are | actor, trap, click, sleeper, liar, mirror |
+| counts every coin, does not like a risk | block, small, delay, price, score |
+| takes what lies around | steal, stab, float |
+| is used to giving orders | bully, isolate, squeeze, resteal |
+| cannot lose, or never forgets | revenge, needle, score, guard |
+| is happy, and shows it | rush, advert, dark |
+| wants to know, is afraid to miss something | sheriff, lead, checkraise, visit |
+| dreams, believes in signs, has a weakness | lucky, suits, semi, dark |
+| is proud of what people think of them | shows, advert, guard |
+| watches people, by trade or by nature | hunter, float, scare, study (only with `mind`) |
+
+4. Never in one person: trap with checkraise, over, scale or barrel. small with barrel, over, scale or bully. delay with barrel. scale with block or over. lead with checkraise. sheriff with small or block. revenge with hunter. Only one of actor, truth, liar, clock, tell, reach and dark. sleeper and gears only with something quiet. pair and role always alone. Somebody with a `sign` gets none of the seven. mirror with scale, block or over. once with barrel or delay. visit with steal, early or small. price with sheriff.
+5. jam 1, ladder 2 (station, lag) and stopgo 3 need few chips: only in knockout games.
+6. `role` 5 is for somebody who is not who they seem to be: `style: "station"`, `ploys: { role: .9 }, turn: { style: "tag", mind: 1, at: 10 }`. After 10 hands somebody else sits there. `habit` and `beat` describe the part, the last evening tells the truth. Once in every suit at most.
+7. 2 people who secretly play together are a rule of the evening, not a scheme: `rule: { pairs: [["ada", "ben"]], hush: 1 }`.
+8. The texts never name the scheme before the player can have noticed it. Somebody at the table may wonder about it late in the place.
+
+## One scheme for every card
+
+There are 52 schemes, and every card of the torn deck has its own: it is what the keeper has learned there, or what somebody in this place is known for in the end. At least one of the 5 people has it, best the one the story is about, and it goes with what the place asks for. The others get any other scheme that fits them. The ones marked "new" come with version 4.2 and show up on the journey for the first time. You can write their ids already. Until they are built, `test-schemes.js` says that they do not exist, and that is all.
+
+| Card | Place | Scheme | What it is |
+| --- | --- | --- | --- |
+| 2♣ | The kitchen | sheriff | |
+| 3♣ | Old Mill | jam | |
+| 4♣ | The back room | bully | |
+| 5♣ | Post Office | steal | |
+| 6♣ | Foxglove | float | |
+| 7♣ | The card club | stab | |
+| 8♣ | Clay Pit | scale | |
+| 9♣ | Red Barn | checkraise | |
+| T♣ | The casino | squeeze | |
+| J♣ | Pine Street | tell | |
+| Q♣ | Halfway | pair | |
+| K♣ | The big game | barrel | |
+| A♣ | The last table | lead | |
+| 2♦ | The Foundry | score, new | **Watches the score.** Ahead of where they began they guard their chips and fold nearly everything. Behind it they want everything back at once and play nearly everything |
+| 3♦ | Ironworks | stopgo | |
+| 4♦ | Nightingale | role | |
+| 5♦ | St. Anne's | price, new | **Only at the right price.** Calls every small bet and folds to every big one. The cards hardly matter. So bluff big, and sell your good hands for little |
+| 6♦ | Juniper | thin, new | **Takes the small change.** Bets the last card with a middling hand, because somebody with a worse one will pay. Cannot stand a raise |
+| 7♦ | Paper Street | suits, new | **In love with a suit.** 2 cards of the same suit are too beautiful to fold, and when 2 more lie on the table, no price is too high |
+| 8♦ | Marble Hall | liar, new | **Says the opposite.** "I have nothing" means a very good hand, "I have it" means nothing. Says the same sentences as somebody who tells the truth |
+| 9♦ | Stonegate | small | |
+| T♦ | The Morning Line | shows, new | **Shows only the good ones.** Turns over the good hands after everybody has folded, so that everybody believes the next bets. Those are the bluffs |
+| J♦ | Gate 52 | once, new | **One shot.** Bets the flop every time, and gives up when somebody calls |
+| Q♦ | The Opera House | study | |
+| K♦ | The Clock Tower | clock | |
+| A♦ | The top of the bank | block | |
+| 2♥ | Saltmarsh | visit, new | **Wants to see everything.** Only calls the big blind, with nearly anything, to see every flop. Folds or pays too much when somebody raises |
+| 3♥ | Lantern Bay | reach, new | **Reaches too early.** It is your turn, and they already reach for their chips. They want you not to bet, because they are weak. The first sign that you see before you decide |
+| 4♥ | Ferry Landing | isolate | |
+| 5♥ | Windmere | dark, new | **Has not looked.** Says "I have not looked" and raises, and it is true: any 2 cards |
+| 6♥ | The vineyard | click | |
+| 7♥ | The fair | lucky, new | **The lucky number.** Plays every hand with one certain number in it, for example a 7, for any price. Everybody has another number |
+| 8♥ | The Juliet | resteal | |
+| 9♥ | Three Bridges | guard, new | **Nobody takes my blind.** Never gives up the big blind to a raise, whatever the cards are |
+| T♥ | The boat shed | gears, new | **Ebb and flood.** Folds nearly everything for 6 hands, then plays nearly everything for 6 hands, and so on |
+| J♥ | The island wedding | rush | |
+| Q♥ | The Long Pier | ladder | |
+| K♥ | The Lighthouse | limptrap | |
+| A♥ | Land's End | delay | |
+| 2♠ | The last gas station | early, new | **The false first seat.** Raises from the first seats with weak hands, because everybody believes a raise from there |
+| 3♠ | Mosswood | revenge | |
+| 4♠ | The hunting lodge | hunter | |
+| 5♠ | The pass | scare, new | **The card you fear.** Quiet until an ace falls or a third card of one suit. Then they bet big, as if it had been the card they were waiting for |
+| 6♠ | The inn in the north | truth | |
+| 7♠ | Quarry Hill | needle | |
+| 8♠ | The monastery | sleeper | |
+| 9♠ | Mirror Lake | mirror, new | **The size lies.** Bets big with nothing and small with a very good hand. The opposite of scale. At Mirror Lake 4 people have scale, and the one who is different has mirror: that is the evidence |
+| T♠ | The station on the ice | advert | |
+| J♠ | The border | actor | |
+| Q♠ | Silver Pass | semi, new | **Half a hand.** Bets and raises hard when one more card would make a flush or a straight, and stays calm with a finished hand |
+| K♠ | The hut at the end of the line | over | |
+| A♠ | The last carriage | trap | |
+
+## The shapes
+
+`season` duel standings, 10 evenings, the last one counts double. `cups` standings by place. `run` you keep your chips, every evening has a `must` of the kind stack, net or top. `long` everybody keeps their chips, an evening is an hour. `ladder` one opponent after the other, every evening has a `must`. `exam` hands that are written beforehand (`rule.deals`, `rule.even`), the `must` is of the kind clean. `job` a sum by a certain day (`need`, `step`, `purse`, `mul` at the answers). `mystery` a clue every evening (`clue: [the good one, the other one]`), `liar`, `ask`, `gate`, `wrong`. `pairs` you have a partner (`rule.mate`), the `must` is of the kind team. `festival` like a run, an evening is a day.
+
+In a season and in knockouts everybody of the 5 sits there every evening, because it counts for the standings. Elsewhere `who` can be anybody: ids, or strangers by kind: "+callers", "+rocks", "+wild", "+solid", "+mix", "+good", "+minds".
+
+## What an evening can have
+
+Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look there first.
+
+- **Hands written beforehand.** `rule: { seats: 1, even: 1, hints: 0, mute: 1, deals: { 3: { pos: "BTN", me: "9h9c", run: "7d4s2hJcKd", with: { BB: "AsJs" }, so: "f f f", t: "...", x: "...", who: "abel" } } }`. `pos` is your place at the table (order before the flop: UTG HJ CO BTN SB BB), `me` your cards, `run` the 5 shared cards, `with` what others hold, by their place at the table or by id. `so` are moves that are played before you take over: `f` fold, `x` check, `c` call, `r6` raise to 6, `b12` bet 12. They may be yours, too: "f r6 c f c x b12" begins on the flop. `t` is said before the hand, `x` after it, by `who`, or by whoever the evening is about. What is said before must not tell what to do.
+- `seats: 1`: everybody has a chair of their own, in the order of `who`, the first one right after you. Then a written hand can name people ("Lova raises"). `even: 1`: the same chips for everybody before every hand, so luck counts for little. `mute: 1`: no grades until the evening is over. `clock: 20`: seconds for each move.
+- **A question about a hand that is over.** `quiz: [{ h: 3, who: "abel", t: "...", o: [["answer", 1, "what comes back"], ["answer", 0, "..."]] }]`, 2 to 4 answers, one of them right (1). The task: `{ k: "quiz", n: 3 }`.
+- **Something at the table cannot be right**, and you have to say so in that hand: `{ k: "stop", at: [4, 10], n: 1, who, t, r: "you were right", x: "you were wrong" }`. `at` are the hands in which it is so, for example with the same card twice in `deals`.
+- **Before the flop.** `{ k: "often", n: 10, raise: 1 }`: come in by yourself in so many hands, here with a raise. `{ k: "few", n: 6 }`: in no more than so many. Both take `from` and `to` when only some hands count.
+- **Money and conditions.** An answer to a question before the evening can cost something and can ask for something: `purse: -40` (in a job), `coin: -1` (a wooden coin), `if: "mark"` or `if: "!mark"` (the answer is only there when the mark was set, or was not). It can also give something: `coin: 1`, `hints: 3`, `know: "ada"` (you know the habit of this person). A job can say what a chair costs: `mine: 300` in the rule, `mul` in the answer.
+- **A card that is not what it seems.** `shows: "8d"` is what is printed on it, `copy: 1` means that the real one is with Hart.
+- **A partner.** `rule: { mate: "gunda", pairs: [["mo", "sixten"], ["ria", "lova"]], hush: 1 }`, `hush` when nobody tells you who belongs together. The page draws what you 2 have together, and the button for the sign.
+- More than one keeper: `boss: "Mo and Ria"`. The last one in `who` still has to be one of them. `s` in the match says what it is about when it is not a duel.
+
+## Finding the right number
+
+Do not guess how many chips or hands a task should ask for. Write a first number, then measure:
+
+```
+node tools/spread.js pinestreet                 how far 3 kinds of players get in every evening (about 40 seconds)
+node tools/spread.js pinestreet 60 .6 3,4       only the evenings 3 and 4, only the player in the middle
+node tools/spread.js pinestreet 40 1 9 plain    somebody who always decides like the coach and does not go for the task
+node tools/places.js pinestreet 24 .6           the whole place with coins, going back and the match
+```
+
+- What the evening asks for (`must`): the player in the middle (.6) reaches it 55 to 85 times out of 100. The task (`aim`): 20 to 80 times.
+- Somebody who decides like the coach 6 times out of 10 has 80 to 88 percent in an exam, so `clean` needs 78 to 82 there.
+- The last line of the 4 shows if a task asks for something that the coach calls a mistake. In an exam that must not be so. Elsewhere it may, if the story is about it.
+- Chips after 20 hands are mostly luck. "Do not lose more than 40 chips" is reached by 60 to 70 out of 100, "win 40" by 35. So let a task ask for something that somebody does, more often than for a sum.
+
+## What a place has to pass
+
+1. `node tools/test-places.js texts`, `node tools/test-schemes.js texts` and `node tools/test-places.js whole 2 <id>`: all good.
+2. `node tools/places.js <id> 24 .3`, then `.6` and `.85`. Without going back to the middle: 35 to 55% for .3, 58 to 78% for .6, 80 to 97% for .85. Matches won at .6: 45 to 70%. At .6 no `must` under 35% or over 90%, no task under 12% or over 85%, and the tasks differ in difficulty.
+3. `node tools/hours.js`: 2 hours and more of new content.
+4. `node tools/t/journey.js site <id>`: opens all its pages in both looks, on a computer and on a phone, and looks for texts that do not fit.
+5. Read the whole place aloud once more. Whatever sounds like a machine goes.
+
+Hand over with one line per place: the card, words, evenings, the 3 percentages, hours, and what it adds to the big story.
