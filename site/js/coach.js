@@ -525,7 +525,9 @@ function sized(T, me, a, to, known, o) {
     near = T.street < 3 && !all && (c < 3 && x.ev > Math.max(top, o.checkEv) - .1 * o.pot || T.street === 1 && S.foes.length === 1 && f <= 1.1);
     if (all && (short || tall)) return r; r.size = true; if (T.street === 3 && to > t * 1.12 && f > .4) { dear(x, o.sizes.find(y => y.to === t) || x); return r; }
     const less = (o.sizes.find(y => y.to === t) || x).ev - x.ev > (to > t && to <= t * 1.5 ? .1 : .05) * o.pot, bad = x.ev < o.checkEv - .03 * o.pot; // a bluff: the count says what this size would have done
-    if (c < 2 && to < t && f >= .2 && less) down(`${same ? "But" : "And"} after a bet of ${say(to)} they fold ${x.folds < .495 ? "only " : ""}about ${per(x.folds)} of the time.${about("works better")}`, bad);
+    const more = (o.sizes.find(y => y.to === t) || x).ev - x.ev; // the last card, a good hand, and the bet was so small that it left chips behind
+    if (T.street === 3 && c > 2 && to < t && more > Math.max(.08 * o.pot, bb)) down(`Worse hands would pay more than ${say(to)}.${about("earns more")}`);
+    else if (c < 2 && to < t && f >= .2 && less) down(`${same ? "But" : "And"} after a bet of ${say(to)} they fold ${x.folds < .495 ? "only " : ""}about ${per(x.folds)} of the time.${about("works better")}`, bad);
     else if (to > t && (o.bluff ? less : f > a1)) down(c > 2 ? `${same ? "But" : "And"} ${say(to)} is too much: mostly better hands call that.${about("is enough")}` : `${same ? "But" : "And"} ${say(to)} risks too much${c === 1 && o.E < .5 ? " with a draw" : ""}.${about("is enough")}`, o.bluff ? bad : f > a2);
     else if (c > 2 && f < (o.wet ? S.foes.length > 1 ? .36 : .28 : .2) && to < t) down(`${T.street === 3 ? `Worse hands would pay more than ${say(to)}.` : `${same ? "But" : "And"} ${say(to)} lets every draw stay cheaply.`}${about("works better")}`, f < .2 && o.wet); else if (c < 2 && f < .2) down(`${same ? "But" : "And"} a bet of only ${say(to)} makes nobody fold.`, false); else r.size = false; return r;
   }
