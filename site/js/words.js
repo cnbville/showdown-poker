@@ -2945,6 +2945,331 @@ melchor
 - That goes quickly with you. I usually need a few years for it.
 ~ I always make tea for 2. It is no trouble, the teapot is too big for one.
 ~ People think a door is there for closing. I have 71 of them, and I like them best when somebody comes in.
+Sebald
++ Now there is coal on your chips, too. It does not come off.
++ I have looked at your hands for a long time now. That helps a little.
+- Take them. I only need 2 fingers to draw.
+- I was looking at something else. I am always looking at something else.
+~ I drew a man once who said nothing for 9 days. His thumbs said it all.
+~ The coffee is cold. It is always cold by the time I notice it.
+~ Do not sit so still. I cannot draw that.
+Mirela
++ That goes into the coffee machine. It needs a new pump.
++ House rule: the house wins. Now and then.
++ I only sat down because my feet hurt. And now look at that.
++ Put it on the bill. No, wait. Put it here.
+- The next coffee costs double. For you.
+- I have given soup to worse people.
+- Take it. Somebody has to pay me for the cups anyway.
+- I should have stayed behind the counter.
+~ Who has ordered the toast? Nobody? Then it is mine.
+~ If something drips on you, that is the railway. I have written to them 11 times.
+~ The sugar is for the coffee. I am only saying it.
+~ There were 40 cups once. Then came the express.
+~ Table 4 has been sitting over one tea since noon. He is writing a book, he says.
+~ My mother ran this place with one pot and a broom. The broom was for the guests.
+~ Somebody has written a telephone number on the wall again. It is mine.
+~ I close at 11. I say that every Thursday.
+~ Do you hear that? The fridge wants to be a train, too.
+~ Whoever wants cake has to say so now. There is one piece, and I like it.
+Traugott
++ Nothing to declare? I thought so.
++ I had that suitcase open an hour ago.
++ That is what I said right at the beginning. Nobody was listening.
+- That was not in my theory. I will write a new one.
+- You should have gone through the red door with that.
+- 40 years at the border, and then you.
+~ I once found 300 watches in a cake. The cake was good.
+~ People who have something to hide always ask what time it is. What time is it, by the way?
+~ I can tell from somebody's shoes where they were yesterday. You were at home.
+~ Our dog could smell cheese through a suitcase. We all had a good life with that dog.
+~ I have a theory about the man at table 4. He is not writing a book.
+~ My wife says that I look into her shopping bag in a strange way.
+~ A full suitcase sounds different from an empty one. I could explain it, but it takes 2 hours.
+~ I let somebody through with a parrot once. It still sends me a card at Christmas.
+Reinhild
++ Oh. I had already written that off.
++ That is a whole bucket of tulips.
++ I stayed because I was curious. I am always curious.
+- Well. It would have wilted anyway.
+- You could at least have let me keep the paper.
+- I knew it, and I still wanted to see it.
+~ A man bought 3 bouquets today, all the same. I asked nothing.
+~ At 10 to 6 they all come running. At 6 they are all sorry.
+~ Never buy carnations from somebody who is sneezing.
+~ I get up at 4 for the market. The roses do not thank me for it.
+~ Somebody wanted a flower that says: I was right. There is none.
+~ If you forget a birthday, come to me. I am next to track 3, and I do not tell anybody.
+~ Fresh water, a clean cut and not too much talking. That works for people, too.
+Oktavia
++ I heard that you did not like it.
++ That sounded good. Do it again.
++ Thank you. I can hear it when somebody breathes out too early.
+- A wrong note. Mine.
+- You were very quiet just now. I should have listened to that.
+- Fine. I will tune it again from the beginning.
+~ The cup on the left is a little flat. The cup, not the coffee.
+~ That train had a wheel that is not round any more. Somebody should tell it.
+~ I tuned a piano today in which there were 3 spoons and a letter.
+~ Somebody here has new shoes on. They still talk to each other.
+~ People play better when they think that nobody is listening. I am always listening.
+~ The gutter is dripping in 5 today. It never could count.
+~ The stairs to my last customer have 94 steps. The piano is worth 80 of them.
+~ Do not tell me what the sunset looks like. Tell me who is paying for the coffee.
+Vitus
++ Special delivery. For me.
++ Sign here, please.
++ I bring good news all day. This one I keep.
+- Return to sender.
+- Bad mail always comes early.
+- Right address, wrong day.
+~ There is a dachshund on Mill Lane who has been waiting for my left leg for 6 years.
+~ Nobody writes letters any more. Only offices, and people in love.
+~ 14 flights of stairs today, and at the top somebody says: Wrong door.
+~ My bag is lighter in the evening. My feet do not believe it.
+~ Somebody on the hill gets a postcard from the sea every week. Always the same sea.
+~ If you want to know a street, look at its letter boxes and not at its doors.
+~ I have a whistle for big dogs and a sausage for small ones. The small ones are worse.
+Kunigunde
++ The evidence was clear.
++ I have heard enough. Thank you.
++ Costs are borne by the losing side.
+- I will appeal.
+- You may step down now. With my chips, I see.
+- That was within the law. I do not like it all the same.
+~ I never had a hammer. That is only in films.
+~ One learns more from how somebody pulls out a chair than from what they say on it.
+~ For 30 years everybody stood up when I came in. Now nobody even makes room.
+~ 2 neighbors went to court over a pear once. It took 4 years. The pear did not wait.
+~ Please go on talking. I have time, and it helps me.
+~ The shortest confession that I ever heard was: Well.
+~ A burglar once left his umbrella in my courtroom. He came to get it. He knocked first.
+Kunibert
++ Good. That pays for the flour.
++ Look, it has risen.
+- That one fell flat in the oven.
+- Burnt. It happens in the best bakery.
+~ In 5 hours I have to get up. I say that every time, and then I stay.
+~ Whoever says that they do not like the end of the bread is lying.
+~ At 3 in the morning the whole street belongs to me and one cat.
+Wilhelmine
++ That fits. I would not change a stitch.
++ I let that out a little, and it was enough.
+- I cut that too short.
+- That seam had to burst one day.
+~ The tenor says that his costume has shrunk. It is always the costume.
+~ I have needles in my collar. Please do not hug me.
+~ In the 3rd act somebody dies in white. Every night. And who washes it?
+Tarek
++ That one is on the hook. Slowly now.
++ From up there I would have seen it sooner.
+- That one has slipped off the hook.
+- Somebody should have told me that there was wind.
+~ 60 meters up there is no coffee. That is why I drink so much of it down here.
+~ Somebody once put 20 pianos on the wrong ship. It was not me. It was almost me.
+~ From above, all of you would only be hats.
+Hadwig
++ That went well. Nobody has to know how close it was.
++ Clean.
+- I should have had a second look at that.
+- It will hurt for 2 days. After that it only itches.
+~ I never say oops at work. That is the first thing one learns.
+~ Somebody asked me today whether I was nervous. I was the one with the knife, so I said no.
+~ My handwriting is good. The other doctors do not talk to me because of it.
+Luitpold
++ Going, going, and gone to the gentleman in the good jacket. That is me.
++ No higher offers? Then thank you very much.
+- Sold. Under its value, but sold.
+- I did not see that hand at the back there.
+~ I once sold a stuffed bear twice in one afternoon. It was a good bear.
+~ Please do not scratch your nose. That is how somebody once bought a church organ.
+~ Everything in here has a price. Except for the big coffee pot. I have asked.
+Zacharias
++ And there it is again.
++ Nothing in this sleeve, nothing in that one. And here are your chips.
+- Now you see them. Now you see them over there.
+- That was your trick, not mine. A nice one.
+~ The rabbit has Thursdays off. It is in the contract.
+~ Children always look at the wrong hand. Adults, too, but they get annoyed about it.
+~ I sawed somebody in half on Sunday. She is fine. The box is broken.
+Jaromir
++ I took that very gently. You will only notice it later.
++ You can check your pockets now. Everything is there. Only the chips are not.
+- Oh. Somebody has been taking lessons.
+- I have lost things before. Mostly those of other people.
+~ The best pocket is the one with a button. People trust the button.
+~ I gave a watch back once. He thanked me and said that it was slow.
+~ I still get on every tram at the back. One does not lose that.
+Dilara
++ Held.
++ You looked into that corner. Everybody looks into that corner.
+- Right through my legs.
+- Good shot. Do not do it again.
+~ My little finger points at the door. That is from Sunday.
+~ Nobody asks the goalkeeper how the game was. They only ask how many.
+~ A penalty is easy. You only have to be there before you know where.
+Edeltraud
++ I would like to have that in the record.
++ Would somebody read that back to me, please? Slowly.
+- Strike that, please.
+- I was one word behind.
+~ People say hm about 9 times in an hour. I had my own sign for it.
+~ 31 years of listening. And at home nobody lets me finish a sentence.
+~ Sebald always broke his charcoal when it got exciting. I could hear it.
+Engelbert
++ That rang.
++ One pull at the right moment. There is not more to it.
+- Too late. Then it sounds like a bucket.
+- Even the small bell is laughing at me now.
+~ The big one is heavier than 3 cows, and you move it with your back, not with your arms.
+~ On Sunday at 7 the whole quarter hates me. By 10 they have forgiven me.
+~ Could you say that again? I ring bells.
+Alwine
++ Slowly, and nobody gets stung.
++ That is a good jar full.
+- That stung. It is already swelling.
+- Well, somebody has left the lid open. Me.
+~ They know my face. Really. They do not like my brother.
+~ 23 queens, and none of them listens to me.
+~ Somebody asked me whether they all have names. Of course not. Only the loud ones.
+Oleg
++ One, two, and down.
++ And that was the friendly version.
+- My elbow was off the table. That does not count.
+- You are stronger than you look. I am always told the opposite.
+~ 3 of them bit me today. Not hard. It was about a shovel.
+~ I know 14 songs about a duck. Do not ask.
+~ In winter I break records. In summer I wipe noses.
+Friedemann
++ Clothilde, did you see that? She did not see it.
++ I have been waiting for that since the soup.
+- Do not tell Clothilde. Oh. She is sitting right here.
+- I have not won an argument in 51 years. Why should I win this?
+~ We met on a ferry. She says that it was a bus.
+~ She snores. I have never said that before, and now I have said it.
+Clothilde
++ That goes into the tin. He does not need to know how much is in it.
++ Friedemann, close your mouth. I have won.
+- Well. I have lost more than that because of him.
+- That was his fault. I do not know how yet.
+~ He tells everybody that we met on a ferry. It was a bus. The number 6.
+~ He always says 51. The first year counted, too.
+Dietlinde
++ That was in there the whole time. I only had to take something away.
++ It holds. Do not touch it yet.
+- It had a crack. I heard it.
+- Back into the bucket with it.
+~ Of 10 bowls I throw away 4. And people buy the crooked ones first.
+~ I have clay in my ear. It has been there since Tuesday.
+~ A good cup is as heavy as you think before you lift it.
+Baltasar
++ And rest. Thank you, everybody.
++ That came in exactly on time.
+- I was half a bar early.
+- The trombones have let me down again.
+~ I have fallen asleep at the opera 4 times. 3 times I was conducting.
+~ Somebody is tapping a foot under this table. And it is dragging.
+~ The most beautiful moment is just before it begins. After that it is work.
+Kreszenz
++ That one is coupled on.
++ 40 cars, and not one has come off.
+- I have run past a red light there.
+- So. Now that one is standing on the siding.
+~ Last night I had 800 tons of gravel. It does not talk much.
+~ I know every fox between here and the coast. They know me, too.
+~ Somebody waves from a kitchen window every night at 3. I always whistle back.
+Elfriede
++ So. That did not hurt at all.
++ I saw that coming at half past 8.
+- Ow. And I always tell other people that it is nothing.
+- I will write that down as a small cut.
+~ At 4 in the morning everybody tells the truth. It is a very quiet hour.
+~ I have breakfast in the evening and supper in the morning. The bread does not mind.
+~ Room 12 rings because he is lonely. I go there last, so that I can stay.
+Berthold
++ The other side has nothing to add, I take it.
++ No objection? Then I will take these with me.
+- We will settle that out of court.
+- I advised myself badly there. I will even get a bill for it.
+~ I have won 212 times and lost 213 times. It is still open.
+~ The small print is the only thing that I read for fun.
+~ Judge Kunigunde once sent me out of the room. I still think about it.
+Rahel
++ Just the tips. Thank you.
++ Short at the sides. And you pay.
+- That was one cut too many.
+- It grows back. I always say that.
+~ People tell me everything as long as they only see me in the mirror.
+~ Somebody brought a photo and wanted to look like that. It was a photo of a dog.
+~ Your hair sticks up at the back. I have been looking at it the whole evening.
+Gebhard
++ A good piece. With the bone.
++ May it be a little more? Thank you.
+- That was the good knife.
+- Well, I weighed that wrong.
+~ On Sunday I painted a wren. It took me 5 hours, and it was gone after 4 seconds.
+~ Every dog in my street says hello to me. I do not flatter myself.
+Irmtraud
++ I will enter that under income.
++ To the cent.
+- That is not deductible. I have asked.
+- I have to check that again. On 2 forms.
+~ Somebody brought me his receipts in a boot. They were all in there. I was touched.
+~ At work nobody is glad when I come in. Here somebody even moved a chair.
+Lucjan
++ That one stays. I can promise that.
++ Did not hurt, did it?
+- That will leave a mark.
+- I have seen worse. On a sailor.
+~ Somebody wanted an anchor today. He gets seasick in the bathtub.
+~ Always check the spelling twice. I know a man who has loved his mohter for 20 years.
+Josepha!
++ *holds up her notepad: That was mine.
++ *writes: I saw it on your shoulders.
+- *writes something and crosses it out again.
+- *holds up her notepad: Enjoy it. I will get it back.
+~ *writes: You all talk at the same time. I can see it.
+~ *writes: The man at table 4 has been telling the same story since 7. I can read his lips.
+~ *holds up her notepad: The cups are shaking. Is that a train?
+Heribert
++ That ticks.
++ A very small wheel, and it moves everything.
+- It has stopped. One moment.
+- There was one screw left over. I knew it.
+~ Somebody brought me a watch that is right twice a day. He wanted to know when.
+~ Please do not breathe on it. Sorry. That is from work.
+~ I was late once. It was in spring, and nobody believed me.
+Notburga
++ Now!
++ It holds. Nobody breathe.
+- It has a bubble in it. Too bad.
+- Those are now 100 small pieces.
+~ I only drink cold coffee. I have enough of hot.
+~ My grandmother made the lamp up there. There were 2 of them once.
+~ Somebody asked whether I have ever burned myself. I showed him both arms.
+Meinrad
++ Quick and clean. Like my brushes.
++ That is my ticket home. First class.
+- And that was my ticket home.
+- No time to cry. My train leaves.
+~ I have a brush for bottles, one for hats and one that nobody has ever understood.
+~ When does it leave? No, do not tell me.
+Malwine
++ No applause, please. Well, a little.
++ I have waited for this entrance all evening.
+- I die better than that on a Tuesday.
+- Oh, how terrible! How was that?
+~ I played Juliet until I was 44. The balcony was the problem, not me.
+~ Somebody unwrapped a sweet while I was dying. It took him longer than me.
+~ The soup in the 2nd act is real. The fish is not. I found that out late.
+Sigismund
++ Page 31. I knew it.
++ Your left eyebrow. That is all I am saying.
+- That is not in the book.
+- I must have skipped a chapter.
+~ The book says that one should nod slowly. Am I nodding slowly?
+~ There is a second volume. It is about feet.
+~ It says on page 8 that you trust me now.
 `;
 let p = null, n = 0; for (const l of TEXT.trim().split("\n")) { const k = KIND[l[0]]; if (k) p[k].push({ t: l.slice(2), id: `${p.id}.${n++}` }); else { const id = l.replace("!", ""); n = 0; p = WORDS[id] = { id, only: l !== id, won: [], lost: [], talk: [] }; } }
 // the words of a seat. The big tournament has several people with one name, and a letter behind it

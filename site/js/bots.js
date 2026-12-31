@@ -252,6 +252,7 @@ const HEAT = { station: .7, rock: .4, tag: .7, lag: 1 };
 const person = s => !!s && !KINDS.includes(s.style);
 /* What the table remembers of seat i from the last hands, newer ones count more (s.mem, written by remember).
    doubt: from -.8 (they believe your bets) to 1 (they think you bluff). soft: how much more often than usual you give up against a bet, -.4 to .5.
+   s.shows: what your hands say about your bet (sketch.js, belief).
    pre: how often you raised before the flop lately, compared with somebody who follows the coach, -.8 to 1. c: the remembered things, weighed by age. n: hands seen */
 const RAISES = [0, 0, .46, .31, .28, .23, .2]; // how often that is, by the number of players (measured over 13,000 hands or more each)
 function image(T, i) {
@@ -259,7 +260,7 @@ function image(T, i) {
   (s.mem || []).forEach(([h, k, of]) => { const age = Math.max(0, T.hand - h); if (k in c) c[k] += .9 ** age; else { const w = .95 ** age; n++; did += k === "R" ? w : 0; usual += w * (RAISES[of] || .2); } });
   const fk = c.F + c.K;
   const eyes = T.eyes == null ? 1 : T.eyes, less = x => x < 0 ? x * eyes : x, pre = n >= 8 ? less(clamp((did - usual) / (usual + 1), -.8, 1)) : 0;
-  return { doubt: less(clamp(.5 * c.B + .25 * c.D - .3 * c.V, -.8, 1)), fed: clamp(.24 * (c.W - .8) - .12 * c.V + .5 * Math.max(0, pre), 0, .8), soft: fk >= 2.5 ? clamp((c.F + .8) / (fk + 2) - .42, -.4, .5) : 0, pre, c, n };
+  return { doubt: less(clamp(.5 * c.B + .25 * c.D - .3 * c.V + (s.shows || 0), -.8, 1)), fed: clamp(.24 * (c.W - .8) - .12 * c.V + .5 * Math.max(0, pre), 0, .8), soft: fk >= 2.5 ? clamp((c.F + .8) / (fk + 2) - .42, -.4, .5) : 0, pre, c, n };
 }
 /* When a hand is over (table.js): what everybody saw each person do. B: shown a bet with nothing, D: shown a bet with a draw or a weak hand raised before the flop,
    R: raised before the flop, N: did not, both with the number of players. V: shown a bet with a good hand, W: took the pot with a bet and nobody saw the cards, F: gave up against a bet, K: did not. S: shown a strong hand that had checked first, a trap (only players who think care, mind.js). Kept for 30 hands. Gives back what was new: [{ i, k }] */
