@@ -160,6 +160,25 @@ Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look
 - **A partner.** `rule: { mate: "gunda", pairs: [["mo", "sixten"], ["ria", "lova"]], hush: 1 }`, `hush` when nobody tells you who belongs together. The page draws what you 2 have together, and the button for the sign.
 - More than one keeper: `boss: "Mo and Ria"`. The last one in `who` still has to be one of them. `s` in the match says what it is about when it is not a duel.
 
+## The second visit
+
+When enough other cards are yours, somebody from a place writes a letter, and you go there once more. `site/tales/mill2.js` is the first one, read it before you write yours.
+
+```
+Pl.add({ id: "mill2", of: "mill", after: 11, shape: "mystery", mid: 3, hints: 5, lesson: "tour-bubble",
+  line, skill, how, letter: ["bram", "..."], now: { bram: { habit, beat, sign, own, first, up, down } },
+  a, b, parts: [6 evenings], match: { ... }, chair: ["title", "what the keeper says"] });
+```
+
+- Name, place, colors and people come from the first visit. It is a file of its own, `site/tales/<id>2.js`, with a line in `site/index.html` after all the first visits.
+- **The trouble grows out of the first story.** What you did there has changed something, and not everybody is happy with it. At the mill it is warm everywhere now, so nobody comes any more.
+- **It asks for more than the first visit**: another shape, another skill, and a lesson from the second half of the school (`adv-`, `pro-`, `tour-bubble`, `tour-icm`, `read-ranges` and so on). No evening has a task that the first visit had in the same form.
+- **People have changed.** Everybody comes back with a new scheme by themselves (`next`). `now` says who has a new habit. It is unknown again and has to be found out again, and whoever relies on the old one is in trouble. 1 or 2 of the 5 are enough, the keeper is a good choice.
+- 6 evenings and a match, `after` about 10 cards more than the first visit. Every clean first visit takes 1.7 hours, a second one about 1.
+- There is no card. In the end the keeper promises to come on the last Saturday of the year, to the waiting room above platform 1 (`docs/world.md`), and says why, in their own way. `chair` tells that. Nobody knows there who the woman in uniform is, but some of them guess it, and the conductor may say half a sentence in `b`.
+- New people are allowed (`people`, and then `who`), when somebody has left. The keeper stays.
+- **One hand for the last Saturday.** `last: { me: "QdQc", him: "KhJh", run: "Jd8c3s5hKs", t: "...", x: "..." }`. On that evening everybody who has come plays exactly one hand with you, only the 2 of you. Choose cards that fit the story of the place and that ask the student for the skill of the place once more. The student has to be able to win it, or to lose less than others would. `t` is said before it, `x` after it, however it ends. The woman in uniform is there that evening, so the keeper may see her.
+
 ## Finding the right number
 
 Do not guess how many chips or hands a task should ask for. Write a first number, then measure:

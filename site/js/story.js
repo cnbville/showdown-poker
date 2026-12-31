@@ -43,7 +43,7 @@ function after(R, X, St) {
 
 /* ---------- the torn deck ---------- */
 // card: id, no: its number in pencil, t: title, a: what the host says when you get it
-const cards = () => Object.values(Nt.BOOK).filter(b => b.card).map(b => ({ ...b.card, at: b.id, boss: b.who[4], from: b.from || "" })).concat(window.Places.LIST.map(p => ({ id: p.card[0], no: p.card[1], t: p.card[2], a: p.card[3], at: p.id, boss: p.who[4], from: `${p.boss || nameOf(p.who[4])}, ${p.at}`, shows: p.shows || "", copy: p.copy || 0 }))), mine = R => cards().filter(c => R && R.cards[c.id] > 0), gone = R => cards().filter(c => R && R.cards[c.id] < 0);
+const cards = () => Object.values(Nt.BOOK).filter(b => b.card).map(b => ({ ...b.card, at: b.id, boss: b.who[4], from: b.from || "" })).concat(window.Places.LIST.filter(p => p.card).map(p => ({ id: p.card[0], no: p.card[1], t: p.card[2], a: p.card[3], at: p.id, boss: p.who[4], from: `${p.boss || nameOf(p.who[4])}, ${p.at}`, shows: p.shows || "", copy: p.copy || 0 }))), mine = R => cards().filter(c => R && R.cards[c.id] > 0), gone = R => cards().filter(c => R && R.cards[c.id] < 0);
 const backOf = (n, cls) => `<span class="tl-back ${cls || ""}" role="img" aria-label="The back of the card, with the number ${n} in pencil"><b>${n}</b></span>`;
 function found(R, id) {
   const c = cards().find(x => x.id === id); if (!c) return ""; const n = mine(R).length;

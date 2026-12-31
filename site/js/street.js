@@ -8,7 +8,7 @@ const { ROOMS, CAST } = Pe, { usd, sign, YOU, NEW } = C, pages = window.PAGES = 
 /* ---------- the career that is saved ---------- */
 // it may come from another device or from an older version, and it is replaced whenever that happens. So nobody holds on to it, and each one is looked at once
 const good = new WeakSet();
-function run() { const c = St.s.career, r = c.run; if (!r || good.has(r)) return r; const x = C.fix(r); c.run = x; if (x) good.add(x); return x; }
+function run() { const c = St.s.career, r = c.run, wear = x => window.Places ? window.Places.wear(x) : x; if (!r || good.has(r)) return wear(r); const x = C.fix(r); c.run = x; if (x) good.add(x); return wear(x); }
 const keep = R => { good.add(R); St.career(R); };
 // the table that is still running, or the report that is still open
 const running = R => { const X = T.own("career"); return X && X.v === 2 && !X.rep && R && R.at && X.tag === C.tagOf(R) ? X : null; };
@@ -201,7 +201,7 @@ function room(id) {
 const met = (R, id) => C.of(R, id).h > 0 || !CAST[id].guest && CAST[id].room <= (R.open || 0) && R.sc > 0;
 const person3 = (R, id) => { const c = CAST[id], p = C.of(R, id), m = met(R, id), alone = c.boss || c.guest, left = m && !alone ? 2 - p.s : 0; return `<li><a class="cx-person${m ? "" : " dark"}" href="#person-${id}">${face(id, "lg")}<span><b>${m ? esc(c.name) : "Somebody"}</b><small>${m ? esc(styleOf(id)) : "You have not met"}</small>${m && p.h ? `<small>${p.k ? "You know the habit" : `${plural(p.h, "hand")} together`}${!alone ? p.s >= 2 ? ", speaks up for you" : `, ${plural(left, "wish", "wishes")} left` : ""}</small>` : ""}</span></a></li>`; };
 function people() {
-  const p = pg(), R = run() || C.fresh(1), n = Pe.HOME.filter(id => met(R, id)).length, by = Pe.IDS.filter(id => CAST[id].guest && !CAST[id].place && met(R, id)), far = window.Places.LIST.filter(x => R.pl[x.id]); p.light("#5b21b6", "#0e6b45");
+  const p = pg(), R = run() || C.fresh(1), n = Pe.HOME.filter(id => met(R, id)).length, by = Pe.IDS.filter(id => CAST[id].guest && !CAST[id].place && met(R, id)), far = window.Places.LIST.filter(x => !x.of && R.pl[x.id]); p.light("#5b21b6", "#0e6b45");
   view().innerHTML = p.room(`<header class="cx-top"><nav class="cx-nav">${back("career", "Your street")}</nav><div class="cx-title"><span class="st-label">${n} of ${Pe.HOME.length} met</span><h1>People</h1><p>Everybody plays in their own way, every night the same. Find out how, and you know what to do.</p></div></header>${ROOMS.slice(0, 5).map(r => `<section class="cx-asks"><div class="st-shelf-head"><h2>${esc(r.name)}</h2></div><ul class="cx-people wide">${[r.boss, ...r.regs].map(id => person3(R, id)).join("")}</ul></section>`).join("")}${by.length ? `<section class="cx-asks"><div class="st-shelf-head"><h2>People who come and go</h2></div><ul class="cx-people wide">${by.map(id => person3(R, id)).join("")}</ul></section>` : ""}${far.map(x => `<section class="cx-asks"><div class="st-shelf-head"><h2>${esc(x.name)}</h2></div><ul class="cx-people wide">${x.who.map(id => person3(R, id)).join("")}</ul></section>`).join("")}`, "page-room cx-room");
 }
 function person(id) {
