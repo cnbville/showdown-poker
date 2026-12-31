@@ -68,6 +68,7 @@ const AIR = {
   saltmarsh: "breeze .5, goose 22-90 .32, frogs .28, ~sea .35, ~cow 120-320 .22, ~whistle 240-560 .22",
   saturday: "~train 90-240 .4, clock .5, ~steps 50-160 .3, creak 60-170 .3, ~gong 160-400 .18, ~few .25",
   silverpass: "~howl .4, whirr 45-140 .3, clock .4, vent .35, cat 120-340 .28, creak 80-220 .25",
+  booth: "neon .45, crickets .45, breeze .35, ~owl 60-180 .3, ~train 240-500 .2, ~dog 160-400 .15, paper 60-160 .2",
   bookbus: "rain .5, creak 25-80 .35, paper 20-70 .35, ~cow 45-150 .35, drips .25, ?~thunder 200-500 .2",
   lowwater: "sea .55, lap .45, breeze .4, gull 50-160 .25, steps 60-170 .2",
   roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
