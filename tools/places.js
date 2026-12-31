@@ -6,12 +6,12 @@ const os = require("os"), fs = require("fs"), path = require("path"), { spawn } 
 fs.readdirSync(path.join(__dirname, "../site/tales")).forEach(f => require("../site/tales/" + f));
 const A = process.argv.slice(2), one = A[0] === "one" ? A.slice(1) : null, ID = f => Pl.BOOK[f];
 // the question after a hand: right as often as somebody follows the coach
-const reply = (X, q, r) => { const z = Pl.question(X); if (z && X.quiz.a < 0) { const right = r() < q, L = z.o.map((_, k) => k).filter(k => !!z.o[k][1] === right); Pl.answer(X, L.length ? L[Math.floor(r() * L.length)] : 0); } };
+const reply = (X, q, r) => { if (global.__seen) global.__seen(X); const z = Pl.question(X); if (z && X.quiz.a < 0) { const right = r() < q, L = z.o.map((_, k) => k).filter(k => !!z.o[k][1] === right); Pl.answer(X, L.length ? L[Math.floor(r() * L.length)] : 0); } };
 // one evening by somebody who follows the coach q times out of 1. plain: and does not go for the task. see(X): after every hand
 function evening(R, id, q, r, plain, see) {
   const N = Pl.tonight(R, id), X = Pl.sit(R, id, { chair: N.foes.length > 2 ? Math.max(0, C.chairs(N.foes).indexOf("best")) : 0 }, r); X.reading = true;
   const aim = () => { const a = X.must && !X.must.ok ? X.must : X.aim; return a ? { ...X, aim: a } : X; };
-  const Z = Rt.play(X, { q, r, watch: (x, i, a, to) => Pl.watch(X, i, a, to), toward: T => { if (plain || r() > .85) return null; const m = X.must && !X.must.ok && Nights.toward(T, { ...X, aim: X.must }, r); return m || X.aim && Nights.toward(T, { ...X, aim: X.aim }, r); }, given: () => { if (Nt.stops(X) && X.T.street > 0 && !X.T.todo && r() < q * .5) { const at = [X.aim, X.must].find(a => a && a.k === "stop").at.includes(X.hand); if (at || r() < .02) Pl.stop(X); } return Pl.given(X, true); }, before: () => Pl.before(X, R, r), ended() { if (see) see(X); Pl.ended(X, R); if (X.aim) Nights.think(Object.assign(X, {}), r); reply(X, q, r); } });
+  const Z = Rt.play(X, { q, r, watch: (x, i, a, to) => Pl.watch(X, i, a, to), toward: T => { if (plain || r() > .85) return null; const m = X.must && !X.must.ok && Nights.toward(T, { ...X, aim: X.must }, r); return m || X.aim && Nights.toward(T, { ...X, aim: X.aim }, r); }, given: () => { const put = [X.aim, X.must].find(a => a && a.k === "stop" && a.see); if (put) { if (X.sure && Nt.stops(X)) Pl.stop(X); } else if (Nt.stops(X) && X.T.street > 0 && !X.T.todo && r() < q * .5) { const at = [X.aim, X.must].find(a => a && a.k === "stop").at.includes(X.hand); if (at || r() < .02) Pl.stop(X); } return Pl.given(X, true); }, before: () => Pl.before(X, R, r), ended() { if (see) see(X); Pl.ended(X, R); if (X.aim || X.must) Nights.think(Object.assign(X, {}), r); reply(X, q, r); } });
   const S = Pl.leave(X, R, r); return { S, Z, X };
 }
 /* A whole place. Gives back what happened, by evening [times played, reached, asked, task done, had a task, hands, decisions, chips], and in the end */

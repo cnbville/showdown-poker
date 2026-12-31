@@ -27,7 +27,7 @@ function side(X) {
 }
 function bind(X, el, redraw) { $$("[data-pick]", el).forEach(b => b.onclick = () => { const i = +b.dataset.pick; X.pick = X.pick === i ? 0 : i; redraw(); const x = $(`[data-pick="${i}"]`); if (x) x.focus({ preventScroll: true }); });
   // who has whose plan: every plan is there only once, so whoever gets it takes it away from somebody else
-  $$("[data-whose]", el).forEach(b => b.onclick = () => { const [k, id] = b.dataset.whose.split(" "), W = X.whose || [], on = W[+k] === id; X.whose = X.aim.of.map((_, j) => j === +k ? on ? "" : id : W[j] === id ? "" : W[j] || ""); redraw(); const x = $(`[data-whose="${k} ${id}"]`); if (x) x.focus({ preventScroll: true }); }); }
+  $$("[data-whose]", el).forEach(b => b.onclick = () => { const [k, id] = b.dataset.whose.split(" "), W = X.whose || [], on = W[+k] === id, a = [X.must, X.aim].find(a => a && a.k === "whose"); X.whose = a.of.map((_, j) => j === +k ? on ? "" : id : W[j] === id && !a.twice ? "" : W[j] || ""); redraw(); const x = $(`[data-whose="${k} ${id}"]`); if (x) x.focus({ preventScroll: true }); }); }
 const clock = X => X.clock ? `<div class="tl-clock" id="tb-clock" style="--left:${X.left == null ? 1 : Math.max(0, X.left / X.clock)}"><i aria-hidden="true"></i><b>${Math.ceil(X.left == null ? X.clock : Math.max(0, X.left))}</b></div>` : "";
 // under a hand: what somebody says or does then, what the rules of the night moved, and how the task stands
 function news(X, E) {
