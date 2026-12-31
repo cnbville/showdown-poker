@@ -179,7 +179,7 @@ const MOVE = { fold: 1, check: 1, call: 1, bet: 1, raise: 1 };
 // what somebody did in this hand, street by street: "Before the flop Ada calls. On the flop, Kd 7s 2c, she checks and calls 8."
 function deeds(X, i) {
   const T = X.T, n = [0, 3, 4, 5], he = (CAST[X.ids[i]] || {}).he || T.seats[i].name, say = e => e.a === "fold" ? "lets go" : e.a === "check" ? "checks" : e.a === "call" ? `calls ${e.n}` : e.a === "bet" ? `bets ${e.to}` : `raises to ${e.to}`;
-  return [0, 1, 2, 3].map(s => { const L = T.log.filter(e => e.i === i && e.s === s && MOVE[e.a]).map(say); return !L.length ? "" : `${s ? `${STREET[s][0].toUpperCase()}${STREET[s].slice(1)}, ${T.board.slice(s > 1 ? n[s] - 1 : 0, n[s]).join(" ")}, ${he}` : `Before the flop ${T.seats[i].name}`} ${L.length > 2 ? `${L.slice(0, -1).join(", ")} and ${L[L.length - 1]}` : L.join(" and ")}.`; }).filter(Boolean).join(" ");
+  return [0, 1, 2, 3].map(s => { const L = T.log.filter(e => e.i === i && e.s === s && MOVE[e.a]).map(say); return !L.length ? "" : `${s ? `${STREET[s][0].toUpperCase()}${STREET[s].slice(1)}, ${s > 1 ? `[${T.board[n[s] - 1]}]` : T.board.slice(0, 3).join(" ")}, ${he}` : `Before the flop ${T.seats[i].name}`} ${L.length > 2 ? `${L.slice(0, -1).join(", ")} and ${L[L.length - 1]}` : L.join(" and ")}.`; }).filter(Boolean).join(" ");
 }
 function guess(w, { name: N, real, no, did, turn, h }) {
   const st = s => s ? STREET[s] : "before the flop", why = ([, a, s, strong]) => strong ? `there would have been a ${s && a === "k" ? "bet" : "raise"} ${st(s)}` : a === "c" ? `${N} would have let go ${st(s)}` : `${N} does not ${a === "b" ? "bet" : "raise"} ${st(s)}`, [y1, y2] = no.map(why), [c1, c2] = no.map(x => x[0].join(" "));
