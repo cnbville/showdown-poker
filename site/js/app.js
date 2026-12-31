@@ -237,7 +237,7 @@ function library(tab) {
 function you() {
   const S = St.s, now = window.Street.now(), got = window.Story.mine(now.R).length; light("#a71930", "#0e6b45"); const days = 35, today = St.dayKey(), dr = window.Drills.LIST.filter(d => S.drills[d.id] && S.drills[d.id].n), max = Math.max(20, ...Object.values(S.days)), done = C.filter(complete);
   view.innerHTML = room(`${window.Plan.chips("you")}<header class="you-head"><div><span class="st-label">${now.fresh ? "Your story has not begun yet" : `Your story: ${esc(now.label.toLowerCase())}`}</span><h1>${now.fresh ? "You" : esc(now.room.name)}</h1><p>${now.fresh ? '<a href="#career">It starts in a kitchen.</a>' : `${now.money}, and ${got} of 52 cards of the torn deck. <a href="#career">Go on</a>`}</p><span class="pbar"><i style="width:${got / 52 * 100}%"></i></span></div><span class="st-outline" aria-hidden="true">${got}</span></header>
-    ${window.Dossier.card()}<div class="pair">${window.Deck.link()}${window.MyCharts.card()}</div>
+    <div class="pair">${window.Dossier.card()}${window.Mentor.card()}</div><div class="pair">${window.Deck.link()}${window.MyCharts.card()}</div>
     <div class="cols"><div class="stack"><section class="st-glass st-panel"><h2>Last five weeks</h2><div class="habit"><div class="heat" role="img" aria-label="${plural(Object.keys(S.days).length, "day")} with practice">${Array.from({ length: days }, (_, i) => { const k = St.shift(today, i - days + 1), v = S.days[k] || 0; return `<i style="--v:${v ? .25 + .75 * Math.min(1, v / max) : 0}" title="${k}: ${v} XP"></i>`; }).join("")}</div><div class="st-tiles"><div><b>${St.streak()}</b><small>Days in a row</small></div><div><b>${St.weekXp()}</b><small>XP this week</small></div><div><b>${S.table.hands || S.play.hands}</b><small>Hands played</small></div></div></div></section>
     <section class="st-glass st-panel"><h2>Courses</h2><div class="st-meters">${C.map(c => meter(c.title, share(c), complete(c) ? "Done" : `${doneIn(c)}/${c.lessons.length}`)).join("")}</div></section>
     <section class="st-glass st-panel"><h2>Skills <small>right answers</small></h2>${dr.length ? `<div class="st-meters">${dr.map(d => meter(d.title, S.drills[d.id].right / S.drills[d.id].n, Math.round(S.drills[d.id].right / S.drills[d.id].n * 100) + "%")).join("")}</div>` : '<p class="note">Play a round of drills and your accuracy shows up here.</p>'}</section></div>
@@ -248,7 +248,7 @@ function you() {
   (window.Update || window.Desk).card($("#app-card")); $$("[data-cert]", view).forEach(b => b.onclick = () => certificate(courseById[b.dataset.cert])); $("#p-name").onchange = e => { St.name(e.target.value); toast("Name saved"); };
   $("#code-copy").onclick = async () => { const code = St.exportCode(); try { await navigator.clipboard.writeText(code); toast("Code copied"); } catch (e) { const t = $("#code-in"); if (!t) return; t.value = code; t.focus(); t.select(); toast("Copy the selected code"); } };
   $("#code-use").onclick = () => { try { St.importCode($("#code-in").value); toast("Progress added"); you(); } catch (e) { toast("That is not a progress code"); } };
-  twice($("#wipe"), "wipe", "Tap again to erase everything", () => { St.reset(); window.Dossier.forget(); toast("Progress cleared"); you(); }); drawBoard();
+  twice($("#wipe"), "wipe", "Tap again to erase everything", () => { St.reset(); window.Dossier.forget(); window.Mentor.forget(); toast("Progress cleared"); you(); }); drawBoard();
 }
 
 /* ---------- navigation ---------- */
