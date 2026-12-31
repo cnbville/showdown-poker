@@ -136,8 +136,9 @@ const FACES = {
 };
 // somebody from outside gets a face of their own, always the same one for the same name
 const HERS = ["Ada", "Carla", "Elif", "Greta", "Ines", "Kira", "Mona", "Olga", "Rosa", "Tara"], SKIN = ["#f0ccb1", "#e2b08c", "#c78f6a", "#a56a45", "#7a4a33", "#5f3b2a"], HAIRS = ["#1a1614", "#3b2618", "#5a3a24", "#8a5a30", "#c79a55", "#8d8a86", "#d9d6d0", "#7c2f1b"], CUTS = ["short", "messy", "part", "slick", "crop", "bald", "crown", "back", "beanie"], LONG = ["bob", "long", "tail", "straight", "curls", "fringe", "big", "knot"], TOPS = ["#33475f", "#6b3b2e", "#3d5a45", "#7a6a3a", "#4a3f63", "#8a3a4a", "#d8cdb8", "#2a2b33"], CUT2 = ["tee", "shirt", "hood", "jacket", "roll", "open", "knit"];
+const isHer = name => HERS.includes(String(name).replace(/ [A-Z]$/, "")); // "Greta K" at the big tournament is a Greta (field.js)
 function made(name) {
-  let h = 2166136261; for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const r = P.seeded(h), pick = a => a[Math.floor(r() * a.length)], her = HERS.includes(name), cut = pick(her ? LONG : CUTS);
+  let h = 2166136261; for (const c of name) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const r = P.seeded(h), pick = a => a[Math.floor(r() * a.length)], her = isHer(name), cut = pick(her ? LONG : CUTS);
   return { skin: pick(SKIN), hair: [pick(HAIRS), cut], top: [pick(TOPS), pick(CUT2)], ...(!her && r() < .5 ? { beard: pick(["full", "thin", "tash", "goatee"]) } : {}), ...(her && r() < .5 ? { lips: "#9c3040" } : {}), ...(cut === "beanie" ? { hat: pick(["#24476b", "#6b3b2e", "#3d5a45"]) } : {}), ...(r() < .3 ? { glasses: pick(["round", "square"]) } : {}), mouth: pick(["flat", "smile", "grin"]), jaw: pick(["", "", "round", "long", "wide"]), back: "#33363f" };
 }
 // for a night on which nobody shows a face (nights.js, MASKS)
@@ -222,6 +223,6 @@ function face(id, size, mood, to) {
 /* Somebody who belongs to a place of the journey (places.js), not to a room of the career: the same fields, and face: what they look like */
 function join(place, people) { for (const id in people) { const { face, ...p } = people[id]; CAST[id] = { ...p, id, own: p.own === null ? null : one(p.own), temper: p.temper || 0, guest: true, place }; FACES[id] = face; IDS.push(id); } }
 const at = name => IDS.find(id => CAST[id].name === name) || "";
-const People = { join, one, ROOMS, CAST, BOSSES, IDS, HOME, FACES, HERS, made, NEVER, hello, seat, face, at };
+const People = { join, one, ROOMS, CAST, BOSSES, IDS, HOME, FACES, HERS, isHer, made, NEVER, hello, seat, face, at };
 if (node) module.exports = People; else root.People = People;
 })(typeof self !== "undefined" ? self : this);

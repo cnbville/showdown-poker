@@ -175,13 +175,15 @@ function topUp(T, i, to) { const s = T.seats[i], x = Math.max(0, (to || T.start)
 
 /* ---------- a played hand as a small record, and back ---------- */
 const CODE = { fold: "f", check: "k", call: "c", bet: "b", raise: "r" }, WORD = { f: "fold", k: "check", c: "call", b: "raise", r: "raise" };
-// who: the seat that keeps the record. Cards that seat never saw are left out unless open is true. th: the seats that think (mind.js). pz: the prizes, where a place counts for more than the chips
+// who: the seat that keeps the record. Cards that seat never saw are left out unless open is true. th: the seats that think (mind.js). pz: the prizes, where a place counts for more than the chips. rs, fe: with more than one table the chips at the others, and who is afraid to go out (field.js)
 function record(T, who, open) {
   const show = T.result && T.result.show;
   return { v: 1, ...(T.game ? { g: T.game } : {}), k: T.kind, bl: [T.sb, T.bb, T.ante], u: T.unit, b: T.btn, y: who, n: T.seats.map(s => s.name), t: T.seats.map(s => s.style), s: T.seats.map(s => s.pos ? s.from : 0), c: T.seats.map((s, i) => s.pos && (open || i === who || (show && !s.fold) || (T.face && !s.fold)) ? s.cards.join("") : ""), m: T.board.join(""),
-    a: T.log.filter(e => CODE[e.a]).map(e => [e.i, CODE[e.a], e.to]), w: T.result ? T.result.net : [], ...(T.seats.some(s => s.mind) ? { th: T.seats.map(s => s.mind ? 1 : 0) } : {}), ...(T.bomb ? { bo: T.bomb } : {}), ...(T.prizes && (T.kind === "sng" || T.icm) ? { pz: T.prizes.slice(0, 9) } : {}) };
+    a: T.log.filter(e => CODE[e.a]).map(e => [e.i, CODE[e.a], e.to]), w: T.result ? T.result.net : [], ...(T.seats.some(s => s.mind) ? { th: T.seats.map(s => s.mind ? 1 : 0) } : {}), ...(T.bomb ? { bo: T.bomb } : {}), ...(T.prizes && (T.kind === "sng" || T.icm) ? { pz: T.prizes.slice(0, 15) } : {}), ...(T.rest ? { rs: heaps(T.rest), fe: T.seats.map(s => Math.round(100 * (s.fear || 0))) } : {}) };
 }
 const pairs = s => (String(s || "").match(/../g) || []).filter(P.isCard);
+// the chips at the other tables of a big tournament (field.js), smallest first, in at most 12 heaps: [chips of one, how many people]
+const heaps = L => { const n = Math.ceil(L.length / 12), out = []; for (let i = 0; i < L.length; i += n) { const a = L.slice(i, i + n); out.push([Math.max(1, Math.round(a.reduce((x, y) => x + y, 0) / a.length)), a.length]); } return out; };
 // anything can stand in a record that came from somebody else: this lets only a playable one through
 function checkRecord(r) {
   const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi, arr = (a, n) => Array.isArray(a) && a.length === n; if (!r || r.v !== 1 || !Array.isArray(r.n)) return null; const n = r.n.length;
@@ -189,12 +191,12 @@ function checkRecord(r) {
   if (!r.s.every(x => int(x, 0, 1e7)) || !r.w.every(x => int(x, -1e7, 1e7)) || !r.bl.every(x => int(x, 0, 1e6)) || r.bl[1] < 1 || r.s.filter(x => x > 0).length < 2 || !r.s[r.b]) return null;
   const c = r.c.map(pairs), m = pairs(r.m), all = [...c.flat(), ...m], own = r.g === "omaha" ? 4 : 2; if (r.g && own === 2 || c.some(x => x.length !== 0 && x.length !== own) || c[r.y].length !== own || m.length > 5 || new Set(all).size !== all.length) return null;
   if (!r.a.every(x => arr(x, 3) && int(x[0], 0, n - 1) && WORD[x[1]] && int(x[2], 0, 1e7))) return null;
-  const out = { v: 1, ...(r.g ? { g: r.g } : {}), k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice(), ...(Array.isArray(r.th) && r.th.length === n ? { th: r.th.map(x => x ? 1 : 0) } : {}), ...(int(r.bo, 1, 1e6) ? { bo: r.bo } : {}), ...(Array.isArray(r.pz) && r.pz.length > 0 && r.pz.length < 10 && r.pz.every(x => int(x, 0, 100)) ? { pz: r.pz.slice() } : {}) };
+  const out = { v: 1, ...(r.g ? { g: r.g } : {}), k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice(), ...(Array.isArray(r.th) && r.th.length === n ? { th: r.th.map(x => x ? 1 : 0) } : {}), ...(int(r.bo, 1, 1e6) ? { bo: r.bo } : {}), ...(Array.isArray(r.pz) && r.pz.length > 0 && r.pz.length < 16 && r.pz.every(x => int(x, 0, 100)) ? { pz: r.pz.slice() } : {}), ...(Array.isArray(r.rs) && r.rs.length < 13 && r.rs.every(x => arr(x, 2) && int(x[0], 1, 1e7) && int(x[1], 1, 200)) ? { rs: r.rs.map(x => x.slice()), fe: r.n.map((_, i) => int((r.fe || [])[i], -100, 100) ? r.fe[i] : 0) } : {}) };
   try { const T = replay(out, out.a.length); return T.board.length === m.length ? out : null; } catch (e) { return null; }
 }
 // the table as it was after the first k moves of a recorded hand
 function replay(r, k) {
-  const T = create({ kind: "cash", ...(r.g ? { game: r.g } : {}), unit: r.u, sb: r.bl[0], bb: r.bl[1], stack: 0, btn: r.b, seed: 1, seats: r.n.map((name, i) => ({ name, style: r.t[i], you: i === r.y, stack: r.s[i] })) }), m = pairs(r.m); T.ante = r.bl[2]; T.kind = r.k; if (r.pz) { T.prizes = r.pz.slice(); if (r.k !== "sng") T.icm = 1; } if (r.th) r.th.forEach((x, i) => { if (x && T.seats[i]) T.seats[i].mind = 1; });
+  const T = create({ kind: "cash", ...(r.g ? { game: r.g } : {}), unit: r.u, sb: r.bl[0], bb: r.bl[1], stack: 0, btn: r.b, seed: 1, seats: r.n.map((name, i) => ({ name, style: r.t[i], you: i === r.y, stack: r.s[i] })) }), m = pairs(r.m); T.ante = r.bl[2]; T.kind = r.k; if (r.pz) { T.prizes = r.pz.slice(); if (r.k !== "sng") T.icm = 1; } if (r.rs) { T.rest = r.rs.flatMap(([c, n]) => Array(n).fill(c)); (r.fe || []).forEach((x, i) => { if (x && T.seats[i]) T.seats[i].fear = x / 100; }); } if (r.th) r.th.forEach((x, i) => { if (x && T.seats[i]) T.seats[i].mind = 1; });
   const run = m.slice(); if (run.length < 5) { const used = new Set([...m, ...r.c.flatMap(pairs)]); for (const c of P.fullDeck()) { if (run.length === 5) break; if (!used.has(c)) run.push(c); } }
   const kind = T.kind; T.kind = "cash"; deal(T, { btn: r.b, cards: r.c.map(pairs), run, ...(r.bo ? { bomb: r.bo } : {}) }); T.kind = kind; T.more = true;
   const go = () => { while (T.todo === "street" && T.board.length < m.length) step(T); };

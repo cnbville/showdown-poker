@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 95 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 46 places, and 44 of them write to you later and ask you to come once more. 22 more stops have no card, only a story and a game of their own. Whoever trusts you at home asks you for a favor, and when all 4 cards of a rank are yours, their people meet in the dining car for one night. That makes 1,156 written evenings and 412 more people. Whoever has all 52 cards gets to the last evening. The school has 15 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 95 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 46 places, and 44 of them write to you later and ask you to come once more. 28 more stops have no card, only a story and a game of their own. Whoever trusts you at home asks you for a favor, and when all 4 cards of a rank are yours, their people meet in the dining car for one night. That makes 1,211 written evenings and 445 more people. Whoever has all 52 cards gets to the last evening. The school has 15 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -71,7 +71,9 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `week.js`, `esplanade.js` | The last week: one case in 7 nights with 28 tapes, a wall and a table by the lake; its pages. `docs/week.md` |
 | `thursday.js`, `kitchen.js` | The envelope: 24 evenings with a secret plan of your own, while the table takes notes and guesses; its pages. The words are in `site/tales/envelopes.js`. `docs/thursday.md` |
 | `floor.js`, `jacket.js` | Floor!: one night as the person who settles every argument at a tournament, 36 calls and a book of rules; its pages. The words are in `site/tales/floor.js`. `docs/floor.md` |
+| `handshake.js`, `purse.js` | The Handshake: 24 final tables where the prize money is divided by talking; its pages. The words are in `site/tales/handshake.js`. `docs/handshake.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
+| `field.js`, `rungs.js`, `big.js` | The big tournament: 18, 60 or 120 people at many tables. Everybody in it and where they sit, the tasks of its 6 parts, and its page, its table and its end |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
 | `ask.js`, `voice.js`, `watch.js`, `listen.js`, `vocab.js` | Questions to the coach, the voice, told hands, lessons read out loud, the word drill |
@@ -106,6 +108,7 @@ A page gets this by itself when it is drawn through `Page.room` or `Page.plain` 
 | A match against a host | The rules are different with each of the five (`DUELS` in `career.js`) |
 | A stop of the night train | As soon as the goal is reached or can no longer be reached |
 | Tournament | Twelve of them in `circuit.js`, all open, each with its own players, chips, speed of the blinds and paid places, some with a twist: an ante from the first hand, 10 points for every knockout, secret styles, or Vera. Today's special is put together from the date |
+| The big tournament | 3, 10 or 20 tables of 6. Nobody gets new chips, tables break up when chairs are free, and one person has all the chips at the end. The first 3, 9 or 15 share 10 points for every person who came |
 | Difficult hands | Every hand is a table of its own with 200 chips each, and the student sits down in the middle of it. Only decisions count, not chips. "Same again" does not count |
 | Practice table | A match of 20 hands with 100 chips each |
 | Weekly challenge | Ten hands. Everybody starts each of them with 200 chips, because friends compare their decisions |
@@ -177,6 +180,10 @@ The long case behind the tapes (`#week`), open after 6 of them. A casino was los
 
 One night in the black jacket (`#floor`), open from the start. 54 people play a tournament, and whenever they argue about chips or rules, they shout for you: 36 calls, each with a drawn table, people who all want something else, time for 2 questions, a book with 45 rules, and one decision. The rules are those of real tournaments, version of 2026. Something about the evening is not right, and the last page asks what. 1.7 hours, every call decided once. How it is made, the sources and how to add a call: `docs/floor.md`.
 
+### The Handshake
+
+One winter beside Loni, who may not speak (`#handshake`), open from the start. At 24 final tables people stop the clock and bargain about the prize money, and you do the talking: what are my chips worth, what are they doing with me, which number do I say, or do we play on? Whoever plays on sits at a real table with the same people, chips and blinds. What chips are worth is counted, what playing on brings was measured in 1,000 games per table. 2.8 hours, every table once. How it is made, how the money is counted, the sources and how to add a table: `docs/handshake.md`.
+
 ### How the coach judges a bluff
 
 The coach has no rule such as "fold this hand after a raise". It counts how often everybody would fold, from the habits of the players at this table, the hands they can still have, the student's own cards and what the others saw of the student lately. Before the flop that is `giveUp` in `coach.js`, after it `pushed`. A raise is worth what lies in the middle as often as everybody folds, less what it loses on average when somebody stays: `COST`, measured on thousands of played hands per group of starting hands, seat and kind of raiser. So the same bluff can be the best move against one player and a mistake against another. After a change to the habits in `bots.js`, run `node tools/test-coach.js bluffs 60`: it plays every bluff that the coach praises 60 times, and compares the folds with what the coach said.
@@ -218,6 +225,16 @@ The Omaha table has 7 situations of its own (`OMAHA` in the same file) and a mix
 - **The price** is the one of the coach, in big blinds. One decision counts at most 30, so that a single evening does not hide everything else. The habits are ranked over about the last 500 hands. A habit with few slips is weighed with what such a slip costs others (`usual`, measured with `node tools/test-habits.js usual`). Where the coach has no price before the flop, such as with few chips or after a second raise, the file takes an average (`PRICE`): `node tools/slip-prices.js` plays such moves out beside the move of the coach, with the same cards. The page says "about" there.
 - **Less than last month?** The file says so only when chance alone rarely makes such a difference. Between two equal months of 300 hands it says "clearly" about 1 time in 25, and "looks like" about 1 time in 6.
 - **When the coach learns something,** raise `V` in `coach.js`. The file then judges the kept hands again, so that the two never say different things.
+
+### The big tournament
+
+- **Who does what.** `field.js` knows everybody in it, where they sit and what happens after a hand. `rungs.js` holds the tasks. Both run in Node, too. `big.js` is the page `#big`, the table (it belongs to `tables.js` like a night of the career) and the end. What stays afterwards is in `store.js` under `big`.
+- **Everybody plays.** With every hand of the student one hand is played at each of the other tables, by the same computer players. That happens while the student thinks, one table after the other, so nobody waits. What comes out depends only on the seed and the hand, not on when it is played.
+- **The same 180 people** come to all of these tournaments. What you have seen of somebody (hands, entered, raised) is still there when you meet them again. They come out of a fixed number: after a change to the habits in `bots.js` they would be other people, and `node tools/field-rates.js check` says so.
+- **What chips are worth.** Near the prizes a chip that you lose costs more than one that you win brings. The coach has always counted that at one table (`icm` in `coach.js`). With many tables it counts everybody (`share`), and the first line of the tournament beside the table says it in points. Shortly before the prizes the others count it, too: careful people let go of more hands, and somebody with the most chips who likes to bet makes use of it (`scare` in `field.js`, `afraid` and `shy` in `bots.js`). `node tools/field-rates.js fear middle` shows how much.
+- **6 parts, 43 tasks.** The start, the middle, close to the prizes, in the prizes, the last table, two are left. Each asks for another way to play, and when it begins you get a task for it. No task comes twice before you have had all of that part. With 3 tables the prizes begin at the last table, so there are 5 parts and 35 tasks.
+- **How long.** With 18, 60 and 120 people a student plays about 50, 70 and 85 hands before they are out: 18, 23 and 26 minutes on average, about half an hour with 18 people and close to an hour with more for whoever gets to the last 2. With 3 tables it takes about 20 tournaments and 6 hours until every task was there once (`node tools/field-rates.js all small 16 .6`).
+- **How hard.** Everybody gets 10 points on average. With 18 people somebody who bets good hands and lets the others go gets 15, somebody who decides like the coach in 60 of 100 cases 23, and the coach 24. With 60 people the coach gets 36, and only 28 when it does not count the prizes (320 tournaments each, 3 more or less).
 
 ### Sol, the coach as a person
 
@@ -283,12 +300,17 @@ node tools/test-thursday.js           # the envelopes: the words, the way throug
 node tools/t/thursday.js site         # the same on the page: all 24 evenings played with the buttons of the table, the tin, the riddle (also with: phone, story, part=1/3)
 node tools/test-floor.js              # Floor!: the words, who sits where, every amount and every winner counted again, the way through the night (each part alone: texts, tables, sums, way)
 node tools/t/floor.js site            # the same on the page: all 36 calls with right and wrong answers, the book, the end (also with: phone, story, part=1/2)
+node tools/test-handshake.js          # The Handshake: the words, every number counted by another way, every path through every talk, every table played to its end (each part alone: texts, money, way, play)
+node tools/t/handshake.js site        # the same on the page: every table with right and wrong answers, a deal and a game, the end (also with: phone, story, part=1/3)
+node tools/handshake.js 1000          # what playing on brings at each of these tables (behind it: only these tables)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
 node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)
 node tools/t/omaha-lessons.js site    # every tool of that course, used the right and the wrong way, on a phone and a computer
 node tools/omaha-games.js 200 coach   # Omaha: whole games. How often somebody who follows the coach wins (also: new, tag, lag, rock, station)
 node tools/t/omaha.js site 30         # the Omaha table on 4 screens: every card can be read, the hint, the walk, the review, the notebook, a reload, the report
+node tools/field-rates.js run small 400 1  # the big tournament: how far does somebody get who plays like the coach (also: middle, large, .6 for the last number, chips for a coach who does not count the prizes; tasks small 160 .6: how often each task is done; all small 16 .6: how long until every task was there; fear middle)
+node tools/t/big.js site large        # the big tournament on the page: whole tournaments with the buttons of the table, every chair and every chip compared with the field, the end, saves (also with: phone, small, middle)
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
 node tools/test-habits.js 50          # the habits: every expensive decision belongs to one of them, a planted habit is found, two equal months are not called different
 node tools/slip-prices.js 100 1       # what a wrong move before the flop costs where the coach has no price. The averages stand in habits.js. Count them again after a change to the computer players
