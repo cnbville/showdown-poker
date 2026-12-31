@@ -2730,6 +2730,51 @@ rainald
 - Did I sleep through that? Good.
 ~ For 52 years I have been writing that nothing happened. It takes longer than one thinks.
 ~ My pen is older than the bus. It only leaks on Sundays.
+regula
++ Paid in full.
++ Into the cash box with it. No refunds.
+- That is what I get for giving discounts.
+- I will write that down as a loss. In red.
+~ A man shouted his PIN into the valley today. It came back 3 times.
+~ Dogs pay half. They bark shorter.
+~ Yodeling costs 8 dollars. I have to live here.
+~ Whoever shouts for longer than 10 seconds has made a speech. Speeches are extra.
+flurin
++ Last stop. Everybody off.
++ That pays for the hay.
+- There goes a whole tank of gas.
+- The road was wet there.
+~ The goats have a monthly pass. It was cheaper.
+~ There are 34 curves. On some days I count 35.
+~ A passenger wanted the window seat today. A goat was sitting there.
+~ If something smells, that is Thursday. She always sits in the back.
+hannah
++ That is nice. That is nice.
++ So I had something after all. After all.
+- Take it. Take it.
+- I had thought so. Thought so.
+~ The sheets dry well today. Dry well.
+~ My throat is a little scratchy. It is the season. The season.
+~ Would anybody like a cough drop? I have many. Many.
+~ At 4 o'clock I have to go to the window for a moment. For a moment.
+neven
++ I only waited a little. That is all that I can do.
++ The premium is due. That is what one says, is it not?
+- Too late. That happens in my profession.
+- I would like to report a loss. I do not know to whom.
+~ On foot it is 2 hours around the mountain. As a voice it is 3 seconds.
+~ Everybody shouts hello. Hardly anybody shouts goodbye.
+~ My folding stool had 4 legs. One of them is somewhere down there.
+~ What does somebody in insurance do all day? I am only asking.
+aziza!
++ Chips. Chips.
++ All of them. Of them.
+- Gone. Gone.
+- Yours? Yours.
+~ Tea? Tea.
+~ The wind. The wind.
+~ Late. Late.
+~ Did somebody say something? Something.
 `;
 let p = null, n = 0; for (const l of TEXT.trim().split("\n")) { const k = KIND[l[0]]; if (k) p[k].push({ t: l.slice(2), id: `${p.id}.${n++}` }); else { const id = l.replace("!", ""); n = 0; p = WORDS[id] = { id, only: l !== id, won: [], lost: [], talk: [] }; } }
 // the words of a seat. The big tournament has several people with one name, and a letter behind it
