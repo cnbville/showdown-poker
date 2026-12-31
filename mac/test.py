@@ -78,6 +78,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 class Local(http.server.ThreadingHTTPServer):
     def server_bind(self): socketserver.TCPServer.server_bind(self); self.server_name, self.server_port = self.server_address   # without looking for a name, which makes macOS ask for permission
 class Server:
+    port = 9   # until it runs: nobody answers there, like without a network
     def __enter__(self): self.s = Local(('127.0.0.1', 0), functools.partial(Quiet, directory=SERVED)); threading.Thread(target=self.s.serve_forever, daemon=True).start(); Server.port = self.s.server_port; return self
     def __exit__(self, *_): self.s.shutdown(); self.s.server_close()
 
