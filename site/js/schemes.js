@@ -376,6 +376,8 @@ function next(id) {
 }
 // what somebody of the career or of a place is up to these days. N: what stayed from earlier evenings (keep), N.more: how often they have tried something new by now
 const now = (id, N) => { const n = N && N.more || 0, L = n ? next(id) : []; return n && L.length ? { [L[Math.min(n, L.length) - 1]]: .9 } : WHO[id] || (known()[id] || {}).ploys || null; };
+// a long time has gone by, and somebody comes back with something new, whatever you knew. Nothing changes for somebody who has no other idea
+const anew = (id, N) => { const n = N && N.more || 0; return n < next(id).length ? { more: n + 1, old: [...(N && N.old || []), ...Object.keys(now(id, N) || {})], fresh: 1, book: { h: 0 } } : N || null; };
 /* Somebody whom you have met before sits down again. s: the seat of people.js, N: what stayed (keep). They may have something new, and whoever played a part does not do so any longer once you know it */
 function come(s, N) {
   if (!N) return s; if (N.more) s.ploys = { ...now(s.who, N) }; if (N.out && N.out.role && s.turn) { s.style = s.base = s.turn.style; if (s.turn.mind) s.mind = 1; else delete s.mind; if (s.turn.own) s.own = { ...s.turn.own }; } return s;
@@ -1038,6 +1040,6 @@ function guess(T, i, id) {
   const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
 }
 
-const Schemes = { luck, tide, waits, waiting, LINES, NUMBERS, WAVE, AHEAD, BEHIND, give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+const Schemes = { luck, anew, tide, waits, waiting, LINES, NUMBERS, WAVE, AHEAD, BEHIND, give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
 if (node) module.exports = Schemes; else root.Schemes = Schemes;
 })(typeof self !== "undefined" ? self : this);
