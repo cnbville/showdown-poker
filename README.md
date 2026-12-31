@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, and a deck of cards that somebody tore apart. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, a deck of cards that somebody tore apart, and a journey along the line, with five new people and evenings of their own at every stop. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
