@@ -704,6 +704,41 @@ function reveal(T, i, id) {
   if (id === "role" && s.turn) { s.face = s.style; s.style = s.base = s.turn.style; s.mood = null; if (s.turn.mind) s.mind = 1; else delete s.mind; if (s.turn.own) s.own = s.turn.own; (s.plot = s.plot || {}).turned = true; }
 }
 
+/* Your turn: the same moves, played by the student. [how often, what to do, what has to be true of the move besides LOOK, another way to look]. Only those that win chips at the right moment, and none that is somebody's weakness, except the call of the sheriff, which is right against somebody who bluffs.
+   A move counts when the hand is won and the coach did not call it a mistake (casebook.js). x: { q, f, e, g } as in LOOK, c: the bet as a share of the pot, pot: the pot at the end in big blinds, over: did the hand end before the flop, top: did nobody have as many chips as you,
+   calm: how many hands in a row without a bet of yours came before this one, had: your bets earlier in this hand, by street */
+const YOURS = {
+  steal: [3, "Everybody before you has folded, and you have one of the last 3 seats before the big blind. Raise, and win before the flop.", x => x.over],
+  resteal: [2, "Somebody raises from one of the last 3 seats before the big blind. Raise again from a blind, and win the hand."],
+  squeeze: [2, "Somebody raises, and somebody else calls. Raise again, and win the hand."],
+  isolate: [3, "Somebody has only called the big blind. Raise, and win the hand."],
+  jam: [2, "You have 13 big blinds or less. Go all-in before the flop, and win the hand.", x => x.q.eff <= 13 && !!x.e.all],
+  stopgo: [1, "You have 16 big blinds or less. Call a raise in one of the blinds, go all-in on the flop before anybody else bets, and win the hand."],
+  bully: [3, "You have the most chips at the table by far. Be the first to raise, and win the hand.", x => x.top],
+  checkraise: [1, "Check after the flop, raise when somebody bets, and win the hand."],
+  float: [2, "Call a bet after the flop. When they check the next card, bet, and win the hand."],
+  delay: [2, "Raise before the flop, check the flop, bet the turn, and win the hand."],
+  barrel: [2, "Bet the flop, the turn and the river in the same hand, and win it.", x => x.e.s === 3 && x.had[1] && x.had[2]],
+  stab: [2, "You did not raise before the flop, and everybody checks. Bet, and win the hand."],
+  block: [2, "Speak first on the turn or the river, bet a third of the pot or less, and win the hand.", x => x.c <= .36, x => x.e.s > 1 && !x.q.last && x.e.a === "bet"],
+  over: [2, "Bet 1.3 times the pot or more on the turn or the river, and win the hand.", x => x.c >= 1.25, x => x.e.s > 1 && x.e.a === "bet"],
+  small: [3, "Bet about a third of the pot on the flop, and win the hand.", x => x.e.s === 1 && x.c <= .4],
+  trap: [1, "Have two pair or better after the flop, check it, and win a pot of 15 big blinds or more.", x => x.g === 4 && x.pot >= 15],
+  sheriff: [1, "Call a bet on the river with no more than a middling pair, and win the hand.", x => x.e.s === 3 && x.g < 3],
+  sleeper: [1, "Do not bet or raise for 10 hands. Then bet with nothing, and win the hand.", x => x.g === 0 && x.calm > 9, x => x.e.s > 0 && up2(x.e)]
+};
+// which of them seat i has done in the hand that is over, and won: [{ id, n }], n: which of the moves of the hand it was, blinds not counted
+function deeds(T, i, calm) {
+  const B = Bt(), R = T.result, s = T.seats[i], out = [], had = {}; if (!R || !s.pos || s.cards.length !== 2 || !(R.net[i] > 0)) return out; const ids = T.board.map(c => ID[c]), boards = [null, 3, 4, 5].map(n => n && ids.length >= n ? B.boardInfo(ids.slice(0, n)) : null), t = B.TOP[P.codeOf(s.cards)]; let n = 0;
+  const pot = R.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0) / T.bb, over = !T.log.some(e => e.i >= 0 && e.s > 0) && !R.show, top = T.seats.every((z, j) => j === i || !z.pos || z.from < s.from);
+  T.log.forEach((e, k) => {
+    const at = n; if (e.i >= 0 && !/^(sb|bb|ante|bomb)$/.test(e.a)) n++; if (e.i !== i || !e.pot || e.a === "bomb") return; const q = e.s ? B.askPost(T, i, k) : B.askPre(T, i, k), f = scan(T, i, k), g = e.s && boards[e.s] ? B.group(ID[s.cards[0]], ID[s.cards[1]], boards[e.s]) & 7 : -1; f.bb = T.bb;
+    const x = { q, f, e, g, c: e.s ? frac(q, e) : 0, pot, over, top, calm: calm || 0, had: { ...had } }; for (const id in YOURS) { const [, , more, look] = YOURS[id]; if ((look ? look(x) : LOOK[id][0](q, f, e, g, t) && LOOK[id][1](q, f, e, g)) && (!more || more(x)) && !out.some(y => y.id === id)) out.push({ id, n: at }); }
+    if (up2(e)) had[e.s] = 1;
+  });
+  return out;
+}
+
 /* Does somebody notice by the end of this evening that you see through them? You know everything about them, and it has cost them chips against you twice, or they have tried it for two more evenings. Then they give it up */
 const learns = s => { const m = s.plot || {}, L = Object.keys(s.who && now(s.who, s) || {}); return L.length > 0 && (s.more || 0) < (NEXT[s.who] || []).length && L.every(id => (s.out || {})[id]) && ((m.beat || 0) > 1 || (m.known || 0) > 1); };
 /* What stays when the evening is over and you meet this person again another day: { out, book, plot, more, old }, small and without seats and numbers of hands, which mean nothing at the next table.
@@ -740,6 +775,6 @@ function guess(T, i, id) {
   const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
 }
 
-const Schemes = { BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, NEXT, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+const Schemes = { BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
 if (node) module.exports = Schemes; else root.Schemes = Schemes;
 })(typeof self !== "undefined" ? self : this);

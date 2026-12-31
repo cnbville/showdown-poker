@@ -116,7 +116,7 @@ A person who knows only the basics is the measure for them: `tools/basics.js` pl
 
 ### What people are up to
 
-Some people follow a scheme (`seat.ploys`): the same move again and again, a long plan, or a habit that gives them away. `schemes.js` bends the chances that their style gives them. After every hand it counts what everybody could see, and compares it with what is usual for somebody like them. The notebook (`casebook.js`) shows that next to the table, says when somebody stands out, and asks what it is. From the right answer on (`seat.out`) the coach counts with the scheme and names it. The people of the career keep their schemes and what you have found out about them, until they notice that you see through them and try another one. Strangers get another one every game. Measured in 96 evenings: 79 of 100 remarks point at the right scheme, and 53 of 100 schemes come out within the evening. The sources, the rules of the notes and how to add a scheme are in `docs/schemes.md`.
+Some people follow a scheme (`seat.ploys`): the same move again and again, a long plan, or a habit that gives them away. `schemes.js` bends the chances that their style gives them. After every hand it counts what everybody could see, and compares it with what is usual for somebody like them. The notebook (`casebook.js`) shows that next to the table, says when somebody stands out, and asks what it is. From the right answer on (`seat.out`) the coach counts with the scheme and names it. 18 of the schemes then become a task for your own play (`YOURS`, `deeds`): win with the same move yourself, without a hint and without a mistake. The people of the career keep their schemes and what you have found out about them, until they notice that you see through them and try another one. Strangers get another one every game. Measured in 96 evenings: 79 of 100 remarks point at the right scheme, and 53 of 100 schemes come out within the evening. The sources, the rules of the notes and how to add a scheme are in `docs/schemes.md`.
 
 ### How the coach judges a bluff
 
@@ -157,7 +157,7 @@ The longer ones, for bigger changes:
 ```
 node tools/test-table.js 30000        # six-seat rules: pots, all-ins, records
 node tools/test-bots.js 12000         # how the computer players behave, that your cards change nothing for them, and that what they say is true
-node tools/test-schemes.js all        # the schemes: texts, closed cards, how often they show, the hints of the notebook, the coach (each part alone: texts, closed, signs, notes, coach; pays 9000 ids=trap: is it worth knowing?)
+node tools/test-schemes.js all        # the schemes: texts, closed cards, how often they show, the hints of the notebook, the coach (each part alone: texts, closed, signs, notes, coach, yours; pays 9000 ids=trap: is it worth knowing?)
 node tools/t/schemes.js site          # the notebook and the book on the page: a remark, a wrong and a right answer, two who belong together, the career (also with: phone)
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call
 node tools/test-hard.js 200           # hands for the eight difficult situations. With basics in front: what the basics give away there
