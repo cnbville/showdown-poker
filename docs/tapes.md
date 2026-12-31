@@ -13,6 +13,8 @@
 
 Every one of the 52 schemes (`docs/schemes.md`) is the answer at least once. On 4 tapes nobody is up to anything.
 
+Behind the 60 tapes waits a longer case, with other questions: `docs/week.md`.
+
 ## Files
 - `content/_tapes.js`: the words, written by hand. The comment at the top explains every field and the rules for the words.
 - `content/_tapes.json`: the hands, found by `tools/tapes.js`. They stay as they are when the computer players change.

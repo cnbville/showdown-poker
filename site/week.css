@@ -1,0 +1,45 @@
+/* The last week (esplanade.js, class names with ew-): the case with its 7 nights, the papers, the wall, the questions that are not a choice of one, and the table by the lake. Builds on showtime.css, school.css, play.css, street.css and tapes.css */
+
+/* ---------- the case ---------- */
+.ew-shut{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}.ew-shut > svg{width:26px;height:26px}.ew-shut h2{font-size:21px;line-height:1.2;font-weight:800}.ew-shut p{color:var(--fg2)}
+.ew-nights{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7, minmax(0,1fr));gap:10px}.ew-nights li{display:grid}
+.ew-nights li > *{display:grid;align-content:start;gap:4px;min-height:148px;padding:16px 14px 14px;border-radius:var(--radius-lg);text-decoration:none;color:var(--fg);background:var(--fill-1);box-shadow:inset 0 0 0 1px var(--edge)}
+.st .ew-nights a{color:var(--fg);background:radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--accent-2) 62%, transparent), transparent 74%), radial-gradient(110% 90% at 0% 100%, color-mix(in oklab, var(--accent) 60%, transparent), transparent 76%), var(--fill-1);transition:transform .35s var(--ease)}.st .ew-nights a:hover{transform:translateY(-3px)}
+.ew-nights small{font-size:13.500px;font-weight:600;color:var(--fg2)}.ew-nights b{font-size:17px;line-height:1.14;font-weight:800;letter-spacing:-.01em;text-wrap:balance}.ew-nights div b{font-weight:600;color:var(--fg2)}.ew-nights span{display:flex;align-items:center;gap:6px;margin-top:auto;font-size:13.500px;color:var(--fg2)}.ew-nights span svg{width:15px;height:15px}.ew-nights .ok span svg{color:#53dd77}.ew-nights a span{color:var(--fg)}
+.ew-wall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill, minmax(230px,1fr));gap:14px}.ew-wall li{display:grid;align-content:start;gap:5px;padding:16px 16px 18px;border-radius:3px 3px 16px 3px;color:#2a251e;background:linear-gradient(165deg, #f6efdf, #e6dac2);box-shadow:0 12px 26px rgba(0,0,0,.34), inset 0 0 0 1px rgba(90,70,40,.16)}
+.ew-wall small{font-size:13px;font-weight:700;color:#5d5342}.ew-wall b{font-size:16px;line-height:1.38;font-weight:600;color:#1f1b15}
+
+/* ---------- one night ---------- */
+.ew-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:26px;align-items:start}.ew-head > div:first-child{display:grid;gap:14px}.ew-head h2{font-size:clamp(28px, 4vw, 48px);line-height:1;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.ew-note{margin:0;display:grid;gap:8px;padding:18px 22px 20px;border-radius:4px;color:#2a251e;background:repeating-linear-gradient(180deg, transparent 0 27px, rgba(70,90,130,.16) 27px 28px), linear-gradient(165deg, #f3ecdc, #e5dac4);box-shadow:0 14px 30px rgba(0,0,0,.36)}
+.ew-note small{font-size:13px;font-weight:700;color:#5d5342}.ew-note p{font-family:Georgia, "Times New Roman", serif;font-style:italic;font-size:19px;line-height:28px;color:#22304f}
+.ew-tapes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:12px}.ew-tapes li{display:grid}.ew-tapes .st-pill{margin-top:auto}
+.ew-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;align-items:start}
+.ew-paper{margin:0;display:grid;gap:12px;padding:22px 24px 24px;border-radius:3px;color:#26231d;background:linear-gradient(170deg, #f7f4ec, #e9e3d5);box-shadow:0 18px 40px rgba(0,0,0,.38), inset 0 0 0 1px rgba(80,70,50,.14)}
+.ew-paper figcaption{display:grid;gap:2px;padding-bottom:10px;border-bottom:2px solid rgba(40,36,28,.5)}.ew-paper figcaption b{font-size:20px;line-height:1.2;font-weight:800;color:#1b1813}.ew-paper figcaption small{font-size:14px;color:#575043}.ew-scroll{overflow-x:auto}
+.ew-paper table{width:100%;border-collapse:collapse;font-size:15.500px;line-height:1.36}.ew-paper th{padding:4px 12px 6px 0;text-align:left;font-size:13.500px;font-weight:700;color:#575043}.ew-paper td{padding:8px 12px 8px 0;vertical-align:top;border-top:1px solid rgba(60,52,38,.2);color:#26231d}.ew-paper td:first-child{font-weight:700}.ew-paper thead:has(th:empty:only-child){display:none}
+.ew-paper p{font-size:17px;line-height:1.5;color:#26231d}.ew-paper .ew-foot{font-size:15px;font-weight:600;color:#7c1224}.ew-paper.sm{padding:16px 18px 18px;gap:9px}.ew-paper.sm table{font-size:14.500px}
+.ew-wait{display:grid;gap:6px}.ew-wait b{font-size:19px;font-weight:800}.ew-wait p{color:var(--fg2)}.ew-done{display:grid;gap:14px}.ew-done h2{font-size:22px;font-weight:800}.ew-ask h2{font-size:22px;line-height:1.2}
+
+/* ---------- the questions ---------- */
+.ew-ask h2:focus,.ew-solved h2:focus{outline:none}.ew-marks{display:grid;grid-template-columns:repeat(auto-fill, minmax(94px,1fr));gap:8px}
+.ew-marks button{min-height:46px;border:0;border-radius:14px;background:var(--fill-2);color:var(--fg);font:inherit;font-size:15.500px;font-weight:700;cursor:pointer;box-shadow:inset 0 0 0 1px var(--edge)}.ew-marks button:not([aria-pressed="true"]):hover{background:var(--fill-3)}.ew-marks [aria-pressed="true"]{background:#ffdf80;color:#2b2408}
+.ew-slots{display:grid;gap:9px}.ew-slots label{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:center;font-size:15.500px;font-weight:600;line-height:1.3}
+.ew-slots select{-webkit-appearance:none;appearance:none;width:100%;min-height:46px;padding:9px 34px 9px 14px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:600;color:var(--fg);background:linear-gradient(45deg, transparent 50%, currentColor 50%) right 20px center / 6px 6px no-repeat, linear-gradient(135deg, currentColor 50%, transparent 50%) right 14px center / 6px 6px no-repeat, var(--fill-2);text-overflow:ellipsis}.ew-slots option{color:#14161c;background:#ffffff}
+.pick .ew-two-cards{display:flex;flex:none;gap:3px;margin-right:4px}.ew-two-cards .pc{--w:30px}.pick label > span:has(.ew-two-cards){display:flex;align-items:center;gap:10px}
+.ew-go{margin:0}.ew-air{display:inline-flex;align-items:center;gap:7px;padding:2px 12px 3px 9px;border-radius:99px;background:#ffdf80;color:#2b2408}.wt-cap .ew-air{font-weight:700}.ew-air svg{width:18px;height:18px;flex:none}
+.ew-solved{display:grid;gap:13px}.ew-solved .st-label{color:var(--fg2)}.ew-solved > h2{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.01em}.ew-solved > p{font-size:16px;line-height:1.48;color:var(--fg2)}.ew-solved .ew-ans{display:flex;gap:9px;align-items:center;color:var(--fg)}.ew-solved .ew-ans svg{width:19px;height:19px;color:#53dd77;flex:none}
+.ew-was{list-style:none;margin:0;padding:0;display:grid;gap:10px}.ew-was li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:start}.ew-was li > svg{width:18px;height:18px;margin-top:2px;color:#53dd77}.ew-was li > span:last-child{display:grid;gap:1px}.ew-was small{font-size:14px;line-height:1.38;color:var(--fg2)}.ew-was b{font-size:15.500px;font-weight:700;line-height:1.3}.ew-was .cx-face{--s:40px}
+.ew-chips{width:100%;border-collapse:collapse;font-size:15.500px;font-variant-numeric:tabular-nums}.ew-chips th,.ew-chips td{padding:6px 0;text-align:right}.ew-chips th:first-child{text-align:left}.ew-chips thead th{font-size:13.500px;font-weight:600;color:var(--fg2)}.ew-chips tbody tr{border-top:1px solid var(--edge)}.ew-chips tbody th{font-weight:700}
+@container oval (min-width:720px) and (min-height:380px){.wt-tv .tbl.n4 .mid{margin-top:16px}} /* the open cards of the chair at the top leave the pot free */
+.wt-tv.waits > #wt-table{cursor:default}.wt-tv.waits::after{content:"The tape waits for your answer";position:absolute;z-index:9;left:50%;top:13px;transform:translateX(-50%);padding:5px 16px 6px;border-radius:99px;background:#ffdf80;color:#2b2408;font-size:14.500px;font-weight:700;white-space:nowrap;pointer-events:none}
+.ew-lake{display:grid;gap:14px}.ew-lake > b{font-size:21px;line-height:1.2;font-weight:800}.ew-lake > .st-btn{justify-self:start}.ew-lake p{color:var(--fg2)}
+
+@media (max-width:1100px){.ew-nights{grid-template-columns:repeat(4, minmax(0,1fr))}.ew-tapes{grid-template-columns:repeat(2, minmax(0,1fr))}}
+@media (max-width:900px){.ew-head,.ew-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+  .ew-nights{grid-template-columns:repeat(2, minmax(0,1fr));gap:9px}.ew-nights li > *{min-height:122px}.ew-shut{grid-template-columns:auto minmax(0,1fr)}.ew-shut .st-btn{grid-column:1/-1}.ew-note{padding:15px 16px 17px}.ew-note p{font-size:17.500px}.ew-paper{padding:18px 16px 20px}.ew-paper table{font-size:14.500px}.ew-paper td,.ew-paper th{padding-right:9px}
+  .ew-slots label{grid-template-columns:minmax(0,1fr);gap:5px}.ew-tapes{gap:9px}.wt-tv.waits::after{content:"Your answer, please";top:9px;padding:3px 12px 4px;font-size:13.500px}
+}
+@media (max-width:760px), (max-height:480px) and (min-width:600px){.pl-top{gap:3px}.pl-top i{padding-inline:3px}} /* a long name and the letters of the seat fit next to each other */
+@media (prefers-reduced-motion:reduce){.st .ew-nights a,.st .ew-nights a:hover{transition:none;transform:none}}

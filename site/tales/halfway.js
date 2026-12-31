@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "halfway", name: "Halfway", at: "at Halfway", color: "#a4672a", color2: "#2f5f66", shape: "pairs", after: 6, mid: 5, hints: 5, eyes: .8, f: ["night", 20], lesson: "the-complete-player-pro-multiway", boss: "Mo and Ria",
+Pl.add({ id: "halfway", name: "Halfway", at: "at Halfway", color: "#a4672a", color2: "#2f5f66", shape: "pairs", after: 6, mid: 5, hints: 5, eyes: .8, f: ["night", 20], lesson: "pro-multiway", boss: "Mo and Ria",
   line: "A pub with 2 doors, and a white line in the middle.", skill: "Play for 2",
   how: "You have a partner, and in the end it counts what you 2 have won together. Chips that you win from your partner are worth nothing. So when only the 2 of you are left in a hand, just check. When your partner raises, do not get in the way without a very good hand. And when you have a very good hand yourself, you can give a sign. Your partner sees it and leaves the others to you. But the others see it, too.",
   card: ["Qc", 26, "Both halves", `Ria opens the right till, and Mo opens the left one. They lay the halves on the line and push them together, each from one side. The queen has a crack from the crown down to the shoulder, but she looks as if she did not mind.

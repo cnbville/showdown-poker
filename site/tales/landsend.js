@@ -3,7 +3,7 @@
 "use strict";
 const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
 
-Pl.add({ id: "landsend", name: "Land's End", at: "at Land's End", color: "#8a2f3f", color2: "#23506a", shape: "season", after: 24, mid: 5, hints: 4, eyes: 1, f: ["night", 20], lesson: "the-complete-player-pro-review",
+Pl.add({ id: "landsend", name: "Land's End", at: "at Land's End", color: "#8a2f3f", color2: "#23506a", shape: "season", after: 24, mid: 5, hints: 4, eyes: 1, f: ["night", 20], lesson: "pro-review",
   line: "2 rusty buffers, 3 yards of grass, and then only the sea.", skill: "Everything you have learned on the line",
   how: "This is the last stop on the coast, and nothing that you need here is new. The 5 of them have 5 different ways to play, and the rules change every evening. So ask yourself the same few questions every time. Who am I playing against? Where do I sit? What do I want to happen when I bet? How much is it about? When you do not know the answer, fold, it costs next to nothing. When you know it, do not hesitate. Somebody who drives a train looks ahead, not at the levers.",
   card: ["Ah", 5, "She never got off", `“She came running along the platform, without a coat, with a bag in her arms,” says Emil. “Alma, from the railway. Drive, Emil, she said. So I drove. In the morning she came to the front and gave me this. It is mine, she said. It is the real one. Somebody will ask for it one day.” He puts the ace of hearts on the crate, very carefully. “I have often thought about that. The real one. Then there has to be another one, too.”
