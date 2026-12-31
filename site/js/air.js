@@ -70,6 +70,9 @@ const AIR = {
   lowwater: "sea .55, lap .45, breeze .4, gull 50-160 .25, steps 60-170 .2",
   roomseven: "clock .5, ~neon .3, hen 90-260 .2, steps 40-130 .3, creak 50-150 .25, door 160-420 .2",
   somebody: "clock .45, ~rain .3, paper 30-110 .28, creak 50-150 .3, ~car 70-190 .3, laugh 90-240 .2, door 160-420 .25, clap 240-560 .14",
+  wrongstation: "clock .5, ~neon .35, typing 25-90 .3, steps 40-120 .3, phone 200-520 .2, door 150-380 .22",
+  tollbooth: "breeze .55, ~howl .3, coin 40-130 .22, car 120-340 .2, creak 50-150 .3, press 90-240 .15",
+  fairweather: "vent .35, ~city .45, lift 40-130 .4, steps 50-150 .3, clock .3, gong 120-300 .25, creak 90-240 .2",
   tugboat: "lap .5, sea .35, creak 18-60 .4, bell 160-420 .2, ~horn 120-320 .3, gull 60-180 .2",
   stonegate: "fountain .4, bell 120-320 .4, steps 30-110 .35, ~few .25, ~dog 150-380 .22, door 160-400 .22",
   swan: "~rain .4, neon .25, few .4, steps 18-60 .35, accordion 80-220 .3, clap 160-420 .22, glass 60-170 .3",
@@ -138,7 +141,7 @@ async function start(key, near) {
 const last = {};
 function shot(C, n, l, me) {
   const V = list.shots[l.name]; if (!V || me !== turn || C.ctx.state !== "running") return; let i = Math.floor(Math.random() * V.length); if (V.length > 1 && i === last[l.name]) i = (i + 1) % V.length; last[l.name] = i;
-  sound(l.name).then(buf => { if (me !== turn) return; const s = C.ctx.createBufferSource(), g = way(C, n.bus, { ...l, v: l.v * rnd(.7, 1.05) }, rnd(-.75, .75)); s.buffer = buf; s.playbackRate.value = rnd(.95, 1.05); s.connect(g); s.onended = () => g.disconnect(); s.start(C.ctx.currentTime, V[i][0], V[i][1]); heard.push(l.name); if (heard.length > 200) heard.shift(); }).catch(e => console.warn("air", l.name, e));
+  sound(l.name).then(buf => { if (me !== turn) return; const s = C.ctx.createBufferSource(), g = way(C, n.bus, { ...l, v: l.v * rnd(.7, 1.05) }, rnd(-.75, .75)); s.buffer = buf; s.playbackRate.value = rnd(.95, 1.05); s.connect(g); s.onended = () => g.disconnect(); s.start(C.ctx.currentTime + (root.Looks && root.Looks.event(l.name) && l.name === "thunder" ? 1.3 : 0), V[i][0], V[i][1]); heard.push(l.name); if (heard.length > 200) heard.shift(); }).catch(e => console.warn("air", l.name, e));
 }
 
 /* What the page knows about places. A second visit has the air of the first one */
