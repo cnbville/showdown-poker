@@ -1,0 +1,77 @@
+/* A favor for Yuki: her mother comes for 3 days, and she believes that Yuki works in an office. What the parts of a favor mean is written in js/places.js. Whoever wants to play the story should not read on. */
+(function (root) {
+"use strict";
+const Pl = typeof module !== "undefined" && module.exports ? require("../js/places.js") : root.Places;
+
+Pl.add({ id: "favoryuki", favor: "yuki", name: "Office hours", shape: "evenings", hints: 4, f: ["night", 16], lesson: "read-ranges",
+  line: "Yuki's mother is coming for 3 days, and she believes that Yuki works in an office.", skill: "Make a list, not a guess",
+  how: "For 3 nights nobody says fold any more. It is called filing now. And when Haruko puts in a request, it is the smallest one that is allowed. It looks as if she was shy. She is not. It is the best hand that she knows, and she just does not want to cause any trouble. So listen to the quiet voices, too, and let go of a good pair. And never settle for one guess about what somebody has. Make a list in your head of everything that it could be, and cross something off after every bet. What is left at the end is your answer. That is how Yuki does it, 8 hours a day.",
+  who: ["omar", "marta", "cleo", "yuki", "haruko"],
+  people: {
+    haruko: { name: "Haruko", he: "she", style: "tag", own: { bold: .85, glue: 1.05 }, ploys: { click: .95 }, next: ["limptrap", "block", "delay"], temper: 0, who: "67, was an accountant for 38 years. She has read every letter from Yuki 3 times, and she has counted everything that is in them.",
+      habit: "Haruko raises by the smallest amount that is allowed, and very politely. It is the best hand that she knows.", beat: "Let go of a good pair when she asks for so little. When she only calls, bet your good hands.", first: "Is this chair free? Or is that not allowed?", up: "Does that go to me? Then I will write it down.", down: "It does not matter. Have you eaten anything today?", seen: "I always thought that nobody hears me when I am that quiet.", ok: "Call me Haruko. And put on the socks.",
+      face: { skin: "#eccaa6", hair: ["#a3a3a6", "knot"], top: ["#4f5f7d", "blazer"], glasses: "round", age: 2, jaw: "round", brow: "up", mouth: "smile", cheeks: 1, back: "#3b2a33" } }
+  },
+  a: `Yuki's note is longer than usual. “My mother is coming,” it says. “She thinks that I work in an office.”
+Omar reads it out and turns it around. It goes on at the back. “I have written to her every Sunday for 6 years. It is all true. The round table, Omar's car, Marta, who comes straight from the hospital. Only one word is wrong.”
+“And now she wants to see the office,” says Marta.
+“A completely normal day,” writes Yuki. Then she hands out sheets of paper. “To fold: to file. To raise: to put in a request. All-in: the annual report.” And at the very bottom: “A bluff: a forecast.”
+Cleo reads it 2 times. Then she carries the big plant over from the elevator and puts it next to the table. “Now it is an office,” says Cleo.`,
+  b: `The bus leaves at 5:10. Haruko has a cloth on her lap, folded very small, and the man at the door waves with both hands. He is wearing her socks.
+On Sunday Yuki does not write a letter. She takes off her headphones, goes behind the plant and makes a call. It takes an hour. You have never heard her say so much.
+“I have told the neighbors that you do the books, at night,” says the telephone at the end, so loudly that the whole table can hear it. “That is simpler. And it is not even a lie!”
+The plant stays. Cleo says that the table needs it.
+And whoever folds in that corner of the room still says that they are filing it.`,
+  gift: ["A file", `It is as long as your hand, and there is still some flour in the grooves. Haruko has tied a label to it, with a number and a stamp, the way you do it with a file.
+“For the new one,” it says on the front. “In case you ever have to get out of somewhere.”
+On the back it says, a little smaller: “And in again.”`],
+  parts: [
+    { t: "Thursday, a visitor", by: "cleo", who: ["omar", "marta", "+callers", "cleo", "yuki"], a: `Haruko is small. She is wearing her good coat, and on her lap lies a loaf of bread, wrapped in a cloth. “Homemade,” she says. “Please don't cut it. It is for Yuki, for later.”
+She has brought something for everybody: a pair of warm socks and a piece of soap. Omar sniffs at his. “For the office?” he asks.
+“You can always use that,” says Haruko and pats his hand.
+Then she sits down on the chair by the wall, very straight, and looks at everything. The man at the door. The 14 cameras on the ceiling. The curtains, which are always closed, so that nobody knows how late it is. “Exactly the way you wrote it,” she says to Yuki.
+“Good,” says Cleo. “Who would like to put in a request?”`,
+      must: { k: "net", n: -20, t: "Do not lose more than 20 chips tonight." }, aim: { k: "often", n: 3, raise: 1, t: "Look busy: come into the pot with a raise in at least 3 hands." },
+      ev: [{ h: 4, who: "omar", t: "“I'll file that,” says Omar and throws his cards away. “Me, too,” says Marta. “I would have a small request,” says Cleo and pushes 12 chips to the middle. The guest on the 5th chair looks from one to the other. “Isn't this poker?” “Shh!” say 4 people." }, { h: 9, t: "“And when may you go home?” asks Haruko from her chair by the wall. “At 4,” says Yuki. “Every night?” “On Mondays we are closed.” Haruko nods, as if she had been afraid of that. She writes something into a little book, and she holds her hand over it." }, { h: 14, who: "cleo", t: "“And there is always somebody watching?” asks Haruko and looks up at the cameras. “Always,” says Cleo. She is proud of that. “In all these years nobody has ever gotten out of here with something that they were not supposed to.” “No,” says Haruko quietly. “I can imagine.”" }],
+      w: "At 4 Haruko smooths down her coat. “You work hard,” she says to you. “That is good. Then the time passes more quickly.” The man at the door gets a pair of socks, too. “She believes it,” whispers Omar. Yuki does not take her eyes off the door. “38 years an accountant,” she says out loud, “and not a single question about taxes.”",
+      l: "At 4 Haruko smooths down her coat. “You should look a little busier,” she says to you quietly. “They see everything.” The man at the door gets a pair of socks, too. “She believes it,” whispers Omar. Yuki does not take her eyes off the door. “38 years an accountant,” she says out loud, “and not a single question about taxes.”" },
+    { t: "Friday, a small request", by: "haruko", a: `“May I sit down with you?” asks Haruko on Friday. “Or is that not allowed?” She does not ask Yuki. She asks Cleo, and she stays on her feet until Cleo nods.
+She has learned it by watching, she says. Somebody puts in a request, the others file, and in the end one of them gets everything. “It was the same with us,” says Haruko.
+Then she puts in her first request. It is the smallest one that is allowed. “I don't want to cause any trouble,” she says.
+After that she talks to everybody, one after the other. She does it very quietly, and only while the man at the door is looking the other way.`,
+      c: { t: "Somebody pulls at your sleeve. “Is she doing well in here?” whispers Haruko. “You can tell me.”", o: [
+        { l: "“Yes. She laughs”", mk: "officelaugh", r: "“She laughs,” says Haruko. She looks for her handkerchief. “With us somebody laughed once. That was in March. They went to see the doctor.”" },
+        { l: "“Ask her yourself”", mk: "officeask", r: "“I have,” whispers Haruko. “She wrote that it is wonderful here, and she underlined it 2 times.” She shakes her head. “You only underline something like that when it isn't true.”" },
+        { l: "“She is the best one here”", mk: "officebest", r: "“The best,” says Haruko. She sits up very straight. “And do you get something off for that? For good conduct?” You think that she means the price of the soup, and you say yes. She presses your hand for a long time." }] },
+      must: { k: "guard", who: "haruko", n: 10, t: "Listen to the quiet voices: do not lose more than 10 chips to Haruko." }, aim: { k: "lay", n: 1, t: "Fold a pair or better when it is beaten." },
+      ev: [{ h: 4, who: "omar", t: "“And how long have you been in here?” Haruko asks Omar. “I? In a car, mostly,” says Omar. “26 years.” Haruko puts her hand over her mouth. “26 years,” she says. “What for?” “For the people,” says Omar. “Somebody has to do it.” Haruko gives him another piece of soap." }, { h: 9, who: "marta", t: "“I come here straight from the hospital,” says Marta. “Every night.” “And who brings you?” asks Haruko. “Nobody. I come by myself.” “By yourself,” says Haruko. She looks at Marta for a long time. “That is very decent of you.” Nothing scares Marta. But now she looks over at Yuki and lifts her shoulders." }, { h: 14, who: "haruko", t: "“And you?” Haruko asks you. “You are still so new.” So you tell her how it was. First a kitchen, then the bar, then the club, and now this room. “Farther and farther in,” says Haruko. She gives you the socks that she had kept for the end. They are the thickest ones." }],
+      w: "“You heard me,” says Haruko in surprise. “And I was so quiet.” Before she leaves, she looks at the ceiling once more, and her lips move. “14,” she murmurs. “And number 9 can't see anything, because of the plant.” “What is she counting?” asks Marta. “Everything,” says Yuki. “She has always done that.”",
+      l: "“I did not want to take so much from you,” says Haruko. She is really sorry about it, and you get another piece of soap. Before she leaves, she looks at the ceiling once more, and her lips move. “14,” she murmurs. “And number 9 can't see anything, because of the plant.” “What is she counting?” asks Marta. “Everything,” says Yuki." },
+    { t: "Saturday, the bread", by: "haruko", a: `It is her last evening. Haruko puts the bread in front of Yuki. “Cut it when you are alone,” she says. “Promise me that.”
+But Omar has not eaten since noon, and he has a knife. It goes in nicely. Then it crunches.
+“The crust,” says Omar. Then he looks into the bread. “There is a file in it.”
+“Which one?” asks Marta. She does not even notice it any more.
+Omar pulls it out. It is as long as a hand, and it is made of steel.
+“At 3 the man at the door goes for coffee,” whispers Haruko. “The bus leaves at 3:20. I have counted everything, child.”
+Yuki takes off her headphones. “Mom,” she says. “Where do you think that we are?”
+“In prison,” whispers Haruko. “I have known it since the 3rd letter.” She looks for her handkerchief. “I was never angry with you. I only did not know what you had done.”`,
+      must: { k: "quiz", n: 2, t: "Explain to Haruko what Yuki does: give the right answer to 2 of her 3 questions." }, aim: { k: "win", n: 1, air: 1, t: "Show her a forecast: win a hand after the flop although you have nothing." },
+      quiz: [{ h: 5, who: "haruko", t: "“In one letter it said: today I let go of 2 kings, and I was proud,” says Haruko. “I cried the whole evening. What did she mean?”", o: [["That she noticed in time that somebody had something better", 1, "“So nobody took them away from her,” says Haruko. She writes it down, and she underlines it only once."], ["That kings bring bad luck", 0, "“In 38 years I never entered any luck,” says Haruko. “There is no column for it.”"], ["That she was tired", 0, "“Nobody is proud of that,” says Haruko. “I know what I am talking about.”"]] },
+        { h: 9, who: "haruko", t: "“I only ever ask for very little,” says Haruko. “And then all of them file. What do they hear?”", o: [["That you have something very good", 1, "“But I say it so quietly!” says Haruko. “That is why,” says Yuki. “Whoever has nothing is louder.”"], ["That you have no money left", 0, "“I have 3 savings accounts,” says Haruko. She thinks about it. “But they can't know that.”"], ["Nothing. They only want to be polite", 0, "“That man ate my bread,” says Haruko and looks at Omar, “and he did not ask me first.”"]] },
+        { h: 13, who: "haruko", t: "“But nobody ever says what they have,” says Haruko. “So how does she know?”", o: [["She makes a list of everything that it could be, and she crosses something off after every bet", 1, "“A list,” says Haruko very slowly. “And you cross things off until it comes out even.” Then she says nothing for 2 hands."], ["She guesses", 0, "“I guessed, too,” says Haruko. “You have seen what comes of it.”"], ["She sees it in their faces", 0, "“She has not looked up from the table once,” says Haruko. “I have. Omar has a very nice face, and there is nothing in it.”"]] }],
+      ev: [{ h: 3, who: "yuki", t: "“It is a casino,” says Yuki. “We play cards. That is my job.” “And you can leave?” asks Haruko. “Whenever you want? Now, too?” They put on their coats. They walk past the man at the door, once around the block, and come back in. It takes 11 minutes. Haruko has red cheeks. “They let us out,” she says. “And in again!”" }, { h: 15, who: "omar", t: "“And I thought that you had 26 years,” says Haruko to Omar. “I do,” says Omar. Then he understands it. He needs a while. “What did you think that I had DONE?” Haruko would rather not say. “I gave you 3 pieces of soap,” she says. Omar takes her hand. “They were very good,” he says." }],
+      w: "Haruko has filled 4 pages, with everything that somebody could have had. All of it is crossed off, except for one line each time. She looks at it for a long time. “But child,” she says, “that is bookkeeping.” “You noticed that my story did not fit,” says Yuki. “You only put me on the wrong hand.” Haruko puts the cap on her pen. “I was in an office for 38 years,” she says. “In your letters people laugh on a Tuesday.”",
+      l: "“You explain it very badly,” says Haruko to you. “But you take your time.” She has filled 4 pages, with everything that somebody could have had. All of it is crossed off, except for one line each time. “But child,” she says to Yuki, “that is bookkeeping.” “You noticed that my story did not fit,” says Yuki. “You only put me on the wrong hand.” Haruko puts the cap on her pen. “I was in an office for 38 years,” she says. “In your letters people laugh on a Tuesday.”" }
+  ],
+  match: { t: "Luck or a trade", f: ["duel", 1000, 7], hints: 3, a: `At 3 the man at the door goes for coffee. Haruko looks at the clock, and she stays in her chair.
+“A trade is something that you can do better than somebody who can't do it,” she says. “I have been playing since yesterday. If I win, it is luck, and then she comes home with me and learns something sensible. If you win, it is a trade.”
+“And why doesn't Yuki play?” asks Omar.
+“Against her?” says Haruko. “I have been losing to her at memory since she was 4. On purpose.”
+Yuki's mouth stays open.
+“1,000 chips each,” says Haruko. “And don't you dare give me anything for free. I check every sum 2 times.”`,
+    w: `Haruko checks it 2 times, and it comes out the same both times. “That was not luck,” she says. “Somebody has worked for that.” She shakes your hand, as if you had just been hired.
+“All of them?” asks Yuki. “Every single game?”
+“Once you really won,” says Haruko. “I was so proud that I burned the rice.”`,
+    l: "“Luck,” says Haruko. She does not look happy about it. She builds towers out of your chips, 10 in each, and all of them are exactly the same height. “But one number is no result,” she says, and she is already shuffling. “You always check it again.”" }
+});
+})(typeof self !== "undefined" ? self : this);
