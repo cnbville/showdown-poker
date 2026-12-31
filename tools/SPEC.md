@@ -16,7 +16,7 @@ From the second course on, bet sizes are written in big blinds as `bb`: "raise t
 ```json
 {
   "id": "kebab-id",                "title": "Sentence case title",
-  "level": "Beginner|Intermediate|Advanced|Game night",
+  "level": "Beginner|Intermediate|Advanced|Expert|Game night",
   "tagline": "One line, under 60 characters",
   "about": "One or two sentences: what the student can do after this course.",
   "lessons": [ Lesson, ... ],
@@ -31,7 +31,7 @@ From the second course on, bet sizes are written in big blinds as `bb`: "raise t
   "title": "2 to 5 words",         "summary": "One line, under 70 characters",
   "minutes": 4,
   "goals": ["2 or 3 short lines: what the student can do after the lesson"],
-  "blocks": [ Block, ... ],         // 6 to 13 blocks
+  "blocks": [ Block, ... ],         // 6 to 13 blocks, up to 16 in a course of the level Expert
   "check": [ Quiz, Quiz, Quiz ]     // 3 to 5 questions, scored; 70% to pass
 }
 ```
@@ -106,6 +106,14 @@ A Quiz (in `check`) has the same fields as the quiz block, without `t`.
 | pot-limit | pot, bet | slides both and sees the biggest raise |
 | draw-five | cards (5) | throws cards away, draws, and hears how good that choice was |
 | dead-cards | at ("3", "5" or "6" cards), seen, suit | sees how the up cards of others change the chance of a flush |
+| holding | a told hand, of, notes, both, ask | goes through the hand move by move and sees which hands the other player can still have (`notes`: one line for each step; `both`: also what they think of you; `ask`: guess first how much of it is nothing) |
+| next-card | a told hand with 3 or 4 shared cards | sees for every next card who it helps, and what the coach does with it |
+| bet-sizes | a told hand, hands, kinds, view (earn or fold) | slides the size of a bet and sees who folds and what it earns, for up to 3 hands and against other kinds of players |
+| answers | way (one, call or again), seat, from, who, stack, hand, free | the answer of the coach to a raise with all 169 starting hands; `free`: what the student can change |
+| chip-plan | pot, stack, bet (percent of the pot), streets | sees how a bet of the same size on every street uses up the chips |
+
+A told hand says what everybody did, and the school works out the rest (`site/js/told.js`): `"hero": ["Ah","Kd"], "seat": "BTN", "board": ["Kh","8s","5s"], "moves": "BTN r2.5, BB c, BB k, BTN b2"`. Moves: `f` fold, `k` check, `c` call, `b2` a bet of 2bb, `r6.5` a raise to 6.5bb, `all`. Seats that are not named fold.
+`"who": {"BB": "lag"}` says how somebody plays: `mind` (thinks, also without `who`), `tag` (steady), `lag` (wild), `station` (calls a lot), `rock` (careful). Numbers in a text about such a hand come from the same count: `node tools/told-facts.js` compares them.
 
 Use a widget where it teaches the idea of that lesson. Do not repeat the same widget with the same props twice in one course.
 

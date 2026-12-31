@@ -1,0 +1,54 @@
+/* The tools of the Expert courses (js/widgets-read.js). Builds on showtime.css and school.css. */
+
+/* ---------- the 169 hands: a square for each, its size says how many of them are left, its color what they make ---------- */
+/* nothing is slate, a draw blue, and a made hand gets a stronger orange the better it is. White letters stay readable on all of them */
+.rd-chart,.rd-list{--g0:#4b5263;--g1:#1f6fd1;--g2:#6d4a2c;--g3:#93501a;--g4:#bd5b06;--g5:#1f6fd1}
+:root[data-theme="light"] body :is(.rd-chart,.rd-list){--g0:#a9b0bd;--g1:#7fb2f0;--g2:#e2a267;--g3:#cf7f33;--g4:#c46a12;--g5:#7fb2f0}
+:root[data-theme="light"] .st-room :is(.rd-chart,.rd-list){--g0:#4b5263;--g1:#1f6fd1;--g2:#6d4a2c;--g3:#93501a;--g4:#bd5b06;--g5:#1f6fd1}
+.rd-chart .g0,.rd-list .g0{--c:var(--g0)}.rd-chart .g1,.rd-list .g1{--c:var(--g1)}.rd-chart .g2,.rd-list .g2{--c:var(--g2)}.rd-chart .g3,.rd-list .g3{--c:var(--g3)}.rd-chart .g4,.rd-list .g4{--c:var(--g4)}.rd-chart .g5{--c:var(--g5)}
+.st .rd-chart button{position:relative;isolation:isolate;background:var(--fill-1);color:var(--fg);overflow:hidden}
+.rd-chart button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:4px;background:var(--c);transform:scale(var(--p,0));transition:transform .45s var(--ease),background-color .3s}
+.st .rd-chart .none{color:var(--fg3);font-weight:500}
+.rd-chart button:focus-visible{outline-offset:-2px}
+
+/* ---------- a hand that is told step by step ---------- */
+.rd-head{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.rd-head [data-z="felt"]{container-type:inline-size}.rd-head .felt{padding-inline:clamp(12px, 7cqw, 40px)}.rd-head .felt .pc{--w:clamp(36px, calc((86cqw - 40px) / 5), 58px)}.rd-head .felt .pc.lg{--w:clamp(44px, calc((84cqw - 34px) / 4.500), 68px)}
+.rd-head .felt,.widget > .w-body > .felt,.w-body > [data-z="felt"] > .felt{padding-block:16px;gap:8px}
+.rd-say{display:grid;gap:4px;min-height:96px;align-content:start}.rd-say h3{font-size:19px}.rd-say p{font-size:16px;line-height:1.45;color:var(--fg)}.rd-say .note{font-size:15px;color:var(--fg2)}
+.rd-wrap{display:grid;gap:18px;align-items:start}
+.rd-side{display:grid;gap:18px;align-content:start}
+.rd-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}.rd-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.rd-list b{font-size:15px;font-weight:700}.rd-list small{grid-row:2;font-size:13px;color:var(--fg2)}.rd-list small:empty{display:none}.rd-list span{grid-column:2;grid-row:1/3;font-stretch:72%;font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.rd-list i{grid-column:1/-1;height:6px;margin-top:6px;border-radius:6px;background:var(--fill-2);overflow:hidden}.rd-list i::before{content:"";display:block;height:100%;width:calc(var(--p)*1%);border-radius:6px;background:var(--c);transition:width .45s var(--ease)}
+.rd-count{margin:0;font-size:15px;line-height:1.45;color:var(--fg2)}.rd-count b{display:block;font-stretch:72%;font-weight:800;font-size:44px;line-height:1;color:var(--fg)}
+.rd-win{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:var(--radius-md);background:var(--fill-1)}.rd-win:focus{outline:none}
+.rd-win b{font-stretch:68%;font-weight:800;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.rd-win span{font-size:14.500px;line-height:1.4;color:var(--fg2)}
+.rd-ask{display:grid;gap:12px;padding:14px;border-radius:var(--radius-md);background:var(--fill-1)}
+.rd-cell{min-height:44px;margin:0}
+.rd-tell{margin:0;font-size:16px;line-height:1.45;color:var(--fg2)}
+.rd-cards{white-space:nowrap}.rd-cards i,.feedback i{font-style:normal}.st-chips button:not([aria-pressed="true"]) .rd-cards .red,.feedback .red{color:#ff8ba0}
+.st-chips button[aria-pressed="true"] .rd-cards .red{color:var(--pip)}
+@container (min-width:640px){.rd-wrap{grid-template-columns:minmax(0,1fr) minmax(220px,250px);gap:26px}.rd-head{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:22px}}
+
+/* ---------- every next card ---------- */
+.rd-deck .dk{position:relative;overflow:hidden;min-height:44px;padding-bottom:7px}
+.rd-deck .dk em{font-style:normal;font-stretch:80%;font-weight:700;font-size:11px;line-height:1;color:#4a4f59}.rd-deck .dk em:empty{display:none}
+.rd-deck .dk::after{content:"";position:absolute;inset:auto 0 0;height:5px;opacity:0;transition:opacity .3s}
+.rd-deck .up::after{background:#1f6fd1;opacity:calc(.25 + .75*var(--d,0))}.rd-deck .down::after{background:#bd5b06;opacity:calc(.25 + .75*var(--d,0))}
+@media (max-width:560px){.rd-deck .dk{grid-auto-flow:row;min-height:54px;gap:2px}.rd-deck .dk em{font-size:12px}}
+.rd-deck .dk[aria-pressed="true"]{box-shadow:0 0 0 3px var(--gold);z-index:1}
+
+/* ---------- every size of a bet ---------- */
+.rd-plot{min-width:0}.rd-plot svg{display:block;max-width:100%;overflow:visible;touch-action:pan-y;cursor:pointer}
+.rd-plot line{stroke:var(--hair);stroke-width:1}.rd-plot .zero{stroke:var(--fg3)}.rd-plot .here{stroke:var(--fg3);stroke-dasharray:2 4}
+.rd-plot text{font-size:12.500px;font-weight:600;fill:var(--fg2);font-variant-numeric:tabular-nums}.rd-plot text.hi{fill:var(--fg)}
+.rd-plot path{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.rd-plot .main{stroke:var(--fg);stroke-width:2.500}.rd-plot .ghost{stroke:var(--fg3);stroke-width:1.500}.rd-plot .need{stroke:var(--gold);stroke-dasharray:6 5}
+.rd-plot .dot{fill:var(--fg);stroke:#14161c;stroke-width:2.500}.rd-plot .best{fill:var(--gold);stroke:#14161c;stroke-width:2}
+.w-body > .st-actions[hidden],.rd-plot[hidden],.w-body > .st-tiles[hidden]{display:none}
+
+/* ---------- the answer to a raise ---------- */
+.rd-rows{display:grid;gap:10px}.rd-row{display:grid;gap:6px}.rd-row .st-label{text-transform:none;letter-spacing:.02em;font-size:13px;color:var(--fg2)}
+@container (min-width:560px){.rd-row{grid-template-columns:128px minmax(0,1fr);align-items:center;gap:12px}}
+.an-chart,.an-legend{--yes:#1d7a3c;--mid:#1f6fd1}
+.st .an-chart .a-raise,.an-legend .a-raise{background:var(--yes);color:#fff}.st .an-chart .a-call,.an-legend .a-call{background:var(--mid);color:#fff}.st .an-chart .a-both,.an-legend .a-both{background:linear-gradient(135deg,var(--yes) 50%,var(--mid) 50%);color:#fff}
+.an-legend .a-fold{background:var(--fill-2)}

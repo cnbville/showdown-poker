@@ -13,7 +13,7 @@ const NEW = [
   ["night-train", "The night train", "28 stops with other rules, 14 things to find, and a conductor who knows more than she says", "#23306b", ["9s", "9h"]],
   ["circuit", "All 12 tournaments are open", "Nothing has to be won first any more. Your trophies are still there", "#8a6a12", ["Kc", "Ks"]],
   ["table-tough", "Players who think", "They work out what you can hold from every move you make. Tell them a story they believe", "#7a1f5c", ["Ac", "Qs"]],
-  ["hard", "Difficult hands", "Eight situations that cost the most chips, and a price for every move you make", "#1e4d7a", ["Qh", "Qd"]],
+  ["hard", "Difficult hands", "Eleven situations that cost the most chips, and a price for every move you make", "#1e4d7a", ["Qh", "Qd"]],
   ["circuit", "Harder at the top", "Players who think sit at the upper levels. At the Grand final all five of them do", "#8a6a12", ["Kc", "Kh"]],
   ["circuit", "They fight back", "More raises back, more bets of their own, and your good hands get paid", "#a71930", ["Jh", "Td"]],
   ["table-home", "No two are alike", "Each player has small habits, and says something now and then", "#155e75", ["Kc", "Qd"]],

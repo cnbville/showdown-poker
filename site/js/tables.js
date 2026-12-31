@@ -15,7 +15,7 @@ const GAMES = {
   week: { title: "Weekly challenge", sub: "Ten hands, the same for everyone", text: "You and your friends get the same cards against the same players. The best decisions win.", color: "#a71930", color2: "#1f4fbf", art: ["Td", "9d"] }
 };
 GAMES.climb = { title: "The climb", sub: "A year of poker", color: "#8a3b12", color2: "#0e6b45", art: ["Kh", "Qh"] };
-GAMES.hard = { title: "Difficult hands", sub: "Eight situations that cost the most chips", color: "#1e4d7a", color2: "#7a1f5c", art: ["Qs", "Qd"] };
+GAMES.hard = { title: "Difficult hands", sub: "Eleven situations that cost the most chips", color: "#1e4d7a", color2: "#7a1f5c", art: ["Qs", "Qd"] };
 GAMES.career = { title: "Career", sub: "Six rooms and people who know you", color: "#0e6b45", color2: "#a71930", art: ["As", "Kh"] };
 GAMES.place = { title: "The journey", sub: "A place for every card", color: "#2f5a6b", color2: "#8a5a2a", art: ["3c", "9c"] };
 GAMES.train = { title: "The night train", sub: "Six stops, other rules every time", color: "#23306b", color2: "#7c2d12", art: ["Jd", "8d"] };
@@ -328,7 +328,7 @@ function sofar(T) {
 }
 const intro = T => `<p><b>${esc(spot().name)}.</b> ${X.same ? "The same again: your cards and the moves so far stay, the others can hold something else now. This time it does not count." : esc(spot().line)}</p><p>${esc(sofar(T))}</p>`;
 // before your first decision the questions to ask yourself, and after each one what every move was worth and what the others could hold
-function lessonOf() { const l = window.Page.byId[spot().lesson]; return l ? `<p class="note">The lesson about it: <a href="#lesson-${l.id}"><b>${esc(l.title)}</b></a></p>` : ""; }
+function lessonOf() { const L = [spot().lesson, spot().more].map(id => window.Page.byId[id]).filter(Boolean).map(l => `<a href="#lesson-${l.id}"><b>${esc(l.title)}</b></a>`); return L.length ? `<p class="note">${L.length > 1 ? `The basics of it: ${L[0]}. The lesson that goes on from there: ${L[1]}` : `The lesson about it: ${L[0]}`}</p>` : ""; }
 const ask = () => `<section class="st-glass st-panel"><h2>Ask yourself</h2><ol class="hd-ask">${spot().think.map(t => `<li>${esc(t)}</li>`).join("")}</ol>${lessonOf()}</section>`;
 const move = (a, to, all, bb) => all ? "All-in" : a === "bet" ? `Bet ${Co.chips(to, bb)}` : a === "raise" ? `Raise to ${Co.chips(to, bb)}` : capital(a);
 function worths(m, bb) {

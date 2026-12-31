@@ -2,7 +2,8 @@
 (function () {
 "use strict";
 const P = window.Poker, St = window.Store, { $, $$, esc, md, pct, num, plural, card, cards, hand, fan, felt, icon, toast, meter, setFace, twice, toQuestion } = window.UI;
-const LOOK = [["#0e6b45", "#a71930", ["As", "Ks"]], ["#a71930", "#1f3a8a", ["Ah", "Qh"]], ["#1f4fbf", "#0e6b45", ["Js", "Td", "9s"]], ["#b45309", "#7c2d12", ["9h", "8h"]], ["#7a1f5c", "#1f3a8a", ["Kd", "Kc"]], ["#8a6a12", "#a71930", ["Ac", "Ad"]], ["#0f766e", "#1f3a5f", ["Qs", "Jh"]], ["#b4381a", "#3f4b63", ["Ah", "5h"]], ["#3f4b63", "#a71930", ["7d", "7s"]], ["#155e75", "#7c2d12", ["Ah", "Kh", "Qd"]]];
+const LOOK = [["#0e6b45", "#a71930", ["As", "Ks"]], ["#a71930", "#1f3a8a", ["Ah", "Qh"]], ["#1f4fbf", "#0e6b45", ["Js", "Td", "9s"]], ["#b45309", "#7c2d12", ["9h", "8h"]], ["#7a1f5c", "#1f3a8a", ["Kd", "Kc"]], ["#8a6a12", "#a71930", ["Ac", "Ad"]], ["#0f766e", "#1f3a5f", ["Qs", "Jh"]], ["#b4381a", "#3f4b63", ["Ah", "5h"]], ["#3f4b63", "#a71930", ["7d", "7s"]],
+  ["#5b21b6", "#a71930", ["Qs", "Qh"]], ["#4d5b1a", "#0e6b45", ["9d", "9c"]], ["#9d174d", "#1f3a8a", ["Kh", "Tc", "4d", "4s"]], ["#1f2a5c", "#8a6a12", ["As"]], ["#155e75", "#7c2d12", ["Ah", "Kh", "Qd"]]];
 const C = window.School.courses.map((c, i) => ({ ...c, n: i + 1, color: LOOK[i % LOOK.length][0], color2: LOOK[i % LOOK.length][1], art: LOOK[i % LOOK.length][2] }));
 const LESSONS = C.flatMap(c => c.lessons.map((l, i) => ({ ...l, course: c, n: i + 1 })));
 const byId = Object.fromEntries(LESSONS.map(l => [l.id, l])), courseById = Object.fromEntries(C.map(c => [c.id, c]));
@@ -100,7 +101,7 @@ async function drawBoard() {
 /* ---------- courses ---------- */
 function courses() {
   const c0 = (nextStep() || STEPS[0]).c; light(c0.color, c0.color2);
-  const groups = ["Beginner", "Intermediate", "Advanced", "Game night"].map(lv => [lv, C.filter(c => c.level === lv)]).filter(g => g[1].length);
+  const groups = ["Beginner", "Intermediate", "Advanced", "Expert", "Game night"].map(lv => [lv, C.filter(c => c.level === lv)]).filter(g => g[1].length);
   view.innerHTML = plain(`<header class="page-head"><h1>Courses</h1><p>Take them in order, or jump to what you need. Every course ends with a final exam and a certificate.</p></header>
     <div class="findbar"><label class="search" for="l-search"><span class="st-label">Find a lesson</span><input type="search" id="l-search" placeholder="Pot odds, bluff, blinds" autocomplete="off"></label><a class="st-btn glass" href="#placement">Find my starting point</a></div>
     <div id="found" class="st-rows" hidden></div><div id="all" class="stack loose">${groups.map(([lv, list]) => `<section class="stack"><h2 class="sub">${lv}</h2><div class="courselist">${list.map(c => { const d = doneIn(c), n = c.lessons.length; return `<a class="courserow" style="--accent:${c.color}" href="#course-${c.id}"><span class="cr-art"><span class="st-outline" aria-hidden="true">${c.n}</span>${fan(c.art)}</span><span class="cr-text"><b>${esc(c.title)}</b><small>${esc(c.tagline)}</small><span class="pbar"><i style="width:${share(c) * 100}%"></i></span><span class="cr-meta">${complete(c) ? "Complete" : d === n ? "Exam next" : `${d} of ${n} lessons`} · ${hours(minutes(c))}</span></span></a>`; }).join("")}</div></section>`).join("")}</div>`);
@@ -132,11 +133,14 @@ const USE = {
   "tour-home-tournament": ["clock", "For your own evening", "Tournament clock", "Blinds, breaks, chips for each player and prizes, worked out for your group.", ["As", "Ah"]],
   "og-your-night": ["choice", "For your next evening", "Dealer's choice", "Rule cards for eleven games. Pick one, or let the deck decide.", ["As", "Kh"]],
   "pro-tilt": ["climb", "Play it", "The climb", "A year of poker with $300. The bad weeks come too.", ["Kh", "Qh"]],
+  // the lessons of the Expert courses go on with a situation of the difficult hands
+  "rt-commit": "hard-bigpot", "af-first-bet": "hard-flopbet", "af-they-checked": "hard-checked", "af-blinds": "hard-blinds", "af-crowd": "hard-crowd", "tc-second-bet": "hard-second", "tc-they-bet-again": "hard-again", "tc-raised": "hard-raised",
+  "lc-thin": "hard-onepair", "lc-missed": "hard-missed", "lc-big-bet": "hard-bigbet",
   "pro-review": ["check", "With your own hands", "Check a hand", "Put in a hand from a real evening. The coach goes through every decision.", ["Ad", "Qs"]]
 };
 const useCard = id => {
   const u = USE[id] || (window.Drills.LIST.find(d => d.from === id) || {}).id; if (!u) return ""; let v = u;
-  if (typeof u === "string") { const [kind, name] = u.includes("-") ? u.split("-") : ["drill", u], x = kind === "table" ? window.Tables.GAMES[name] : window.Drills.LIST.find(d => d.id === name); v = [kind + "-" + name, kind === "table" ? "Play it" : "Practice it", x.title, x.sub + (/[.?!]$/.test(x.sub) ? "" : "."), x.art]; }
+  if (typeof u === "string") { const [kind, name] = u.includes("-") ? u.split("-") : ["drill", u], h = kind === "hard" && window.Hard.spot(name), x = h ? { title: h.name, sub: h.line, art: h.art } : kind === "table" ? window.Tables.GAMES[name] : window.Drills.LIST.find(d => d.id === name); v = [kind + "-" + name, kind === "table" ? "Play it" : h ? "Difficult hands" : "Practice it", x.title, x.sub + (/[.?!]$/.test(x.sub) ? "" : "."), x.art]; }
   return `<a class="w-link" href="#${v[0]}">${fan(v[4])}<span class="cr-text"><small>${v[1]}</small><b>${v[2]}</b><small>${v[3]}</small></span><span class="wc-play">${icon("play")}</span></a>`;
 };
 function lesson(id) {
