@@ -96,7 +96,7 @@ function ask(X, i, redraw) {
   function partner() {
     const L = T.seats.map((x, j) => [x, j]).filter(([x, j]) => j !== i && j !== me && x.pos); W.put(`Who is with ${n}?`, `<div class="cs-who">${face(s)}<p>It always takes two. Who has the same secret as ${esc(n)}?</p></div>${choices("The other one is", L.map(([x, j]) => [j, x.name, ""]))}<div class="st-actions"><button type="submit" class="st-btn primary" disabled>Those two</button></div>`, () => {
       const j = +pick(); if (Sc.mate(T, i) !== j) { (s.book = s.book || {}).wait = T.hand + 4; keep(); W.put("Not those two", `<p>You are right about ${esc(n)}, but ${esc(T.seats[j].name)} has nothing to do with it. Watch who never bets against ${esc(n)}. After 4 more hands you can say it again.</p>${back}`); return say("Not those two."); }
-      const o = T.seats[j]; Sc.guess(T, i, "pair"); for (const x of [s, o]) { delete x.ploys.pair; (x.plot = x.plot || {}).floor = 1; } got("pair", `<div class="cx-tip"><b>You tell the floor, quietly</b><p>Somebody from the house stands behind ${esc(n)} and ${esc(o.name)} for the rest of the evening. From now on both of them play their own cards.</p></div>`);
+      const o = T.seats[j]; Sc.guess(T, i, "pair"); if (X.rule && X.rule.mate) { (o.out = o.out || {}).pair = 1; return got("pair", `<p class="cx-tip">Tonight that is allowed. But now you know what it means when one of them gives the sign.</p>`); } for (const x of [s, o]) { delete x.ploys.pair; (x.plot = x.plot || {}).floor = 1; } got("pair", `<div class="cx-tip"><b>You tell the floor, quietly</b><p>Somebody from the house stands behind ${esc(n)} and ${esc(o.name)} for the rest of the evening. From now on both of them play their own cards.</p></div>`);
     }); arm();
   }
 }

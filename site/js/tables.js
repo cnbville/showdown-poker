@@ -17,6 +17,7 @@ const GAMES = {
 GAMES.climb = { title: "The climb", sub: "A year of poker", color: "#8a3b12", color2: "#0e6b45", art: ["Kh", "Qh"] };
 GAMES.hard = { title: "Difficult hands", sub: "Eight situations that cost the most chips", color: "#1e4d7a", color2: "#7a1f5c", art: ["Qs", "Qd"] };
 GAMES.career = { title: "Career", sub: "Six rooms and people who know you", color: "#0e6b45", color2: "#a71930", art: ["As", "Kh"] };
+GAMES.place = { title: "The journey", sub: "A place for every card", color: "#2f5a6b", color2: "#8a5a2a", art: ["3c", "9c"] };
 GAMES.train = { title: "The night train", sub: "Six stops, other rules every time", color: "#23306b", color2: "#7c2d12", art: ["Jd", "8d"] };
 GAMES.live = { title: "Table with friends", sub: "Everyone on their own screen, live", color: "#0f766e", color2: "#1f3a5f", art: ["Jh", "Jc"] };
 const WEEK_HANDS = 10, START = 200, me = 0, signed = n => (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toLocaleString("en-US"), half = n => Math.round(n * 2) / 2;
@@ -26,7 +27,7 @@ const named = m => m.g === "ok" && m.c >= 1 ? "There is better" : PILL[m.g][1], 
 let set = { coach: "each", fast: false, hide: false, ...(read(KEY + "-set") || {}) }, X = null, root = null, timer = 0, hint = null, skip = false, fresh = new Set(), byKey = false;
 /* The tables of the career (street.js) and of the night train (station.js) belong to somebody else: who sits there, what counts and what comes after it is decided there. This page deals, draws and asks.
    Such an owner has: begin(opt) gives the fields of a new table, same(x) is this the table that is running, before(x) and dealt(x) around the deal, dice(x), watch(x, i, a, to) before somebody moves, ended(x) when a hand is over, and what is written where: back, head, top, side, news, text, note, last, rule */
-const OWN = { career: () => window.Street.table, train: () => window.Station.table }, own = () => X && OWN[X.kind] ? OWN[X.kind]() : null, coach = () => X.mute && !X.rep ? "off" : set.coach;
+const OWN = { career: () => window.Street.table, train: () => window.Station.table, place: () => window.Journey.table }, own = () => X && OWN[X.kind] ? OWN[X.kind]() : null, coach = () => X.mute && !X.rep ? "off" : set.coach;
 const placeOf = kind => kind === "climb" || kind === "hard" || OWN[kind] ? `${KEY}-${kind}` : KEY, save = () => keep(placeOf(X.kind), X), secret = () => (set.hide || X.mask) && X.kind !== "week" && !hard(), known = () => !secret();
 // the cards of the others (sight.js): they open only when the hand is over, so every decision counts
 const idle = () => X.T.over || X.T.seats[me].fold, sees = () => Si.open(false, X.T.over);
@@ -66,7 +67,7 @@ function enter(x, same) {
 const weekSeed = () => { const [y, n] = X.week.split("-").map(Number); return Tb.mix(y, n, 7919); };
 // in the challenge the players answer the same moves in the same way for everyone
 const dice = T => X.kind === "week" ? P.seeded(Tb.mix(weekSeed(), T.hand, T.log.length, T.turn, 31)) : own() ? own().dice(X, T) : undefined;
-function bot() { const T = X.T, m = ahead(T) || B.decide(T, T.turn, dice(T)); delete X.next; if (own()) own().watch(X, T.turn, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); X.talk = skip || X.kind === "week" || hard() ? null : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); }
+function bot() { const T = X.T, i = T.turn, m = ahead(T) || B.decide(T, i, dice(T)), h = own(); delete X.next; if (h) h.watch(X, i, m.a, m.to); Tb.act(T, m.a, m.to); Si.note(X.bl = X.bl || {}, T); weigh(); const t = h && h.sign ? h.sign(X, i) : ""; X.talk = skip || X.kind === "week" || hard() ? null : t ? { i, t, k: T.log.length } : window.Schemes.said(T) || Talk.move(T, me, X.said = X.said || []); }
 // Somebody gives something away with the time they take (schemes.js, clock), so they decide before the wait, and the move is kept until then. how: how long they take, or 0
 const ahead = T => X.next && X.next.k === T.log.length && X.next.h === T.hand ? X.next.m : null;
 function pause(T) {
@@ -82,7 +83,7 @@ function deep(T, to) {
   if (!T.street) return {}; const r = (x, n) => Math.round(x * n) / n; try { return { w: Hd.worth(T, null, to, known()).map(x => [x.a, x.to, r(x.c, 10), x.best ? 1 : 0]), r: Hd.holds(T, known()).map(x => [x.i, ...x.p.map(p => r(p, 100))]) }; } catch (e) { return {}; }
 }
 function play(a, to) {
-  const T = X.T, L = Tb.legal(T); if (!L || T.turn !== me) return; const m = { k: count(T), p: Tb.pot(T) / T.bb, h: hint ? 1 : 0, ...Co.judge(T, me, a, to, known()), ...deep(T, a === "raise" ? to : 0) };
+  const T = X.T, L = Tb.legal(T); if (!L || T.turn !== me) return; const m = { k: count(T), p: Tb.pot(T) / T.bb, h: hint ? 1 : 0, ...Co.judge(T, me, a, to, known()), ...deep(T, a === "raise" ? to : 0) }; if (own() && own().trust) own().trust(X, m, a);
   X.g.push(m); if (!hint) window.MyCharts.played(T, me, a); hint = null; fresh = new Set();
   Tb.act(T, a, to); weigh(); save(); if (T.seats[me].fold) skip = false; drawTable(); drawDock(); drawSide(); if (coach() === "each") { say(`${named(m)}.${Co.better(m, T.bb)}${gave(m)} ${m.why}`); if (X.kind !== "week") hear(); } tick();
 }
@@ -243,7 +244,7 @@ function buttons(el, T, o) {
   $$("[data-act]", el).forEach(x => x.onclick = e => { byKey = !e.detail; d.go(x.dataset.act); }); return d;
 }
 // the letters in the address of a hand (class.js)
-const LETTER = { climb: "c", hard: "h", career: "r", train: "t" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
+const LETTER = { climb: "c", hard: "h", career: "r", train: "t", place: "p" }, redraw = () => { save(); drawTable(); drawDock(); drawSide(); };
 function drawDock() {
   const T = X.T, el = $("#tb-dock", root); if (!el) return; const held = el.contains(document.activeElement), last = X.g[X.g.length - 1];
   const mind = own(), verdict = (m, ago) => m && coach() === "each" && X.kind !== "week" ? `<div class="verdict${ago ? " past" : ""}">${ago ? past(m) : pill(m)}${judge(m)}</div>` : "";
@@ -278,7 +279,7 @@ function again(T, last) {
 // the coach set to speak after the hand: every move of yours and what it was worth
 const judged = () => coach() === "end" && X.kind !== "week" && X.T.over ? X.g.map(m => `<div>${pill(m)}${judge(m)}</div>`).join("") : "";
 const hinted = T => `Coach: ${hint.best.a === "raise" && !T.bet ? "bet" : hint.best.a}${hint.best.to ? ` ${T.bet ? "to " : ""}${Co.chips(hint.best.to, T.bb)}` : ""}`;
-function toggleHint() { const T = X.T; if (hint) hint = null; else if (own() && !own().hint(X)) return; else { hint = Co.advise(T, me, known()); say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); if (hint) hear(); }
+function toggleHint() { const T = X.T; if (hint) hint = null; else if (own() && !own().hint(X)) return; else { hint = Co.advise(T, me, known()); const h = own() && own().heard && own().heard(X); if (h) hint = { ...hint, best: { ...hint.best, ...h } }; say(`The coach would ${hint.best.a}. ${hint.best.why}`); } drawDock(); drawSide(); const b = $('[data-go="hint"]', root); if (b) b.focus({ preventScroll: true }); if (hint) hear(); }
 // the list of moves can roll the coach out of sight, and on a phone the words push the buttons down
 const hear = () => window.UI.toCoach(root, [[$("#tb-dock", root)]]);
 
@@ -442,9 +443,9 @@ function replay(el, item, o) {
   $("#rp-at", el).oninput = e => { stop(); go(+e.target.value); }; $$("[data-k]", el).forEach(b => b.onclick = () => { stop(); go(+b.dataset.k); }); const first = G.find(m => m.g === "mistake") || G.find(m => m.g === "ok") || G[0]; go(first ? first.k : 0); if (o.onMount) o.onMount(el, { at: () => k, item: { r, g: G } });
 }
 // from: s the last session at a table, c the climb, h the difficult hands
-const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
+const sessionHand = (no, from) => { const kind = { c: "climb", h: "hard", r: "career", t: "train", p: "place" }[from], x = kind ? X && X.kind === kind ? X : read(placeOf(kind)) : sitting(); return x && x.hands ? { ...x.hands.find(h => h.no === no), kind: x.kind, week: x.week } : null; };
 
 // the last session at a table, without the hands of the climb and the difficult ones
 const sitting = () => X && X.kind !== "climb" && !hard() && !own() ? X : read(KEY), training = () => hard() ? X : read(placeOf("hard"));
-window.Tables = { GAMES, RULE, mine, open, close, start(kind, opt) { clearTimeout(timer); begin(kind, opt); }, buttons, pill, PILL, replay, grades, told, handRow, weekOf, WEEK_HANDS, topicRows, sessionHand, signed, score, bigs, spotName: id => (Hd.spot(id) || { name: "" }).name, get X() { return sitting(); }, get hard() { return training(); }, own: kind => X && X.kind === kind ? X : read(placeOf(kind)), save() { if (X) save(); }, how, hidden: s => secret() && !s.known, tally, worst, judge: m => `${pill(m)}${judge(m)}`, stop() { clearTimeout(timer); }, finish, sees: () => !!X && sees(), air: () => X && !X.done ? bluffs().text : "", forget() { X = null; try { [KEY, placeOf("career"), placeOf("train")].forEach(k => localStorage.removeItem(k)); } catch (e) {} } };
+window.Tables = { GAMES, RULE, mine, open, close, start(kind, opt) { clearTimeout(timer); begin(kind, opt); }, buttons, pill, PILL, replay, grades, told, handRow, weekOf, WEEK_HANDS, topicRows, sessionHand, signed, score, bigs, spotName: id => (Hd.spot(id) || { name: "" }).name, get X() { return sitting(); }, get hard() { return training(); }, own: kind => X && X.kind === kind ? X : read(placeOf(kind)), save() { if (X) save(); }, how, hidden: s => secret() && !s.known, tally, worst, judge: m => `${pill(m)}${judge(m)}`, stop() { clearTimeout(timer); }, finish, sees: () => !!X && sees(), air: () => X && !X.done ? bluffs().text : "", forget() { X = null; try { [KEY, placeOf("career"), placeOf("train"), placeOf("place")].forEach(k => localStorage.removeItem(k)); } catch (e) {} } };
 })();

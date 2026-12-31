@@ -283,8 +283,10 @@ function plans(T, i) {
   for (const id of ORDER) if (L[id]) { o[id] = clamp(L[id] * ((m.rest || {})[id] >= T.hand ? .3 : 1), 0, 1); n++; }
   if (o.study && m.plan) { o[m.plan] = Math.max(o[m.plan] || 0, o.study); } return n ? o : null;
 }
-// the other half of a pair, or -1
-function mate(T, i) { const s = T.seats[i]; if (!s.ploys || !s.ploys.pair) return -1; return T.seats.findIndex((x, j) => j !== i && x.ploys && x.ploys.pair && (x.duo || "") === (s.duo || "")); }
+// the other half of a pair, or -1. That can be you (your seat has a duo and no plans)
+function mate(T, i) { const s = T.seats[i]; if (!s.ploys || !s.ploys.pair) return -1; return T.seats.findIndex((x, j) => j !== i && (x.ploys ? x.ploys.pair : x.you && x.duo) && (x.duo || "") === (s.duo || "")); }
+// you tell your partner that you have a very good hand. How: the same small movements as everybody else
+function give(T, i) { if (T.street || signs(T).some(x => x.i === i && x.id === "pair")) return false; note(T, { i, k: T.log.length, id: "pair", v: "strong", t: "*" + HINTS[1] }); return true; }
 const LATE = ["CO", "BTN", "SB"], SLEEP = 14; // so many quiet hands until a sleeper wakes up
 /* The situation of seat i in front of entry k of the log (without k: now): what the whole table can see.
    by: who is thought to have just bet, for the question what somebody would do after a bet that has not been made yet */
@@ -724,6 +726,6 @@ function guess(T, i, id) {
   const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
 }
 
-const Schemes = { BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+const Schemes = { give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
 if (node) module.exports = Schemes; else root.Schemes = Schemes;
 })(typeof self !== "undefined" ? self : this);
