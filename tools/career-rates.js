@@ -43,7 +43,7 @@ function play(X, o) {
       Pk.face(X); Sch.said(T); if (T.todo) { Tb.step(T); continue; } const w = o.given && o.given(); if (w) { Tb.act(T, w.a, w.to); continue; } if (T.turn !== me) { const i = T.turn, m = B.decide(T, i, C.dice(X, T) || undefined); (o.watch || C.watch)(X, i, m.a, m.to); Tb.act(T, m.a, m.to); continue; }
       if (Pk.canSwap(X) && B.TOP[P.codeOf(T.seats[me].cards)] > .6 && X.hand > 3) Pk.swap(X, r);
       if (T.street && !X.read && X.reading && T.seats.filter((s, i) => i !== me && !s.fold).length === 1) X.read = guess(T, .85, r, known);
-      const m = o.toward && o.toward(T) || o.go && r() < .85 && attempt(T, o.go(X), r) || move(T, q, r, known), g = Co.judge(T, me, m.a, m.to || 0, known); X.g.push({ k: count(T), h: 0, ...g }); X.moves++; const v = g.g === "best" ? 1 : g.g === "ok" ? .5 : 0; X.n += v; Z.n++; Z.p += v; Tb.act(T, m.a, m.to || 0);
+      const m = o.toward && o.toward(T) || o.go && r() < .85 && attempt(T, o.go(X), r) || move(T, q, r, known), d = !!o.blind && o.blind(), g = Co.judge(T, me, m.a, m.to || 0, known); X.g.push({ k: count(T), h: 0, ...g, ...(d ? { o: 1 } : {}) }); const v = d ? 0 : g.g === "best" ? 1 : g.g === "ok" ? .5 : 0; if (!d) X.moves++; X.n += v; Z.n++; Z.p += v; Tb.act(T, m.a, m.to || 0);
     }
     if (T.seats[me].pos) { const x = T.result.net[me] / T.bb; Z.net += x; Z.sq += x * x; Z.hands++; } T.seats.forEach((s, i) => { if (s.who && s.pos) { const y = Z.by[s.who] = Z.by[s.who] || [0, 0]; y[0] += T.result.net[i] / T.bb; y[1]++; } });
     o.ended(X); if (!T.plain) B.moods(T, r);
