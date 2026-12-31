@@ -33,7 +33,7 @@ On the platform Gemma gives you a glass of lemonade. “This time the cake has 4
 The conductor has the fork in her hand, and she forgets it there. “One can simply say that?” she asks.
 “They had to practice for a week.”
 The train rolls slowly past the last houses. On one of the doors something small and round is shining.
-“I have been saying the first half for 23 years,” says the conductor after a while. “Not today. I always left out the second half.”`,
+“I have been saying the first half for 23 years,” says the conductor after a while. “Not today. {Ah?The second half I have said only once, because of a soup.|I always left out the second half.}”`,
   parts: [
     { t: "The 4th time", by: "fausto", who: ["fausto", "gemma", "nino", "chiara", "ilaria"], a: `“The 1st time she threw me out because of the singing,” says Fausto. “The 2nd time, too. The 3rd time it was the cooking.” He raises without looking at his cards. “But now I am older, and I know new songs!”
 Everybody laughs. Fausto laughs loudest of all, and he wipes his forehead while he does it.
