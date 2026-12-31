@@ -81,6 +81,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `plan.js`, `news.js`, `search.js`, `deck.js`, `skill.js` | Weekly plan, game nights and tournament clock; the row "New in the school"; search; 52 goals; luck or skill |
 | `check.js`, `climb.js`, `mycharts.js`, `sprint.js`, `choice.js`, `widgets-*.js` | Check a hand, The climb, the opening charts that fill in, the 60-second sprint, rule cards for eleven games, the tools of single lessons |
 | `replies.js` | The charts after a raise, after an all-in and with few chips (`#replies`): 35 situations, each with 6 kinds of people and 4 or 5 numbers of chips, 960 charts in all. None of them is written down. The coach answers for all 169 hands, so a chart says what the coach says at a table. Rounds of 10 decisions; 6 right ones in a row make a chart solid |
+| `solve.js`, `faceup.js` | Plans for the last card (`#faceup`): a small solver that finds the plan nobody can take anything from and the best answer to any other one, and 42 situations in 5 chapters where you make such plans yourself |
 | `settings.js` | Everything that can be switched, on one page (`#settings`, in the app also ⌘ and a comma). The switches of a table come from `tables.js` (`CHOICE`), those for sound and movement from `feel.js`: a new one is added there and then shown in both places. While the page is open the kitchen can be heard, to compare |
 | `title.js` | The title screen: one table under a lamp, and somebody who waits for you there. What you point at is what it shows. Whoever wants to begin with it chooses so under Settings, `#title` always leads there |
 | `pad.js` | A game controller for the whole school: the stick walks from button to button (`Pad.next` finds the nearest one that way), and at a table and in the back room the round buttons are the moves. It only clicks and presses keys that are there already, so a new page needs nothing. A new button of a move at a table needs its sign in `pad.css`. Nothing of it runs without a controller |
@@ -209,6 +210,16 @@ What a call earns hangs on who plays on. `CALL` is for somebody who plays the re
 
 The same numbers give a move before the flop its price: `Coach.cost` is the difference to the coach's move in big blinds. It is null where nothing was counted, and then no page shows a price: for the best 4 hands against a raise, after 2 raises, and after a raise when 15 big blinds or fewer are left. With 12 or fewer and nobody in yet, `allIn` counts the all-in out: how often everybody folds, who calls with what, and how often you win then. `node tools/test-coach.js push 60000` plays these all-ins out and compares. The first raise of a hand has a price too (`OPEN`): 210,000 hands were played out from there, at a table with all kinds of players and at one where everybody thinks. It showed that the list of hands in the lessons is careful at most of the school's tables. So a raise with a hand that is a little weaker than the list counts as fine when it earns half a big blind or more, and the coach says that this comes from the players here.
 
+### Plans for the last card
+
+On the last card good players think about all the hands that they could have there: how many of them bet, and how many of those are bluffs? On `#faceup` you make such a plan and lay it on the table. The other one reads it and answers as well as possible with every hand. What they take is the price of your plan. In the first 2 chapters it is their plan that lies there, and you take what you can.
+
+`solve.js` knows one card, the money, and every two cards that each side can hold. It counts who wins against what, leaves out hands that cannot meet because they need the same card, and lets both sides play against each other a few hundred times: after every round each hand makes the move more often that would have won more. In the end the best answer (`best`) can still take less than 0.2% of the pot. All of this takes about a tenth of a second, so no result is written down.
+
+A situation in `LIST` is a board, 2 seats, the moves before and the size of the bet. What both sides can have comes from the moves (`Mind.holds`), like everywhere in the school. The hands are sorted into kinds (`kinds`), and a kind with fewer than 3 of 100 hands joins its neighbor. A plan is one number for every kind. So the best plan is the best one that such numbers allow, and it costs nothing.
+
+The sentence at the end of a situation (`then`) says what is special about it. `CLAIMS` in `tools/test-faceup.js` checks each of them against the numbers. A change to `mind.js` changes what people can have, and then a sentence can become wrong: the test says which one.
+
 ### After a hand
 
 The page of a hand that is over (`replay` in `tables.js`) shows every decision with its price and, move by move, what the others could hold (`holds.js`). It counts what somebody who watched well could know, and never looks at closed cards: `tools/t/holds.js` swaps them and expects the same page. Only with their cards open the real hand gets a gold ring and a line that says whether anybody could have expected it. The report of a session adds up what the decisions gave away, by street.
@@ -333,6 +344,8 @@ node tools/t/reading.js site          # the tools of the Expert lessons: every b
 node tools/t/holds.js site 30         # what the others could hold, beside a hand that is played back: every move for every player
 node tools/test-replies.js            # the 960 charts after a raise, after an all-in and with few chips: do they stand, and do they make sense next to each other? With show: how many hands each one plays
 node tools/t/replies.js site          # the same on the page: every choice, whole rounds, what is kept
+node tools/test-faceup.js              # plans for the last card: the solver against sums that can be done with a pencil, and every sentence about the 42 situations against its numbers. With show: the numbers
+node tools/t/faceup.js site            # the same on the page, from the first line to the next situation (also with: phone)
 node tools/test-coach.js play 8000    # the coach during whole hands (also: moves 20000, few 12000: with few chips or two players, does the best move win more than the others, some 14000: the same with 16 to 60 big blinds, push 60000: what an all-in earns with few chips, bluffs 20: does every bluff it praises win more than a check or a fold, and as many folds as it says, and words 1500: do its words fit its numbers, and does every move have a reason and the name of a better one)
 node tools/test-duel.js 60000 -v      # the table against one opponent: is the coach's best move the best one?
 node tools/t/gen.js 1500              # every drill, 1,500 questions each
