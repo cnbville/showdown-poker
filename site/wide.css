@@ -182,6 +182,12 @@
 @media (min-width:1200px) and (max-width:1399px){.ans-main{grid-template-columns:minmax(300px, .62fr) minmax(0, 1fr)}.ans-pick{grid-row:1 / 3}.spread .felt{padding-inline:clamp(12px, 1.8vw, 24px)}.spread .stepper{grid-template-columns:minmax(0,1fr)}
   body.ranks-open .ans-main{grid-template-columns:minmax(0,1fr)}body.ranks-open .ans-pick{grid-row:auto}body.ranks-open .lo-cases{grid-template-columns:minmax(0,1fr)}body.ranks-open .play-page .stage > .lo-half{grid-column:1/-1}body.ranks-open .jo-line{grid-template-columns:repeat(7, minmax(0,1fr))}
   body.ranks-open .cx-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}body.ranks-open .cx-street > .stack,body.ranks-open .cx-street .wing:is(:first-child, :last-child){grid-area:auto}}
+/* face up beside the open list: the table and its story over both plans, and what they take next to the table. The cards count with the room that is left */
+@media (min-width:1600px){body.ranks-open .fu-tell .felt .pc{--w:clamp(46px, calc((100vw - 460px) * .041), 76px)}}
+@media (min-width:1200px) and (max-width:1599px){
+  body.ranks-open .fu-main{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto}body.ranks-open .fu-tell{grid-area:1/1/2/3;grid-template-columns:minmax(300px, .8fr) minmax(0,1fr);gap:8px 22px}body.ranks-open .fu-tell .felt{grid-row:1 / 3;align-self:start}body.ranks-open .fu-tell .felt .pc{--w:clamp(46px, calc((100vw - 460px) * .058), 64px)}body.ranks-open .fu-mine{grid-area:2/1}body.ranks-open .fu-theirs{grid-area:2/2}
+  body.ranks-open .laid .fu-tell{grid-area:1/1;grid-template-columns:minmax(0,1fr)}body.ranks-open .laid .fu-say{grid-area:1/2}
+}
 @media (min-width:1400px){
   /* people of a room and the schemes of a part of the book: 5 in a row leave nobody alone in the last one */
   .stage .cs-book,.stage .cx-asks .cx-people.wide{grid-template-columns:repeat(5, minmax(0,1fr))}
