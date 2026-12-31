@@ -52,7 +52,7 @@ async function tell(m, wait = 0, pressed = false) {
 const number = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
 function voiceOf(seat) {
   const b = book.people; if (!b) return null; const v = seat.who && b.who[seat.who] || b.names[seat.name]; if (v) return v;
-  const p = seat.who && root.People.CAST[seat.who], n = number(seat.who || seat.name || ""), he = p ? p.he : root.People.HERS.includes(seat.name) ? "she" : "he", L = he === "she" ? b.she : he === "he" ? b.he : b.voices; return [L[n % L.length], 1];
+  const p = seat.who && root.People.CAST[seat.who], n = number(seat.who || seat.name || ""), he = p ? p.he : root.People.isHer(seat.name) ? "she" : "he", L = he === "she" ? b.she : he === "he" ? b.he : b.voices; return [L[n % L.length], 1];
 }
 async function seat(s, text, { wait = .2, x = 0 } = {}) {
   quiet(far); const me = far.turn; if (!s || !text || text[0] === "*" || !here() || !F() || !F().sound || !F().people) return false; await get("people"); const v = voiceOf(s); if (!v || me !== far.turn) return false;
