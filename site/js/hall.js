@@ -15,7 +15,7 @@ const HALL = {
   annes: "tiles", boatshed: "barn", border: "room", bridges: "cellar", carriage: "car", claypit: "shed", clocktower: "stone", fair: "tent", ferry: "cabin", foundry: "shed", foxglove: "cabin", gasstation: "tiles", gate: "hall", halfway: "room",
   hut: "cabin", icestation: "cabin", inn: "room", ironworks: "shed", juliet: "room", juniper: "hall", landsend: "", lanternbay: "tent", lighthouse: "stone", lodge: "room", longpier: "", marble: "marble", mill: "barn", mirrorlake: "",
   monastery: "vault", morning: "room", mosswood: "room", nightingale: "stage", opera: "stage", paperstreet: "shed", pass: "cabin", pinestreet: "room", post: "hall", quarryhill: "quarry", redbarn: "barn", saltmarsh: "", saturday: "hall",
-  silverpass: "stone", stonegate: "stone", swan: "hall", roomseven: "tiles", tugboat: "cabin", lowwater: "", somebody: "room", topbank: "carpet", vineyard: "cellar", wedding: "", windmere: "hall"
+  silverpass: "stone", stonegate: "stone", swan: "hall", roomseven: "tiles", tugboat: "cabin", wrongstation: "tiles", lowwater: "", somebody: "room", topbank: "carpet", vineyard: "cellar", wedding: "", windmere: "hall"
 };
 /* What comes back from one clap, for the left and the right ear. First a few single echoes from the nearest walls, then the noise, which gets softer and darker. It always has the same strength in all, so the dB in the list are true.
    The chance in it is always the same, so a place always sounds like itself */
