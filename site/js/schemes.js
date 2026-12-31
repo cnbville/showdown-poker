@@ -263,7 +263,7 @@ const FITS = {
   role: "tag lag mind", revenge: "station lag tag", hunter: "tag lag mind", study: "mind", actor: "", truth: "", needle: "lag tag mind", clock: "", tell: "", pair: ""
 };
 const fits = (s, id) => !FITS[id] || FITS[id].split(" ").includes(s.mind ? "mind" : s.style);
-/* Gives some of the people at a new table a scheme. o.n: how many of them, o.hard: how difficult they may be to notice, from and to, o.found: what the student has found out before (that comes up less often), o.more: may somebody play a part, may two belong together?
+/* Gives some of the people at a new table a scheme. o.n: how many of them, o.hard: how difficult they may be to notice, from and to, o.found: what the student has found out before (that comes up less often. The three that only exist in tournaments come up more often there), o.more: may somebody play a part, may two belong together?
    Somebody who watches you anyway (adapt: Vera) always studies you, and has a second scheme that is another one every time. Gives back who got what: [[seat, id], ...] */
 function cast(T, o, rng) {
   const r = rng || Math.random, out = [], [lo, hi] = o.hard || [1, 5], found = o.found || {}, deep = T.kind !== "sng" ? 1e9 : Math.min(T.seats[0].stack / T.bb, (T.per || 99) * 8), much = () => Math.round((.85 + .15 * r()) * 100) / 100, free = () => T.seats.map((s, i) => i).filter(i => !T.seats[i].you && !T.seats[i].ploys);
@@ -271,7 +271,7 @@ function cast(T, o, rng) {
   const may = id => { const b = BOOK[id]; if (b.hard < lo || b.hard > hi || out.some(x => x[1] === id)) return false; if (id === "role" || id === "pair") return !!o.more && T.seats.length > 4 && free().length > 1; if (id === "jam" || id === "stopgo") return deep < 80; if (id === "ladder") return T.kind === "sng" && (T.prizes || [40, 20]).length > 1 && T.seats.length > 4; return id !== "sleeper" || deep > 80; };
   T.seats.forEach((s, i) => { if (s.adapt && !s.ploys) { give(i, "study"); give(i, P.shuffle(["trap", "checkraise", "barrel", "over", "delay", "float", "block", "actor", "clock"].filter(id => !out.some(x => x[1] === id)), r).sort((a, b) => !!found[a] - !!found[b])[0]); } });
   for (let n = o.n || 0; n > 0; n--) {
-    const L = IDS.filter(may).map(id => [id, free().filter(i => fits(T.seats[i], id)), found[id] ? 1 : 4]).filter(x => x[1].length); if (!L.length) break; let x = r() * L.reduce((a, l) => a + l[2], 0); const [id, seats] = L.find(l => (x -= l[2]) < 0) || L[L.length - 1]; give(seats[Math.floor(r() * seats.length)], id);
+    const L = IDS.filter(may).map(id => [id, free().filter(i => fits(T.seats[i], id)), (found[id] ? 1 : 4) * (/^(jam|stopgo|ladder)$/.test(id) ? 3 : 1)]).filter(x => x[1].length); if (!L.length) break; let x = r() * L.reduce((a, l) => a + l[2], 0); const [id, seats] = L.find(l => (x -= l[2]) < 0) || L[L.length - 1]; give(seats[Math.floor(r() * seats.length)], id);
   }
   return out;
 }
@@ -298,7 +298,7 @@ function scan(T, i, k, by) {
   if (by != null) { last[street] = by; if (!street) raises++; } const boss = last[0], foe = last[street], prev = street ? last[street - 1] : -1, inn = j => j >= 0 && j !== i && !gone[j], left = T.seats.map((x, j) => j).filter(inn), rest = Math.max(1, ...left.map(j => T.seats[j].from));
   // bet: has bet or raised on this street, limped: only called before anybody raised, called: called a raise before the flop, passed: has checked on this street, pfr: raised last before the flop
   // ahead: whoever raised before the flop still has to speak, quiet: nobody bet on the street before, took: called a bet on the street before, fell: whoever made that bet has checked now
-  return { street, bet, limped: limped.has(i), called, passed: checked.has(i), pfr: boss === i, ahead: inn(boss) && !acted.has(boss), quiet: street > 1 && prev < 0, took: street > 0 && calls.has(street - 1) && prev !== i && (street > 1 || called), fell: inn(prev) && checked.has(prev), few: s.from <= 13 * T.bb,
+  return { street, bet, limped: limped.has(i), called, passed: checked.has(i), pfr: boss === i, ahead: inn(boss) && !acted.has(boss), quiet: street > 1 && prev < 0, took: street > 0 && calls.has(street - 1) && prev !== i && (street > 1 || called), fell: inn(prev) && checked.has(prev), few: s.from <= 16 * T.bb,
     won: ((s.plot || s.book || {}).wins || []).includes(T.hand - 1), rich: s.from >= 1.4 * rest && s.from >= 20 * T.bb, near: near(T, i), foe, left, acted, limps: limped };
 }
 // the prizes are near when one more has to go, or when somebody else has next to nothing left
@@ -347,7 +347,7 @@ const PRE = {
     if (q.jam || q.done || q.eff > 26) return p; if (!q.raises) return all(p, t < (q.n === 2 ? .5 : q.late ? .34 : .2) ? RAISE : FOLD, x);
     return q.raises === 1 && !q.mine ? all(p, t < (LATE.includes(q.opener) ? .13 : .085) ? RAISE : FOLD, x) : p;
   },
-  stopgo: (p, q, t, x) => q.raises === 1 && !q.mine && !q.done && q.eff <= 13 && (q.pos === "BB" || q.pos === "SB") && !q.last && q.call < .5 * q.eff && t < .42 ? all(p, CALL, x) : p,
+  stopgo: (p, q, t, x) => q.raises === 1 && !q.mine && !q.done && q.eff <= 15 && (q.pos === "BB" || q.pos === "SB") && !q.last && q.call < .5 * q.eff && t < .5 ? all(p, CALL, x) : p,
   rush: (p, q, t, x, f) => !f.won || q.jam ? p : !q.raises ? up(p, .97, x) : q.raises === 1 ? stay(p, q.call < .25 * q.eff ? .97 : .8, x) : t < .4 ? stay(p, .8, x) : p,
   small: (p, q, t, x) => !q.raises ? t < SMALL[q.pos] + (q.n < 4 ? .15 : 0) ? up(p, .95, x) : p : q.raises > 1 && q.mine && t > .03 ? quit(p, .2, x) : p,
   bully: (p, q, t, x, f) => !f.rich || q.jam ? p : !q.raises ? up(p, t < .85 ? .97 : .75, x) : q.raises === 1 && !q.mine && t < .5 ? up(p, .35, x) : p,
@@ -553,6 +553,7 @@ const LOOK = {
   limptrap: [(q, f, e) => !e.s && f.limped && q.raises > 0, (q, f, e) => up2(e)],
   jam: [(q, f, e) => !e.s && q.eff <= 26 && q.eff > 5 && (up2(e) || e.a === "call") && q.raises < 2 && !q.jam, (q, f, e) => up2(e) && (e.all || e.to >= .9 * q.eff * f.bb)],
   stopgo: [(q, f, e) => e.s === 1 && !q.call && f.few && f.called && !q.last, (q, f, e) => up2(e) && e.all],
+  stopgo2: [(q, f, e) => !e.s && q.raises === 1 && !q.mine && !q.last && f.few && (q.pos === "BB" || q.pos === "SB") && q.call < .5 * q.eff, (q, f, e) => e.a === "call"],
   rush: [(q, f, e) => !e.s && f.won && !q.jam && q.raises < 2 && !(q.call === 0 && e.a === "check"), (q, f, e) => e.a !== "fold"],
   bully: [(q, f, e) => !e.s && f.rich && !q.raises, (q, f, e) => up2(e)],
   ladder: [(q, f, e) => !e.s && f.near && q.call > 0, (q, f, e) => e.a === "fold"],
@@ -584,13 +585,13 @@ const NOTES = {
   limptrap: "Only calls at first, then raises again after a raise", jam: "Comes in with few chips and puts in everything", stopgo: "Calls a raise with few chips, then goes all-in on the flop", rush: "Is in the next hand right after winning a pot",
   bully: "Raises with the most chips at the table", ladder: "Folds when somebody else is almost out of chips", checkraise: "Checks, then raises when somebody bets", float: "Calls a bet, then bets as soon as you check",
   delay: "Raises before the flop, checks the flop, bets the turn", barrel: "Bets again after somebody has called", lead: "Bets on the flop into the player who raised", stab: "Bets when nobody has shown any interest", sheriff: "Calls when somebody bets after the flop",
-  block: "Bets a little late in the hand, speaking first", over: "Bets more than the pot late in the hand", small: "Bets about a third of the pot, not more", click: "Raises by the smallest amount", trap: "Had a good hand and checked", trap2: "Had a good hand on the flop and only called", limptrap2: "Had one of the best hands and only called before the flop", ladder2: "Folded a very good hand while somebody else was almost out of chips", delay2: "Raises before the flop and then checks the flop", barrel2: "Kept betting with nothing", float2: "Called a bet on the flop with nothing", sheriff2: "Called on the river with a weak pair or less", scale: "Big bet with a good hand, small bet with a weak one"
+  block: "Bets a little late in the hand, speaking first", over: "Bets more than the pot late in the hand", small: "Bets about a third of the pot, not more", click: "Raises by the smallest amount", trap: "Had a good hand and checked", trap2: "Had a good hand on the flop and only called", limptrap2: "Had one of the best hands and only called before the flop", stopgo2: "Only calls a raise in the blinds with few chips", ladder2: "Folded a very good hand while somebody else was almost out of chips", delay2: "Raises before the flop and then checks the flop", barrel2: "Kept betting with nothing", float2: "Called a bet on the flop with nothing", sheriff2: "Called on the river with a weak pair or less", scale: "Big bet with a good hand, small bet with a weak one"
 };
 /* how often people with the plan do it, and how often everybody else does: [with the plan, somebody who calls a lot, who plays few hands, who bets a lot, who bets good hands, somebody who thinks].
    Measured over many hands (tools/test-schemes.js rates does it again). The difference says how much a note tells */
 const RATE = {
   steal: [.84, .04, .03, .55, .32, .37], resteal: [.6, .02, .02, .11, .06, .13], squeeze: [.64, .02, .02, .09, .04, .12], isolate: [.7, .04, .04, .26, .07, .47], limptrap: [.5, .01, .02, .07, .02, .1], limptrap2: [.87, .29, .29, .09, .02, .02],
-  jam: [.85, .02, .22, .31, .41, .48], stopgo: [.86, .15, .25, .2, .3, .3], rush: [.88, .56, .18, .52, .21, .3], bully: [.84, .04, .05, .49, .29, .29], ladder: [.92, .45, .84, .5, .84, .72], ladder2: [.78, .02, .2, .05, .24, .23],
+  jam: [.85, .02, .22, .31, .41, .48], stopgo: [.9, .12, .17, .34, .27, .12], stopgo2: [.46, .46, .14, .19, .06, .07], rush: [.88, .56, .18, .52, .21, .3], bully: [.84, .04, .05, .49, .29, .29], ladder: [.92, .45, .84, .5, .84, .72], ladder2: [.78, .02, .2, .05, .24, .23],
   checkraise: [.48, .05, .03, .16, .07, .07], float: [.75, .2, .15, .45, .5, .55], float2: [.74, .4, .08, .22, .15, .15], delay: [.86, .28, .28, .44, .36, .4], delay2: [.9, .65, .62, .35, .4, .41], barrel: [.8, .38, .27, .51, .38, .36],
   barrel2: [.82, .09, .03, .43, .25, .24], lead: [.66, .12, .11, .4, .24, .07], stab: [.8, .11, .1, .33, .14, .11], sheriff: [.72, .52, .24, .34, .31, .43], sheriff2: [.68, .41, .04, .29, .16, .31], block: [.6, .13, .04, .08, .12, .06],
   over: [.58, .01, .01, .02, .01, .32], small: [.82, .35, .36, .2, .4, .18], click: [.82, .01, .01, .02, .03, .03], trap: [.82, .57, .6, .23, .24, .33], trap2: [.92, .78, .82, .71, .7, .75], scale: [.95, .68, .58, .49, .68, .63]
@@ -645,13 +646,14 @@ function suspects(T, i, need) {
   const r = b.r || "", f = x => x.split("R").length - 1, L2 = (y, n) => { const u = (y + .3) / (n + .6); return y * Math.log(u) + (n - y) * Math.log(1 - u); }; if (r.length >= 20) { let best = null; for (let k = 10; k <= r.length - 6; k++) { const a = r.slice(0, k), z = r.slice(k), w = L2(f(a), a.length) + L2(f(z), z.length) - L2(f(r), r.length); if (f(z) / z.length - f(a) / a.length > .3 && (!best || w > best.w)) best = { w, a: f(a), an: k, z: f(z), zn: z.length }; } if (best && best.w > 2.6) put("role", best.w - 1.6, `Raised in ${best.a} of ${best.an} hands before the flop. Then in ${best.z} of the last ${best.zn}.`, 3); }
   // the one they raise most
   let top = null; for (const k in b.v || {}) if (!k.endsWith("-")) { const [y, n] = b.v[k]; let oy = 0, on = 0; for (const o in b.v) if (o !== k && o !== k + "-" && !o.endsWith("-")) { oy += b.v[o][0]; on += b.v[o][1]; } if (n > 3 && on > 3) { const w = 6 * (y / n - (oy + .5) / (on + 1)) * Math.min(1, n / 6); if (!top || w > top.w) top = { w, j: +k, y, n, oy, on }; } } if (top && top.w > 1) put("hunter", top.w, `Raises when ${nm(top.j)} ${nm(top.j) === "you" ? "are" : "is"} in the hand: ${top.y} of ${top.n} times. With the others: ${top.oy} of ${top.on}.`, top.y);
-  let move = null, two = null;
+  let move = null, two = null; const eyes = [0, []]; // eyes: how often, and what: somebody who studies you
   for (const k in b.m || {}) {
     const [g, n, all] = b.m[k], [id, v] = k.split(":"), sum = g + n, seen = sum ? `${sum === g ? `a good hand ${sum === 1 ? "" : list(sum)}` : sum === n ? `nothing ${sum === 1 ? "" : list(sum)}` : `a good hand ${times(g)}, nothing ${times(n)}`}`.trim() : "";
     if (WORDS[id] && v && SAYS[id]) put(id, (v === "weak" || v === "have" || v === "slow" ? g - 2 * n : n - 2 * g) * 1.1, `${{ weak: "Sighs or shrugs before a bet", strong: "Stares or slams the chips down before a bet", have: "Says the hand is good", nothing: "Says there is nothing behind the bet", slow: "Thinks for a long time", fast: "Acts at once" }[v]}: ${times(all)}.${seen ? ` The cards you saw: ${seen}.` : ""}`, sum);
-    else if (HINTS.includes(k)) put("pair", all > 1 ? .8 * all : .5, `Always the same small movement right after the deal: ${k}, ${times(all)}.`, all); else if (WORDS.study.note.includes("*" + k)) put("study", .8 * all, `${k[0].toUpperCase() + k.slice(1)}: ${times(all)}.`, all); else if (/first, then at the cards/.test(k)) put("hunter", .7 * all, `${k[0].toUpperCase() + k.slice(1)}: ${times(all)}.`, all);
+    else if (HINTS.includes(k)) put("pair", all > 1 ? .8 * all : .5, `Always the same small movement right after the deal: ${k}, ${times(all)}.`, all); else if (WORDS.study.note.includes("*" + k)) { eyes[0] += all; eyes[1].push(k.replace("*", "")); } else if (/first, then at the cards/.test(k)) put("hunter", .7 * all, `${k[0].toUpperCase() + k.slice(1)}: ${times(all)}.`, all);
     else if (MOVES.includes(k) && all > 1) { const w = sum > 1 ? Math.abs(g - n) === sum ? 1.1 * sum : -1 : .2; if (!move || w > move.w) move = { w, y: sum, t: `${k[0].toUpperCase() + k.slice(1)}: ${times(all)}.${seen ? ` The cards you saw: ${seen}.` : ""}` }; }
   }
+  if (eyes[0]) { const t = eyes[1].join(", "); put("study", .9 * eyes[0] - .2, `${t[0].toUpperCase() + t.slice(1)}: ${times(eyes[0])}. Nobody else does that.`, eyes[0]); }
   if (move) put("tell", move.w, move.t, move.y);
   for (const k in b.d || {}) { const [y, n] = b.d[k]; const w = b.d[k][2]; if (n > 1 && (!two || w > two.w)) two = { w, y, t: `When only ${s.name} and ${k} are left, nobody bets: ${y} of ${times(n)}.` }; }
   if (two && two.w > 0) put("pair", two.w, two.t, two.y);
@@ -679,7 +681,7 @@ function after(T) {
     if (p.hunter && T.hand >= 7 && (!m.prey || !(T.seats[m.prey.i] || {}).stack)) { // the one who gives away the most: calls a lot and seldom raises, or folds to every bet
       let best = null; T.seats.forEach((x, j) => { if (j === i || j === mate(T, i) || !x.stack || !x.seen.n) return; const { n, v, r: up } = x.seen, im = B.image(T, j), calls = (v - up) / n, folds = im ? .9 * im.soft : v / n < .2 ? .25 : 0, w = Math.max(calls, folds) + .12 * r(); if (!best || w > best.w) best = { w, i: j, k: calls >= folds ? "calls" : "folds" }; }); m.prey = best && { i: best.i, k: best.k }; if (m.prey) tell("hunter", "start"); }
     if (p.study && y >= 0 && me.pos && T.hand % 4 === 0) { // the plan that fits what the student does. It changes when the student changes
-      const im = B.image(T, y); if (im && im.n >= 8) { const c = [["barrel", im.soft / .15], ["value", Math.max(-im.soft / .2, im.doubt < 0 ? 0 : -im.soft / .3)], ["resteal", im.pre / .5], ["steal", -im.pre / .45], ["stab", .55]].sort((a, b) => b[1] - a[1])[0][0]; if (c !== m.plan) { if (m.plan) tell("study", "change"); m.plan = c; m.fresh = T.hand + 1; } } }
+      const im = B.image(T, y); if (im && im.n >= 8) { const c = [["barrel", im.soft / .15], ["value", Math.max(-im.soft / .2, im.doubt < 0 ? 0 : -im.soft / .3)], ["resteal", im.pre / .5], ["steal", -im.pre / .45], ["stab", .55]].sort((a, b) => b[1] - a[1])[0][0]; if (c !== m.plan) { if (m.plan) tell("study", "change"); m.plan = c; m.fresh = T.hand + 1; } else if (r() < .4) m.fresh = T.hand + 1; } }
     if (p.role && s.turn && !m.turned && m.n >= (s.turn.at || 28)) { m.turned = true; tell("role", "start"); }
   });
   return out;
@@ -707,7 +709,7 @@ function keep(s) {
 const hidden = s => Object.keys(s.ploys || {}).filter(id => BOOK[id] && s.ploys[id] && !(s.out || {})[id]), live = s => hidden(s).filter(id => id !== "role" || (s.plot || {}).turned);
 /* Is something about seat i worth a remark? The suspicion that is, or null. This knows the truth: where there really is something, a little proof is enough, as long as it stands at the top of the notes. Everywhere else chance alone has to
    look like a scheme, and that takes a lot. So a remark is right in 3 of 4 cases, and never a proof (tools/test-schemes.js notes measures it) */
-function stands(T, i) { const s = T.seats[i], h = live(s); return suspects(T, i).filter(x => !(s.out || {})[x.id]).find((x, n) => h.includes(x.id) ? n < 2 && x.w >= 1.2 && x.y > 1 : !n && x.w >= 4.5 && x.y > 3) || null; }
+function stands(T, i) { const s = T.seats[i], h = live(s); return suspects(T, i).filter(x => !(s.out || {})[x.id]).find((x, n) => h.includes(x.id) ? n < 2 && x.w >= 1.2 && (x.y > 1 || x.id === "stopgo") : !n && x.w >= 4.5 && x.y > 3) || null; }
 // is there enough in the notes to ask, and when is the next try? true, or how many hands to wait
 const ready = (T, i) => { const s = T.seats[i], b = s.book || {}; if (b.wait > T.hand) return b.wait - T.hand; const L = suspects(T, i, .9); return L.length > 1 || L.some(x => x.w > 1.8) || (b.h || 0) >= 12 || !!stands(T, i) ? true : 0; };
 /* Six answers, always the same ones for the same notes: the plan that shows the most, plans that look alike, and "nothing special". right: the ones that are true */
