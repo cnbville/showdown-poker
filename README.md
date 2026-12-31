@@ -1,6 +1,6 @@
 # Showdown School
 
-A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, and a deck of cards that somebody tore apart. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
+A poker game and a poker school for a group of friends. The game is a story: a career in six rooms with people who remember you, 45 written nights, a night train, and a deck of cards that somebody tore apart. The train stops at the places where the cards have gone: 7 of them are written so far, with 74 evenings and 35 more people. The school has 10 courses with short lessons, exams, drills and calculators. Every table has a coach who grades every move. Everything runs without internet, and there is no real money anywhere.
 
 ## Get the Mac app
 
@@ -54,6 +54,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `nights.js` | What a written night is made of: rules of its own, tasks, things that happen in the middle of it, questions that are remembered. The texts are in `site/tales/` |
 | `career.js`, `street.js`, `story.js` | The career: seasons, standings, money, matches against the hosts. Its pages. The pages of the written nights and of the torn deck |
 | `train.js`, `station.js` | The night train: 28 stops, each with a goal. Its pages and the conversations with the conductor |
+| `places.js`, `journey.js` | The journey: a place for every card of the torn deck, in 10 shapes, from a season to an exam. Its pages: the line on the map, a place, its people, an evening. Each place is one file in `site/tales/`. How to write one: `docs/places.md` |
 | `schemes.js`, `casebook.js` | The 35 schemes that people at the tables follow, from the blind thief to two who play together; the notebook at the table that finds them, and the book of schemes. Where they come from and how to add one: `docs/schemes.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
@@ -95,6 +96,16 @@ node tools/career-rates.js careers 10 .6        # from the first night to the la
 ```
 
 To write a night, copy one in `site/tales/home.js`. What a night can be made of is explained at the top of `nights.js`. Then `node tools/test-career.js texts`, and `node tools/nights.js` for how hard it is. Never change the id of a room, a person, a mission, a stop, a card or a conversation, and never put a night in front of others that are out already: the progress of everybody hangs on them.
+
+### The journey
+
+A place is about 11 written evenings, 5 people and a match for the card. You arrive with 3 wooden coins. An evening that goes wrong costs one, a task brings one, and without coins you go back to the middle of the place. `places.js` holds the rules, the file of the place holds everything else, also when its evenings are hands that were written beforehand. How hard a place is and how far people get:
+
+```
+node tools/places.js mill 24 .6                 # the whole place, 24 times: how often is each evening reached, how often does somebody have to go back, how often is the match won
+node tools/spread.js mill                       # every evening by itself, by 3 kinds of players: how far do they get? For finding the right number
+node tools/hours.js 3 .6                        # how long it takes to meet everything once
+```
 
 ### Who sits down
 
@@ -185,6 +196,8 @@ node tools/t/new31.js site            # charts, sprint, luck, deck, search, news
 node tools/t/climb.js site 8          # whole years of The climb (also with: phone)
 node tools/t/career.js site           # the story: the first night, questions, masks, a clock, a match for a card, the night train, all of it without internet (also with: phone)
 node tools/test-career.js careers 200 # whole careers: does the money add up, do the standings, can everything be saved (also: texts, nights 5, train 40)
+node tools/t/journey.js site          # every page of every place on a computer and on a phone, before, during and after each evening (one place: journey.js site mill)
+node tools/test-places.js whole 3     # whole places from the first evening to the card, with everything saved and loaded in between (also: texts, or whole 3 mill)
 node tools/t/check.js site            # "Check a hand" (also with: phone)
 node tools/t/back.js site             # going back to the place you left, headings (also with: phone)
 node tools/t/games.js site            # the other poker games (also with: phone)

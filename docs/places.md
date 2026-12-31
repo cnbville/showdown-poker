@@ -32,7 +32,7 @@ A place is one card of the torn deck: about 11 evenings that are written one by 
 ## The people
 
 - 5 in `people`, the keeper last, in `who` in the order in which you meet them. Somebody who comes for one evening goes into `guests`, written in the same way.
-- Ids are first names in small letters, and nobody has the name of somebody else. Taken so far: the home town joy sam nico edda gus walt rita otis lou magnus frank priya ivy cleo omar yuki marta vera theo zoe lasse hart nell, the clubs hedwig ole milan nadja teo rolf enno caspar philippa mathilde henny tilda jost pim agnes bram wendel dorothea lotte fergus ottilie anton liv baldwin cora juno abel mo ria, the strangers ada bruno carla dev elif finn greta hugo ines jonas kira luca mona nils olga pavel rosa sami tara viktor, only mentioned albert karl agata renate friedrich bella tannen, and the names of all keepers in `docs/world.md`. The test finds doubles.
+- Ids are first names in small letters, and nobody has the name of somebody else. Taken so far: the home town joy sam nico edda gus walt rita otis lou magnus frank priya ivy cleo omar yuki marta vera theo zoe lasse hart nell, the clubs hedwig ole milan nadja teo rolf enno caspar philippa mathilde henny tilda jost pim agnes bram wendel dorothea lotte fergus ottilie anton liv baldwin cora juno selma hanno yara bertil abel gunvor gunda sixten lova mo ria, the strangers ada bruno carla dev elif finn greta hugo ines jonas kira luca mona nils olga pavel rosa sami tara viktor, only mentioned albert karl agata renate friedrich bella tannen, and the names of all keepers in `docs/world.md`. The test finds doubles.
 - `he`: she, he or they. `style`: station (calls too much), rock (waits), lag (bets too much), tag (plays well). `mind: 1` makes somebody think about what you could have, only for tag and lag. At most 3 of 5 with the same style.
 - `own`: how much more or less than usual, 1 is normal: `bold` bets and bluffs (.5 to 1.5), `glue` calls (.7 to 1.6), `sly` waits with good hands (.5 to 1.8), `big` size of the bets (.8 to 1.3), `blind` defends the blinds. `temper` 0 to .8: how fast somebody gets upset.
 - `ploys` and `next`: what they are up to, see the next chapter. Everybody has a scheme.
@@ -145,6 +145,36 @@ There are 52 schemes, and every card of the torn deck has its own: it is what th
 `season` duel standings, 10 evenings, the last one counts double. `cups` standings by place. `run` you keep your chips, every evening has a `must` of the kind stack, net or top. `long` everybody keeps their chips, an evening is an hour. `ladder` one opponent after the other, every evening has a `must`. `exam` hands that are written beforehand (`rule.deals`, `rule.even`), the `must` is of the kind clean. `job` a sum by a certain day (`need`, `step`, `purse`, `mul` at the answers). `mystery` a clue every evening (`clue: [the good one, the other one]`), `liar`, `ask`, `gate`, `wrong`. `pairs` you have a partner (`rule.mate`), the `must` is of the kind team. `festival` like a run, an evening is a day.
 
 In a season and in knockouts everybody of the 5 sits there every evening, because it counts for the standings. Elsewhere `who` can be anybody: ids, or strangers by kind: "+callers", "+rocks", "+wild", "+solid", "+mix", "+good", "+minds".
+
+## What an evening can have
+
+Everything here is used in `pinestreet.js` (exam) and `halfway.js` (pairs). Look there first.
+
+- **Hands written beforehand.** `rule: { seats: 1, even: 1, hints: 0, mute: 1, deals: { 3: { pos: "BTN", me: "9h9c", run: "7d4s2hJcKd", with: { BB: "AsJs" }, so: "f f f", t: "...", x: "...", who: "abel" } } }`. `pos` is your place at the table (order before the flop: UTG HJ CO BTN SB BB), `me` your cards, `run` the 5 shared cards, `with` what others hold, by their place at the table or by id. `so` are moves that are played before you take over: `f` fold, `x` check, `c` call, `r6` raise to 6, `b12` bet 12. They may be yours, too: "f r6 c f c x b12" begins on the flop. `t` is said before the hand, `x` after it, by `who`, or by whoever the evening is about. What is said before must not tell what to do.
+- `seats: 1`: everybody has a chair of their own, in the order of `who`, the first one right after you. Then a written hand can name people ("Lova raises"). `even: 1`: the same chips for everybody before every hand, so luck counts for little. `mute: 1`: no grades until the evening is over. `clock: 20`: seconds for each move.
+- **A question about a hand that is over.** `quiz: [{ h: 3, who: "abel", t: "...", o: [["answer", 1, "what comes back"], ["answer", 0, "..."]] }]`, 2 to 4 answers, one of them right (1). The task: `{ k: "quiz", n: 3 }`.
+- **Something at the table cannot be right**, and you have to say so in that hand: `{ k: "stop", at: [4, 10], n: 1, who, t, r: "you were right", x: "you were wrong" }`. `at` are the hands in which it is so, for example with the same card twice in `deals`.
+- **Before the flop.** `{ k: "often", n: 10, raise: 1 }`: come in by yourself in so many hands, here with a raise. `{ k: "few", n: 6 }`: in no more than so many. Both take `from` and `to` when only some hands count.
+- **Money and conditions.** An answer to a question before the evening can cost something and can ask for something: `purse: -40` (in a job), `coin: -1` (a wooden coin), `if: "mark"` or `if: "!mark"` (the answer is only there when the mark was set, or was not). It can also give something: `coin: 1`, `hints: 3`, `know: "ada"` (you know the habit of this person). A job can say what a chair costs: `mine: 300` in the rule, `mul` in the answer.
+- **A card that is not what it seems.** `shows: "8d"` is what is printed on it, `copy: 1` means that the real one is with Hart.
+- **A partner.** `rule: { mate: "gunda", pairs: [["mo", "sixten"], ["ria", "lova"]], hush: 1 }`, `hush` when nobody tells you who belongs together. The page draws what you 2 have together, and the button for the sign.
+- More than one keeper: `boss: "Mo and Ria"`. The last one in `who` still has to be one of them. `s` in the match says what it is about when it is not a duel.
+
+## Finding the right number
+
+Do not guess how many chips or hands a task should ask for. Write a first number, then measure:
+
+```
+node tools/spread.js pinestreet                 how far 3 kinds of players get in every evening (about 40 seconds)
+node tools/spread.js pinestreet 60 .6 3,4       only the evenings 3 and 4, only the player in the middle
+node tools/spread.js pinestreet 40 1 9 plain    somebody who always decides like the coach and does not go for the task
+node tools/places.js pinestreet 24 .6           the whole place with coins, going back and the match
+```
+
+- What the evening asks for (`must`): the player in the middle (.6) reaches it 55 to 85 times out of 100. The task (`aim`): 20 to 80 times.
+- Somebody who decides like the coach 6 times out of 10 has 80 to 88 percent in an exam, so `clean` needs 78 to 82 there.
+- The last line of the 4 shows if a task asks for something that the coach calls a mistake. In an exam that must not be so. Elsewhere it may, if the story is about it.
+- Chips after 20 hands are mostly luck. "Do not lose more than 40 chips" is reached by 60 to 70 out of 100, "win 40" by 35. So let a task ask for something that somebody does, more often than for a sum.
 
 ## What a place has to pass
 
