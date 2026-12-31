@@ -23,6 +23,7 @@ function toward(T, X, r) {
   if (a.trap) { const mine = T.log.some(e => e.i === me && e.s && e.a === "check"); return T.street && c > 1 ? L.check ? T.street < 3 && !mine ? no : bet(.6) : go : null; }
   if (a.bets) return T.street && c > 2 ? L.check ? bet(.5) : bet(1) : null;
   if (a.calls) return T.street && c > 1 ? L.check ? no : seen && (!at || at < 0 || seen.i === at || c > 2) ? go : null : !T.street && inn && !L.check && t < .5 && L.call <= 4 * T.bb ? go : null;
+  if (a.under) return T.street && c > 1 ? L.check ? no : pot + L.call <= a.under ? go : null : null; // a small pot: check, and call what still fits
   if (a.card) { const has = s.cards.some(x => a.card.includes(x[0])); return has && !T.street && (first || L.call <= 2 * T.bb) && t < .85 ? L.raise && first ? open() : go : has && T.street && L.check && foes < 3 ? bet(.6) : null; }
   if (a.pos) { const here = { late: ["CO", "BTN"], blind: ["SB", "BB"] }[a.pos].includes(s.pos); return here && !T.street && first && L.raise && t < .6 ? open() : here && !T.street && !L.check && t < .5 && L.call <= 3 * T.bb ? go : here && T.street && L.check && foes < 3 ? bet(.6) : null; }
   if (a.quiet) return !T.street && first && L.raise && t < .4 ? open() : T.street && L.check && foes < 3 && c < 3 ? bet(.6) : null;
