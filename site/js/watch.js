@@ -71,7 +71,7 @@ function frame(s, k, last) {
   const p = P, x = p.x, r = x.hands[s.h], y = r.y, w = p.was, T = moment(x, s, k, last), res = T.over && T.result, asks = s.ask && p.got[p.j] == null, same = w && w.h === s.h, table = $("#w-table", p.el);
   const show = i => r.c[i].length === 4 && (i === y || last && (s.open || []).includes(i) || !!(res && res.show && !T.seats[i].fold)), fresh = new Set(!same ? k ? [] : T.seats[y].cards : T.board.length > w.board.length ? T.board.filter(c => !w.board.includes(c)) : []);
   // the five cards that won light up, but not while a question about them is still to come
-  const later = x.steps.slice(p.j).some((q, i) => q.h === s.h && q.at === s.at && q.ask && p.got[p.j + i] == null), hl = last && s.hl && !(s.late && asks) ? s.hl : res && res.show && !later ? O.winners(T) : null, html = O.html(T, { me: y, fresh, show, hl });
+  const later = x.steps.slice(p.j).some((q, i) => q.h === s.h && q.at === s.at && q.ask && p.got[p.j + i] == null), hl = last && s.hl && !(s.late && asks) ? s.hl : res && res.show && !later ? O.winners(T) : null, html = O.html(T, { me: y, faces: true, fresh, show, hl });
   table.classList.toggle("still", !!(same && w.at === k)); if (table.dataset.now !== html) { table.innerHTML = html; table.dataset.now = html; const g = last && s.more && $$(".mid .pc", table)[T.board.length - 1]; if (g) g.classList.add("ghost"); }
   const log = $("#w-log", p.el); log.innerHTML = O.logHTML(T, y); const f = $(".log", log); f.scrollTop = f.scrollHeight; p.was = { h: s.h, at: k, board: T.board };
 }
