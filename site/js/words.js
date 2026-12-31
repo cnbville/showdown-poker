@@ -2810,6 +2810,31 @@ wenke
 - That is where you get off.
 ~ In the middle of the mountain the 2 cars meet. For 3 seconds one is not alone.
 ~ I know every tree up there. One of them waves, but only in the wind.
+waldo
++ I will shine my flashlight on that once more. Yes. It is really mine.
+- There it goes. I know that step. It is not coming back.
+~ At 3 in the morning every house makes a noise. This one says sorry afterwards.
+~ The piano in corridor 2 is out of tune. I have told it that nobody minds.
+perdita
++ I will wrap them one by one. Then I have something from it for longer.
+- Here you are, with a ribbon. Nothing leaves my table without a ribbon.
+~ Somebody once dropped off an empty box. It was wrapped so well that I never said a word.
+~ A knot tells you whether somebody was in a hurry. Most of them were.
+orlando
++ A dragon was guarding that. I asked it nicely.
+- When I tell this tomorrow, I win that one.
+~ This chair once belonged to an admiral. Or to a dentist. It depends on who is asking.
+~ Yesterday I told somebody the truth by accident. They did not rent a door.
+tilly
++ Won, 1 hand. More did not fit on the label.
+- Lost, 1 hand. I write small, then it looks like less.
+~ On door 12 it says: 1 shoe. I have never thought about a label for so long.
+~ Somebody wanted me to write: valuable. I wrote: heavy. That I could weigh.
+melchor
++ Thank you. I will put it next to the teapot, then it has company.
+- That goes quickly with you. I usually need a few years for it.
+~ I always make tea for 2. It is no trouble, the teapot is too big for one.
+~ People think a door is there for closing. I have 71 of them, and I like them best when somebody comes in.
 `;
 let p = null, n = 0; for (const l of TEXT.trim().split("\n")) { const k = KIND[l[0]]; if (k) p[k].push({ t: l.slice(2), id: `${p.id}.${n++}` }); else { const id = l.replace("!", ""); n = 0; p = WORDS[id] = { id, only: l !== id, won: [], lost: [], talk: [] }; } }
 // the words of a seat. The big tournament has several people with one name, and a letter behind it
