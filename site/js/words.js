@@ -2725,7 +2725,7 @@ samira
 - That is not in any of the 41 books. I would remember it.
 ~ In book 9 it rains for 11 pages. It is very exact rain.
 ~ I have read 41 books in which nothing happens. The 17th is the best one.
-balduin
+rainald
 + Hm? Oh. Put it over there, please.
 - Did I sleep through that? Good.
 ~ For 52 years I have been writing that nothing happened. It takes longer than one thinks.
