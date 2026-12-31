@@ -8,7 +8,7 @@ Pl.add({ id: "favorotis", favor: "otis", name: "The place under the bridge", sha
   how: "Waiting is not free. Every card costs something, and most of the time nothing comes. It is worth it when 3 things fit together: the price is small, what you are waiting for is so big that nobody can beat it, and the other one still has enough chips and cannot let go. With a small pair you see 3 of a kind on the flop about 1 time in 8 or 9. So this one time has to pay for all the others. Hinnerk is the right person for that. He has never let go of anything that was once on his line.",
   who: ["lou", "rita", "walt", "otis", "hinnerk"],
   people: {
-    hinnerk: { name: "Hinnerk", he: "he", style: "station", own: { glue: 1.3 }, ploys: { sheriff: .95 }, next: ["thin", "price", "delay"], temper: 0, who: "69, fishes on the other bank. He rows standing up, he says about 9 words a day, and he has a hook as big as a hand.",
+    hinnerk: { name: "Hinnerk", he: "he", style: "station", own: { glue: 1.3 }, ploys: { sheriff: .95 }, next: ["delay", "revenge", "lead"], temper: 0, who: "69, fishes on the other bank. He rows standing up, he says about 9 words a day, and he has a hook as big as a hand.",
       habit: "Hinnerk does not let go. What he has on his line he holds until the end.", beat: "Do not try to scare him. Come along for little, and when you have something big, ask for a lot.", first: "Hm.", up: "Strong line you have there.", down: "Got you.", seen: "There was nothing on that hook.", ok: "You may sit on my side. On the right.",
       face: { skin: "#c98f6c", hair: ["#d8d4c8", "beanie", "#24384f"], top: ["#4a5a4a", "roll"], beard: "full", age: 1, jaw: "wide", brow: "down", mouth: "flat", back: "#1c2a30" } }
   },
