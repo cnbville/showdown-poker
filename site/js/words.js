@@ -2650,6 +2650,61 @@ Tordis
 - That was it, I am going. After the next one.
 ~ From up there I see 4 villages. In one of them a child waves every morning. I always wave back.
 ~ I only keep my jacket on because I am about to leave. I have been about to leave since 7.
+silas
++ Sorry. Fried eggs or scrambled?
+- Still water under the keel. It goes on.
+~ A crooked ship sails, too. Only in circles.
+~ Last night I dreamed that we cast off. Nobody had told the tree that we are tied to.
+lorna
++ The cream always ends up on top!
+- There goes the butter. I still have the milk.
+~ Do you hear that? No? Then my boat is off. When it is on, you hear nothing else.
+~ I cannot sit still. My mother took me to the doctor for it. He said: that is a Lorna.
+eugenie
++ I write that down, with a small sun beside it.
+- Half an inch more to the left, and it would have been mine.
+~ My pencil rolls off the table faster than last week. That is a way to measure, too.
+~ I have sawed the legs of my bed at home until it was as crooked as here. I sleep much better.
+alban
++ No ace, and still mine. One never stops learning.
+- Then I will go and stir. The soup never argues.
+~ On a crooked ship you fill the plates only halfway. The other half would be under the table.
+~ Somebody has eaten the decoration again. It was made of soap.
+otilia
++ I will buy a screw with that. She needs 1,000 of them, but one begins with one.
+- Take it along. Everything on this ship slides over to that side anyway.
+~ When I bought her, everybody laughed. She did, too. It creaks when she laughs.
+~ Somebody wanted a cabin with a view. I had one with a hole. You see a lot through it.
+dunja
++ 1 more in. I make a line for that.
+- 1 out. I saw it go.
+~ Today 14 came in and 15 went out. I do not ask. But I lock the door twice.
+~ A ticket costs 4. With a good story why you cannot pay, it costs 3.
+fritjof
++ Not a speck of dust on it. I will take it.
+- Gone, with one wipe.
+~ Dust comes from people. Wax does not make any. I do not want to say anything by that.
+~ Earlier one of the figures sneezed. Nobody believes me.
+yasmin
++ A clean edge. I like that.
+- It has a crack now. I know about cracks.
+~ Do not laugh too much. I know how much work such a wrinkle is.
+~ Hands are harder than faces. A face may look bored. A hand may not.
+edwige
++ That goes into the cash box with the hole in it. It has been hungry for years.
+- Well. One thing less to dust.
+~ Children always ask me which ones are real. I say: the tired ones.
+~ Somebody once waited here for 2 hours until a wax postman answered. And went home quite content.
+zbigniew
++ 22 years on this chair. One learns when to get up.
+- I let that one go. I let one go every evening.
+~ Your left shoe has been untied since 3 o'clock. I did not want to disturb.
+~ The chair is older than I am. We take turns creaking.
+leontes
++ Straight on, and then on the left. That is where it was.
+- Platform 4. It has just left.
+~ Today somebody asked me where they are. I said: here. They were very grateful.
+~ Most people ask me where the toilets are. Then they ask whether I am sure.
 `;
 let p = null, n = 0; for (const l of TEXT.trim().split("\n")) { const k = KIND[l[0]]; if (k) p[k].push({ t: l.slice(2), id: `${p.id}.${n++}` }); else { const id = l.replace("!", ""); n = 0; p = WORDS[id] = { id, only: l !== id, won: [], lost: [], talk: [] }; } }
 // the words of a seat. The big tournament has several people with one name, and a letter behind it
