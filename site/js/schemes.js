@@ -253,12 +253,36 @@ const WHO = {
   cleo: { squeeze: .8, float: .6 }, omar: { hunter: .8, needle: .6 }, yuki: { stab: .9, float: .7 }, marta: { sheriff: .9, tell: .8 },
   vera: { study: .9 }, theo: { over: .8, actor: .8 }, zoe: { barrel: .8, resteal: .6 }, lasse: { small: .8, steal: .8 }
 };
+/* What they try after that. Once you have found out everything about somebody, and it no longer works against you, they give it up and come back with something new (learns, keep). pair, role, scale and stopgo stay free for people in later places */
+const NEXT = {
+  joy: ["checkraise", "truth", "tell"], sam: ["delay", "clock", "checkraise"], nico: ["trap", "needle", "small"], edda: ["steal", "float", "checkraise"], gus: ["squeeze", "trap", "stab"],
+  walt: ["actor", "trap", "hunter"], rita: ["click", "resteal", "truth"], otis: ["lead", "tell", "stab"], lou: ["over", "squeeze", "actor"],
+  magnus: ["float", "over", "needle"], frank: ["steal", "checkraise", "float"], priya: ["stab", "lead", "clock"], ivy: ["barrel", "isolate", "hunter"],
+  cleo: ["small", "trap", "delay"], omar: ["block", "limptrap", "over"], yuki: ["hunter", "clock", "actor"], marta: ["lead", "delay", "truth"],
+  vera: ["trap", "barrel", "hunter"], theo: ["click", "checkraise", "stab"], zoe: ["squeeze", "trap", "clock"], lasse: ["over", "needle", "trap"]
+};
+/* The people of the places bring theirs along, in site/tales/*.js: ploys: { scale: .95 }, next: ["trap", "barrel", "actor"]. How to choose: docs/places.md */
+const known = id => { let C = node ? null : (root.People || {}).CAST; if (node) try { C = require("./people.js").CAST; } catch (e) { C = null; } return C || {}; };
+/* What does not go together, because both want something different of the same cards, or one of them hides the other */
+const APART = { trap: "checkraise over scale barrel", small: "barrel over scale bully", delay: "barrel", scale: "block over", lead: "checkraise", jam: "stopgo ladder", ladder: "bully sheriff", sheriff: "small block", revenge: "hunter", actor: "truth clock tell", truth: "clock tell", clock: "tell", sleeper: "steal rush bully small stab barrel sheriff revenge" }, ALONE = ["role", "pair"];
+const apart = (a, b) => a !== b && (ALONE.includes(a) || ALONE.includes(b) || (APART[a] || "").split(" ").includes(b) || (APART[b] || "").split(" ").includes(a));
+// what somebody tries one after the other. Who comes without a list gets three that fit, always the same ones: nothing that somebody else in the same place does, and nothing that needs few chips or a second person
+function next(id) {
+  if (NEXT[id]) return NEXT[id]; const C = known(), c = C[id]; if (!c || !c.ploys) return []; if (c.next) return c.next; const near = new Set(Object.values(C).filter(x => x.place && x.place === c.place).flatMap(x => Object.keys(x.ploys || {})));
+  return c.next = P.shuffle(IDS.filter(x => !/^(pair|role|sleeper|jam|stopgo|ladder)$/.test(x) && fits(c, x) && !near.has(x)), P.seeded(word(id))).slice(0, 3);
+}
+// what somebody of the career or of a place is up to these days. N: what stayed from earlier evenings (keep), N.more: how often they have tried something new by now
+const now = (id, N) => { const n = N && N.more || 0, L = n ? next(id) : []; return n && L.length ? { [L[Math.min(n, L.length) - 1]]: .9 } : WHO[id] || (known()[id] || {}).ploys || null; };
+/* Somebody whom you have met before sits down again. s: the seat of people.js, N: what stayed (keep). They may have something new, and whoever played a part does not do so any longer once you know it */
+function come(s, N) {
+  if (!N) return s; if (N.more) s.ploys = { ...now(s.who, N) }; if (N.out && N.out.role && s.turn) { s.style = s.base = s.turn.style; if (s.turn.mind) s.mind = 1; else delete s.mind; if (s.turn.own) s.own = { ...s.turn.own }; } return s;
+}
 
 
 /* Everybody else is drawn anew for every table (Bots.field). Which kinds of player each scheme fits: a style, "mind" for somebody who thinks, "" for all of them. Only those for whom it would be unusual, so that it can be noticed: somebody who raises all the time anyway does not steal, they just raise.
    Two of them need more than a seat: "role" somebody who plays a part, "pair" a second person. They only come up where cast() is told so */
 const FITS = {
-  steal: "tag rock", resteal: "tag lag rock", squeeze: "tag lag rock mind", isolate: "tag rock", limptrap: "rock tag mind", jam: "rock station lag", stopgo: "tag lag station mind", rush: "", trap: "tag lag mind", checkraise: "tag rock station", float: "tag rock mind", delay: "tag rock station mind",
+  steal: "tag rock", resteal: "tag lag rock", squeeze: "tag lag rock mind", isolate: "tag rock", limptrap: "rock tag mind", jam: "rock station lag", stopgo: "tag lag station mind", rush: "", trap: "tag lag mind", checkraise: "tag rock station mind", float: "tag rock mind", delay: "tag rock station mind",
   barrel: "lag tag mind", lead: "station rock mind", block: "tag rock station mind", over: "lag tag rock mind", click: "", stab: "tag rock station mind", sheriff: "rock lag tag station", small: "tag lag mind", scale: "station rock tag lag", bully: "tag mind rock", ladder: "station lag", advert: "lag tag", sleeper: "tag lag mind",
   role: "tag lag mind", revenge: "station lag tag", hunter: "tag lag mind", study: "mind", actor: "", truth: "", needle: "lag tag mind", clock: "", tell: "", pair: ""
 };
@@ -427,7 +451,8 @@ const WORDS = {
   revenge: { start: ["I'll get that back.", "That one was mine. You'll see.", "We're not done, you and I."], end: ["Now we're even.", "That's better."] },
   study: { note: ["*writes something down", "*watches you for a while", "*nods slowly and looks at your chips"] },
   role: { naive: ["Is a flush better than a straight?", "Wait, is it my turn?", "What beats two pair?", "Do I have to bet now?", "I never know when to stop.", "My cousin says I should just call."], out: ["It took you long enough.", "Ah. You noticed.", "And I was having such a good time."] },
-  hunter: { eye: ["*looks at NAME first, then at the cards"] }
+  hunter: { eye: ["*looks at NAME first, then at the cards"] },
+  new: { hello: ["Last time you knew what I was doing. Not tonight.", "I have changed a few things since last time.", "You will not catch me with that again.", "I have been practicing. You will see.", "I know that you know. So I stopped."] } // the first words of somebody who has given up a scheme (keep)
 };
 const word = t => { let h = 7; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x9E3779B1) >>> 0; return (h ^ h >>> 13) >>> 0; };
 // the one movement of somebody with "tell", and whether it means a good hand or nothing. Both hang on the name, so they stay the same from evening to evening
@@ -438,6 +463,7 @@ const say = (id, v, n) => { const L = WORDS[id][v]; return L[Math.floor(n * L.le
 function dealt(T) {
   T.signs = { h: T.hand, l: [] }; T.used = { h: T.hand, l: [] };
   T.seats.forEach((s, i) => { const m = s.plot; if (!m || !m.foes) return; const j = T.seats.findIndex((x, k) => k !== i && (x.you ? m.foes[0] === "you" : x.name === m.foes[0])); if (j >= 0) m.foe = { i: j, left: m.foes[1], who: m.foes[0] }; delete m.foes; });
+  if (T.hand === 1) { const i = T.seats.findIndex(s => s.fresh && s.pos); if (i >= 0) note(T, { i, k: T.log.length, id: "new", v: "", t: say("new", "hello", P.seeded(mix(T.r, 1, i, 97))()) }); }
   T.seats.forEach((s, i) => { if (s.pos && s.ploys && s.ploys.pair && mate(T, i) >= 0 && T.seats[mate(T, i)].pos && s.cards.length === 2 && Bt().TOP[P.codeOf(s.cards)] < .1) note(T, { i, k: T.log.length, id: "pair", v: "strong", t: "*" + hint(T, i) }); });
 }
 /* What seat i shows with the move it is about to make. c: its group after the flop, -1 before it. a: the move */
@@ -452,7 +478,7 @@ function show(T, i, a, c, r) {
 // a movement without a meaning, never the one that gives this person away
 const idle = (T, i, k, r) => { const s = T.seats[i], own = s.ploys && s.ploys.tell ? habit(s).t : "", L = MOVES.filter(t => t !== own); note(T, { i, k, id: "", v: "", t: "*" + L[Math.floor(r() * L.length)] }); };
 // the newest sign that belongs to the last move, or to the deal: { i, t, k }, k: how many moves the hand had by then, as in talk.js
-function said(T) { const k = T.log.length, L = signs(T).filter(x => x.id === "pair" ? x.k === k : x.k === k - 1 && (T.log[k - 1] || {}).i === x.i), x = L[L.length - 1]; return x ? { i: x.i, t: x.t, k } : null; }
+function said(T) { const k = T.log.length, L = signs(T).filter(x => x.id === "pair" || x.id === "new" ? x.k === k : x.k === k - 1 && (T.log[k - 1] || {}).i === x.i), x = L[L.length - 1]; return x ? { i: x.i, t: x.t, k } : null; }
 /* Once a sign has come out, it says something about the cards: how likely each group shows it. c: the group of a hand at that moment. Null when the sign says nothing about a hand after the flop */
 const SAYS = { actor: { weak: [.03, .03, .06, .8, .8], strong: [.8, .8, .06, .03, .03] }, truth: { have: [.03, .03, .06, .8, .8], nothing: [.8, .8, .06, .03, .03] }, clock: { slow: [.03, .03, .08, .9, .9], fast: [.9, .9, .2, .03, .03] }, tell: { good: [.03, .03, .05, .8, .8], bad: [.8, .8, .05, .03, .03] } };
 function weight(T, i, k, c) { const s = T.seats[i]; let w = 1; if (!s.out) return w; for (const x of signs(T)) if (x.i === i && x.k === k && s.out[x.id] && SAYS[x.id]) w *= SAYS[x.id][x.v][c]; return w; }
@@ -622,7 +648,7 @@ function watch(T, open) {
     if (b.a && b.a.h === T.hand) { } else if (wild && (!b.a || !b.a.show && b.a.y < b.a.n)) b.a = { h: T.hand, y: 0, n: 0 }; else if (b.a && bets.length && T.hand - b.a.h <= 20) { b.a.n++; if (G[bets[bets.length - 1][1]] > 2) b.a.y++; }
     if (b.t && b.t.h < T.hand && b.t.h >= T.hand - 9 && bets.length && T.log.some(e => e.i === y && e.s)) { b.t.n++; if (G[bets[bets.length - 1][1]] > 2) b.t.y++; }
     // words and movements, with what was behind them
-    for (const x of signs(T)) if (x.i === i) { const key = x.id === "tell" || !x.id || x.id === "pair" || x.id === "study" || x.id === "hunter" ? x.t.replace(/^\*/, "") : x.id + ":" + x.v, m = b.m = b.m || {}, z = m[key] = m[key] || [0, 0, 0]; z[2]++; const g = G[x.k]; if (g > 2) z[0]++; else if (g >= 0 && g < 2) z[1]++; if (Object.keys(m).length > 14) delete m[Object.keys(m).find(j => m[j][2] < 2) || Object.keys(m)[0]]; }
+    for (const x of signs(T)) if (x.i === i && x.id !== "new") { const key = x.id === "tell" || !x.id || x.id === "pair" || x.id === "study" || x.id === "hunter" ? x.t.replace(/^\*/, "") : x.id + ":" + x.v, m = b.m = b.m || {}, z = m[key] = m[key] || [0, 0, 0]; z[2]++; const g = G[x.k]; if (g > 2) z[0]++; else if (g >= 0 && g < 2) z[1]++; if (Object.keys(m).length > 14) delete m[Object.keys(m).find(j => m[j][2] < 2) || Object.keys(m)[0]]; }
     // whom they go after: raises when somebody is in the hand already, and against the one who took a big pot from them
     if (first) {
       const { q, f, e } = first, came = T.log.slice(0, T.log.indexOf(e)).filter(x => x.pot && !x.s && (x.a === "call" || up2(x))).map(x => x.i), v = b.v = b.v || {}; T.seats.forEach((x, j) => { if (j !== i && x.pos) add(v, j + (came.includes(j) ? "" : "-"), up2(e)); });
@@ -672,7 +698,7 @@ function after(T) {
     if (!s.ploys || !s.pos) return; const m = s.plot = s.plot || {}, p = s.ploys, r = P.seeded(mix(T.r, T.hand, i, 97)), tell = (id, k, t) => out.push({ i, id, k, ...(t ? { t } : {}) }), net = R.net[i] || 0; m.n = (m.n || 0) + 1;
     // what the plans of this hand brought in, and how much of it was yours. A plan that has failed twice against you lately rests for a while
     const ids = [...new Set(used(T).filter(x => x[0] === i).map(x => x[1]))], from = y >= 0 ? Math.min(...used(T).filter(x => x[0] === i).map(x => x[2])) : 0, there = y >= 0 && me.pos && me.all > 0 && !T.log.slice(0, from).some(e => e.i === y && e.a === "fold"), yours = there ? net > 0 ? Math.min(net, me.all) : -Math.min(-net, Math.max(0, R.net[y])) : 0;
-    ids.forEach(id => { if (id === "value") id = "study"; if (!BOOK[id] || !p[id]) return; const a = m.did = m.did || {}, z = a[id] = a[id] || [0, 0, 0]; z[0]++; z[1] += Math.round(net); z[2] += Math.round(yours); tell(id, net > 0 ? "won" : net < 0 ? "lost" : "even"); if (net < 0 && there && R.net[y] > 0) { const f = m.fail = m.fail || {}; f[id] = [T.hand, ...(f[id] || [])].slice(0, 2); if (f[id].length > 1 && T.hand - f[id][1] <= 16) { (m.rest = m.rest || {})[id] = T.hand + 10; f[id] = []; tell(id, "rest"); } } });
+    ids.forEach(id => { if (id === "value") id = "study"; if (!BOOK[id] || !p[id]) return; const a = m.did = m.did || {}, z = a[id] = a[id] || [0, 0, 0]; z[0]++; z[1] += Math.round(net); z[2] += Math.round(yours); tell(id, net > 0 ? "won" : net < 0 ? "lost" : "even"); if (net < 0 && there && R.net[y] > 0) { if ((s.out || {})[id]) m.beat = (m.beat || 0) + 1; const f = m.fail = m.fail || {}; f[id] = [T.hand, ...(f[id] || [])].slice(0, 2); if (f[id].length > 1 && T.hand - f[id][1] <= 16) { (m.rest = m.rest || {})[id] = T.hand + 10; f[id] = []; tell(id, "rest"); } } });
     m.quiet = did(i) ? 0 : (m.quiet || 0) + 1; const seen = s.cards.length === 2, silly = seen && B.TOP[P.codeOf(s.cards)] > .3 && T.log.some(e => e.i === i && e.s && B.bluffed(T, e) === 1);
     if (p.advert) { // the show is over once everybody has seen it. Then it takes a while until people forget
       const a = m.ad = m.ad || { k: "show", left: 14 }; a.left--; if (a.k === "show" && silly && (R.show && !s.fold || wins(i))) { m.ad = { k: "cash", left: 22 + Math.floor(r() * 10) }; { const z = (s.book = s.book || {}).a; s.book.a = { y: 0, n: 0, ...(z && z.show ? z : {}), h: T.hand, show: 1 }; } tell("advert", "show", `*turns over ${s.cards.map(P.label).join(" and ")} and laughs`); } else if (a.left <= 0) m.ad = { k: a.k === "show" ? "cash" : "show", left: 14 }; }
@@ -694,15 +720,54 @@ function reveal(T, i, id) {
   if (id === "role" && s.turn) { s.face = s.style; s.style = s.base = s.turn.style; s.mood = null; if (s.turn.mind) s.mind = 1; else delete s.mind; if (s.turn.own) s.own = s.turn.own; (s.plot = s.plot || {}).turned = true; }
 }
 
-/* What stays when the evening is over and you meet this person again another day: { out, book, plot }, small and without seats and numbers of hands, which mean nothing at the next table */
+/* Your turn: the same moves, played by the student. [how often, what to do, what has to be true of the move besides LOOK, another way to look]. Only those that win chips at the right moment, and none that is somebody's weakness, except the call of the sheriff, which is right against somebody who bluffs.
+   A move counts when the hand is won and the coach did not call it a mistake (casebook.js). x: { q, f, e, g } as in LOOK, c: the bet as a share of the pot, pot: the pot at the end in big blinds, over: did the hand end before the flop, top: did nobody have as many chips as you,
+   calm: how many hands in a row without a bet of yours came before this one, had: your bets earlier in this hand, by street */
+const YOURS = {
+  steal: [3, "Everybody before you has folded, and you have one of the last 3 seats before the big blind. Raise, and win before the flop.", x => x.over],
+  resteal: [2, "Somebody raises from one of the last 3 seats before the big blind. Raise again from a blind, and win the hand."],
+  squeeze: [2, "Somebody raises, and somebody else calls. Raise again, and win the hand."],
+  isolate: [3, "Somebody has only called the big blind. Raise, and win the hand."],
+  jam: [2, "You have 13 big blinds or less. Go all-in before the flop, and win the hand.", x => x.q.eff <= 13 && !!x.e.all],
+  stopgo: [1, "You have 16 big blinds or less. Call a raise in one of the blinds, go all-in on the flop before anybody else bets, and win the hand."],
+  bully: [3, "You have the most chips at the table by far. Be the first to raise, and win the hand.", x => x.top],
+  checkraise: [1, "Check after the flop, raise when somebody bets, and win the hand."],
+  float: [2, "Call a bet after the flop. When they check the next card, bet, and win the hand."],
+  delay: [2, "Raise before the flop, check the flop, bet the turn, and win the hand."],
+  barrel: [2, "Bet the flop, the turn and the river in the same hand, and win it.", x => x.e.s === 3 && x.had[1] && x.had[2]],
+  stab: [2, "You did not raise before the flop, and everybody checks. Bet, and win the hand."],
+  block: [2, "Speak first on the turn or the river, bet a third of the pot or less, and win the hand.", x => x.c <= .36, x => x.e.s > 1 && !x.q.last && x.e.a === "bet"],
+  over: [2, "Bet 1.3 times the pot or more on the turn or the river, and win the hand.", x => x.c >= 1.25, x => x.e.s > 1 && x.e.a === "bet"],
+  small: [3, "Bet about a third of the pot on the flop, and win the hand.", x => x.e.s === 1 && x.c <= .4],
+  trap: [1, "Have two pair or better after the flop, check it, and win a pot of 15 big blinds or more.", x => x.g === 4 && x.pot >= 15],
+  sheriff: [1, "Call a bet on the river with no more than a middling pair, and win the hand.", x => x.e.s === 3 && x.g < 3],
+  sleeper: [1, "Do not bet or raise for 10 hands. Then bet with nothing, and win the hand.", x => x.g === 0 && x.calm > 9, x => x.e.s > 0 && up2(x.e)]
+};
+// which of them seat i has done in the hand that is over, and won: [{ id, n }], n: which of the moves of the hand it was, blinds not counted
+function deeds(T, i, calm) {
+  const B = Bt(), R = T.result, s = T.seats[i], out = [], had = {}; if (!R || !s.pos || s.cards.length !== 2 || !(R.net[i] > 0)) return out; const ids = T.board.map(c => ID[c]), boards = [null, 3, 4, 5].map(n => n && ids.length >= n ? B.boardInfo(ids.slice(0, n)) : null), t = B.TOP[P.codeOf(s.cards)]; let n = 0;
+  const pot = R.pots.reduce((a, p) => a + (p.back ? 0 : p.size), 0) / T.bb, over = !T.log.some(e => e.i >= 0 && e.s > 0) && !R.show, top = T.seats.every((z, j) => j === i || !z.pos || z.from < s.from);
+  T.log.forEach((e, k) => {
+    const at = n; if (e.i >= 0 && !/^(sb|bb|ante|bomb)$/.test(e.a)) n++; if (e.i !== i || !e.pot || e.a === "bomb") return; const q = e.s ? B.askPost(T, i, k) : B.askPre(T, i, k), f = scan(T, i, k), g = e.s && boards[e.s] ? B.group(ID[s.cards[0]], ID[s.cards[1]], boards[e.s]) & 7 : -1; f.bb = T.bb;
+    const x = { q, f, e, g, c: e.s ? frac(q, e) : 0, pot, over, top, calm: calm || 0, had: { ...had } }; for (const id in YOURS) { const [, , more, look] = YOURS[id]; if ((look ? look(x) : LOOK[id][0](q, f, e, g, t) && LOOK[id][1](q, f, e, g)) && (!more || more(x)) && !out.some(y => y.id === id)) out.push({ id, n: at }); }
+    if (up2(e)) had[e.s] = 1;
+  });
+  return out;
+}
+
+/* Does somebody notice by the end of this evening that you see through them? You know everything about them, and it has cost them chips against you twice, or they have tried it for two more evenings. Then they give it up */
+const learns = s => { const m = s.plot || {}, L = Object.keys(s.who && now(s.who, s) || {}); return L.length > 0 && (s.more || 0) < next(s.who).length && L.every(id => (s.out || {})[id]) && ((m.beat || 0) > 1 || (m.known || 0) > 1); };
+/* What stays when the evening is over and you meet this person again another day: { out, book, plot, more, old }, small and without seats and numbers of hands, which mean nothing at the next table.
+   more: how often they have tried something new, old: what they have given up, fresh: they come back with something new and you do not know it yet */
 function keep(s) {
-  const o = {}, b = s.book, m = s.plot; if (s.out) o.out = { ...s.out };
+  if (learns(s)) return { more: (s.more || 0) + 1, old: [...(s.old || []), ...Object.keys(now(s.who, s))], fresh: 1, book: { h: 0 } };
+  const o = {}, b = s.book, m = s.plot; if (s.out) o.out = { ...s.out }; if (s.more) { o.more = s.more; o.old = s.old || []; }
   // once there is nothing left to find out, the counting is over, and only the hands stay
   if (b && s.ploys && !hidden(s).length) o.book = { h: b.h || 0 }; else if (b) {
     const z = o.book = { c: b.c || {}, h: b.h || 0 }, l = b.l || { y: 0, n: 0 }, p = b.lp || [0, 0, 0], sum = [p[0] + l.y, p[1] + l.n, p[2] + (l.said ? 1 : 0)]; if (sum[1] || sum[2]) z.lp = sum; if (b.r) z.r = b.r.slice(-24); if (b.w) z.w = { ...b.w, h: 0 }; if (b.a) z.a = { ...b.a, h: 0 }; if (b.t) z.t = { ...b.t, h: -99 }; if ((b.no || []).length) z.no = b.no.slice(-2);
     if (b.m) z.m = Object.fromEntries(Object.entries(b.m).filter(([k, x]) => x[2] > 1 || k.includes(":")).sort((x, y) => y[1][2] - x[1][2]).slice(0, 7)); if (b.d) z.d = Object.fromEntries(Object.entries(b.d).filter(([, x]) => x[0] === x[1]).sort((x, y) => y[1][1] - x[1][1]).slice(0, 3));
   }
-  if (m) { const z = o.plot = {}; if (m.did) z.did = m.did; if (m.ad) z.ad = m.ad; if (m.plan) z.plan = m.plan; if (m.foe && m.foe.who) z.foes = [m.foe.who, Math.max(6, m.foe.left)]; if (m.beat) z.beat = m.beat; }
+  if (m) { const z = o.plot = {}; if (m.did) z.did = m.did; if (m.ad) z.ad = m.ad; if (m.plan) z.plan = m.plan; if (m.foe && m.foe.who) z.foes = [m.foe.who, Math.max(6, m.foe.left)]; if (m.beat) z.beat = m.beat; if (s.who && s.out && Object.keys(now(s.who, s) || {}).every(id => s.out[id])) z.known = (m.known || 0) + 1; }
   return o;
 }
 
@@ -726,6 +791,6 @@ function guess(T, i, id) {
   const s = T.seats[i], b = s.book = s.book || {}, a = ask(T, i), ok = a.right.includes(id); if (ok && id) { reveal(T, i, id); b.no = []; } else if (ok) b.none = T.hand; else { b.no = [...(b.no || []), id].slice(-6); b.wait = T.hand + 8; } return ok;
 }
 
-const Schemes = { give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
+const Schemes = { give, BOOK, IDS, PARTS, WHO, FITS, fits, cast, said, usually, ORDER, MOVES, HINTS, WORDS, LOOK, NOTES, RATE, SAYS, plans, mate, scan, facts, open, pre, post, sizes, wants, sized, part, raise, trace, key, dealt, show, words, like, keep, learns, now, next, come, apart, APART, ALONE, NEXT, YOURS, deeds, signs, used, weight, strong, real, mark, habit, hint, watch, suspects, stands, after, reveal, ready, hidden, ask, guess };
 if (node) module.exports = Schemes; else root.Schemes = Schemes;
 })(typeof self !== "undefined" ? self : this);

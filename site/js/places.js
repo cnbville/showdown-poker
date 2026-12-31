@@ -56,7 +56,7 @@ C.also.push((x, out) => { out.pl = {}; out.go = ""; if (x.pl && typeof x.pl === 
 // somebody nobody knows, of one kind (nobody has the name of somebody else at the table)
 const KINDS = { callers: { w: { station: 1 } }, rocks: { w: { rock: 1 } }, wild: { w: { lag: 1 } }, solid: { w: { tag: 1 } }, mix: { w: { station: 1.4, rock: 1, lag: 1.2, tag: 1 }, temper: .5 }, good: { w: { tag: 2, lag: 1.4 }, temper: .3 }, minds: { w: { tag: 2, lag: 1.4 }, minds: 1, temper: .2 } };
 function stranger(kind, g, taken) { for (;;) { const f = B.field(KINDS[kind] || KINDS.mix, 1, g)[0]; if (!taken.has(f.name)) { taken.add(f.name); return f; } } }
-const seat = (R, id) => ({ ...Pe.seat(id, { known: !!C.of(R, id).k }), notes: R.nb && R.nb[id] ? copy(R.nb[id]) : null });
+const seat = (R, id) => { const N = R.nb && R.nb[id]; return { ...Sch.come(Pe.seat(id, { known: !!C.of(R, id).k }), N), notes: N ? copy(N) : null }; };
 const nameOf = (N, id) => id === YOU ? "You" : CAST[id] ? CAST[id].name : (N.foes.find(f => f.id === id) || { name: "Somebody" }).name;
 // what waits for you next: the evening with everything your answer has changed, or the match
 function tonight(R, id) {
@@ -195,6 +195,6 @@ function buy(R, id, what, who) { const s = R.pl[id]; if (!s || s.c < 1) return f
 function again(R, id) { const s = R.pl[id], f = fresh(BOOK[id]); R.pl[id] = { ...f, did: s.did, told: s.told, won: s.won, prize: s.prize, im: s.im, n: s.n, tries: s.tries, backs: s.backs }; return R.pl[id]; }
 const clues = (R, id) => { const p = BOOK[id], s = of(R, id); return s.log.map((l, k) => p.parts[k].clue ? { k, good: l[1] || l[0] > 0 ? 1 : 0, t: p.parts[k].clue[l[1] || l[0] > 0 ? 0 : 1] } : null).filter(Boolean); };
 
-const Places = { unit, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, answer, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
+const Places = { seat, unit, COINS, MOST, STEP, HANDS, POINTS, SHAPES, BOOK, LIST, KINDS, add, shape, open, cardsOf, fresh, of, start, fix, tonight, asks, decide, can, cost, least, given, question, answer, stop, written, nameOf, tagOf, sit, before, ended, guessed, watch, onward, sign, heard, trust, leave, back, gate, pass, ready, buy, again, clues, part, prize, bring, coins: coinsBack };
 if (node) module.exports = Places; else root.Places = Places;
 })(typeof self !== "undefined" ? self : this);
