@@ -42,6 +42,8 @@
 /* ---------- what the light does ---------- */
 /* It lies over the table. Only how strong it is and where it is changes, so it costs next to nothing. It stands still with "Reduce motion" on the Mac, with Movement off, and when nobody has touched anything for 2 minutes */
 .lt{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:60px}
+/* around the table it fades away, so that nobody sees where the picture of the light ends */
+.lt{--soft:linear-gradient(transparent, #000 13%, #000 87%, transparent), linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);-webkit-mask-image:var(--soft);mask-image:var(--soft);-webkit-mask-composite:source-in,source-over;mask-composite:intersect,add}
 .lt > *{position:absolute;display:none;opacity:.8}
 /* what the light adds, the cloth gives: without it the table is a little darker */
 [data-light]{--glow:92%}
@@ -68,7 +70,7 @@
 @keyframes lt-beam{0%{transform:translateX(-110%);opacity:0}6%{opacity:1}24%{opacity:1}30%,100%{transform:translateX(205%);opacity:0}}
 /* the light that water throws at a wall: two nets of lines, one over the other */
 [data-light="water"] .lt i:nth-child(-n+2){display:block;inset:-24% -18%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='180'%3E%3Cg fill='none' stroke='%23c8ecff'%3E%3Cpath d='M0 46C34 12 66 78 130 46S226 12 260 46M0 128C44 160 86 94 130 128S220 160 260 128M64 0C98 34 32 66 64 92S98 146 64 180M196 0C162 44 228 66 196 92S162 146 196 180' stroke-opacity='.03' stroke-width='15'/%3E%3Cpath d='M0 46C34 12 66 78 130 46S226 12 260 46M0 128C44 160 86 94 130 128S220 160 260 128M64 0C98 34 32 66 64 92S98 146 64 180M196 0C162 44 228 66 196 92S162 146 196 180' stroke-opacity='.046' stroke-width='5'/%3E%3C/g%3E%3C/svg%3E");animation:lt-water 11s ease-in-out infinite alternate}
-[data-light="water"] .lt{-webkit-mask-image:radial-gradient(56% 60% at 50% 48%, #000 40%, transparent);mask-image:radial-gradient(56% 60% at 50% 48%, #000 40%, transparent)}
+[data-light="water"] .lt{--soft:radial-gradient(56% 60% at 50% 48%, #000 40%, transparent);-webkit-mask-composite:source-over;mask-composite:add}
 [data-light="water"] .lt i:nth-child(2){background-size:340px 230px;animation-duration:14s;animation-direction:alternate-reverse}
 @keyframes lt-water{from{transform:translate(-3%,3%) rotate(-3deg) scale(1.02,.94);opacity:.55}to{transform:translate(4%,-3%) rotate(3deg) scale(1.08);opacity:1}}
 /* the shadow of a cloud */
@@ -99,5 +101,5 @@
 @keyframes lt-car{0%{transform:translateX(-100%);opacity:0}20%{opacity:.7}80%{opacity:1}100%{transform:translateX(230%);opacity:0}}
 .lt b.lt-train{display:block;inset:-10% -120%;background:repeating-linear-gradient(90deg, transparent 0 24px, rgba(255,226,166,.2) 44px 104px, transparent 124px 150px);animation:lt-train 5.4s linear both}
 @keyframes lt-train{0%{transform:translateX(34%);opacity:0}16%{opacity:1}82%{opacity:1}100%{transform:translateX(-34%);opacity:0}}
-.lt-rest .lt.lt.lt i{animation-play-state:paused}.lt-still .lt.lt.lt i{animation:none;opacity:.8}
+.at-rest .lt.lt.lt i,:is(.at-rest,.moves-off) :is(.st-room > i,.st-hero-art::before){animation-play-state:paused}.lt-still .lt.lt.lt i{animation:none;opacity:.8}
 @media (prefers-reduced-motion:reduce){.lt.lt.lt.lt i{animation:none;opacity:.8}.lt.lt.lt b{display:none}}

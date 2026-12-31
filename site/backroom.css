@@ -10,6 +10,8 @@ a.br-card{transition:transform .35s var(--ease)}a.br-card:hover{transform:transl
 .br-text > span{font-size:15.5px;line-height:1.45;color:rgba(255,255,255,.90)}
 .st .br-card .st-btn.primary{background:#f4f5f7;color:#0b0c10}
 .br-text > .br-bar{display:block;height:6px;margin-top:6px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden}.br-bar i{display:block;height:100%;border-radius:9px;background:#fff;transition:width .3s}
+/* on a big screen the card grows with the window, so that the table can be seen, too */
+@media (min-width:1200px){.br-card{min-height:clamp(292px, 19.6vw, 480px);padding:clamp(30px, 2.4vw, 56px)}.br-text{width:min(clamp(400px, 27vw, 620px), 46%);gap:clamp(7px, .55vw, 13px)}.br-text b{font-size:clamp(38px, 2.7vw, 64px)}.br-text > span{font-size:clamp(15.5px, .95vw, 20px)}}
 @media (max-width:760px){.br-card{align-content:end;gap:14px;padding:190px 18px 18px}.br-card img{height:230px;object-position:62% 50%}.br-card::before{background:linear-gradient(180deg, transparent 60px, #0b0c11 226px)}.br-text{width:auto}}
 @media (prefers-reduced-motion:reduce){a.br-card,.br-bar i{transition:none}a.br-card:hover{transform:none}}
 #backroom-win{position:fixed;inset:0;z-index:300;background:#07080b}
