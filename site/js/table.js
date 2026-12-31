@@ -25,6 +25,17 @@ function rank(c, n) {
   return take(all, 5);
 }
 
+/* ---------- Omaha ---------- */
+// With T.game "omaha" everybody gets 4 cards, a hand is exactly 2 of them with exactly 3 of the shared ones, and no raise is bigger than the pot (omaha.js knows what 4 cards are worth)
+const FOUR = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], THREE = { 3: [[0, 1, 2]], 4: [[0, 1, 2], [0, 1, 3], [0, 2, 3], [1, 2, 3]], 5: [[0, 1, 2], [0, 1, 3], [0, 1, 4], [0, 2, 3], [0, 2, 4], [0, 3, 4], [1, 2, 3], [1, 2, 4], [1, 3, 4], [2, 3, 4]] };
+const five = [0, 0, 0, 0, 0], need = T => T.game ? 4 : 2;
+// the number of the best hand of 4 cards of your own (hole and board are card numbers). which: fills in the 5 cards that make it
+function rank4(hole, board, which) {
+  let top = -1; for (const [i, j, k] of THREE[board.length]) { five[2] = board[i]; five[3] = board[j]; five[4] = board[k]; for (const [a, b] of FOUR) { five[0] = hole[a]; five[1] = hole[b]; const r = rank(five, 5); if (r > top) { top = r; if (which) which.splice(0, 5, ...five); } } } return top;
+}
+// the same as Poker.best, but by the rule of Omaha. mine: the 2 of your own that count
+function best4(hole, board) { const w = []; rank4(hole.map(c => ID[c]), board.map(c => ID[c]), w); return { ...P.best(w.map(x => CARD[x])), mine: w.slice(0, 2).map(x => CARD[x]) }; }
+
 /* ---------- the table ---------- */
 const POS = { 2: ["BTN", "BB"], 3: ["BTN", "SB", "BB"], 4: ["BTN", "SB", "BB", "CO"], 5: ["BTN", "SB", "BB", "HJ", "CO"], 6: ["BTN", "SB", "BB", "UTG", "HJ", "CO"] };
 // the levels from the lesson about home tournaments; the big blind adds an ante of 1bb from level 6
@@ -35,8 +46,8 @@ const mix = (...a) => a.reduce((h, x) => { h = Math.imul(h ^ x, 0x9E3779B1) >>> 
 
 // ko: whoever has no chips left is out, as in every tournament. up: the small blind of the first hand, at a table where the blinds double whenever somebody leaves
 function create(o) {
-  const T = { v: 1, kind: o.kind === "sng" ? "sng" : "cash", ko: o.kind === "sng" || !!o.ko, up: o.up || 0, r: (o.seed == null ? Math.random() * 4294967296 : o.seed) >>> 0, unit: o.unit || 1, sb: o.sb || 1, bb: o.bb || 2, ante: 0, per: o.per || 0, level: 0, start: o.stack, hand: 0, btn: o.btn == null ? -1 : o.btn,
-    seats: o.seats.map(s => ({ name: s.name, style: s.style || "", you: !!s.you, stack: s.stack == null ? o.stack : s.stack, bought: s.stack == null ? o.stack : s.stack, place: 0, pos: "", cards: [], in: 0, all: 0, fold: true, done: true, acted: -1, from: 0, seen: { n: 0, v: 0, r: 0, b: 0, c: 0, sd: 0 } })),
+  const T = { v: 1, ...(o.game ? { game: o.game } : {}), kind: o.kind === "sng" ? "sng" : "cash", ko: o.kind === "sng" || !!o.ko, up: o.up || 0, r: (o.seed == null ? Math.random() * 4294967296 : o.seed) >>> 0, unit: o.unit || 1, sb: o.sb || 1, bb: o.bb || 2, ante: 0, per: o.per || 0, level: 0, start: o.stack, hand: 0, btn: o.btn == null ? -1 : o.btn,
+    seats: o.seats.map(s => ({ name: s.name, style: s.style || "", you: !!s.you, ...(o.game ? { four: 1 } : {}), stack: s.stack == null ? o.stack : s.stack, bought: s.stack == null ? o.stack : s.stack, place: 0, pos: "", cards: [], in: 0, all: 0, fold: true, done: true, acted: -1, from: 0, seen: { n: 0, v: 0, r: 0, b: 0, c: 0, sd: 0 } })),
     board: [], run: [], street: 0, bet: 0, step: 0, raises: 0, dead: 0, turn: -1, todo: "", over: true, end: false, log: [], result: null };
   if (T.kind === "sng") { T.unit = 25; [T.sb, T.bb] = LEVELS[0]; }
   if (T.btn < 0) T.btn = Math.floor(rand(T) * T.seats.length);
@@ -64,7 +75,8 @@ function deal(T, fixed) {
   T.seats.forEach(s => Object.assign(s, { pos: "", cards: [], in: 0, all: 0, fold: !has(s), done: false, acted: -1, from: s.stack }));
   for (let k = 0, i = T.btn; k < n; k++, i = after(T, i, has)) T.seats[i].pos = POS[n][k];
   // the shared cards are set aside at the deal: the same seed gives the same cards, whatever people do
-  if (deck) { let i = T.btn; for (let k = 0; k < n; k++) { i = after(T, i, has); T.seats[i].cards = [deck.pop(), deck.pop()]; } T.run = deck.slice(-5); } else { T.seats.forEach((s, i) => { if (!s.fold) s.cards = (fixed.cards[i] || []).slice(); }); T.run = fixed.run.slice(); }
+  if (deck) { let i = T.btn; for (let k = 0; k < n; k++) { i = after(T, i, has); T.seats[i].cards = [deck.pop(), deck.pop()]; if (T.game) T.seats[i].cards.push(deck.pop(), deck.pop()); } T.run = deck.slice(-5); } else { T.seats.forEach((s, i) => { if (!s.fold) s.cards = (fixed.cards[i] || []).slice(); }); T.run = fixed.run.slice(); }
+  if (T.game) T.seats.forEach(s => s.cards.sort((a, b) => ID[b] % 13 - ID[a] % 13 || ID[a] - ID[b])); // 4 cards are easier to read from high to low
   const sb = n === 2 ? T.btn : after(T, T.btn, has), bb = after(T, sb, has), blind = (i, a, x) => T.log.push({ s: 0, i, a, n: put(T, T.seats[i], x), to: T.seats[i].in, all: !T.seats[i].stack });
   if (T.bomb) { for (let k = 0, i = sb; k < n; k++, i = after(T, i, s => s.pos)) { blind(i, "bomb", T.bomb); T.seats[i].done = true; } T.bet = Math.max(...T.seats.map(s => s.in)); seek(T, T.btn); if (T.seats.some(s => s.ploys)) sch().dealt(T); return T; }
   blind(sb, "sb", T.sb); blind(bb, "bb", T.bb);
@@ -75,8 +87,10 @@ function deal(T, fixed) {
 const others = (T, s) => T.seats.filter(x => x !== s && !x.fold);
 function owes(T, s) { const o = others(T, s), top = o.some(x => x.stack > 0) ? T.bet : Math.max(0, ...o.map(x => x.in)); return Math.max(0, top - s.in); }
 function legal(T) {
-  const s = T.seats[T.turn]; if (!s) return null; const owe = owes(T, s), call = Math.min(owe, s.stack), max = s.in + s.stack;
-  return { check: !owe, call, raise: s.acted !== T.raises && max > T.bet && others(T, s).some(x => x.stack > 0), min: Math.min(max, T.bet + T.step), max, bet: !T.bet };
+  const s = T.seats[T.turn]; if (!s) return null; const owe = owes(T, s), call = Math.min(owe, s.stack), all = s.in + s.stack;
+  // pot-limit: you may call, and then raise by as much as is in the middle after that
+  const max = T.game ? Math.min(all, Math.max(T.bet + T.step, Math.floor((T.bet + pot(T) + owe) / T.unit) * T.unit)) : all;
+  return { check: !owe, call, raise: s.acted !== T.raises && max > T.bet && others(T, s).some(x => x.stack > 0), min: Math.min(max, T.bet + T.step), max, bet: !T.bet, all: max >= all }; // all: the largest raise is all you have
 }
 // the next seat to act, or what comes after this round of betting
 function seek(T, i) {
@@ -127,7 +141,7 @@ function finish(T) {
   const live = T.seats.map((s, i) => s.fold ? -1 : i).filter(i => i >= 0), show = live.length > 1, res = {}, score = {}, n = T.seats.length; let list = pots(T);
   if (!show) { // everyone else gave up: the part of the last bet that nobody called goes back
     const w = live[0], s = T.seats[w], top = Math.max(0, ...T.seats.filter(x => x !== s).map(x => x.all)), back = Math.max(0, s.all - top); list = [{ size: pot(T) - back, who: [w], back: false }]; if (back) list.push({ size: back, who: [w], back: true });
-  } else if (live.every(i => T.seats[i].cards.length === 2)) live.forEach(i => { const c = [...T.seats[i].cards, ...T.board]; score[i] = rank(c.map(x => ID[x])); res[i] = P.best(c); });
+  } else if (live.every(i => T.seats[i].cards.length === need(T))) live.forEach(i => { const h = T.seats[i].cards, c = [...h, ...T.board]; score[i] = T.game ? rank4(h.map(x => ID[x]), T.board.map(x => ID[x])) : rank(c.map(x => ID[x])); res[i] = T.game ? best4(h, T.board) : P.best(c); });
   for (const p of list) {
     const best = Math.max(...p.who.map(i => score[i] || 0)); p.win = p.who.filter(i => (score[i] || 0) === best).sort((a, b) => (a - T.btn - 1 + n) % n - (b - T.btn - 1 + n) % n);
     const share = Math.floor(p.size / p.win.length / T.unit) * T.unit; let rest = p.size - share * p.win.length; // the odd chip goes to the first winner after the button
@@ -149,10 +163,10 @@ function finish(T) {
 /* Every way the shared cards still to come can fall, or 4,000 drawn boards before the flop. each(score, seats) gets a number for the hand of everybody who is still in.
    Cards that were folded count as unknown, the way anybody at the table would work it out. */
 function runs(T, each, rng) {
-  const L = T.seats.map((s, i) => s.fold || s.cards.length !== 2 ? -1 : i).filter(i => i >= 0), board = T.board.map(c => ID[c]), need = 5 - board.length, hole = {}, score = {}, dead = new Set(board); L.forEach(i => { hole[i] = T.seats[i].cards.map(c => ID[c]); hole[i].forEach(c => dead.add(c)); });
-  const deck = Array.from({ length: 52 }, (_, i) => i).filter(i => !dead.has(i)), run = more => { const b = [...board, ...more]; L.forEach(i => { score[i] = rank([...hole[i], ...b]); }); each(score, L); }; rng = rng || Math.random;
-  if (!need) run([]); else if (need === 1) deck.forEach(c => run([c])); else if (need === 2) for (let a = 0; a < deck.length; a++) for (let b = a + 1; b < deck.length; b++) run([deck[a], deck[b]]);
-  else for (let k = 0; k < 4000; k++) { const d = deck.slice(), x = []; for (let j = 0; j < need; j++) { const i = j + Math.floor(rng() * (d.length - j)); [d[j], d[i]] = [d[i], d[j]]; x.push(d[j]); } run(x); }
+  const own = need(T), L = T.seats.map((s, i) => s.fold || s.cards.length !== own ? -1 : i).filter(i => i >= 0), board = T.board.map(c => ID[c]), come = 5 - board.length, hole = {}, score = {}, dead = new Set(board); L.forEach(i => { hole[i] = T.seats[i].cards.map(c => ID[c]); hole[i].forEach(c => dead.add(c)); });
+  const deck = Array.from({ length: 52 }, (_, i) => i).filter(i => !dead.has(i)), run = more => { const b = [...board, ...more]; L.forEach(i => { score[i] = T.game ? rank4(hole[i], b) : rank([...hole[i], ...b]); }); each(score, L); }; rng = rng || Math.random;
+  if (!come) run([]); else if (come === 1) deck.forEach(c => run([c])); else if (come === 2) for (let a = 0; a < deck.length; a++) for (let b = a + 1; b < deck.length; b++) run([deck[a], deck[b]]);
+  else for (let k = 0; k < (T.game ? 1500 : 4000); k++) { const d = deck.slice(), x = []; for (let j = 0; j < come; j++) { const i = j + Math.floor(rng() * (d.length - j)); [d[j], d[i]] = [d[i], d[j]]; x.push(d[j]); } run(x); }
 }
 // how often each seat wins if everybody stays to the end, from 0 to 1, a tie counted as a part. The same cards always give the same numbers
 function odds(T) { const sum = T.seats.map(() => 0); let n = 0; runs(T, (score, L) => { const top = Math.max(...L.map(i => score[i])), w = L.filter(i => score[i] === top); w.forEach(i => { sum[i] += 1 / w.length; }); n++; }, P.seeded(11)); return sum.map(x => x / n); }
@@ -164,7 +178,7 @@ const CODE = { fold: "f", check: "k", call: "c", bet: "b", raise: "r" }, WORD = 
 // who: the seat that keeps the record. Cards that seat never saw are left out unless open is true. th: the seats that think (mind.js)
 function record(T, who, open) {
   const show = T.result && T.result.show;
-  return { v: 1, k: T.kind, bl: [T.sb, T.bb, T.ante], u: T.unit, b: T.btn, y: who, n: T.seats.map(s => s.name), t: T.seats.map(s => s.style), s: T.seats.map(s => s.pos ? s.from : 0), c: T.seats.map((s, i) => s.pos && (open || i === who || (show && !s.fold) || (T.face && !s.fold)) ? s.cards.join("") : ""), m: T.board.join(""),
+  return { v: 1, ...(T.game ? { g: T.game } : {}), k: T.kind, bl: [T.sb, T.bb, T.ante], u: T.unit, b: T.btn, y: who, n: T.seats.map(s => s.name), t: T.seats.map(s => s.style), s: T.seats.map(s => s.pos ? s.from : 0), c: T.seats.map((s, i) => s.pos && (open || i === who || (show && !s.fold) || (T.face && !s.fold)) ? s.cards.join("") : ""), m: T.board.join(""),
     a: T.log.filter(e => CODE[e.a]).map(e => [e.i, CODE[e.a], e.to]), w: T.result ? T.result.net : [], ...(T.seats.some(s => s.mind) ? { th: T.seats.map(s => s.mind ? 1 : 0) } : {}), ...(T.bomb ? { bo: T.bomb } : {}) };
 }
 const pairs = s => (String(s || "").match(/../g) || []).filter(P.isCard);
@@ -173,14 +187,14 @@ function checkRecord(r) {
   const int = (x, lo, hi) => Number.isInteger(x) && x >= lo && x <= hi, arr = (a, n) => Array.isArray(a) && a.length === n; if (!r || r.v !== 1 || !Array.isArray(r.n)) return null; const n = r.n.length;
   if (n < 2 || n > 6 || !arr(r.s, n) || !arr(r.c, n) || !arr(r.w, n) || !arr(r.bl, 3) || !Array.isArray(r.a) || r.a.length > 200 || !int(r.b, 0, n - 1) || !int(r.y, 0, n - 1)) return null;
   if (!r.s.every(x => int(x, 0, 1e7)) || !r.w.every(x => int(x, -1e7, 1e7)) || !r.bl.every(x => int(x, 0, 1e6)) || r.bl[1] < 1 || r.s.filter(x => x > 0).length < 2 || !r.s[r.b]) return null;
-  const c = r.c.map(pairs), m = pairs(r.m), all = [...c.flat(), ...m]; if (c.some(x => x.length !== 0 && x.length !== 2) || c[r.y].length !== 2 || m.length > 5 || new Set(all).size !== all.length) return null;
+  const c = r.c.map(pairs), m = pairs(r.m), all = [...c.flat(), ...m], own = r.g === "omaha" ? 4 : 2; if (r.g && own === 2 || c.some(x => x.length !== 0 && x.length !== own) || c[r.y].length !== own || m.length > 5 || new Set(all).size !== all.length) return null;
   if (!r.a.every(x => arr(x, 3) && int(x[0], 0, n - 1) && WORD[x[1]] && int(x[2], 0, 1e7))) return null;
-  const out = { v: 1, k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice(), ...(Array.isArray(r.th) && r.th.length === n ? { th: r.th.map(x => x ? 1 : 0) } : {}), ...(int(r.bo, 1, 1e6) ? { bo: r.bo } : {}) };
+  const out = { v: 1, ...(r.g ? { g: r.g } : {}), k: r.k === "sng" ? "sng" : "cash", bl: r.bl.slice(), u: int(r.u, 1, 1000) ? r.u : 1, b: r.b, y: r.y, n: r.n.map(x => String(x).slice(0, 24)), t: r.n.map((_, i) => ["station", "rock", "lag", "tag"].includes((r.t || [])[i]) ? r.t[i] : ""), s: r.s.slice(), c: c.map(x => x.join("")), m: m.join(""), a: r.a.map(x => x.slice()), w: r.w.slice(), ...(Array.isArray(r.th) && r.th.length === n ? { th: r.th.map(x => x ? 1 : 0) } : {}), ...(int(r.bo, 1, 1e6) ? { bo: r.bo } : {}) };
   try { const T = replay(out, out.a.length); return T.board.length === m.length ? out : null; } catch (e) { return null; }
 }
 // the table as it was after the first k moves of a recorded hand
 function replay(r, k) {
-  const T = create({ kind: "cash", unit: r.u, sb: r.bl[0], bb: r.bl[1], stack: 0, btn: r.b, seed: 1, seats: r.n.map((name, i) => ({ name, style: r.t[i], you: i === r.y, stack: r.s[i] })) }), m = pairs(r.m); T.ante = r.bl[2]; T.kind = r.k; if (r.th) r.th.forEach((x, i) => { if (x && T.seats[i]) T.seats[i].mind = 1; });
+  const T = create({ kind: "cash", ...(r.g ? { game: r.g } : {}), unit: r.u, sb: r.bl[0], bb: r.bl[1], stack: 0, btn: r.b, seed: 1, seats: r.n.map((name, i) => ({ name, style: r.t[i], you: i === r.y, stack: r.s[i] })) }), m = pairs(r.m); T.ante = r.bl[2]; T.kind = r.k; if (r.th) r.th.forEach((x, i) => { if (x && T.seats[i]) T.seats[i].mind = 1; });
   const run = m.slice(); if (run.length < 5) { const used = new Set([...m, ...r.c.flatMap(pairs)]); for (const c of P.fullDeck()) { if (run.length === 5) break; if (!used.has(c)) run.push(c); } }
   const kind = T.kind; T.kind = "cash"; deal(T, { btn: r.b, cards: r.c.map(pairs), run, ...(r.bo ? { bomb: r.bo } : {}) }); T.kind = kind; T.more = true;
   const go = () => { while (T.todo === "street" && T.board.length < m.length) step(T); };
@@ -198,6 +212,6 @@ function story(T, k) {
 // does seat i act last on the later streets, among those still in?
 const lastToAct = (T, i) => { const n = T.seats.length, d = j => (j - T.btn - 1 + n) % n; return T.seats.every((s, j) => s.fold || j === i || d(j) < d(i)); };
 
-const Table = { ID, CARD, POP, STR, rank, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, runs, odds, reach, left, blinds, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
+const Table = { need, ID, CARD, POP, STR, rank, rank4, best4, THREE, LEVELS, POS, rand, mix, create, deal, legal, fit, act, step, settle, pots, pot, runs, odds, reach, left, blinds, after, topUp, record, checkRecord, replay, pairs, story, lastToAct };
 if (typeof module !== "undefined" && module.exports) module.exports = Table; else root.Table = Table;
 })(typeof self !== "undefined" ? self : this);

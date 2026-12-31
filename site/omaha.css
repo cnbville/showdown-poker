@@ -1,0 +1,19 @@
+/* Omaha: 4 cards at every seat (oval.js puts the class "four" on the table). The plates keep their size, so the cards lie closer together. */
+.four .sp .shut .pc + .pc{margin-left:-11px}.four .sp .shut .pc:nth-child(2){transform:rotate(-2.5deg)}.four .sp .shut .pc:nth-child(3){transform:rotate(2.5deg)}
+.four .sp .open{gap:2px}.four .sp:not(.me) .open .pc{--w:34px}
+.four .sp.me .open{gap:6px}.four .sp.me .open .pc.lg{--w:clamp(54px, 5.4vw, 66px)}
+.four .sp.peek .open{gap:2px;margin-bottom:-22px}.four .sp.peek .open .pc{--w:30px}.four .sp.peek .pc-i{top:3px}.four .sp.peek .pc-i b{font-size:16px}.four .sp.peek .pc-i i{font-size:12px}
+/* the 2 of your 4 cards that count at the moment, and the 3 on the table that go with them, stand a little higher */
+.four .pc.use{transform:translateY(-9px)}.four .mid .pc.use{transform:translateY(-5px)}
+.four .b0{left:calc(50% + 34px + 2 * clamp(54px, 5.4vw, 66px))}
+@media (max-width:760px), (max-height:480px) and (min-width:600px){
+  .four .sp .shut .pc{--w:24px}.four .sp .shut .pc + .pc{margin-left:-9px}
+  .four .sp.me .open{gap:4px}.four .sp.me .open .pc.lg{--w:clamp(44px, 13.4vw, 56px)}
+  .tb-felt .four .sp:not(.me) .open{gap:1px}.tb-felt .four .sp:not(.me) .open .pc{--w:24px}.four .sp.shown:not(.me) .pc-c{display:none}.four .sp.shown:not(.me) .pc-i{left:0;right:0;top:3px;display:grid;justify-items:center;line-height:1}.four .sp.shown:not(.me) .pc-i b{font-size:15px}.four .sp.shown:not(.me) .pc-i i{font-size:12px}
+  .four .sp.peek .open{margin-bottom:-14px}.four .sp.peek .pc-i{top:2px}.four .sp.peek .pc-i b{font-size:13.5px}.four .sp.peek .pc-i i{font-size:10px}
+  .four .b0{left:calc(50% + 26px + 2 * clamp(44px, 13.4vw, 56px))}
+}
+@media (max-width:374px){.four .s1,.four .s5{top:67%}.four .b1,.four .b5{top:calc(67% - 52px)}.tb-felt .four .sp:not(.me) .open .pc{--w:20px}.four .sp:not(.me) .open .pc-i b{font-size:12.5px}.four .sp:not(.me) .open .pc-i i{font-size:9px}}
+/* the way to the table on the Play page */
+.om-banner .fan{--fw:58px;padding:12px 38px 0 30px;margin-bottom:-10px}.om-lessons{margin-top:-4px}
+@media (max-width:760px){.st a.om-banner{grid-template-columns:minmax(0,1fr) auto}.om-banner .fan{grid-column:1/-1;justify-content:flex-start;margin-bottom:-2px}}
