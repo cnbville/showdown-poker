@@ -1,4 +1,4 @@
-/* The written nights: the first season in every room is not drawn but told. Each of these nights has a story, mostly a rule of its own, and a task that has nothing to do with the standings.
+/* The written nights: the first 2 seasons in every room are not drawn but told. Each of these nights has a story, mostly a rule of its own, and a task that has nothing to do with the standings.
    The texts and what is special about each night lie in tales/, as plain data. This file knows the parts they are made of: the rules a night can have, the tasks it can set, and how the table finds out
    whether you did it. career.js calls it before and after every hand. No page in here, so it also runs in Node (tools/nights.js plays every night a few hundred times and says how hard it is). */
 (function (root) {
@@ -13,6 +13,8 @@ const HANDS = 15, TAIL = 5, CHIPS = 200, len = X => X.len || HANDS;
    A night: { t: title, a: what happens before, rule, aim, ev: [{ h: after which hand, who, t }], c: a question before you sit down, w: how it ends when you did it, l: how it ends when you did not, pay: in seats of the room, back: a card that you once gave away and win back with the task }.
    The order never changes and nothing is taken out: progress is kept by the number of the night */
 const BOOK = {}, add = b => { b.nights.forEach((n, k) => { n.k = k; n.at = b.id; }); BOOK[b.id] = b; return b; }, night = (id, k) => BOOK[id] && BOOK[id].nights[k] || null;
+// the second season of a room, in a file of its own (tales/bar2.js): more nights at the end of the list, against the same people in the same order
+const more = (id, L) => { const b = BOOK[id]; L.forEach(n => { n.k = b.nights.length; n.at = id; b.nights.push(n); }); return b; };
 const nameOf = id => Pe.CAST[id] ? Pe.CAST[id].name : id === "new" ? "the guest" : id;
 /* What a text says can depend on what happened before: {water?This|That} says This when you once chose the water, and {2c?This|That} when you have the 2 of clubs. {!water?...} is the other way round. "bar:7" stands for 7 nights that were told in the bar. {@marta} is what Marta is called at this table, so with a mask it says which one she wears. X: the table */
 const knows = (R, k) => { if (k[0] === "!") return !knows(R, k.slice(1)); const [at, n] = k.split(":"); return !!R && (n ? !!R.wn && !!R.wn[at] && R.wn[at][0] >= n : !!(R.mk && R.mk[k]) || !!(R.cards && R.cards[k] > 0)); };
@@ -202,6 +204,6 @@ function plan(R, id, who, len) {
 function mark(R, id, k, ok) { const w = R.wn[id] = R.wn[id] || [0, 0]; w[0] = Math.max(w[0], k + 1); if (ok) w[1] |= 1 << k; }
 const done = (R, id) => { const w = R.wn && R.wn[id] || [0, 0], b = BOOK[id]; return { told: b ? Math.min(w[0], b.nights.length) : 0, did: b ? b.nights.filter(n => w[1] >> n.k & 1).length : 0, all: b ? b.nights.length : 0 }; };
 
-const Nights = { aboard, HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, TURNS, add, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, fresh, plan, mark, done, had };
+const Nights = { aboard, HANDS, TAIL, CHIPS, BOOK, MASKS, KINDS, TURNS, add, more, night, tell, knows, facts, dress, chair, begin, stage, settle, fits, hand, said, styled, stop, stops, answered, end, far, fresh, plan, mark, done, had };
 if (node) module.exports = Nights; else root.Nights = Nights;
 })(typeof self !== "undefined" ? self : this);
