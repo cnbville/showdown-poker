@@ -2,7 +2,7 @@
    It folds until somebody asks. As long as nobody has answered which hand it was, no card of the others is open, neither at the table nor in the review, and the next hand waits.
    node tools/t/asks.js site [id evening] */
 const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
-const dir = process.argv[2] || "site", only = process.argv[3], shots = process.env.SHOTS, ASKS = [["wrongstation", 0, "lineup"], ["wrongstation", 3, "lineup"], ["tollbooth", 0, "odds"], ["roomseven", 0, "why"]].filter(x => !only || x[0] === only && (process.argv[4] == null || +process.argv[4] === x[1]));
+const dir = process.argv[2] || "site", only = process.argv[3], shots = process.env.SHOTS, ASKS = [["wrongstation", 0, "lineup"], ["wrongstation", 3, "lineup"], ["mole", 6, "lineup"], ["tollbooth", 0, "odds"], ["roomseven", 0, "why"]].filter(x => !only || x[0] === only && (process.argv[4] == null || +process.argv[4] === x[1]));
 let bad = 0, n = 0; const ok = (c, m, x) => { n++; if (!c) { bad++; console.log("FAIL", m, x === undefined ? "" : JSON.stringify(x).slice(0, 400)); } };
 (async () => {
   const site = await require("../serve")(dir), b = await chromium.launch(), base = site.url.replace(/\/?$/, "/"); if (shots) fs.mkdirSync(shots, { recursive: true });

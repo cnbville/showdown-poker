@@ -67,7 +67,7 @@ const table = {
   begin(o) { if (!o || !Th.byN(o.n) || !Th.open(D(), o.n)) return null; const e = Th.byN(o.n), { T: Tt, V } = Th.begin(o.n, Date.now() >>> 0); Object.assign(V, { ev: 0, looks: LOOKS }); return { T: Tt, V, hand: 0, len: e.len, name: night(o.n).t }; },
   before(X) { const V = X.V; X.hand++; X.out = []; X.look = null; if (V.show != null) { V.ev = V.show + 1; delete V.show; } Th.before(X.T, V); }, dealt() {}, dice: () => undefined, watch() {}, given: () => null,
   // what belongs to the plan is no mistake tonight, whatever the book says
-  trust(X, m, a) { if (m.g === "mistake" && Th.belongs(X.T, X.V, a, m.to || 0)) { m.g = "ok"; m.o = 1; m.b = m.a; delete m.c; m.why = "By the book that is too much. But it is what stands in your envelope, and tonight that counts more."; } },
+  trust(X, m, a) { if (m.g === "mistake" && Th.belongs(X.T, X.V, a, m.to || 0)) { m.g = "ok"; m.o = 2; m.b = m.a; delete m.c; m.why = "By the book that is too much. But it is what stands in your envelope, and tonight that counts more."; } },
   ended(X) { X.out = Th.after(X.T, X.V); if (Th.over(X.T, X.V)) X.done = true; }, hints: () => true, hint: () => true, last: X => X.done ? X.V.full ? "Open the envelope" : "It is over" : "Next hand", ready: () => true,
   head: (X, H) => `Hand ${X.hand}${H(` of ${X.len}`)} · <b class="${X.V.net < 0 ? "minus" : "plus"}">${T.signed(X.V.net)}${H(" " + noun(X.V.net, "chip"))}</b>`,
   top(X) {
