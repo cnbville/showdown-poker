@@ -22,7 +22,9 @@ function moves(d) {
   const box = call.closest("#tb-dock, #hc-dock"); return { call, fold: one("[data-act=fold]", box), raise: one("[data-act=raise]", box), hint: one("[data-go=hint]", box), sizes: [...box.querySelectorAll("[data-to]")], size: window.Tables.size };
 }
 // the part of the page that can be seen between the bar at the top and the one at the bottom
-const free = d => { const a = d === document && $(".bar"), b = d === document && $(".phonebar"), at = a ? a.getBoundingClientRect() : null, h = d.defaultView.innerHeight; return [at && at.bottom > 0 && at.top < 20 ? at.bottom : 0, b && seen(b) ? b.getBoundingClientRect().top : h]; };
+const free = d => { const a = d === document && $(".bar"), b = d === document && $(".phonebar"), at = a ? a.getBoundingClientRect() : null, h = d.defaultView.innerHeight; return [at && !beside() && at.bottom > 0 && at.top < 20 ? at.bottom : 0, b && seen(b) ? b.getBoundingClientRect().top : h]; };
+// in a wide window the menu stands beside the page and not above it
+const beside = () => { const a = $(".bar"), r = a && a.getBoundingClientRect(); return !!r && r.height > r.width; };
 const inside = (e, [hi, lo]) => { const r = e.getBoundingClientRect(); return e.closest(".bar,.phonebar") ? true : r.bottom > hi + 8 && r.top < lo - 8; };
 
 /* ---------- from button to button ---------- */
@@ -54,8 +56,10 @@ function walk(d, way, again) {
   if (a && a.type === "range" && flat) { a.value = +a.value + (+a.max - +a.min) / 40 * (way === "right" ? 1 : -1); for (const t of ["input", "change"]) a.dispatchEvent(new d.defaultView.Event(t, { bubbles: true })); return; }
   // nothing is chosen yet, or the page has been moved away from it: begin with what can be seen
   if (!a || !inside(a, v)) { const L = all.filter(e => inside(e, v) && !e.closest(".bar,.phonebar")), b = way === "up" ? L[L.length - 1] : L.find(e => e.matches(".primary")) && !a ? L.find(e => e.matches(".primary")) : L[0]; return b ? take(b, d, again) : glide(d, (way === "up" ? -.5 : .5) * (lo - hi), again); }
-  // the bar at the top stays where it is while the page moves. It is reached from the top of the page only
-  const bar = !!a.closest(".bar,.phonebar"), far = d.defaultView.scrollY > 12, b = next(a, way, all.filter(e => bar || flat || !far ? !(bar && !flat) || inside(e, v) : !e.closest(".bar,.phonebar")));
+  // the bar at the top stays where it is while the page moves, so it is reached from the top of the page only. A menu beside the page is reached from everywhere, by going left
+  const menu = e => !!e.closest(".bar,.phonebar"), bar = menu(a), side = d === document && beside(), far = d.defaultView.scrollY > 12, mid = e => { const r = e.getBoundingClientRect(); return r.top + r.bottom; };
+  let b = next(a, way, flat ? all : bar ? all.filter(side ? menu : e => inside(e, v)) : side || far ? all.filter(e => !menu(e)) : all);
+  if (!b && side && way === (bar ? "right" : "left")) b = all.filter(e => menu(e) !== bar && inside(e, v)).sort((x, y) => Math.abs(mid(x) - mid(a)) - Math.abs(mid(y) - mid(a)))[0] || null;
   if (b && !flat) { const r = b.getBoundingClientRect(), out = way === "down" ? r.top - lo : hi - r.bottom; if (out > (lo - hi) * .45) return glide(d, (way === "up" ? -.5 : .5) * (lo - hi), again); }
   if (b) take(b, d, again); else if (!flat) glide(d, (way === "up" ? -.5 : .5) * (lo - hi), again);
 }
