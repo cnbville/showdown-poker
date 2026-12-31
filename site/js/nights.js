@@ -119,6 +119,8 @@ const KINDS = {
   row: { hand(H, a) { H.G.forEach(m => { if (a.st != null && !!m.s !== !!a.st || a.ok) return; a.q = m.g === "mistake" ? 0 : a.q + 1; if (a.q >= a.n) a.ok = 1; }); }, far: (X, a) => count(a) },
   // stay calm: after every hand that has cost you at least so many chips (lost), the next one without a mistake. n: how often it may go wrong
   cool: { hand(H, a, X) { if (a.on && H.G.length) { a.seen = (a.seen || 0) + 1; a.on = 0; if (H.G.some(m => m.g === "mistake") && ++a.q > (a.n || 0)) a.ok = -1; } if (H.T.result.net[me] <= -(a.lost || 5)) a.on = 1; }, end: (X, a) => a.q <= (a.n || 0), far: (X, a) => X.mute ? "counted at the end" : a.seen ? `${a.seen - a.q} of ${a.seen} so far` : "not needed yet" },
+  // no single hand costs you more than n chips. For tables with a lot of chips on them
+  brake: { hand(H, a) { const lost = -H.T.result.net[me]; a.q = Math.max(a.q, lost); if (a.q > a.n) a.ok = -1; }, end: (X, a) => a.q <= a.n, far: (X, a) => a.q > 0 ? `${a.q} so far, ${a.n} at most` : "nothing lost so far" },
   // you said what somebody holds, and were right
   read: { said(x, a) { if (x.ok && (!a.who || x.who === a.who) && ++a.q >= a.n) a.ok = 1; }, far: (X, a) => count(a) },
   // you folded a pair or better, and it was beaten. own: you had bet or raised after the flop yourself before that
