@@ -1,6 +1,6 @@
 /* A wide window, 1200 px and more: the Mac app on a MacBook and on a big screen. A page lies on its side like the screen does: its name and its menu on the left, everything else beside it over the
    whole width. Below 1200 px nothing in this file counts, there a page is one column. The boxes .side and .stage come from js/app.js, .home-top too, the .spread of a lesson from js/lesson.js */
-.side,.stage,.home-top,.spread,.sp-text,.sp-art,.sp-cards,.wing{display:contents}
+.side,.stage,.home-top,.spread,.sp-text,.sp-art,.sp-cards,.wing,.se-lot{display:contents}
 .home-rest{padding-top:var(--space-7)}
 @media (min-width:1200px){
   :root{--gutter:clamp(28px, 2.4vw, 64px);--menu:clamp(212px, 15.6vw, 350px);--lane:clamp(28px, 2.5vw, 60px);--under:calc(66px + var(--strip, 0px))}
@@ -88,6 +88,9 @@
   :is(.narrow,.checkbox) .qa.pic > .q{grid-area:2/2}:is(.narrow,.checkbox) .qa.pic > .opts{grid-area:3/2}:is(.narrow,.checkbox) .qa.pic > .after{grid-area:4/2;align-content:start}
   :is(.narrow,.checkbox) .qa.pic .felt{min-height:clamp(320px, 48vh, 640px);border-radius:999px}.checkbox .qa.pic .felt{min-height:clamp(300px, 40vh, 520px)}
   :is(.narrow,.checkbox) .qa.pic > .art :is(.show,.players,.player) .pc{--w:clamp(46px, 3.6vw, 84px)}.narrow #drill > section.round{max-width:980px;margin-inline:0}
+  /* before an exam, a sprint or the test for the starting point: what counts, as tiles beside each other */
+  .narrow #drill > section.round:has(.goals.big){max-width:none}.narrow .round .goals.big{list-style:none;padding:0;grid-template-columns:repeat(3, minmax(0,1fr));gap:16px;max-width:none}
+  .narrow .round .goals.big li{padding:clamp(18px, 1.5vw, 32px);border-radius:var(--radius-lg);background:var(--fill-1);font-size:clamp(17px, 1.05vw, 22px);line-height:1.4;color:var(--fg)}
   :is(.narrow,.checkbox) .qa.pic .felt .pc{--w:clamp(58px, 5vw, 112px)}:is(.narrow,.checkbox) .qa.pic .felt .pc.lg{--w:clamp(72px, 6.6vw, 146px)}
   :is(.narrow,.checkbox) .qa .q{font-size:clamp(20px, 1.35vw, 28px);line-height:1.3}
   :is(.narrow,.checkbox) .qa .opts .st-btn{min-height:62px;font-size:17px}
@@ -102,6 +105,14 @@
 
   /* ---------- lists and panels in columns ---------- */
   .stage > .sol-top{grid-template-columns:clamp(220px, 20vw, 420px) minmax(0,1fr)}.st .jo-suit > .jo-people{grid-template-columns:repeat(2, minmax(0,1fr))}
+  /* settings: what can be chosen on top, the keys and the controller beside each other below it */
+  .settings-room .cols{grid-template-columns:repeat(2, minmax(0,1fr));gap:16px;align-items:stretch}.settings-room .cols > .stack{display:contents}.settings-room .se-panel{align-content:start}
+  .settings-room .se-lot{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;grid-area:1/2/3/3}.settings-room .se-lot:first-child{grid-area:1/1}.settings-room .cols > .stack:last-child > :first-child{grid-area:2/1}
+  .settings-room .stack:first-child > .se-board{grid-area:3/1}.settings-room .stack:last-child > .se-board{grid-area:3/2}.settings-room .se-more{grid-area:4/1/5/3}
+  /* the map: up to 3 tickets in a row, and the dining car as one more line, each night under the 4 cards that it needs */
+  .jo-tickets:has(> :nth-child(6)){grid-template-columns:repeat(3, minmax(0,1fr))}
+  .st .jo-suit > .jo-four{grid-template-columns:repeat(13, minmax(0,1fr));gap:0}.st .jo-four a.cx-person{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:8px;padding:8px 4px 10px;border-radius:14px;text-align:center}.st .jo-four a.cx-person:not(:hover){background:none;box-shadow:none}
+  .jo-four .tl-hole{width:58px;height:81px;margin:0}.jo-four .cx-face.lg{--s:58px;margin-block:11px 12px}.jo-four .cx-person b{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}.jo-four .cx-person small{margin-top:3px;font-size:11.5px;line-height:1.25}.jo-four .jo-tell{display:none}.jo-four .jo-new{display:inline}
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(2, minmax(0,1fr));gap:18px var(--lane)}.stage .terms:has(> :nth-child(9)) > div{grid-template-columns:minmax(0,1fr);align-content:start}
   .stage:has(> .wt-intro){grid-template-columns:repeat(2, minmax(0,1fr))}.stage:has(> .wt-intro) > *{grid-column:1/-1}.stage:has(> .wt-intro) > .wt-row1{grid-column:auto}
 
@@ -129,8 +140,17 @@
   .cx-street .wing:first-child{grid-area:1/2/3/3}.cx-street .wing:last-child{grid-area:2/1;grid-template-columns:repeat(2, minmax(0,1fr));align-items:start}
 }
 /* the smallest of the wide windows, a MacBook Air: 5 cards in a row on the cloth of a lesson need its whole half */
+/* the settings of the app in 2 columns: it has one box more, so the coach stands under the sound */
+@media (min-width:1200px) and (max-width:1699px){
+  .se-app .se-lot.se-lot{display:contents}.settings-room .se-app > .stack:first-child > .se-lot > :first-child{grid-area:1/1/3/2}.se-app > .stack:first-child > .se-lot > :last-child{grid-area:4/2}
+  .settings-room .se-app.se-app > .stack:last-child > :first-child{grid-area:1/2}.se-app > .stack:last-child > .se-lot > :first-child{grid-area:2/2/4/3}.se-app > .stack:last-child > .se-lot > :last-child{grid-area:3/1/5/2}
+  .settings-room .se-app > .stack:first-child > .se-board{grid-area:5/1}.settings-room .se-app > .stack:last-child > .se-board{grid-area:5/2}.settings-room .se-app .se-more{grid-area:6/1/7/3}
+}
+@media (min-width:1200px) and (max-width:1699px){.jo-tickets:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child){grid-template-columns:repeat(6, minmax(0,1fr))}.jo-tickets:has(> :nth-child(5):last-child) > *{grid-column:span 2}.jo-tickets:has(> :nth-child(5):last-child) > :nth-child(n+4){grid-column:span 3}}
 @media (min-width:1200px) and (max-width:1399px){.spread .felt{padding-inline:clamp(12px, 1.8vw, 24px)}.spread .stepper{grid-template-columns:minmax(0,1fr)}}
 @media (min-width:1400px){
+  /* people of a room and the schemes of a part of the book: 5 in a row leave nobody alone in the last one */
+  .stage .cs-book,.stage .cx-asks .cx-people.wide{grid-template-columns:repeat(5, minmax(0,1fr))}
   .stage .st-rows:has(> .rank-row){grid-template-rows:repeat(5, auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px 16px}
   .stage > .stack:has(> section > .st-table){grid-template-columns:repeat(2, minmax(0,1fr));gap:34px var(--lane);align-items:start}
   .you-room .cols{grid-template-columns:repeat(3, minmax(0,1fr));grid-template-rows:auto minmax(0,1fr)}.you-room .cols > .stack:first-child{display:contents}
@@ -139,6 +159,9 @@
 @media (min-width:1700px){
   .stage .terms:has(> :nth-child(9)){grid-template-columns:repeat(3, minmax(0,1fr))}
   .stage > .stack:has(> section > .st-table){grid-template-columns:repeat(3, minmax(0,1fr))}
+  .settings-room .cols{grid-template-columns:repeat(6, minmax(0,1fr))}.settings-room .se-lot{grid-area:1/5/2/7}.settings-room .se-lot:first-child{grid-area:1/1/2/3}.settings-room .cols > .stack:last-child > :first-child{grid-area:1/3/2/5}
+  .settings-room .stack:first-child > .se-board{grid-area:2/1/3/4}.settings-room .stack:last-child > .se-board{grid-area:2/4/3/7}.settings-room .se-more{grid-area:3/1/4/7}
+  .settings-room .se-keys{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));column-gap:30px;align-content:start}.settings-room .se-keys > *{grid-column:2}.settings-room .se-keys > :first-child{grid-area:1/1}.settings-room .se-keys > :nth-child(2){grid-area:2/1/7/2}.settings-room .se-keys > :nth-child(3){grid-row:1;margin-top:4px}
   .stage .cc-stops,.stage .courselist:has(> :nth-child(4):last-child){grid-template-columns:repeat(2, minmax(0,1fr))}
   .lo-cases{grid-template-columns:repeat(6, minmax(0,1fr))}.lo-cases > :not(h2){grid-column:span 2}.lo-cases > :nth-child(n+5),.lo-cases > h2 ~ :last-child:nth-child(even){grid-column:span 3}
   .stage:has(> .cx-banner):has(> .wt-intro) > :is(.cx-banner,.wt-intro){grid-column:auto}
@@ -152,7 +175,7 @@
   /* check a hand: what is asked, the table and the hand so far, all three next to each other */
   .play-grid.full > .stack:has(> #hc-dock){grid-template-columns:clamp(420px, 25vw, 620px) minmax(0,1fr);gap:clamp(18px, 1.5vw, 34px);align-items:start}.stack:has(> #hc-dock) > #hc-table{order:2}.hc-first .hc-q{grid-template-columns:minmax(0,1fr)}.hc-first .hc-q > :is(.fields,.fields ~ *){grid-column:1}
   body.ranks-open.at-table .play-grid.full:has(> aside > .wing){grid-template-columns:minmax(0,1fr) 384px}body.ranks-open.at-table aside.stack:has(> .wing){grid-template-columns:minmax(0,1fr)}
-  .st .jo-suit > .jo-people,.tl-said{grid-template-columns:repeat(3, minmax(0,1fr))}
+  .st .jo-suit > .jo-people:not(.jo-four){grid-template-columns:repeat(4, minmax(0,1fr))}.tl-said{grid-template-columns:repeat(3, minmax(0,1fr))}
 }
 /* a high window: table, cards, seats and chips grow with it. Everything is measured by the width of the table itself */
 @media (min-width:1400px) and (min-height:860px){
@@ -161,8 +184,10 @@
   .duel .felt{min-height:clamp(420px, calc(100vh - 430px - var(--strip, 0px)), 760px);align-content:space-evenly}.duel .felt .pc{--w:clamp(56px, 7.6vh, 104px)}.duel .felt .pc.lg{--w:clamp(70px, 9.6vh, 132px)}
   .tbl .plate{min-width:clamp(124px, 12.6cqw, 196px);max-width:clamp(150px, 15.6cqw, 240px);padding:clamp(7px, .8cqw, 12px) clamp(12px, 1.2cqw, 18px);border-radius:clamp(16px, 1.7cqw, 24px)}
   .tbl .pl-top b{font-size:clamp(14px, 1.45cqw, 20px)}.tbl .pl-top i{font-size:clamp(10.5px, 1.05cqw, 14px)}.tbl .stk{font-size:clamp(21px, 2.3cqw, 34px)}.tbl .plate small{font-size:clamp(12px, 1.2cqw, 16px);max-width:clamp(132px, 13.6cqw, 210px)}
-  .tbl .mid{gap:clamp(9px, 1cqw, 16px)}.tbl .mid .pc{--w:clamp(60px, 7.2cqw, 112px)}.tbl .mid .made{font-size:clamp(14px, 1.5cqw, 21px)}.tbl .pot{font-size:clamp(14px, 1.5cqw, 21px)}
+  .tbl .mid{gap:clamp(9px, 1cqw, 16px)}.tbl .mid .pc{--w:clamp(56px, min(7.2cqw, 11.6cqh), 112px)}.tbl .mid .made{font-size:clamp(14px, 1.5cqw, 21px)}.tbl .pot{font-size:clamp(14px, 1.5cqw, 21px)}
   .tbl .sp.me .open .pc.lg{--w:clamp(78px, 8.6cqw, 134px)}.tbl .sp.me .plate{min-width:clamp(200px, 20cqw, 300px);max-width:none}
   .tbl .sp.shown:not(.me) .open .pc{--w:clamp(44px, 5cqw, 76px)}
-  .tbl .bt{font-size:clamp(15px, 1.6cqw, 23px)}.tbl .bt .chip{width:clamp(19px, 2cqw, 29px);height:clamp(19px, 2cqw, 29px)}.tbl .b0{left:calc(50% + 41px + clamp(78px, 8.6cqw, 134px))}
+  .tbl .bt{font-size:clamp(15px, 1.6cqw, 23px)}.tbl .bt .chip{width:clamp(19px, 2cqw, 29px);height:clamp(19px, 2cqw, 29px)}
+  /* the chips grow with the table, so they lie further away from open cards: beside yours, beside those of the seat at the top, and outside of the five in the middle */
+  .tbl{--off:clamp(41px, 4.6cqw, 70px)}.tbl .b0{left:calc(50% + var(--off) + clamp(78px, 8.6cqw, 134px))}.tbl:has(.s3.shown) .b3{left:calc(50% + var(--off) + clamp(46px, 5.1cqw, 78px))}.tbl .b2{left:29.5%;top:32%}.tbl .b4{left:70.5%;top:32%}
 }

@@ -8,11 +8,16 @@ const A = process.argv.slice(2), one = A[0] === "one" ? A.slice(1) : null;
 const inLag = T => T.seats.some((s, i) => i && s.pos && !s.fold && /lag/.test(s.style));
 /* Somebody who has read the task and goes for it where it makes some sense. Gives back a move, or nothing when the task does not matter here */
 function toward(T, X, r) {
-  const a = X.aim; if (!a || a.ok && !["net", "keep"].includes(a.k)) return null; const L = Tb.legal(T), s = T.seats[me], g = T.street ? Ms.look(T, me, T.street) : 0, c = g & 7, pot = Tb.pot(T), bet = f => ({ a: L.raise ? "raise" : L.check ? "check" : "call", to: L.raise ? Tb.fit(T, L.bet ? pot * f : T.bet * 3) : 0 }), t = T.game ? Ob.place(s) : B.TOP[P.codeOf(s.cards)], foes = T.seats.filter((x, i) => i && !x.fold && x.pos).length, st = Tb.story(T), first = !st.raises && !st.limp.length, i = a.who || a.over || a.lost && a.lost[0], at = i ? X.ids.indexOf(i) : -1, inn = at > 0 && T.seats[at].pos && !T.seats[at].fold, no = { a: L.check ? "check" : "fold", to: 0 }, go = { a: L.check ? "check" : "call", to: 0 }, seen = T.log.filter(e => e.s === T.street && (e.a === "bet" || e.a === "raise")).pop(), open = () => ({ a: "raise", to: Tb.fit(T, 3 * T.bb) });
+  const a = X.aim; if (!a || a.ok && !["net", "keep", "about"].includes(a.k)) return null; const L = Tb.legal(T), s = T.seats[me], g = T.street ? Ms.look(T, me, T.street) : 0, c = g & 7, pot = Tb.pot(T), bet = f => ({ a: L.raise ? "raise" : L.check ? "check" : "call", to: L.raise ? Tb.fit(T, L.bet ? pot * f : T.bet * 3) : 0 }), t = T.game ? Ob.place(s) : B.TOP[P.codeOf(s.cards)], foes = T.seats.filter((x, i) => i && !x.fold && x.pos).length, st = Tb.story(T), first = !st.raises && !st.limp.length, i = a.who || a.over || a.lost && a.lost[0], at = i ? X.ids.indexOf(i) : -1, inn = at > 0 && T.seats[at].pos && !T.seats[at].fold, no = { a: L.check ? "check" : "fold", to: 0 }, go = { a: L.check ? "check" : "call", to: 0 }, seen = T.log.filter(e => e.s === T.street && (e.a === "bet" || e.a === "raise")).pop(), open = () => ({ a: "raise", to: Tb.fit(T, 3 * T.bb) });
   if (a.k === "few" && (X.hand < (a.from || 1) || a.to && X.hand > a.to)) return null; if (a.k === "few") return !T.street && !L.check && t > (a.q >= a.n - 1 ? .06 : .14) ? no : null;
   if (a.k === "often") { const now = X.hand >= (a.from || 1) && (!a.to || X.hand <= a.to); return now && !T.street && !L.check && first && L.raise && t < .5 ? open() : null; }
   if (a.k === "never") { if (T.street || L.check) return null; return t < (st.raises ? .07 : .2) && L.raise ? st.raises ? bet(1) : open() : no; }
   if (a.k === "net" && a.n < 0) return !T.street && !L.check && t > .22 ? no : null;
+  // a good host: let somebody win who has not won yet, do not take the last chips of anybody, and go to bed with about as much as before
+  if (a.k === "gain") return inn && (foes === 1 || T.street && c < 4 && foes < 3) && Nt.had(T.seats[at]) + T.seats[at].all - T.seats[at].bought < a.n + 12 ? no : null;
+  if (a.k === "won") { const o = T.seats.map((x, i) => i).filter(i => i && T.seats[i].pos && !T.seats[i].fold), of = i => !a.of || a.of.includes(X.ids[i]); if (a.of) { const i = o.find(of); return i && !((a.w || [])[i] >= a.n) && (o.length === 1 || T.street && c < 4 && o.length < 3) ? no : null; } return o.length && o.length < 3 && o.every(i => !((a.w || [])[i] >= a.n)) ? no : T.street && c < 4 && o.length < 3 && o.some(i => !((a.w || [])[i] >= a.n)) ? no : null; }
+  if (a.k === "stand" || a.k === "all") { const o = T.seats.filter((x, i) => i && x.pos && !x.fold); return o.some(x => x.stack + x.bet < 45) && (T.street || o.length < 3) ? no : null; }
+  if (a.k === "about") { const n = Nt.had(s) + s.all - s.bought; return n > a.n * .6 ? T.street ? c < 4 ? L.check ? no : L.call <= pot * .6 && n > a.n ? go : no : no : L.check ? no : L.call <= 3 * T.bb && n > a.n ? go : no : n < -a.n * .7 ? null : !T.street && !L.check && t > .12 ? no : null; }
   if (a.k === "guard") return inn && T.street && !L.check && c < 3 && seen && seen.i === at ? no : inn && T.street && L.check && c < 3 ? no : null;
   if (a.k === "keep") return inn && foes === 1 ? no : null;
   if (a.k === "image") return a.q && T.street && L.check && foes < 3 && c < 2 ? bet(.6) : null;
@@ -38,13 +43,30 @@ function toward(T, X, r) {
 }
 // what somebody says about a stranger or about the one they are looking for, from what everybody can count
 const share = s => [s.seen.v / Math.max(1, s.seen.n), s.seen.r / Math.max(1, s.seen.n)], USUAL = { station: [.45, .05], rock: [.13, .08], lag: [.38, .28], tag: [.22, .17] };
-// who has whose plan, or who plays which part: somebody who keeps notes, and gives the plans out so that all of it fits best. Nobody has their own, every part is there one time, and with twice each of them at least one time. NONE: so much has to speak for a part before somebody believes that there is one
+// who has whose plan, or who plays which part (when the parts are about the story and not about plans, 6 of 10 have listened): somebody who keeps notes, and gives the plans out so that all of it fits best. Nobody has their own, every part is there one time, and with twice each of them at least one time. NONE: so much has to speak for a part before somebody believes that there is one
 const NONE = 1.2;
 /* somebody puts down a part in the middle of the evening (stop, with see: who it is). You say so as soon as they have raised in 2 of their last 4 hands, or in 3 of the last 7 */
 function sure(X) { const a = [X.must, X.aim].find(a => a && a.k === "stop" && a.see && !a.ok), T = X.T; if (!a) return; Sc.watch(T, false); const s = T.seats[X.ids.indexOf(a.see)], h = (s && s.book || {}).r || "", n = k => h.slice(-k).split("R").length - 1; X.sure = n(4) > 1 || n(7) > 2; }
 function deal(X, r) {
-  sure(X); const a = [X.must, X.aim].find(a => a && a.k === "whose" && !a.ok), T = X.T; if (!a) return; Sc.watch(T, false); const P4 = a.parts ? a.parts.map(p => p[0]) : a.plan, W = a.of.map(id => { const L = Sc.suspects(T, X.ids.indexOf(id)); return P4.map(p => p === "none" ? NONE : (L.find(x => x.id === p) || { w: 0 }).w); });
+  sure(X); const a = [X.must, X.aim].find(a => a && a.k === "whose" && !a.ok), T = X.T; if (!a) return; if (a.parts && !a.parts.some(p => Sc.BOOK[p[0]])) { X.whose = X.whose || (r() < .6 ? a.is.slice() : P.shuffle(a.is.slice(), r)); return; } Sc.watch(T, false); const P4 = a.parts ? a.parts.map(p => p[0]) : a.plan, W = a.of.map(id => { const L = Sc.suspects(T, X.ids.indexOf(id)); return P4.map(p => p === "none" ? NONE : (L.find(x => x.id === p) || { w: 0 }).w); });
   const all = (k, used) => k === W.length ? a.twice && P4.some((_, j) => !used.includes(j)) ? [] : [[]] : W[k].flatMap((_, j) => !a.parts && j === k || !a.twice && used.includes(j) ? [] : all(k + 1, [...used, j]).map(x => [j, ...x])), worth = x => x.reduce((s, j, k) => s + W[k][j], 0); X.whose = P.shuffle(all(0, []), r).sort((x, y) => worth(y) - worth(x))[0].map(j => a.parts ? P4[j] : a.of[j]);
+}
+/* In the dark (rule dark) nobody sees the own cards. What is left: the seat, the price, and what the others do. A bean pays when many chips are at stake, or when there are more beans than hands. Whoever has to win without cards (wish) raises whenever nobody before them has, and bets whenever they only check. Gives back a move, or nothing as soon as the cards have been felt. q: how sensible they are */
+function dark(T, X, q, r) {
+  if (!Nt.blind(X)) return null; const L = Tb.legal(T), s = T.seats[me], pot = Tb.pot(T), st = Tb.story(T), bb = T.bb, in4 = T.seats.filter((x, i) => i && x.pos && !x.fold), foes = in4.length, duel = T.seats.filter(x => x.pos).length === 2, G = [X.must, X.aim].filter(a => a && !a.ok), wish = G.find(a => a.blind && (!a.pos || (a.pos === "blind" ? ["SB", "BB"] : ["CO", "BTN"]).includes(s.pos))), kept = Math.max(0, ...G.filter(a => a.k === "spare").map(a => a.n)), free = Math.max(0, X.dark - kept), rest = Math.max(duel ? 5 : 1, (X.match ? 20 : X.len || 60) - X.hand + 1), rich = free / rest;
+  const no = { a: L.check ? "check" : "fold", to: 0 }, go = { a: L.check ? "check" : "call", to: 0 }, up = f => L.raise ? { a: "raise", to: Tb.fit(T, L.bet ? pot * f : T.street ? T.bet * 3 : ((duel ? 2.5 : 3) + st.limp.length) * bb) } : go, touch = () => free > 0 && Nt.feel(X), mine = T.log.filter(e => e.i === me && e.pot && (e.a === "bet" || e.a === "raise")), late = ["CO", "BTN", "SB"].includes(s.pos), price = L.check ? 0 : L.call / (pot + L.call);
+  if (r() > q) { const x = r(); if (x < .3 && touch()) return null; return x < .55 ? no : x < .8 ? L.call > pot ? no : go : up(.5); }
+  // few chips behind: now every hand can be the last one
+  if (duel && Math.min(s.stack, ...in4.map(x => x.stack)) + s.bet < 14 * bb && touch()) return null;
+  if (!T.street) {
+    if (L.check) return st.limp.length && (st.limp.length < 3 && r() < (wish ? .5 : .15) || duel && r() < .4) ? up(1) : no;
+    if (duel) { if (rich > (st.raises ? .15 : .4) && touch()) return null; return !st.raises ? r() < .85 ? up(1) : no : price < .36 && r() < .5 ? go : no; }
+    if (!st.raises && !st.limp.length && late) return r() < (wish ? .95 : .7) ? up(1) : no; if (!st.raises && !wish && rich > .45 && touch()) return null;
+    if (!st.raises && st.limp.length < 2 && (late && wish || s.pos === "BTN") && r() < (wish ? .8 : .5)) return up(1); if (st.raises === 1 && s.pos === "BB" && L.call <= 2 * bb && r() < (wish ? .7 : .35)) return go; return st.raises && rich > .4 && touch() ? null : no;
+  }
+  if (!L.check) { if (pot >= (duel ? 5 : 7) * bb && price < .4 && touch()) return null; return price < .15 ? go : no; }
+  const all = T.log.filter(e => e.s === T.street - 1 && e.s && e.pot).every(e => e.a === "check"), street = mine.filter(e => e.s).length, led = mine.some(e => !e.s), last = T.log.filter(e => e.s === T.street && e.pot).length >= foes;
+  if (foes < 3 && !street && (led || last || T.street > 1 && all) && r() < (wish ? .9 : .7)) return up(.55); if (street && pot >= 8 * bb && touch()) return null; return street === 1 && wish && foes < 2 && r() < .4 ? up(.6) : no;
 }
 function think(X, r) {
   deal(X, r); const a = X.aim, T = X.T; if (!a || a.ok) return; if (a.k === "guess" && X.hand >= 8) { const i = a.who ? X.ids.indexOf(a.who) : T.seats.findIndex((s, i) => i && !X.guessed[i] && s.seen.n >= 8), s = T.seats[i]; if (!s || s.seen.n < 8 || X.guessed[i]) return; const [v, u] = share(s), k = Object.entries(USUAL).sort(([, x], [, y]) => Math.hypot(x[0] - v, (x[1] - u) * 1.5) - Math.hypot(y[0] - v, (y[1] - u) * 1.5))[0][0]; X.guessed[i] = k; s.known = true; Nt.styled(X, i, s.style === k || s.base === k || !!s.mind && /ag/.test(k)); }
@@ -62,7 +84,7 @@ function night(id, k, N, q, blind, seed) {
     } out.push(y);
   } return out;
 }
-module.exports = { toward, think, night };
+module.exports = { toward, think, dark, night };
 if (require.main !== module) return;
 if (one) { console.log(JSON.stringify(night(one[0], +one[1], +one[2], +one[3], one[4] === "blind", +one[5]))); return; }
 const what = A.find(x => /^[a-z]+(:\d+)?$/.test(x) && x !== "blind") || "", num = A.filter(x => /^[\d.]+$/.test(x)).map(Number), N = num[0] || 60, q = num[1] || .8, blind = A.includes("blind"), jobs = [], res = {};

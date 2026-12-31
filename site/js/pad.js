@@ -19,7 +19,7 @@ function moves(d) {
   const other = d !== document, one = (s, e = d) => [...e.querySelectorAll(s)].find(seen) || null;
   if (other) { if (one("#panel")) return null; if (!one("#act")) return one("#after") ? { next: one("#next") } : null; return { call: one("#call"), fold: one("#fold"), raise: one("#raise"), hint: one("#hint"), sizes: [...d.querySelectorAll("#sizes button")], size: parseFloat(d.getElementById("to").getAttribute("aria-valuetext")) || 0 }; }
   if (d.querySelector("dialog[open]")) return null; const call = one("#tb-dock [data-act=call], #hc-dock [data-act=call]"); if (!call) { const next = one("#tb-dock [data-go=next]"); return next ? { next } : null; }
-  const box = call.closest("#tb-dock, #hc-dock"); return { call, fold: one("[data-act=fold]", box), raise: one("[data-act=raise]", box), hint: one("[data-go=hint]", box), sizes: [...box.querySelectorAll("[data-to]")], size: window.Tables.size };
+  const box = call.closest("#tb-dock, #hc-dock"); return { call, fold: one("[data-act=fold]", box), raise: one("[data-act=raise]", box), hint: one("[data-go=hint], [data-bean]", box), sizes: [...box.querySelectorAll("[data-to]")], size: window.Tables.size };
 }
 // the part of the page that can be seen between the bar at the top and the one at the bottom
 const free = d => { const a = d === document && $(".bar"), b = d === document && $(".phonebar"), at = a ? a.getBoundingClientRect() : null, h = d.defaultView.innerHeight; return [at && at.bottom > 0 && at.top < 20 ? at.bottom : 0, b && seen(b) ? b.getBoundingClientRect().top : h]; };
@@ -60,8 +60,8 @@ function walk(d, way, again) {
   // the bar and what stands beside the page stay where they are while the page moves. So up and down keep to one of them, and from the page the bar is reached only at its top
   const at = part(a, S), far = d.defaultView.scrollY > 12, mid = e => { const r = e.getBoundingClientRect(); return r.top + r.bottom; };
   let b = next(a, way, all.filter(e => { const p = part(e, S); return flat ? !p === !at : !at ? inside(e, v) : p === at || !p && (at === 1 || !far); }));
-  // going left leads to what stands beside the page from everywhere, going right leads back
-  if (!b && flat && at === (way === "left" ? 2 : 1)) b = all.filter(e => part(e, S) === 3 - at && inside(e, v)).sort((x, y) => Math.abs(mid(x) - mid(a)) - Math.abs(mid(y) - mid(a)))[0] || null;
+  // going left leads to what stands beside the page from everywhere, going right leads back: to what can be seen, or to the nearest one if there is nothing to press in sight
+  if (!b && flat && at === (way === "left" ? 2 : 1)) { const L = all.filter(e => part(e, S) === 3 - at).sort((x, y) => Math.abs(mid(x) - mid(a)) - Math.abs(mid(y) - mid(a))); b = L.find(e => inside(e, v)) || L[0] || null; }
   if (b && !flat) { const r = b.getBoundingClientRect(), out = way === "down" ? r.top - lo : hi - r.bottom; if (out > (lo - hi) * .45) return glide(d, (way === "up" ? -.5 : .5) * (lo - hi), again); }
   if (b) take(b, d, again); else if (!flat) glide(d, (way === "up" ? -.5 : .5) * (lo - hi), again);
 }
@@ -87,7 +87,7 @@ function size(d, m, way) {
   const L = m.sizes.filter(seen).sort((a, b) => a.dataset.to - b.dataset.to), e = way === "right" ? L.find(x => x.dataset.to > m.size + .01) : L.reverse().find(x => x.dataset.to < m.size - .01); if (e) e.click();
 }
 function press(k, way, again) {
-  const d = room() || document, m = moves(d), c = chosen(d); use(d);
+  const d = room() || document, m = moves(d), c = chosen(d); use(d); if (!again) document.dispatchEvent(new Event("pad-press"));   // whoever plays with a controller is there, too: light and sounds stay awake (looks.js, air.js)
   if (way) return k < 16 && m && m.call && !c ? size(d, m, way) : walk(d, way, again); if (again) return;
   // a button that is out of sight is not pressed. The first time only brings it back
   const go = e => { if (!e) return; if (d === document && !inside(e, free(d))) return void e.scrollIntoView({ block: "center" }); mine = null; e.click(); };
