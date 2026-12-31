@@ -1,8 +1,9 @@
 /* The trainer for difficult hands (site/js/hard.js).
    node tools/test-hard.js [seconds] [seed]        finds hands for every situation and checks them
-   node tools/test-hard.js basics [seconds] [seed] what somebody gives away per decision who plays by the beginner courses only. The numbers stand in LIST as basics */
-const P = require("../site/js/poker.js"), T = require("../site/js/table.js"), B = require("../site/js/bots.js"), C = require("../site/js/coach.js"), H = require("../site/js/hard.js"), { basics } = require("./basics.js");
-const arg = process.argv.slice(2), mode = arg[0] === "basics" ? arg.shift() : "", seconds = +arg[0] || 40, rng = P.seeded(+arg[1] || 7), only = arg[2] ? arg[2].split(",") : null, L = H.LIST.filter(s => !only || only.includes(s.id));
+   node tools/test-hard.js basics [seconds] [seed] what somebody gives away per decision who plays by the beginner courses only. The numbers stand in LIST as basics
+   After the seed: the situations, with commas, or omaha for the seven with 4 cards */
+const P = require("../site/js/poker.js"), T = require("../site/js/table.js"), B = require("../site/js/bots.js"), C = require("../site/js/coach.js"), H = require("../site/js/hard.js"), { basics, four } = require("./basics.js");
+const arg = process.argv.slice(2), mode = arg[0] === "basics" ? arg.shift() : "", seconds = +arg[0] || 40, rng = P.seeded(+arg[1] || 7), only = arg[2] ? arg[2].split(",") : null, L = arg[2] === "omaha" ? H.OMAHA : !only ? H.LIST : [...H.LIST, ...H.OMAHA].filter(s => only.includes(s.id));
 let bad = 0; const fail = (...a) => { bad++; if (bad < 20) console.log("BAD", ...a); };
 const run = id => { const g = H.find(id, rng); for (;;) { const x = g.next(); if (x.done) return x.value; } };
 const cards = t => [...t.run, ...t.seats.flatMap(s => s.cards)];
@@ -10,7 +11,7 @@ const cards = t => [...t.run, ...t.seats.flatMap(s => s.cards)];
 function play(t, how) {
   const out = []; while (!t.over && !t.seats[0].fold) {
     if (t.todo) { T.step(t); continue; } if (t.turn) { const m = B.decide(t, t.turn, rng); T.act(t, m.a, m.to); continue; }
-    const m = how(t), l = T.legal(t); let { a, to } = m; if (a === "raise" && !l.raise) a = "call"; if (l.check && a !== "raise") a = "check"; if (a === "check" && !l.check) a = "fold"; if (a === "raise") to = T.fit(t, how === basics ? Math.max(l.min, B.nice(to, t)) : to);
+    const m = how(t), l = T.legal(t); let { a, to } = m; if (a === "raise" && !l.raise) a = "call"; if (l.check && a !== "raise") a = "check"; if (a === "check" && !l.check) a = "fold"; if (a === "raise") to = T.fit(t, how === basics || how === four ? Math.max(l.min, B.nice(to, t)) : to);
     out.push(C.judge(t, 0, a, a === "raise" ? to : 0, true)); T.act(t, a, a === "raise" ? to : 0);
   } return out;
 }
@@ -20,7 +21,7 @@ for (const s of L) {
   while (performance.now() < stop) {
     const from = performance.now(), t = run(s.id); ms.push(performance.now() - from); n++; const key = t.seats[0].cards.join("") + t.board.join(""); if (seen.has(key)) fail(s.id, "the same hand twice"); seen.add(key);
     const o = C.advise(t, 0, true), b = o.best.a === "call" && T.legal(t).check ? "check" : o.best.a; best[b] = (best[b] || 0) + 1;
-    if (mode) { const g = play(JSON.parse(JSON.stringify(t)), basics); g.forEach(m => { prices.push(m.g === "best" ? 0 : m.c); grades[m.g] = (grades[m.g] || 0) + 1; }); continue; }
+    if (mode) { const g = play(JSON.parse(JSON.stringify(t)), s.game ? four : basics); g.forEach(m => { prices.push(m.g === "best" ? 0 : m.c); grades[m.g] = (grades[m.g] || 0) + 1; }); continue; }
     if (t.turn || t.over || t.todo) fail(s.id, "not your turn"); if (!s.is(H.view(t, o))) fail(s.id, "another situation"); if (new Set(cards(t)).size !== cards(t).length) fail(s.id, "a card twice");
     if (JSON.stringify(JSON.parse(JSON.stringify(t))) !== JSON.stringify(t)) fail(s.id, "cannot be saved");
     const w = H.worth(t, o), c = w.filter(x => !x.best).map(x => x.c).sort((x, y) => x - y); gaps.push(c[0]); second.push(c[0] / (T.pot(t) / t.bb)); if (w.filter(x => x.best).length !== 1) fail(s.id, "the best move is missing or there twice", JSON.stringify(o.best), JSON.stringify(w)); if (w.some(x => !(x.c >= 0))) fail(s.id, "a price that is no number", JSON.stringify(w));

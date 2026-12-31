@@ -195,6 +195,8 @@ The players have the same four styles, with numbers of their own (`PRE`, `POST` 
 
 After the flop the coach has no charts. It gives everybody hands that fit what they did, lets the other cards fall, and plays each of your moves on to the end about 2,000 times with the same cards. It starts while you still think (`think`), so nothing waits for it. Before the flop there are tables (`BEFORE` in `omaha-coach.js`): what a call and a raise earn, by situation, by the place of your hand among all hands and by the chips behind it. They come from `tools/omaha-rates.js` and `tools/omaha-fit.js`.
 
+The course "Omaha, card by card" (`content/omaha.json`, 10 lessons) teaches how to play it. Its 6 tools are in `widgets-omaha.js`. Every decision in it is one of the coach's: `node tools/validate.js content/omaha.json` says when they no longer agree, and `node tools/omaha-facts.js` counts the other numbers in the texts again.
+
 After any change to one of the three files: `node tools/test-omaha.js` (parts: rules, words, play), then `node tools/omaha-check.js` (does the coach promise what comes?) and `PRE=1 node tools/omaha-check.js`. After a change to the players the tables have to be counted again, about an hour. `node tools/omaha-games.js` plays whole games.
 
 ## Change a lesson
@@ -222,6 +224,8 @@ node tools/test-tapes.js              # Wanda's tapes: the words, every hand, ev
 node tools/t/tapes.js site            # the same on the page: every letter, every hand and every answer of all 60 tapes, the duel, damaged saves (also with: phone, part=1/4)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
+node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)
+node tools/t/omaha-lessons.js site    # every tool of that course, used the right and the wrong way, on a phone and a computer
 node tools/omaha-games.js 200 coach   # Omaha: whole games. How often somebody who follows the coach wins (also: new, tag, lag, rock, station)
 node tools/t/omaha.js site 30         # the Omaha table on 4 screens: every card can be read, the hint, the walk, the review, the notebook, a reload, the report
 node tools/test-mind.js 3000         # players who think: closed cards change nothing, they are quick enough, and a story makes them fold or call

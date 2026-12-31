@@ -11,7 +11,7 @@ const TOPICS = {
   open: ["Opening a pot", "pre-opening-raise"], limp: ["When others just call", "pre-limpers"], raise: ["Answering a raise", "pre-facing-a-raise"], blind: ["Playing the big blind", "pre-big-blind"], reraise: ["Answering a re-raise", "pre-facing-a-3-bet"],
   push: ["Short stacks", "tour-push-or-fold"], allin: ["Calling an all-in", "tour-icm"], value: ["Betting good hands", "post-value-bets"], cbet: ["Betting a missed flop", "post-continuation-bet"], quiet: ["Keeping the pot small", "post-planning-streets"],
   draw: ["Playing draws", "post-draws"], face: ["Facing a bet", "post-facing-a-bet"], river: ["River decisions", "pro-bluff-catching"], crowd: ["Pots with three or more", "pro-multiway"],
-  omastart: ["Omaha: which 4 cards to play", "og-omaha-hands"], omabet: ["Omaha: betting", "og-pot-limit"], omaface: ["Omaha: facing a bet", "og-pot-limit"], omadraw: ["Omaha: playing draws", "og-omaha"]
+  omastart: ["Omaha: which 4 cards to play", "om-first-raise"], omabet: ["Omaha: betting", "om-sets"], omaface: ["Omaha: facing a bet", "om-crowd"], omadraw: ["Omaha: playing draws", "om-big-draws"]
 };
 
 /* ---------- players who think (mind.js) ---------- */
