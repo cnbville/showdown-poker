@@ -25,14 +25,17 @@ const KEY = "showdown-cloth", MODES = [["own", "Each its own"], ["green", "Alway
 // el: whatever holds the table for as long as somebody sits at it. The table itself is drawn anew after every move
 let now = null;
 function put(el) { const w = root.Air && root.Air.at(), x = mode === "own" && w && parse(LOOK[w[0]]); if (!x) { off(el); now = el; return; } now = el; el.dataset.cloth = x.of; x.c.forEach((c, i) => el.style.setProperty(VARS[i], c)); if (x.light) el.dataset.light = x.light; else delete el.dataset.light; el.classList.toggle("lt-still", !!(root.Feel && !root.Feel.moves)); wake(); }
-function off(el) { delete el.dataset.cloth; delete el.dataset.light; el.classList.remove("lt-still", "lt-rest"); VARS.forEach(v => el.style.removeProperty(v)); if (now === el) now = null; }
+function off(el) { delete el.dataset.cloth; delete el.dataset.light; el.classList.remove("lt-still"); VARS.forEach(v => el.style.removeProperty(v)); if (now === el) now = null; }
 /* The light lies over the table and lets every click through. Three parts for what goes on, and one for what happens now and then: a car, a train, a flash of lightning, at the moment when it can be heard (air.js) */
 const box = '<div class="lt" aria-hidden="true"><i></i><i></i><i></i><b></b></div>', HAPPENS = { thunder: "flash", car: "car", train: "train" };
 function event(name) { const b = now && now.isConnected && mode === "own" && HAPPENS[name] && !now.classList.contains("lt-still") && now.querySelector(".lt b"); if (!b) return false; b.className = ""; void b.offsetWidth; b.className = "lt-" + HAPPENS[name]; b.onanimationend = () => { b.className = ""; }; return true; }
-// a light that moves costs a little power. After 2 minutes without a hand on the Mac it stands still until somebody comes back
-const REST = 2 * 60e3; let last = Date.now(), timer = 0;
-function tick() { if (!now || !now.isConnected) { clearInterval(timer); timer = 0; } else if (Date.now() - last > REST) now.classList.add("lt-rest"); }
-function wake() { last = Date.now(); if (now) now.classList.remove("lt-rest"); if (!timer) timer = setInterval(tick, 15e3); }
-for (const t of ["pointermove", "pointerdown", "keydown"]) document.addEventListener(t, () => { if (now && Date.now() - last > 1000) wake(); }, { passive: true, capture: true });
-root.Looks = { LOOK, MODES, parse, put, off, box, event, tick, again: () => now && put(now), get mode() { return mode; }, set mode(m) { mode = m === "green" ? "green" : "own"; try { localStorage.setItem(KEY, mode); } catch (e) {} } };
+// what moves by itself costs a little power: the light over a table and the colors behind a page. After 2 minutes without a hand on the Mac or on a controller all of it
+// stands still until somebody comes back, and with Movement off it never begins
+const REST = 2 * 60e3, H = document.documentElement; let last = 0, timer = 0;
+function tick() { if (Date.now() - last > REST) { H.classList.add("at-rest"); clearInterval(timer); timer = 0; } }
+function wake() { last = Date.now(); H.classList.remove("at-rest"); if (!timer) timer = setInterval(tick, 15e3); }
+const calm = () => { H.classList.toggle("moves-off", !!(root.Feel && !root.Feel.moves)); };
+for (const t of ["pointermove", "pointerdown", "keydown", "wheel", "pad-press"]) document.addEventListener(t, () => { if (Date.now() - last > 1000) wake(); }, { passive: true, capture: true });
+document.addEventListener("DOMContentLoaded", calm); wake();
+root.Looks = { LOOK, MODES, parse, put, off, box, event, tick, again: () => { calm(); if (now) put(now); }, get mode() { return mode; }, set mode(m) { mode = m === "green" ? "green" : "own"; try { localStorage.setItem(KEY, mode); } catch (e) {} } };
 })(typeof self !== "undefined" ? self : this);

@@ -162,7 +162,7 @@ const later = (ms = 60) => { clearTimeout(soon); soon = setTimeout(look, ms); };
 let still = false, talking = 0; const lower = s => { const v = still ? .3 : talking ? .6 : 1; if (v !== low) { low = v; level(s); if (root.Radio) root.Radio.duck(still, !!talking, s); } };
 const hush = on => { if (on !== still) { still = on; lower(on ? .18 : 1.6); } }, under = sec => { clearTimeout(talking); talking = setTimeout(() => { talking = 0; lower(.9); }, sec * 1000); lower(.15); };
 const hand = () => { idle = Date.now(); if (asleep) { asleep = false; later(); } else if (!now) later(200); };
-for (const t of ["pointerdown", "keydown"]) document.addEventListener(t, hand, { capture: true, passive: true }); hand();
+for (const t of ["pointerdown", "keydown", "pad-press"]) document.addEventListener(t, hand, { capture: true, passive: true }); hand();
 setInterval(() => { if (!asleep && Date.now() - idle > IDLE) { asleep = true; stop(3); if (root.Radio) root.Radio.look(false); } }, 20e3);
 root.addEventListener("hashchange", () => later()); document.addEventListener("visibilitychange", () => { if (document.hidden) { stop(.15); if (root.Radio) root.Radio.look(false); } else later(300); });
 if (root.Update && root.Update.watch) root.Update.watch(() => later());

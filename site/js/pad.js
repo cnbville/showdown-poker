@@ -87,7 +87,7 @@ function size(d, m, way) {
   const L = m.sizes.filter(seen).sort((a, b) => a.dataset.to - b.dataset.to), e = way === "right" ? L.find(x => x.dataset.to > m.size + .01) : L.reverse().find(x => x.dataset.to < m.size - .01); if (e) e.click();
 }
 function press(k, way, again) {
-  const d = room() || document, m = moves(d), c = chosen(d); use(d);
+  const d = room() || document, m = moves(d), c = chosen(d); use(d); if (!again) document.dispatchEvent(new Event("pad-press"));   // whoever plays with a controller is there, too: light and sounds stay awake (looks.js, air.js)
   if (way) return k < 16 && m && m.call && !c ? size(d, m, way) : walk(d, way, again); if (again) return;
   // a button that is out of sight is not pressed. The first time only brings it back
   const go = e => { if (!e) return; if (d === document && !inside(e, free(d))) return void e.scrollIntoView({ block: "center" }); mine = null; e.click(); };
