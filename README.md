@@ -65,6 +65,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `tapes.js`, `wanda.js` | Wanda's tapes: 60 recorded evenings, the questions about them and the 3 hands in a chair of your own; their pages. How a tape is made: `docs/tapes.md` |
 | `week.js`, `esplanade.js` | The last week: one case in 7 nights with 28 tapes, a wall and a table by the lake; its pages. `docs/week.md` |
 | `thursday.js`, `kitchen.js` | The envelope: 24 evenings with a secret plan of your own, while the table takes notes and guesses; its pages. The words are in `site/tales/envelopes.js`. `docs/thursday.md` |
+| `floor.js`, `jacket.js` | Floor!: one night as the person who settles every argument at a tournament, 36 calls and a book of rules; its pages. The words are in `site/tales/floor.js`. `docs/floor.md` |
 | `circuit.js` | The twelve tournaments; Today's special and the theme of Tonight's table, both picked by the date |
 | `sight.js` | The opponents' cards after the hand: every bluff marked and counted, and your chance at each of your decisions against their real cards |
 | `class.js`, `live.js` | Shared hands, votes and the weekly challenge; the table with friends (online version only) |
@@ -150,6 +151,10 @@ The long case behind the tapes (`#week`), open after 6 of them. A casino was los
 ### The envelope
 
 24 evenings at Wanda's kitchen table (`#envelopes`), open after 3 tapes. Now you are the one with a scheme: it stands in your envelope, and you have to win with it a few times in one evening. The others count what you do as the notebook counts what they do, and each of them has one guess (`Thursday.after`). A look over to Wanda says whether this is the moment, and a move that belongs to the plan is no mistake that evening (`trust` of the table). Some evenings somebody else has an envelope, too. 4.8 hours, every evening played once. How it works, how hard it is and how to add an evening: `docs/thursday.md`.
+
+### Floor!
+
+One night in the black jacket (`#floor`), open from the start. 54 people play a tournament, and whenever they argue about chips or rules, they shout for you: 36 calls, each with a drawn table, people who all want something else, time for 2 questions, a book with 45 rules, and one decision. The rules are those of real tournaments, version of 2026. Something about the evening is not right, and the last page asks what. 1.7 hours, every call decided once. How it is made, the sources and how to add a call: `docs/floor.md`.
 
 ### How the coach judges a bluff
 
@@ -240,6 +245,8 @@ node tools/test-week.js               # the last week: the words, every hand, ev
 node tools/t/week.js site             # the same on the page: every tape with wrong and right answers, the wall, the report and the table by the lake (also with: phone, story, part=1/3)
 node tools/test-thursday.js           # the envelopes: the words, the way through them, whole evenings, closed cards (each part alone: texts, way, evenings 6 1/3, closed)
 node tools/t/thursday.js site         # the same on the page: all 24 evenings played with the buttons of the table, the tin, the riddle (also with: phone, story, part=1/3)
+node tools/test-floor.js              # Floor!: the words, who sits where, every amount and every winner counted again, the way through the night (each part alone: texts, tables, sums, way)
+node tools/t/floor.js site            # the same on the page: all 36 calls with right and wrong answers, the book, the end (also with: phone, story, part=1/2)
 node tools/test-omaha.js rules 2000   # Omaha: ranks against the slow way, the limit, records. Also: words 600 (the coach: words, prices, closed cards), play 24000 (how often everybody gets in, raises and bluffs)
 node tools/omaha-check.js 4000        # Omaha: what the coach promises beside what comes, by street and by move. PRE=1 before the flop, SEATS=2, DEEP=18. With reads in front: what a bet really says
 node tools/omaha-facts.js             # the numbers in the course about Omaha, counted again (with all: shows every number, with wins: what the winners had, 2 minutes)
