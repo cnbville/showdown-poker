@@ -49,7 +49,7 @@
 .pf-line{display:flex;align-items:flex-start;gap:10px;margin:0;font-size:14px;line-height:1.45;color:var(--fg2)}.pf-line b{color:var(--fg)}.pf-line .st-pill{flex:none;margin-top:1px}
 /* on a phone the end of a hand is a grid of two columns: this line takes both, otherwise it pushes the result aside */
 @media (max-width:760px){.dock-end > .pf-line{grid-column:1/-1;order:1}}@media (max-width:760px) and (max-height:700px){.dock-end > .pf-line{order:3}}
-.pf-mini{display:grid;justify-items:end;gap:2px;text-align:right}.pf-mini b{font-stretch:68%;font-weight:900;font-size:52px;line-height:.9}.pf-mini small{font-size:12.500px;color:var(--fg2);max-width:12ch;line-height:1.25}.pf-mini.thin b{font-size:36px}
+.pf-mini{display:grid;justify-items:end;gap:2px;text-align:right}.pf-mini b{font-stretch:68%;font-weight:900;font-size:52px;line-height:.9}.pf-mini small{font-size:12.500px;color:var(--fg2);max-width:12ch;line-height:1.25}.pf-mini.thin b{font-size:36px}@media (max-width:520px){.courserow.pf-card{grid-template-columns:minmax(0,1fr) auto;padding:0 16px 0 0}}
 .pf-busy{padding:12px 16px;border-radius:var(--radius-lg);background:var(--fill-1);max-width:none}
 @media (max-width:760px){
   .pf-next{grid-template-columns:minmax(0,1fr);padding:24px 20px}.pf-price{grid-template-columns:auto auto;justify-content:start;align-items:end;justify-items:start;text-align:left;order:-1}.pf-price .st-outline{font-size:92px}

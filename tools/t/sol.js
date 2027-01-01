@@ -23,7 +23,8 @@ const only = ["page", "table", "game", "voice"].find(x => args.includes(x)), sta
   const parts = {
     async page() {
       const p = await open("sol"); ok(/You have not met yet/.test(await text(p, ".sol-top")) && !/\bSol\b/.test(await text(p, "main")) && !await p.$(".sol-place") && !await p.$(".sol-game"), "before you have met there is only a face", await text(p, "main")); ok(await text(p, ".ask-btn") !== "Ask Sol" && await p.getAttribute(".ask-btn", "aria-label") === "Ask the coach", "and the coach has no name"); await wide(p, "before you have met");
-      await go(p, "you", ".sol-card"); ok(/Somebody has been standing behind your chair/.test(await text(p, ".sol-card")) && !/\bSol\b/.test(await text(p, "main")), "the card on You does not give the name away", await text(p, ".sol-card")); await p.context().close();
+      await go(p, "you", ".sol-card"); ok(/Somebody has been standing behind your chair/.test(await text(p, ".sol-card")) && !/\bSol\b/.test(await text(p, "main")), "the card on You does not give the name away", await text(p, ".sol-card"));
+      const c = await p.evaluate(() => { const [k, f, t] = [".sol-card", ".sol-card .face", ".sol-card b"].map(x => document.querySelector(x).getBoundingClientRect()); return [f.left - k.left, t.left - f.right, f.top - k.top, k.bottom - f.bottom].map(Math.round); }); ok(c[0] > 11 && c[1] > 11 && c[1] < 33 && c[2] > 11 && c[3] > 11, "the face on it stands beside the words", c); await p.context().close();
       // everything told, with every answer once
       for (let a = 0; a < 3; a++) {
         const S = { ...knows(5200, []), told: Object.fromEntries(K.stories.map((s, i) => [s.id, day(i)])), said: Object.fromEntries(K.talks.map((t, i) => [t.id, [Math.min(a, t.o.length - 1), day(i)]])), pact: { id: "pay", day: today, n: 1, x: 0 }, game: { n: 3, w: a }, chip: a ? "2026-12-05" : "" }, q = await open("sol", S), arc = K.talks.filter(t => t.arc).length, other = K.talks.length - arc - 1;
