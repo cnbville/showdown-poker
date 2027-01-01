@@ -12,7 +12,8 @@
   --silver:linear-gradient(170deg, #fff 15%, #f7f8ff 39%, #dedfe9 73%, #c8cada 83%);--ruby:linear-gradient(170deg, #ff9091 15%, #ff4c54 26%, #ff2536 59%, #ff4350 83%)}
 /* black cards stay black on paper, too: a browser leaves grounds out when it prints */
 .pc,.dk,.combo{--ink:#eeeff7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.pc{--w:58px;--em:0;--metal:var(--silver);position:relative;display:inline-block;flex:none;width:var(--w);height:calc(var(--w) * 1.4);padding:0;border:0;border-radius:max(3px, calc(var(--w) * .049));container-type:inline-size;background:var(--rim);color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .3s var(--ease),opacity .3s,box-shadow .3s;text-align:left;overflow:hidden}
+/* isolation: a card that lies on another one covers its number and suit, too */
+.pc{--w:58px;--em:0;--metal:var(--silver);position:relative;isolation:isolate;display:inline-block;flex:none;width:var(--w);height:calc(var(--w) * 1.4);padding:0;border:0;border-radius:max(3px, calc(var(--w) * .049));container-type:inline-size;background:var(--rim);color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .3s var(--ease),opacity .3s,box-shadow .3s;text-align:left;overflow:hidden}
 /* in percent, because the Safari of macOS 13 counts cqw in ::before in the width of the window. Top and bottom count in the height of the card */
 .pc::before{content:"";position:absolute;inset:max(1px, .3214%) max(1px, .45%);border-radius:inherit;background:var(--face) var(--stock)}
 /* the emblems stand in a row in one picture: spade, heart, diamond, club, silver heart, silver diamond, blue diamond, green club */
