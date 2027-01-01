@@ -105,8 +105,8 @@
 @media (prefers-reduced-motion:reduce){.lt.lt.lt.lt i{animation:none;opacity:.8}.lt.lt.lt b{display:none}}
 /* the lights outside of a train come one after the other. When nothing moves, only one of them shines */
 .lt-still[data-light="rails"] .lt.lt i:nth-child(n+2){display:none}@media (prefers-reduced-motion:reduce){[data-light="rails"] .lt.lt i:nth-child(n+2){display:none}}
-/* red looks paler where a colored light falls on it. So the red of the cards is a deeper one at such a table */
-[data-light] .tbl{--pip:#b0102c}
+/* black looks grey where a colored light falls on it. So the red of the cards is a brighter one at such a table */
+[data-light] .tbl{--pip:#ff6a74}[data-light="cloud"] .tbl{--pip:#ff7c84}
 
 /* ---------- the people at the table ---------- */
 /* Whoever has folded steps back, and still can be read on every cloth: on dark red and on planks the plate has to be more than a shadow, above all with open cards behind it */

@@ -1,0 +1,68 @@
+/* ---------- playing cards: the Mercury deck ----------
+   Black stock with a silver rim, silver spades and clubs, ruby hearts and diamonds. Where the deck comes from and how its parts are made: cards/README.md.
+   A card is drawn in layers, so that it is sharp at every size and its numbers stay text: the stock (::before) and the emblem (::after), then number and suit at the head (.pc-i)
+   and the same at the foot, upside down (.pc-c). All sizes count in cqw, hundredths of the width of this very card. So nothing inside a card may use --w: it often counts in
+   the width of a table, and in here that would be the width of the card.
+   From 46px on a card looks exactly like the deck as it came. A smaller one has the same parts with a number twice as large, and the smallest ones number over suit. */
+@font-face{font-family:"Mercury Deck";src:url(cards/mercury.woff2) format("woff2");font-weight:100 900;font-stretch:50% 200%;font-display:block}
+/* --ink and --pip: silver and red on a card. --red: the red of a suit on something light, such as a white button */
+:root{--face:#08080c;--ink:#eeeff7;--pip:#ff414c;--red:#cf1f3b;
+  --stock:linear-gradient(127.83deg, #22232d 1.4%, #0b0b10 17.8%, #030305 35.1%, #07060a 60.1%, #020203 80.3%, #17171e 97.6%);
+  --rim:linear-gradient(126deg, #d6d9e0, #74747f 12%, #55555f 26%, #a4a5b1 48%, #66666f 64%, #55555f 78%, #b9b9c8);
+  --silver:linear-gradient(170deg, #fff 15%, #f7f8ff 39%, #dedfe9 73%, #c8cada 83%);--ruby:linear-gradient(170deg, #ff9091 15%, #ff4c54 26%, #ff2536 59%, #ff4350 83%)}
+/* black cards stay black on paper, too: a browser leaves grounds out when it prints */
+.pc,.dk,.combo{--ink:#eeeff7;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pc{--w:58px;--em:0;--metal:var(--silver);position:relative;display:inline-block;flex:none;width:var(--w);height:calc(var(--w) * 1.4);padding:0;border:0;border-radius:max(3px, calc(var(--w) * .049));container-type:inline-size;background:var(--rim);color:var(--ink);box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .3s var(--ease),opacity .3s,box-shadow .3s;text-align:left;overflow:hidden}
+/* in percent, because the Safari of macOS 13 counts cqw in ::before in the width of the window. Top and bottom count in the height of the card */
+.pc::before{content:"";position:absolute;inset:max(1px, .3214%) max(1px, .45%);border-radius:inherit;background:var(--face) var(--stock)}
+/* the emblems stand in a row in one picture: spade, heart, diamond, club, silver heart, silver diamond, blue diamond, green club */
+.pc::after{content:"";position:absolute;left:15%;top:23.43%;width:70%;height:52.86%;background:url(cards/emblems-m.webp) calc(var(--em) / 7 * 100%) 0/800% 100% no-repeat}
+.st button.pc{color:var(--ink)}
+.st .pc.red{color:var(--pip);--em:1;--metal:var(--ruby)}.pc.red.dia{--em:2}.st .pc.clu{--em:3}
+.pc-i,.pc-c{position:absolute;inset:0;z-index:1;display:grid;grid-template-columns:34.4% minmax(0,1fr) 34.1%;justify-items:center;align-items:start;align-content:start}
+.pc-c{rotate:180deg}
+/* "> span >": many pages have a rule for every b in them, and none of those may reach into a card */
+.st .pc > span > :is(b,i){display:block;margin:0;padding:0;font-family:"Mercury Deck",var(--font-sans);font-weight:400;font-style:normal;font-stretch:100%;letter-spacing:0;line-height:1;white-space:nowrap;color:inherit;text-shadow:none}
+.st .pc > span > b{grid-column:1;font-size:34.11cqw;margin-top:1.35cqw}
+.st .pc > span > i{grid-column:3;font-size:24cqw;margin-top:5.08cqw}
+/* a card as large as a hand: the metal shines in its numbers too */
+@container (min-width:110px){.st .pc > span > :is(b,i){background:var(--metal);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+@container (min-width:150px){.pc::after{background-image:url(cards/emblems-l.webp)}}
+@container (max-width:45.9px){
+  .pc-c{display:none}
+  .pc-i{grid-template-columns:53% 47%}.st .pc > span > b{font-size:60cqw;margin-top:-2.2cqw}.st .pc > span > i{grid-column:2;font-size:40cqw;margin-top:3.6cqw}
+  .pc::after{background-image:url(cards/emblems-s.webp);left:18%;width:64%;top:auto;bottom:4%;height:48.33%}
+}
+@container (max-width:27.9px){
+  .pc::after{display:none}
+  .pc-i{grid-template-columns:100%}.st .pc > span > b{font-size:74cqw;margin-top:4cqw}.st .pc > span > i{grid-column:1;font-size:60cqw;margin-top:-4cqw}
+  /* only its head looks out behind a plate: number and suit stay side by side there */
+  .sp.peek .pc-i{grid-template-columns:53% 47%}.st .sp.peek .pc > span > b{font-size:60cqw;margin-top:-2.2cqw}.st .sp.peek .pc > span > i{grid-column:2;font-size:40cqw;margin-top:3.6cqw}
+}
+/* the back. Its rim is brighter: whoever still has cards has to be seen from across the table */
+.pc.back{background:linear-gradient(126deg, #f4f5fa, #a9aab7 14%, #8b8c99 30%, #c9cad5 50%, #8b8c99 70%, #a9aab7 86%, #e6e7f0)}
+.pc.back::before{background:var(--face) url(cards/back-m.webp) 50%/calc(100% + 2 * max(1px, .45%)) calc(100% + 2 * max(1px, .3214%))}.pc.back::after{display:none}
+@container (max-width:50px){.pc.back::before{background-image:url(cards/back-s.webp)}}
+.pc.slot{background:transparent;box-shadow:inset 0 0 0 1.5px var(--edge)}.pc.slot::before,.pc.slot::after{display:none}
+.st button.pc.slot{color:var(--fg2);text-align:center;font-size:22px}
+.felt .pc.slot{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)}
+.pc.deal{animation:deal .5s var(--ease) both}
+.hand:has(.pc.hl){padding-top:6px}
+.pc.hl{transform:translateY(-6px);box-shadow:0 0 0 3px var(--gold), 0 14px 26px rgba(0,0,0,.45)}
+/* faded means: does not count here. The card stays black, its metal goes dark, and it still has to be readable */
+.pc.dim{background:#45454f}.pc.dim::after{opacity:.4}.pc.dim :is(.pc-i,.pc-c){opacity:.64}.pc.dim.red :is(.pc-i,.pc-c){opacity:.74}
+.pc.sm{--w:38px}.pc.lg{--w:72px}
+.hand{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.hand.tight{gap:5px}
+@keyframes deal{from{opacity:0;transform:translateY(-18px) rotate(-6deg) scale(.9)}to{opacity:1;transform:none}}
+@media (max-width:520px){.pc{--w:min(50px, 12.5vw)}.pc.sm{--w:32px}.pc.lg{--w:min(62px, 15.8vw)}.hand{gap:6px}} /* five shared cards and four of your own fit in one line on every phone */
+/* cards overlap by .44 of a width, so a fan of n is (.56n + .44) cards wide; the padding gives back what the outer margins take */
+.fan{display:flex;justify-content:center;--fw:64px;--n:2;--wide:calc(.56 * max(var(--n), 2) + .44);padding-inline:calc(var(--fw) * .22)}
+.fan-c{margin-inline:calc(var(--fw) * -.22);transform:translateY(calc(max(var(--k), var(--k) * -1) * 7%)) rotate(calc(var(--k) * 11deg));transform-origin:50% 120%}
+.fan .pc{--w:var(--fw);transition:none}
+/* a deck in four colors, for whoever wants one: diamonds are blue and clubs are green, lighter on a card and darker on something light */
+:root[data-deck="4"] .dia{--pip:#74a7ff;--red:#1f4fd6}:root[data-deck="4"] .st .pc.dia{--em:6;--metal:linear-gradient(170deg, #b4d0ff 15%, #78a9ff 26%, #5593ff 59%, #74a7ff 83%)}
+:root[data-deck="4"] :is(.pc,button.dk,.combo > span).clu{color:#4fd58e}:root[data-deck="4"] .st .pc.clu{--em:7;--metal:linear-gradient(170deg, #b2f5d0 15%, #60dd9b 26%, #37c982 59%, #58d796 83%)}
+/* every suit in silver: an evening without red ink (journey.js), and a card that nobody has won yet */
+:root .st :is(.jo-black,.dk-c:not(.won),.fan.ghost) :is(.pc,.combo > span):is(.red,.clu){color:var(--ink)}:root[data-deck] .st :is(.jo-black,.dk-c:not(.won),.fan.ghost) .pc{--metal:var(--silver)}
+:root[data-deck] .st :is(.jo-black,.dk-c:not(.won),.fan.ghost) .pc.red{--em:4}:root[data-deck] .st :is(.jo-black,.dk-c:not(.won),.fan.ghost) .pc.dia{--em:5}:root[data-deck] .st :is(.jo-black,.dk-c:not(.won),.fan.ghost) .pc.clu{--em:3}

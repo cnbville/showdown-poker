@@ -24,7 +24,7 @@ const fail = e => console.log('FAIL', `${e.message} ${e.stack || ''}`);
 function trouble(t, word = 'Load again', go = () => location.reload()) { const e = $('trouble'), b = e.lastElementChild; e.firstElementChild.textContent = t; b.hidden = !word; b.textContent = word; b.onclick = go; e.hidden = false; $('load').hidden = true; body.classList.add('stuck'); }
 
 // ---- fetching, with a bar that shows what has really come
-const SIZE = { 'data/vera.bin.json': 7683, 'data/skin.png': 2406, 'data/skin-r.png': 1491, 'data/sounds.wav': 1674, 'data/env-face.bin.json': 1398, 'data/env-table.bin.json': 1398, 'data/felt.png': 639, 'data/leather.png': 534, 'data/back.jpg': 278, 'data/lut.bin.json': 383, 'data/cards.webp': 183, 'data/walnut.jpg': 99, 'data/chairs.webp': 62, 'data/archivo.woff2': 103 }, all = Object.values(SIZE).reduce((a, b) => a + b), got = {}; let built = 0;
+const SIZE = { 'data/vera.bin.json': 7683, 'data/skin.png': 2406, 'data/skin-r.png': 1491, 'data/sounds.wav': 1674, 'data/env-face.bin.json': 1398, 'data/env-table.bin.json': 1398, 'data/felt.png': 639, 'data/leather.png': 534, 'data/back.jpg': 278, 'data/lut.bin.json': 383, 'data/cards.webp': 617, 'data/walnut.jpg': 99, 'data/chairs.webp': 62, 'data/archivo.woff2': 103 }, all = Object.values(SIZE).reduce((a, b) => a + b), got = {}; let built = 0;
 const mark = n => performance.mark && performance.mark('room ' + n);
 const show = () => { const k = .6 * Math.min(1, Object.keys(got).reduce((a, n) => a + got[n], 0) / all) + .4 * built; $('load').querySelector('i').style.transform = `scaleX(${k})`; $('load').lastElementChild.textContent = k > .999 ? 'Dimming the lights' : `Loading the room, ${Math.round(k * 100)}%`; };
 async function get(path, quiet) {

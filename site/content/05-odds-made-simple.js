@@ -348,7 +348,7 @@
     },
     {
      "t": "p",
-     "text": "Some outs are shaky. Say you hold a black nine-eight and the flop is seven and six of hearts with the king of diamonds. The five of hearts and the ten of hearts complete your straight, but they also put three hearts on the board, so someone may have a flush. To be careful, count your 8 outs as about 6 there. Outs that only make a pair deserve the same care."
+     "text": "Some outs are shaky. Say you hold nine-eight without a heart and the flop is seven and six of hearts with the king of diamonds. The five of hearts and the ten of hearts complete your straight, but they also put three hearts on the board, so someone may have a flush. To be careful, count your 8 outs as about 6 there. Outs that only make a pair deserve the same care."
     },
     {
      "t": "callout",

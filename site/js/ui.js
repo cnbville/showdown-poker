@@ -19,8 +19,11 @@ const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
 const noun = (n, one, many) => Math.abs(n) === 1 ? one : many || one + "s", plural = (n, one, many) => `${n} ${noun(n, one, many)}`; // noun: where the number is written in another way, such as +1
 
 /* ---------- playing cards ---------- */
-/* The deck has two colors, or four for whoever wants to tell the suits apart at a glance: then diamonds are blue and clubs are green. tint: the classes of a card or a suit, the colors stand in school.css */
+/* The Mercury deck: number and suit at the head of a card, the same upside down at its foot, and the emblem between them, which cards.css draws. It has two colors, or four for whoever wants to tell
+   the suits apart at a glance: then diamonds are blue and clubs are green. tint: the classes of a card or a suit, the colors stand in cards.css */
 const DECK = "showdown-deck", tint = c => ({ h: "red", d: "red dia", c: "clu" })[c.slice(-1)] || "", colors = () => document.documentElement.dataset.deck;
+// the parts of the cards come before the first card does, so that it is complete from its first moment on
+window.addEventListener("load", () => setTimeout(() => { for (const f of ["emblems-s", "emblems-m", "back-s", "back-m"]) new Image().src = `cards/${f}.webp`; if (document.fonts) document.fonts.load('20px "Mercury Deck"').catch(() => {}); }, 300));
 function setDeck(n) { document.documentElement.dataset.deck = n === "4" ? "4" : "2"; try { localStorage.setItem(DECK, colors()); } catch (e) {} }
 try { document.documentElement.dataset.deck = localStorage.getItem(DECK) === "4" ? "4" : "2"; } catch (e) {}
 function card(c, cls, tag) {
@@ -28,7 +31,7 @@ function card(c, cls, tag) {
   if (c === "back") return `<span class="pc back ${cls}" role="img" aria-label="Face-down card"></span>`;
   if (!c) return `<span class="pc slot ${cls}" aria-hidden="true"></span>`;
   const s = c[1], lab = c[0] === "T" ? "10" : c[0], red = tint(c);
-  const inner = `<span class="pc-i"><b>${lab}</b><i>${P.SYM[s]}</i></span><span class="pc-c">${P.SYM[s]}</span>`;
+  const index = `<b>${lab}</b><i>${P.SYM[s]}</i>`, inner = `<span class="pc-i">${index}</span><span class="pc-c">${index}</span>`;
   if (tag) return `<button type="button" class="pc ${red} ${cls}" data-card="${c}" aria-label="${P.cardName(c)}">${inner}</button>`;
   return `<span class="pc ${red} ${cls}" role="img" aria-label="${P.cardName(c)}">${inner}</span>`;
 }

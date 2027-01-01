@@ -4,7 +4,7 @@
 .feel{position:absolute;inset:0;z-index:6;pointer-events:none}
 /* a point without a size, with the thing that moves around it */
 .feel .g{position:absolute;left:0;top:0;width:0;height:0;display:grid;place-content:center;will-change:translate}
-.feel .pc.back{border-radius:calc(var(--w) * .15);box-shadow:0 7px 14px rgba(0,0,0,.4), inset 0 0 0 2px var(--face)}
+.feel .pc.back{box-shadow:0 7px 14px rgba(0,0,0,.4)}
 .feel .chip{width:19px;height:19px}
 .feel .ring{display:block;box-sizing:border-box;border-radius:16px;box-shadow:0 0 0 3px var(--gold), 0 0 34px 4px color-mix(in oklab, var(--gold) 60%, transparent)}
 /* more chips under the first one: the bigger the bet, the higher the pile. It grows upwards by itself, so the number beside it stays where it is */

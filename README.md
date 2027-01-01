@@ -35,6 +35,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | `content/` | The lessons as JSON, one file per course, plus the glossary (`_glossary.json`), the order of the courses (`_syllabus.json`), the told hands (`_watch.js`), Wanda's tapes (`_tapes.js` the words, `_tapes.json` the hands) and the last week (`_week.js`, `_week.json`) |
 | `engine/` | Hand values, odds and opening charts, copied into `site/js/` by the build |
 | `tools/` | The format of the lessons (`SPEC.md`), the checker, the build step and the tests |
+| `cards/` | The Mercury deck that the school plays with, and how the pages draw it ([cards/README.md](cards/README.md)) |
 | `mac/` | The Mac app |
 | `backroom/` | The back room: one table in 3D with one person across from you. Only in the Mac app |
 
@@ -43,7 +44,7 @@ It is a plain static site without a framework. Open `site/index.html` in a brows
 | File | What it does |
 | --- | --- |
 | `poker.js`, `others.js` | Hand values, odds and opening charts; hand values for Omaha, hi-lo, short deck and lowball. Change them in `engine/` |
-| `ui.js`, `store.js` | Cards, icons, messages; progress, plan and notebook |
+| `ui.js`, `store.js` | Cards (`site/cards.css` has their look), icons, messages; progress, plan and notebook |
 | `ranks.js` | The ten hands: the list that opens beside every page, the exercises of the first lesson and their drill |
 | `lesson.js`, `drills.js`, `widgets.js`, `play.js` | Lessons, drills and exams, calculators, the practice table against one player |
 | `table.js`, `bots.js`, `coach.js` | The rules for two to six players, the computer players, the grade and the reason for each move, and the move that would have been better |
@@ -372,7 +373,8 @@ node tools/t/looks.js site            # every place has a table of its own, whit
 node tools/t/hall.js site             # every place has its walls or stands outside, each kind of room lasts as long as it says, and chips and voices go through them, the music does not
 node tools/t/settings.js site         # the page Settings: what is chosen there counts at the table and the other way round, and in the app everything can be compared at once
 node tools/t/pad.js site              # the controller, with a made-up one: every button of 13 pages can be reached, a game is played with it. With the word "room" it plays in the back room
-node tools/t/deck.js site             # the deck in two and in four colors: every suit on every kind of card and in a line of text, easy to read, kept, and the black deck stays black
+node tools/t/deck.js site             # the deck in two and in four colors: every suit on every kind of card and in a line of text, easy to read, kept, and an evening without red stays silver
+node tools/t/cards.js site            # every card on a page next to the same card of the deck in cards/: nearly the same picture, and on small cards number and suit are whole
 node tools/t/feel.js site             # every move has its sound, nothing waits for a card in the air, both switches, the same hands with and without it take the same time
 node tools/t/friends.js site all      # three people, one of them on a phone: shared hands, votes, a slow or broken connection, live table, somebody without chips, a dealer who drops out
 node tools/t/saves.js http://localhost:8098/index.html    # the class: hundreds of changes on slow and broken connections, nothing gets lost

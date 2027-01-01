@@ -50,8 +50,6 @@
 .jo-letter{display:flex;gap:18px;padding:22px 24px;align-items:flex-start}.jo-letter > div{display:grid;gap:8px;min-width:0}.jo-letter small{color:var(--fg2);font-size:13px}.jo-letter .tl-text{font-style:italic}
 .jo-promise{grid-template-columns:auto minmax(0,1fr)}
 @media (max-width:640px){.jo-letter{padding:18px}.jo-promise{grid-template-columns:minmax(0,1fr);justify-items:start}}
-/* an evening without red ink: hearts and diamonds as black as the rest */
-.st .jo-black .pc.red,.jo-black .combo .red{color:var(--ink)}
 /* the light goes out in the middle of a hand (table.js, dark), and it comes back */
 .jo-out #tb-table{animation:jo-out 5.5s ease-in-out both}
 @keyframes jo-out{0%{opacity:1}5%{opacity:.03}72%{opacity:.03}100%{opacity:1}}
@@ -74,7 +72,7 @@
 .jo-rack > div::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;border-radius:9px;background:linear-gradient(#f1d9a2,#9a763c)}
 .st .jo-hang{display:grid;justify-items:center;padding:0;border:0;background:none;color:var(--fg2);font:inherit;cursor:pointer;position:relative}
 .jo-hang svg{width:42px;height:15px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linejoin:round;stroke-linecap:round}
-.jo-hang > span{display:flex;gap:2px;margin-top:1px;min-width:56px;min-height:38px;transition:transform .16s}.jo-hang .pc,.jo-hang .pc.sm{--w:27px;box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 0 0 1px rgba(0,0,0,.08)}
+.jo-hang > span{display:flex;gap:2px;margin-top:1px;min-width:56px;min-height:38px;transition:transform .16s}.jo-hang .pc,.jo-hang .pc.sm{--w:27px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .st button.jo-hang:hover{color:var(--fg)}.jo-hang:is(:hover,:focus-visible) > span{transform:translateY(3px)}
 .st .jo-hang.gone,.st .jo-hang.paid{cursor:default}.jo-hang.gone{opacity:.34}.jo-hang.paid > span{border-radius:7px 7px 4px 4px;background:linear-gradient(90deg,#2b2f3a,#4a5164 48%,#2b2f3a)}.jo-hang.paid.gone{opacity:1}.jo-hang.paid.gone > span{background:none}
 .jo-hang.paid > i{position:absolute;bottom:9px;padding:2px 5px;border-radius:4px;background:#f3e6c4;color:#3a2c12;font-size:11px;font-style:normal;font-weight:700;line-height:1.2;white-space:nowrap}

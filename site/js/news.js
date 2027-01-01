@@ -1,8 +1,9 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.9.1";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.10";
 const NEW = [
+  ["settings", "New cards", "The school plays with the Mercury deck now: black cards with a silver rim, silver spades and clubs, hearts and diamonds like rubies, and a new back. They lie on every table and in every lesson, and small cards have larger numbers. Whoever likes 4 colors finds blue diamonds and green clubs under Settings", "#4b4f63", ["As", "Kh"]],
   ["file", "Your raises and theirs", "You raise, and everybody folds. Does that happen to you more often than to the others? Your file counts it now: what the table does with your first raise before the flop, and right below it what it does with theirs. The hands that it has kept so far are already in it", "#0f766e", ["Ad", "Ks"]],
   ["faceup", "Face up", "On the last card good players think about all the hands that they could have there: how many of them bet, and how many of those are bluffs? Here you make such a plan and lay it on the table. Somebody reads it, answers with every hand as well as anybody can, and shows you what they take. 42 situations in 5 chapters", "#7c2d12", ["Qs", "Qd"]],
   ["sketchbook", "The Sketchbook", "An old man draws hands in a café under the railway, and he needs somebody who plays while he draws. Every Thursday somebody else sits at the table whose hands do something of their own: a crumb, a ring, a tune on the edge of the table. When do they do it? Say it, and then use it in 4 hands that count. 36 evenings, 36 people, and one question that is only answered at the end", "#6a4a2c", ["Jd", "7s"]],
