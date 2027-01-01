@@ -1,8 +1,9 @@
 /* New in the school: a row of cards on the home page until it is put away. For the next version: new cards at the top, and another ID. */
 (function () {
 "use strict";
-const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.9";
+const { esc, fan } = window.UI, KEY = "showdown-news", ID = "4.9.1";
 const NEW = [
+  ["file", "Your raises and theirs", "You raise, and everybody folds. Does that happen to you more often than to the others? Your file counts it now: what the table does with your first raise before the flop, and right below it what it does with theirs. The hands that it has kept so far are already in it", "#0f766e", ["Ad", "Ks"]],
   ["faceup", "Face up", "On the last card good players think about all the hands that they could have there: how many of them bet, and how many of those are bluffs? Here you make such a plan and lay it on the table. Somebody reads it, answers with every hand as well as anybody can, and shows you what they take. 42 situations in 5 chapters", "#7c2d12", ["Qs", "Qd"]],
   ["sketchbook", "The Sketchbook", "An old man draws hands in a café under the railway, and he needs somebody who plays while he draws. Every Thursday somebody else sits at the table whose hands do something of their own: a crumb, a ring, a tune on the edge of the table. When do they do it? Say it, and then use it in 4 hands that count. 36 evenings, 36 people, and one question that is only answered at the end", "#6a4a2c", ["Jd", "7s"]],
   ["place-tailor", "For One Evening", "A shop lends out suits for a single evening, and next to them a rack is full of cards. Before every hand you choose your 2 cards yourself. Each pair hangs there only once, and you know where you will sit. So when do you wear the aces, and what do you do with the 7 and the 2? 8 written evenings and a match. For everybody with 18 cards of the torn deck", "#4a3550", ["Ac", "7d"]],

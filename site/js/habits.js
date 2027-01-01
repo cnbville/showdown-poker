@@ -190,6 +190,22 @@ function when(s) {
   }).filter(x => x && x.z > 1.85 && x.v > 1.4 * x.o && x.v - x.o > .3).sort((a, b) => b.z - a.z);
 }
 
-const Habits = { V, PRICE, kind, LIST, BY, ids, MOST, KEYS, FEW, LEAST, WHEN, facts, pack, open, dear, read, slip, none, add, total, rate, compare, rank, well, when };
+/* ---------- the first raise before the flop, and what the others do with it ---------- */
+/* r: the record of a hand. What comes out: { me: did the keeper of the record raise, stay: how many of the others did anything but fold when it was their turn, all: did somebody put in all their chips while whoever had raised was still in, to: the raise in big blinds }.
+   null where nobody raised before the flop, and where the answer says something else: with two at the table, with 4 cards, and when the raise was for all the chips */
+function answers(r) {
+  if (!r || r.g || r.s.filter(x => x > 0).length < 3) return null; const L = Tb.replay(r, r.a.length).log, j = L.findIndex(e => e.s || e.a === "raise"), e = L[j]; if (!e || e.s || e.all) return null;
+  const said = {}; let gone = false, all = false; for (const x of L.slice(j + 1)) { if (x.i < 0) continue; if (x.i === e.i) gone = gone || x.a === "fold"; else if (!x.s && said[x.i] === undefined) said[x.i] = x.a === "fold" ? 0 : 1; if (x.all && !gone) all = true; }
+  return { me: e.i === r.y, stay: Object.values(said).reduce((a, b) => a + b, 0), all, to: e.to / r.bl[1] };
+}
+// many of them: n raises, after none of them somebody stayed, after one exactly one, after more at least two; all: how many of these hands ended with somebody all in, to: their sizes added up
+const raised = () => ({ n: 0, none: 0, one: 0, more: 0, all: 0, to: 0 }), answer = (s, x) => { s.n++; s[x.stay ? x.stay > 1 ? "more" : "one" : "none"]++; if (x.all) s.all++; s.to += x.to; return s; };
+/* Do the others fold to you more often than to each other? few: fewer than TELL raises of yours or theirs, so nobody can say. same: chance alone could make such a difference. Otherwise more or less, and between two equal ones that is said about 1 time in 100 */
+const TELL = 30;
+function folds(you, they) {
+  if (you.n < TELL || they.n < TELL) return "few"; const p = (you.none + they.none) / (you.n + they.n), z = (you.none / you.n - they.none / they.n) / (Math.sqrt(p * (1 - p) * (1 / you.n + 1 / they.n)) || 1); return z > 2.6 ? "more" : z < -2.6 ? "less" : "same";
+}
+
+const Habits = { V, PRICE, kind, LIST, BY, ids, MOST, KEYS, FEW, LEAST, WHEN, facts, pack, open, dear, read, slip, none, add, total, rate, compare, rank, well, when, answers, raised, answer, folds, TELL };
 if (node) module.exports = Habits; else root.Habits = Habits;
 })(typeof window !== "undefined" ? window : globalThis);

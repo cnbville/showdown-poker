@@ -1,5 +1,5 @@
 /* The file about the player (site/js/habits.js): does every expensive decision belong to one habit, does the file find the habit that somebody really has, and does it speak only when it can know?
-   node tools/test-habits.js [seconds] [seed] [part: facts, found, months, when]
+   node tools/test-habits.js [seconds] [seed] [part: facts, found, months, when, raises]
    node tools/test-habits.js usual [hands]   what one slip of each habit costs a guest and somebody who plays by the beginner courses. The numbers stand in LIST as usual */
 const P = require("../site/js/poker.js"), T = require("../site/js/table.js"), B = require("../site/js/bots.js"), C = require("../site/js/coach.js"), H = require("../site/js/habits.js"), { basics } = require("./basics.js");
 const arg = process.argv.slice(2), mode = arg[0] === "usual" ? arg.shift() : "", seconds = mode ? 1e9 : +arg[0] || 50, HANDS = mode ? +arg[0] || 3000 : 1e9, seed = +arg[1] || 11, only = arg[2] ? arg[2].split(",") : null, t0 = Date.now(); let bad = 0;
@@ -65,5 +65,24 @@ if (part("when")) {
   const r = P.seeded(seed + 200), n = 400; let said = 0, sore = 0; const mark = (L, x) => L.map(f => ({ ...f, x })), calm = G.map(L => L.map(f => r() < .5 && f.c ? { ...f, g: "best", c: 0, a: f.b } : f));
   for (let i = 0; i < n; i++) { const a = sum([...pick(G, 320, r).map(L => mark(L, 0)), ...pick(G, 80, r).map(L => mark(L, 1)), ...pick(G, 100, r).map(L => mark(L, 2))]); if (H.when(a).some(x => ["sore", "tired", "quick"].includes(x.id))) said++; const b = sum([...pick(calm, 700, r).map(L => mark(L, 0)), ...pick(G, 200, r).map(L => mark(L, 1))]); if (H.when(b).some(x => x.id === "sore")) sore++; }
   ok(said / n < .08, "anger where there is none", said / n); console.log(`when: a steady player was called sore, tired or hasty ${(said / n * 100).toFixed(1)}% of the time. Somebody who loses twice as much after a big loss was noticed ${(sore / n * 100).toFixed(0)}% of the time in 900 hands`);
+}
+/* ---------- raises: what the others do with the first raise, read from the record of a hand, is what has really happened at the table. And "they fold to you more" is only said when it is so ---------- */
+if (part("raises")) {
+  const r = P.seeded(seed + 300), you = H.raised(), they = H.raised(), n = 400; let hands = 0, none = 0;
+  for (const sng of [false, true]) for (let g = 0; g < (sng ? 25 : 14); g++) {
+    const t = T.create({ ...(sng ? { kind: "sng", stack: 1000, per: 4 } : { stack: 200 }), seed: Math.floor(r() * 1e9), seats: [{ name: "You", you: true }, ...ROOMS[g % 3].map((style, i) => ({ name: "P" + i, style }))] });
+    for (let k = 0; k < 30 && !t.end && !t.seats[0].place; k++) {
+      T.deal(t); const dealt = t.seats.filter(s => s.pos).length; let x = null, push = false; const said = new Set(); while (!t.over) {
+        if (t.todo) { T.step(t); continue; } const i = t.turn, first = !t.street && !x && !push && !T.story(t).raises, in0 = t.street === 0, m = i ? B.decide(t, i, r) : clean(t, r() < .3 && first ? { a: "raise", to: 3 * t.bb } : best(t)), e = T.act(t, m.a, m.to);
+        if (first && e.a === "raise") { if (e.all) push = true; else x = { i, stay: 0, all: false, to: e.to / t.bb }; continue; } if (!x) continue; if (in0 && i !== x.i && !said.has(i)) { said.add(i); if (e.a !== "fold") x.stay++; } if (e.all && !t.seats[x.i].fold) x.all = true;
+      }
+      const a = H.answers(JSON.parse(JSON.stringify(T.record(t, 0, false)))), want = x && dealt > 2 ? { me: x.i === 0, stay: x.stay, all: x.all, to: x.to } : null; hands++; if (!want) none++; else H.answer(want.me ? you : they, want);
+      ok(JSON.stringify(a) === JSON.stringify(want), "the record says something else than the table", [a, want]); if (!sng) t.seats.forEach(s => { s.stack = 200; });
+    }
+  }
+  ok(you.n > 100 && they.n > 250 && you.none + you.one + you.more === you.n, "too few raises to say anything", [you, they]); ok(H.answers({ g: "omaha" }) === null && H.answers(null) === null, "a hand that does not count");
+  const draw = (p, n) => { const s = H.raised(); for (let i = 0; i < n; i++) H.answer(s, { stay: r() < p ? 0 : 1, all: false, to: 3 }); return s; }; let said = 0, seen = 0; for (let i = 0; i < n; i++) { if (H.folds(draw(.33, 60), draw(.33, 400)) !== "same") said++; if (H.folds(draw(.55, 100), draw(.33, 400)) === "more") seen++; }
+  ok(said / n < .035, "a difference where there is none", said / n); ok(seen / n > .8, "they fold to you much more, and nobody says so", seen / n); ok(H.folds(draw(.9, 29), draw(.1, 400)) === "few", "29 raises are too few to say something");
+  console.log(`raises: ${hands} hands, ${you.n} first raises of yours and ${they.n} of the others, each one as at the table. No difference was called one ${(said / n * 100).toFixed(1)}% of the time, 55 instead of 33 folds of 100 were noticed ${(seen / n * 100).toFixed(0)}% of the time`);
 }
 console.log(bad ? `${bad} problems` : "all good", `in ${((Date.now() - t0) / 1000).toFixed(0)} seconds`); process.exit(bad ? 1 : 0);
