@@ -10,7 +10,7 @@ The app is a window with the Mac's own web engine around the site, and an update
 | `test.py` | Tries the finished app on a real Mac, with a small server in the place of GitHub |
 | `arrive.py` | After every release (`.github/workflows/arrives.yml`): the release before it, installed on one of GitHub's Macs, has to bring itself up to date. So do the first app of all and the last one with an older `main.m` |
 | `ahead.py` | The same before a release (`.github/workflows/ahead.yml`): the newest release, installed on one of GitHub's Macs, is offered what was just built, from a small server that is laid out like GitHub. Then the network goes away, and the school and its rooms have to work all the same |
-| `icon.html`, `icon.js`, `icon.png` | The icon. `node mac/icon.js` draws the page as the picture |
+| `icon.html`, `icon.js`, `icon.png` | The icon, with two cards of the deck in `cards/`. `node mac/icon.js` draws the page as the picture, and a small one for the school, `site/icon.png` |
 | `DS_Store`, `dsstore.py` | How the window of the disk image looks |
 | `fonts/` | Archivo, so that the school looks right without internet. SIL Open Font License, see `fonts/OFL.txt` |
 
