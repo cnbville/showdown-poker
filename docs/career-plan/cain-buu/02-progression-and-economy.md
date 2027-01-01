@@ -2,6 +2,8 @@
 
 All businesses, contests, dollar amounts, organizations and employment arrangements below are fictional game designs. Boober is Cain's rideshare job. Quick play and the original career keep their own rules. No purchases, cash-out, advertising, outside account or real-money gambling.
 
+[Three ways through](#every-level-offers-three-ways-through) · [Ranks](#achievements-and-current-power) · [A normal evening](#play-for-half-an-hour-or-an-evening) · [Properties](#what-i-can-actually-buy) · [The underworld](#the-criminal-city)
+
 ## What I'm working toward
 
 The first screen reads “Cain Buu · Jackson Heights · $40 free · Finish the fare to Joy's.” After the first ride it shows “$45 free · $5 to play · $15 short of a breakfast share.” Open a single line to see the next right that money buys. After a loss, replace an unaffordable action with the sponsor or job that leads to the same people.
@@ -17,7 +19,46 @@ The first screen reads “Cain Buu · Jackson Heights · $40 free · Finish the 
 | 76–96 | Bid for two $200,000 shares in Meridian Events | Present a rival plan for the championship or represent someone else's bid. |
 | 96–112 | Compete for a final purchase opportunity | Play for a title, then live with the actual owners and staff. |
 
-The schedule describes a successful run. No automatic purchases. Every chapter has a paid role or a sponsor if the deal falls through. The main question on the phone follows the person expecting me. Under it I can pin an independent ambition such as “Own my car”, “Get a game without the LSU introductions” or “Take the Harlem room”.
+The schedule describes a successful run. No automatic purchases. Every chapter has a paid role or a sponsor if the deal falls through. The main question on the phone follows the person expecting me. Go straight to it or open only the people who can change this decision. Under it I can pin an independent ambition such as “Own my car”, “Get a game without the LSU introductions” or “Take the Harlem room”.
+
+## Every level offers three ways through
+
+Cain’s first practical goal is to finish a shift with enough money to turn down the last ride tomorrow. The first crime he sees is somebody collecting the same debt twice. His skill at the table gets him close enough to ask why. Later he will know the people who stand to make money from that debt, including himself.
+
+**What always happens.** The crime story is part of Main. The option is who I become inside it. Everyone meets the people being exploited. A lawful player can oppose the crew at every level and still play every side dispute. A criminal player can collect money, take over rooms, choose who works, run an organization, lose control and go to jail. The same events look different from either end of the table.
+
+| Approach | What I control | Where the risk goes |
+|---|---|---|
+| Player | My entry, opponent or place in the field. Read the person in front of me. | My money and the right to speak first. A sponsor can take part of the upside. |
+| Crew | Work for the driver, dealer, tenant or host with a stake in this game. Sit in their public contest. | The host covers the stake or guarantee in return for a fee or a choice of guest. A broken promise can cost me staff. |
+| Private | Play inside the rival room. Represent the people running it or the person fighting their claim. | The private terms can carry an obligation, a victim and evidence. The ordinary public entrance always remains. |
+
+Before entry show my opponent, maximum personal loss, who pays, what I can win and which other job I am giving up. The choice changes the table and terms. It never deals me a better hand. I can rethink it until the last commitment. Losing a contest costs the contract, priority or seat shown. Main continues with a different payer or witness.
+
+### A level in practice
+
+1. **Get the call.** Someone from the previous table needs a decision. Show a single Main action with its reason and the cheapest available way to play.
+2. **Work the room.** Play the opening field. Meet the person, the business and the threat connected to it. Each offers an independent side story. Twelve levels also have a short unexpected call.
+3. **Choose what to take on.** Every invitation names the specific Main action it can improve. “Sam saved his shift slip. Compare it with the charge before you pick the breakfast guest.” No opaque points. Complete them in any order. I can stop after a hand.
+4. **Use it.** A completed job brings at least one thing I can use even if I lost its poker game. A real win can buy something stronger. Put my new option into the live decision. Let me decline it. Every completed job has a second named return later. The last three use the board or the final breakfast.
+5. **Lock in.** See the missed options, all confirmed benefits, the actual debtor and printed terms together. Choose one of three ways in. Play the deciding table. Advance on a real result. Unfinished optional work closes only after a clear warning. No one has to finish a side mission to understand the plot or reach the next level.
+
+**When two promises collide.** When two favors offer the same chair, show both people and let me choose. Give the other a later introduction or independent confirmation, recorded on the receipt. An agreement cannot refund the same fee twice. If a buyer loses a venue, move its meeting to the replacement room with the same payer. A service can transfer. A witness’s personal knowledge cannot.
+
+### Where the hours go
+
+| Thread | Stories | Target hours | Share | Function |
+|---|---:|---:|---:|---|
+| Main | 28 | 112 | 28.1% | Make a choice about a real game, job, debt or property |
+| People | 28 | 73 | 18.3% | Bring a returning person with a reason to answer my call |
+| Business | 28 | 93 | 23.4% | Secure a place, a better contract or a smaller exposure |
+| Underworld | 28 | 104 | 26.1% | Profit from a criminal demand, oppose it or protect someone at a cost |
+| After Hours | 12 | 16 | 4.0% | Handle an unscheduled interruption with a practical benefit |
+| **Total** | **124** | **398** | **100%** | One compatible route. Shares rounded individually. |
+
+**After Hours • Optional** replaces the old comic Wild invitations. One appears at levels 2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 25 and 27. That averages about one per nine Main hours. A band stranded by a canceled bus can become the transport for a difficult pickup. A stalled freight lift turns a full room into a three-player game and earns an overflow table. A walkout can save an overbooked floor. An interrupted broadcast can protect a frightened player. The full list is in the story file. Ordinary cards, ordinary stakes, no costumes, magical events, collection bonus or compulsory joke.
+
+A **four-hour trial** proves the direct opening. Its full first level has another four hours across three optional jobs. A player who takes one entire Underworld dispute at each level sees a proposed 216 hours including Main. The full 398 requires all 96 optional stories before their cutoffs. The [hours audit](05-hours-and-build-order.md) separates old measurements from these estimates.
 
 ## Who people think I am
 
@@ -91,23 +132,31 @@ A car purchase replaces the rental. Deduct its posted upkeep once, with the othe
 
 **One chapter.** Scout two rooms, play their regulars, take a side in a wage dispute, interview a dealer, decide whether to rent, then deliver a game at a room I own, hire or borrow. A rival challenges the guarantee. The person who paid it has a reason to call in the next chapter.
 
+### One real branch from the first hour
+
+Sam’s tab reads paid. A man at the counter disagrees. **Go straight in** and Joy will still tell you what she saw. **Play Sam** and his shift record lets you object before choosing a guest. **Help Joy** and a staff seat stays open for someone too short to enter. **Meet the collector** and the demand can be moved outside the diner. Do all three and Sam can dispute his bill outside while a newly sponsored worker takes a seat. If you also win the signed correction, Sam keeps his next full fare. Nobody is paid simply for opening the page.
+
+In level 3 the same record gives Sam a free shift, the cook brings a paying rider and the identified collector can be kept off the rota. A wealthy buyer sees these as staffing choices. A broke driver can bring them to the winning operator to obtain the late run. The decision has a different owner. The benefit still arrives.
+
 ## What the screen tells me
 
 - **Home opens first.** One prominent Main action with its reason and a separate Quick Game action. A smaller line can say “Your driver has a buyer for the shuttle. Answer within two trading weeks.” Time-limited offers never displace Main. Original career, School and recent hands stay accessible.
 - **The room I live in.** My key, phone, street view and the chair opposite me. Above the table, current chapter, district, spendable cash, reserved cash, debt and one next obligation. Open the key for what I own and its next net payment. A portrait gives the last promise in that person's words.
 - **City map.** Six districts, three useful choices per district on first open, then a directory. Show a cheap seat, a story appointment and a live opportunity. Select any building to see owner, price or refusal, players and one route inside.
-- **Phone.** One main thread. Separate Business, People, Underworld and Wild • Optional folders. A discreet line says who else will know about accepting a criminal invitation. Unread text never covers the cards. A muted folder keeps its invitations.
+- **Phone.** One main thread. Separate Business, People, Underworld and After Hours • Optional folders. A discreet line says who else will know about accepting a criminal invitation. Unread text never covers the cards. A muted folder keeps its invitations.
 - **Offer.** Show the person offering, what I put in, what they get, what can be taken from me and the first visible consequence. Let me compare the terms with keeping the cash. Always offer “Leave it”.
 - **Table.** Keep the current 2D oval. Use a short arrival, light, sound and a seat change to show the neighborhood. Show chips and cash equivalent, maximum loss, one reason for the game and one optional note about a witnessed move. No office business while deciding a bet.
 - **Dawn.** A receipt with one line per source, one changed relationship and one sentence about the city. “The hall paid $640. The band went back to Walt. They didn't want the new door staff.” Detailed accounts are optional. Everything can be read with sound off, without color and by keyboard.
 
-## One rule for the clock
+## When the city moves
 
-A city night is one distinct outing with a closing result. Budget about 30 minutes on average. Four active nights close a trading week. A diner meeting and its contest are one outing. A long tournament can span several advertised nights with a different stage on each. There is no timer on decisions. Resuming, pausing, reading, visiting home, taking a lesson, practice, Wild, quick play and leaving the app closed do nothing to the clock.
+The working calendar advances at two named closes per level. Each close follows four distinct Main outings of about 30 minutes on the direct route. A completed ride with a poker decision counts once. A genuine bust settles that contest once. Going back to a game, opening menus, practice, waiting, folding before a contest begins or leaving the Mac closed never pays another fee or triggers a close.
 
-On a paid driving shift, completing the named delivery settles the outing once even when I pass on the game. A genuine early elimination settles a contest outing once. Declining a table, surrendering before play or pressing Next cannot run the businesses forward. Pay only for work actually completed. No rerun earns a second story fee or time credit. Free play remains possible after the credits. A normal operating week still needs distinct customers or events. A string of empty exhibition tables earns no attendance.
+Side stories take place between the scheduled Main appointments. Show “Next payroll after the fourth Main outing” with the actual appointment name. They pay their disclosed stakes, fees and consequences immediately. They change who is booked at the next close. They never add a free hotel week. This keeps 56 scheduled closes on both the 112-hour and 398-hour routes. Hours describe player time. A long optional trip can span several scenes without a new payroll.
 
-The player can ignore Main for ten hours. Let five weeks pass through named side jobs, investing and play. Show upcoming payroll and rival bids first. Park the main crisis at a natural boundary such as “Call me when you have chosen a representative.” When an urgent scene starts, resolve it within the outing. A fare in progress ends before the next detour.
+Custody is a separate one-week consequence. Apply costs, debt, sanctions and absence once. A deputy handles existing contracts and only receipts already secured can settle. No extra shareholder distribution, booking bonus or replacement week of playable content. Skip the scene with the same result. A pending emergency resolves before a new side invitation. Park Main between appointments, never during a robbery, an interrupted hand or an unanswered call for help.
+
+**At a close** return outstanding chips once, settle earned fees and called guarantees, pay reserved wages, take costs and approved personal upkeep, deduct the breakfast patron’s cut from that service alone, then pay the lender and post free cash and any rival transfer. Show gross receipts less costs once. If a posted net already includes wages or a patron cut, do not subtract them again. A new holding begins paying at the next close.
 
 ## What money means
 
@@ -153,7 +202,7 @@ Each lead employee handles one venue. Ordinary staff are in costs. Hire a named 
 
 Two competing rooms that target the same crowd cannot both be crowded. Moving the band to my bar can make my restaurant thin. Show the lost income on the offer. A permanent second shuttle needs a second route, with actual drivers and customers. No buying 300 copies of the same profitable token. Announce a rival move two settlements early and limit it to one named district per close. A rival that pays $8,000 for the hall interest must actually have or borrow it.
 
-**A ten-hour detour.** With only a shuttle and a breakfast share I spend five operating weeks on optional stories. Normal passive income is 5 × ($24 + $6) = $150. At the end of week two I spend $90 improving the shuttle for visiting guests. A distinct hotel job keeps that route crowded for the last three weeks, so each grosses $75 instead of $60. I finish with $105 extra cash from operations after the improvement, $45 less than if I had kept the cash. I still own the improvement, know a hotel guest and can take a private game. At six crowded weeks the $90 pays back. The invitation expires if the guest leaves. No accumulation while I am away from the Mac.
+**A ten-hour detour.** A driver with a breakfast share and shuttle takes ten hours of calls between the main appointments. There is no $150 windfall for five fictional weeks. If my side results secure a full shuttle at the next close, I collect $75 less $36 = $39 there and $6 at breakfast. The ordinary pair would pay $30. The trip made $15 extra on that booking, plus whatever I actually won or lost at the tables. A $90 upgrade needs six such crowded weeks to pay back. No guaranteed string of six.
 
 **A rival can win.** Unencumbered operating assets have a standing sale offer of 70% of opening price, 90% with a named competing bidder, 50% if closed. Round only the final quote. Improvements count only if the offer says so. A facility under a legal hold cannot be sold until the hearing. The club, shuttle and Meridian shares can be lost separately. A rival can buy one, and their name, policies and players replace mine. The leaseholder's resale is a transfer of the remaining operating rights. Personal deposits return on surrender. The five Meridian blocks follow their signed offer prices and voting rules instead of this resale table.
 
@@ -201,11 +250,11 @@ Offer the first listed job in each chapter before the first usual entry comes du
 
 For the first paid game in each chapter, show the usual entry and a different role for short cash before I pay. The public sponsor covers entry only. When the game needs a separate guarantee, the host can supply it in exchange for the commercial fee and the right to choose the next guest. Show both signatures on the receipt. No friendly host is required for a public seat. A backed player can win a trophy personally.
 
-**A late detour.** With six holdings, three ordinary extra closes can yield $34,170. Three thin closes yield $5,515.50. Rival offer windows continue to run even when Main waits. A lost bid can therefore cost a well-funded player the right to buy from that seller. Show the deadline. No price rises just because I took my time.
+**A late detour.** Six ordinary businesses yield $11,390 per close. Completing three extra jobs adds no automatic close. If I lose two hotel orders, only an actual earnings opportunity, a sale or a cheaper bid can cover the $25,236 shortage. If every venue is thin the same assets pay $1,838.50 per close. No one reprices a sale to suit my wallet.
 
 ## The criminal city
 
-You can refuse every illegal act. You will still meet people affected by them. You can also choose to build an underground business, win a district, turn on your patron and run the organization. Crime has its own persistent relationships, sites, cash, investigations and endings. A legitimate player can play the same conflicts from the other side. Nobody needs both routes to understand the plot.
+You can refuse every illegal act. You still face the organization at every stage. You can also choose to build an underground business, win a district, turn on your patron and run the organization. Crime has its own persistent relationships, sites, cash, investigations and endings. A legitimate player can play every conflict from the other side. Nobody needs both routes to understand the plot.
 
 ### Three groups with different interests
 
@@ -228,17 +277,19 @@ Cleo's licensed operators and Linn's newsroom respond independently. The Office 
 | District boss | Hold an underground room and win the backing of two local hosts in separate disputes | Demand tribute or offer protection without a fee, choose a lieutenant and settle a territorial dispute | Defection can strip district power. Taking money creates a named victim and a witness. |
 | Head of the Office | Control two districts, defeat the incumbent in a live succession contest and retain two of three crew votes | Appoint a successor, end tribute, enforce it or bargain for a Meridian proxy | Lose the vote and remain an operator under the winner. Lose the room and the successor can bar me. |
 
-The breakfast investment is available once. Nessa pays $30 of $60. Her nominee occupies my guest seat once. Two normal $6 dividends pay her $3 each. She paid $30 for $6 and access to a person she could not otherwise meet. Her nominee's actions arrive on my doorstep later. To return the favor early, repay the outstanding advance less cuts already paid and forgo the guest right on the next game. If the property closes, the favor can be settled through a separate hearing with a lost invitation. A buyer must see the remaining buyout on the sale sheet. Apply sale proceeds to it first. If the sale cannot cover it, offer the hearing instead. The two positive payments cannot trap a bankrupt player. Only one patron claim at a time. Never combine the offer with another loan. The later seat uses the ordinary sponsor split and supplies the favor even if I bust. I can decline both and remain independent.
+The breakfast investment is available once. The $30 patron offer stays open through the shuttle decision. Its nominated guest takes the next eligible game, with no change to any breakfast already played. Nessa pays $30 of $60. Her nominee occupies my guest seat once. Two normal $6 dividends pay her $3 each. She paid $30 for $6 and access to a person she could not otherwise meet. Her nominee's actions arrive on my doorstep later. To return the favor early, repay the outstanding advance less cuts already paid and forgo the guest right on the next game. If the property closes, the favor can be settled through a separate hearing with a lost invitation. A buyer must see the remaining buyout on the sale sheet. Apply sale proceeds to it first. If the sale cannot cover it, offer the hearing instead. The two positive payments cannot trap a bankrupt player. Only one patron claim at a time. Never combine the offer with another loan. The later seat uses the ordinary sponsor split and supplies the favor even if I bust. I can decline both and remain independent.
 
 ### How the criminal path stays reachable
 
-A driver who refuses the breakfast deal can take a sponsored private seat at Walt's and give up a guest there. After settling that favor, win a separate match against a private host. In chapter five or later a willing dealer and $3,000 put the first room at risk. In Harlem, settle Rita's band booking and Walt's disputed late shift. In Red Hook, settle Gus's ferry table and Ivy's supper staff dispute. Get affirmative support from each host by honoring their posted terms, including a real contest where stated. The second district needs a separate $3,000, its own dealer and both local supporters. A lost challenge leads to a different customer or a rival's offer to sell. A rival may win the office.
+A driver who refuses breakfast financing can take a disclosed private stake at the Harlem bar in level 3, give up a guest and settle it there. For Inside player, win a separate private contest at level 4 or 6. For Room boss, win a host challenge at level 11 or 14 and risk $3,000 with a willing lead. Choose Harlem or Red Hook. A second challenge at level 14 or 17, a different lead and another $3,000 get the other room. Never use the same match twice. These are the private tables already in the level, with ownership at stake when eligible. An independent player can walk away from any of them.
+
+Secure the Harlem hosts through the personal and business jobs at level 12. Earn Rita’s and Walt’s support by honoring the deal and resolving the poker objective. Earn Ivy and Gus the same way at level 17. If I missed one, a posted guarantee and a genuine challenge in the level 19 or 22 private field can win one absent commitment per field. It takes the place of that route’s ordinary buyer perk. No unlimited attempts. Fail to get both districts and someone else runs the Office. A loss still leaves a contested seat as a delegate or opponent in level 23. The direct story always continues.
 
 One possible crew has Edda dealing in Harlem, Omar in Red Hook, Rita as the host vote and Rook as lieutenant. Edda holds the senior dealer vote. If she walks, Lou can cover the room after I settle a missed payroll and offer the posted wage. The crew elects the remaining senior dealer. Print the three names, the promise each cares about and the votes likely to move. A replacement has their own memory. When I have both districts, the succession invitation can arrive from chapter seven onward. Even a victory at poker needs two votes. A lawful opponent can defend a host in the other version of the dispute without taking any office.
 
 ### What a criminal week pays
 
-Each district needs a different willing lead. The first $3,000 underground room is available at Harlem or Red Hook, the second in the other district on the same terms. Winning one district does not grant the other. The $3,000 room has a normal gross of $1,400, staff and room costs of $600, and a $200 patron cut while the patron is in charge. That leaves $600 a week, higher than the $180 bar. When I take the chair, the same $200 goes into crew pay. Every fourth open week in each room a named host challenges its booking. Keep the host by defending the game, pay $300 to share the date or lose the following week's booking and pay $60 upkeep. A manager can defend a separate date. If the manager is missing, show the competing commitments before I choose. One normal licensed bar is much harder to lose. The cellar can be shut before payday. After closing, it costs $60 a week until returned, released or surrendered.
+Each district needs a different willing lead. The base $600 operating cost includes that required lead. The optional named manager surcharge applies only to extra help. The first $3,000 underground room is available in Harlem or Red Hook, the second in the other district on the same terms. Winning one district does not grant the other. The $3,000 room has a normal gross of $1,400, staff and room costs of $600, and a $200 patron cut while the patron is in charge. That leaves $600 a week, higher than the $180 bar. When I take the chair, the same $200 goes into crew pay. Every fourth open week in each room a named host challenges its booking. Keep the host by defending the game, pay $300 to share the date or lose the following week's booking and pay $60 upkeep. A manager can defend a separate date. If the owner plays, replace the scheduled private contest with this defense at identical time credit. The public route can delegate or pay. If the manager is missing, show the competing commitments before I choose. One normal licensed bar is much harder to lose. The cellar can be shut before payday. After closing, it costs $60 a week until returned, released or surrendered.
 
 At district level demanding $300 from a named rival adds $300 once this week, raises local fear and puts a witness in the room. Continue the demand and that host may close, cooperate with an inquiry or hire a rival. Forgo payment and gain a potential crew vote instead. Money already taken stays on the record. A boss who ends the collections loses the income even if that ruins the business.
 
@@ -258,30 +309,32 @@ Three-week cash favors intimidation, $2,040 against $1,600. Come the next close 
 
 - **Personal trust** runs from −2 to +2. Keep a written commitment for +1. Sell somebody out for −1, or −2 for a deliberate betrayal witnessed by them. At +2 they can guarantee an introduction. At −2 they refuse private work. A specific restitution can recover one point. No passive decay.
 - **District fear** runs from 0 to 3. A public threat adds one. At 2 a guest will yield a date but a regular family table leaves. At 3 one staff lead refuses the shift and an opposing host seeks protection. Give up a claim and compensate a named victim to reduce fear one step. Fear cannot purchase a genuine crew vote.
-- **Police attention** runs from 0 to 5. The card for an act shows its exact change and who might speak. Running a new illegal room adds one on opening. Taking tribute adds one. Backing a fixed result or an organized robbery adds two. Ordinary winning, nice clothes and visiting a club add nothing. At 2 a named inspector starts asking questions. At 3 a supplier can suspend a contract. At 4 the implicated room faces a publicly warned raid at the next close. At 5 the next city outing is a hearing. If a raid is already scheduled, settle it as the first part of that hearing. Multiple thresholds crossed in one decision show together. Resolve each pending action once.
+- **Police attention** runs from 0 to 5. The card for an act shows its exact change and who might speak. Running a new illegal room adds one on opening. Taking tribute adds one. Backing a fixed result or an organized robbery adds two. Ordinary winning, nice clothes and visiting a club add nothing. At 2 a named inspector starts asking questions. At 3 a supplier can suspend a contract. At 4 the implicated room faces a publicly warned raid at the next close. If no room is held, the implicated invitation goes to review. At 5 the next city outing is a hearing. If a raid is already scheduled, settle it as the first part of that hearing. Multiple thresholds crossed in one decision show together. Resolve each pending action once.
 - **Evidence** is a named record of an act or witness, kept apart from attention. A raid freezes only the implicated venue. With no supported charge, reopen after one missed week and reduce attention by two. With one supported charge, choose a property settlement or a suspension. With two independent supported charges the hearing can end in custody and loss of that venue. No random conviction. Only a settled case with a supported charge resets attention to 1. Close its records for charging purposes. An unsupported raid uses the two-point reduction alone. People remember. New trouble needs new acts. An unclaimed inquiry can be answered in a voluntary hearing, including on the legal route.
 - **Custody** takes one trading week. Preview every wage and loan consequence first. Play a short no-stakes prison game for information or skip directly to release. The manager holds the keys. A vacant position can be filled by a rival. No real-time wait. Settle payroll, debt and any active term once. Extend an unanswered discretionary bid one week. A deputy handles routine appointments. An unstarted personal Main game waits. No deputy can earn my title or undo an elimination. A skipped or alternate prison scene earns no extra hours.
 
-An accepted corrupt result, robbery or public threat records a witnessed claim when a named person was present. A supported charge needs that claim and independent corroboration, such as a prize receipt. The dealer above has signed payment demands. A second witness repeating her statement is not a second incident. Preview the actual sanction before committing to a hearing outcome. For one supported charge, give up the implicated interest or suspend it for two weeks and compensate the claimant up to one standard weekly gross, capped at free cash when the hearing is announced. Reserve the displayed amount immediately and release any excess at settlement. If the person harmed is still unpaid, their trust stays at −2. An inquiry cannot seize an unrelated property. If I own none, substitute loss of the implicated invitation and two weeks without that sponsor.
+An accepted corrupt result, robbery or public threat records a witnessed claim when a named person was present. A supported charge needs that claim and independent corroboration, such as a prize receipt. The dealer above has signed payment demands. Evidence of criminal conduct is never inferred solely from ordinary poker choices. A second witness repeating her statement is not a second incident. Preview the actual sanction before committing to a hearing outcome. For one supported charge, give up the implicated interest or suspend it for two weeks and compensate the claimant up to one standard weekly gross, capped at free cash when the hearing is announced. Reserve the displayed amount immediately and release any excess at settlement. If the person harmed is still unpaid, their trust stays at −2. An inquiry cannot seize an unrelated property. If I own none, substitute loss of the implicated invitation and two weeks without that sponsor.
 
 Only the relevant human consequence is shown on the street. Open a file to see the numbers and the precise reason for each change. Nobody can pay a button to wipe a witnessed crime.
 
-### Eight conflicts I can play from either side
+### When I choose to be the one who profits
 
-| Invitation | If I take the criminal offer | If I refuse or oppose it | What follows at the table |
-|---|---|---|---|
-| The borrowed chair | Give the Office nominee the breakfast seat | Finance it myself or leave it to the diner | The person excluded becomes a difficult second opponent |
-| Protection night | Take a cut from a frightened host | Guarantee their game and sit with them | The host chooses whether to send next week's regulars |
-| The fixed final | Accept the offer to corrupt the result, incur two attention and face the consequences of keeping or breaking the promise | Report the demand or play openly under observation | The actual cards and betting remain fair. Nobody can script the winner. The offer itself leaves a witness. |
-| Empty prize case | Back a crew's robbery and receive a disputed cut after the scene | Keep the prize guaranteed and identify whose story changed | Play the unpaid finalists. The guarantee, the missing money and the loss of trust are separate. |
-| The bought inspector | Back a corrupt official's appointment | Put a neutral operator in charge | The first complaint concerns my own dealer. Both sides know my earlier vote. |
-| A room goes dark | Let Rook seize a competitor's room | Host the displaced game at my expense | A driver identifies the missing regular by a public betting habit |
-| Family debt | Buy a claim over a friend's livelihood | Release it and face a cash shortfall | They may pay the debt and still quit the crew |
-| The succession supper | Challenge Nessa and take responsibility for what the Office does | Help the workers remove a criminal claim from their room | Play the people whose votes matter. A win never manufactures consent. |
+The criminal part must be playable from the buyer’s chair. Give me the offer, the money, the person paying for it and a game where I have something to lose. All amounts below are illustrative and excluded from the straight owner example. Credits are paid once on the stated outcome. No repeated collection from the same scene. Disclose the exact victim and attention change in advance.
 
-Only the first conflict, The borrowed chair, belongs to Main. The seven other games have distinct customers and consequences, even when a Main scene supplies an invitation. Succession is optional and its result is counted once.
+| Offer | Power and immediate price | Who comes back and what they can do |
+|---|---|---|
+| Finance a collector’s private table | Risk $50 on a separate entrant’s game. Take half the upside or release them after settlement. Accepting a coerced claim adds one attention. | The entrant can leave my lineup and dispute the claim at the next room. |
+| Take a cut of a withheld deposit | Accept $80 and the obligation to deal with the displaced tenant. Add one attention and a named claim. | The tenant can challenge me at the lease table. Returning the money can restore trust. |
+| Buy an old wage claim | Pay $250. Hold a contested floor vote until review or release it to the worker. Enforcing a coercive demand adds one attention. | The worker can give up a paid shift to bring the original receipt to the auction. The vote can disappear. |
+| Collect protection | Take $300 once at that week’s close or spend $200 guaranteeing the dealer’s shift. Taking raises local fear and attention by one. | The dealer can move a whole game. Three weeks are worked through above. |
+| Take a share after a robbery | Take $900 of disputed proceeds and two attention. The injured porter has standing to challenge me. Return the share before the next game or defend the claim. | A supported case can suspend my room. The original money and the human consequence stay separate. |
+| Buy a guest’s debt | Pay $400 for a claim with a stated maximum of $600. Negotiate a release, sell it to another host or demand payment for one attention and a witness. | A threatened guest can pull a group booking. A released one can still refuse to work for me. |
+| Take money to corrupt a contest | A $2,000 advance comes with two attention and a recorded creditor. I can return it, keep it and break the promise, or choose my own legal poker actions under pressure. No automatic win, defeat or compelled bet. | The opposing player can demand an independent hearing. A broken promise can cost a private buyer. A discovered corrupt agreement can close the room regardless of who wins. |
+| Take the organization | Hold two staffed rooms, four host commitments, win a succession game and keep two crew votes. Ordinary room income stays separate from control. | A former ally can make a rival offer. I can abolish collections, keep the income or transfer the keys and face the new owner across the table. |
 
-Violence can happen in the fiction. A smashed door, an injured driver and a missed shift should have more weight than another combat minigame. A player can choose to authorize harm and live with the loss of a friend, witnesses and a damaged business. Offer a restrained text setting that skips graphic description while retaining every consequence. Serious criminal scenes carry the label **Underworld**. Wild nights are clearly separate comic invitations.
+A quiet owner still faces a customer challenge every fourth open week. At a closed club a single week can cost more than the first two chapters’ income. Make the loss visible in the empty seats and the people working elsewhere. A lawful player handles the same cases by sponsoring a victim, forcing a fair contest or defending a room. They need no criminal standing, no payout from wrongdoing and no compulsory betrayal.
+
+Violence leaves consequences in the city. Give the porter a say in being identified, the driver a replacement shift and the displaced tenants a place to play. A restrained text setting can omit graphic detail without changing any choice. No combat sequence, spectacular heist tutorial or random police pursuit is needed.
 
 ### What running the Office actually buys
 

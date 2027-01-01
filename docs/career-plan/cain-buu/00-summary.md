@@ -1,38 +1,33 @@
 # First Pick • Cain Buu
 
-## The idea in three sentences
+Cain Buu was LSU’s star edge rusher and the projected first overall pick in the NFL Draft until an excruciating injury ended his football career. Now he drives for Boober in New York City, where a $5 diner game reveals that his roommate Sam is being charged for a poker debt he’s already worked off. The better Cain gets at poker, the closer he gets to the people buying those debts and the chance to run the business himself.
 
-Cain Buu was a star NCAA edge rusher at LSU, projected to go No. 1 overall in the NFL Draft. An excruciating injury ended his football career before draft day. Now he drives for Boober in New York City, and a fare to a Queens diner puts him one empty chair away from his first $5 poker game.
+## The climb
 
-## The first ride
+1. Drive the dawn shift in Queens. Start with $40 and learn who you can bluff.
+2. Buy into breakfast, choose a guest and hire a driver to cover your run.
+3. Lease a Bronx poolroom. When a dealer’s pay goes missing, decide who makes it right.
+4. Buy into the building or fight the new landlord from the tenants’ table.
+5. Run a private club, protect an underground game or collect from it.
+6. Bring a championship to Midtown. See who comes when your name comes off the poster.
+7. Compete for control of the rooms, the crew and the company behind the biggest game in town.
 
-A woman gets in, checks the name on her phone and leans forward to see your face in the mirror.
+## One night
 
-“Cain Buu? I had you going first.”
+Sam pawned his watch for a seat. He drove all Friday to settle up. Someone has crossed out “paid” on Joy’s breakfast pad.
 
-You can tell her what happened, ask who she had going second or let her know you'll have her at the diner by six.
+Go straight to the game, sit with Sam, cover Joy’s counter or meet the collector. You can do all three jobs. Lose to Sam and you still get his shift record. Win a signed correction from the collector and Sam keeps his next fare. Later, when you need a driver in Harlem, that Friday matters again.
 
-Inside, Joy sets down your usual coffee. Five people at the back table need a sixth.
+## What changes
 
-“Five bucks, Cain. You sitting?”
+All **28 levels** have three ways through and at least three side stories. All **96 side stories** help with a main decision and come back later. You can stay lawful all the way. You still face the debt collectors, robbery fallout, protection demands and pressure to throw games.
 
-## How you climb
+The plan budgets **112 hours for Main**, **216 with every underworld dispute** and **398 with all optional stories**. Those are design targets. No new gameplay has been measured. The original game, saves, offline 2D tables, Home and quick games stay intact.
 
-- **Driver.** Start with $40, a rented car and a spare room in Queens. The first fare leaves you with $45.
-- **Partner.** Invest $60 in Joy's breakfast service. Take a fifth of the profits and choose tomorrow's guest.
-- **Employer.** Put $300 into a shuttle contract. Someone else finishes the run while you play.
-- **Host.** Lease a Bronx poolroom. Hire a dealer and decide what a seat costs.
-- **Owner.** Buy into the building. Choose who can afford to stay.
-- **Operator.** Run a private club in Harlem or climb from invited player to boss of the underground games.
-- **Promoter.** Bring a championship to Midtown. Can you fill the room without your name on the poster?
-- **Principal.** Compete for control of the company behind the waterfront games. Winning the biggest table and owning it are separate achievements.
+## My recommendations
 
-## A normal evening
+- Keep crime in the main story and let the player choose how far Cain goes.
+- Count a side job only when the player can see what changed at a later table.
+- Prove the first four hours and the three diner jobs before committing to the full city.
 
-An old LSU teammate wants you at dinner. Your driver needs tonight off. You promised a regular a cheap seat. Decide who covers the ride, then sit across from someone who caught you bluffing last week.
-
-At dawn, see what the game paid, who got their wages and what changed on the street. Lose everything and you can still pick up another fare. Football is over. How much you trade on your old name is up to you.
-
-## My recommendation
-
-Prove the first four hours in Queens. Keep the lawful route open all the way and make crime a career you can choose. Target 112 main hours, 224 with the first optional stories and 400 with the expansion. None have been measured yet.
+[Why the old structure felt disconnected](01-diagnosis-and-directions.md) · [Progression and money](02-progression-and-economy.md) · [Full story and missions — spoilers](03-story-SPOILERS.md) · [Inventory](04-existing-content.csv) · [Hours and build order](05-hours-and-build-order.md) · [Stress tests](06-weak-spots.md)
