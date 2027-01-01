@@ -4,8 +4,9 @@ page says is there has to be painted. The web engine of a Mac can leave out part
 
 python3 mac/build.py && python3 mac/painted.py [part/parts] [only these pages, a regular expression]     needs Pillow and NumPy
 
-One part of three takes about seven minutes. out/pictures/ gets sheets with small pictures of everything it saw, and a large one of every place where
-something is missing. The pages and the things to open come from tools/pages.js, the student from tools/state-real.json."""
+One part of three takes about 20 minutes. out/pictures/ gets sheets with small pictures of everything it saw, and a large one of every place where
+something is missing. The pages and the things to open come from tools/pages.js, the student from tools/state-real.json, and the hands that the student
+has played come from tools/file-state.js."""
 import json, os, re, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build, test
@@ -22,7 +23,8 @@ CHANCE = r"""
 """
 
 # The page walks through the school by itself. At every stop it says where its texts are and stands still for a picture. When it moves on it says "go", with the
-# texts that were not still there in the same place: at a table a hand goes on in the meantime
+# texts that were not still there in the same place: at a table a hand goes on in the meantime. A text that was drawn once more does not count either, even in the
+# same place: it can have been on its way in when the picture was taken
 TOUR = r"""
 window.addEventListener("load", () => setTimeout(async () => {
   const tell = s => webkit.messageHandlers.update.postMessage("note " + s), wait = ms => new Promise(f => setTimeout(f, ms));
@@ -39,12 +41,12 @@ window.addEventListener("load", () => setTimeout(async () => {
   // the Safari of 2023 does not know checkVisibility
   const shown = e => { if (e.checkVisibility) return e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); if (getComputedStyle(e).visibility !== "visible") return false; for (; e; e = e.parentElement) if (getComputedStyle(e).opacity === "0") return false; return true; };
   const texts = () => {
-    const out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange();
+    const out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange(); out.from = [];
     for (let n; (n = walk.nextNode()) && out.length < 160;) {
       const t = n.data.trim(), e = n.parentElement; if (t.length < 2 || !e || !shown(e)) continue;
       range.selectNodeContents(n); const b = range.getClientRects()[0]; if (!b || b.width < 10 || b.height < 9 || b.left < 0 || b.right > innerWidth || b.top < 0 || b.bottom > innerHeight) continue;
       const x = b.left + Math.min(b.width, 30) / 2, y = b.top + b.height / 2, at = document.elementFromPoint(x, y); if (!at || cut(e, x, y)) continue;
-      if (e.contains(at) || at.contains(e) && getComputedStyle(at).position !== "fixed") out.push([Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), t.slice(0, 24)]);
+      if (e.contains(at) || at.contains(e) && getComputedStyle(at).position !== "fixed") { out.push([Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height), t.slice(0, 24)]); out.from.push(n); }
     }
     return out;
   };
@@ -52,8 +54,11 @@ window.addEventListener("load", () => setTimeout(async () => {
   const mark = document.body.appendChild(document.createElement("div")); mark.style.cssText = "position:fixed;inset:0;z-index:99999;background:#f0f"; await wait(1200); tell("mark " + innerHeight); tell("engine " + ["text-wrap:pretty", "field-sizing:content", "text-box-trim:trim-both", "view-transition-name:x"].map(x => x.split(":")[0] + (CSS.supports(x) ? " yes" : " no")).join(", ")); await wait(2500); mark.remove();
   const stand = async (page, k) => {
     const now = texts(); tell("stop " + JSON.stringify({ page, k, w: innerWidth, h: innerHeight, texts: now })); await wait(700);
-    const still = new Set(texts().map(String)); tell("go " + JSON.stringify(now.flatMap((t, i) => still.has(String(t)) ? [] : [i]))); await wait(50);
+    const still = new Set(texts().map(String)); tell("go " + JSON.stringify(now.flatMap((t, i) => still.has(String(t)) && now.from[i].isConnected ? [] : [i]))); await wait(50);
   };
+  // the file about the player: once empty, and from here on with the hands of some weeks
+  if (PART === 1 && new RegExp(ONLY).test("file-empty")) { location.hash = "file"; await wait(1000); await stand("file-empty", 0); location.hash = ""; await wait(400); }
+  HANDS.forEach(h => Dossier.hand({ kind: h.kind, T: { seats: [{ pos: 1 }] }, hands: [h] }, true)); tell("file " + await Dossier.Box.count());
   for (const page of (PAGES)().filter(x => new RegExp(ONLY).test(x)).filter((_, i) => i % PARTS === PART - 1)) {
     startOver(page); location.hash = page; await wait(1000);
     // a difficult hand is looked for first, and the table would come in the middle of a picture
@@ -87,7 +92,8 @@ def tour():
         with open(os.path.join(ROOT, 'tools', name), encoding='utf-8') as f: text[name] = f.read()
     saved, pages = re.search(r'exports\.saved = (".*?")', text['pages.js'])[1], re.search(r'^module\.exports = (.*?);\n', text['pages.js'], re.S | re.M)[1]
     opens = re.search(r'^module\.exports\.opens = (.*?\n\]);\n', text['pages.js'], re.S | re.M)
-    return TOUR.replace('OPENS', opens[1] if opens else '[]').replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('ONLY', json.dumps(ONLY)).replace('STUDENT', json.dumps(text['state-real.json']))
+    hands = subprocess.run(['node', os.path.join(ROOT, 'tools', 'file-state.js'), '420', '45', '5'], check=True, capture_output=True, text=True).stdout.strip()
+    return TOUR.replace('OPENS', opens[1] if opens else '[]').replace('SAVED', saved).replace('PAGES', pages).replace('PARTS', str(PARTS)).replace('PART', str(PART)).replace('ONLY', json.dumps(ONLY)).replace('STUDENT', json.dumps(text['state-real.json'])).replace('HANDS', hands)
 
 def school():
     """The files of the school with the walk in its page. tools/walk.py takes them too."""

@@ -10,7 +10,12 @@ on:
   push:
     branches: ['try/**']
     paths: [mac/painted.py, tools/pages.js, .github/workflows/painted.yml]
+  # by hand, for a branch too. "only" takes a few pages out of it, for example ^(file|habit)
   workflow_dispatch:
+    inputs:
+      only:
+        description: Only these pages, a regular expression
+        default: .
 
 permissions:
   contents: read
@@ -34,7 +39,8 @@ jobs:
     name: ${{ matrix.engine }} engine, part ${{ matrix.part }}
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ${{ matrix.engine == 'newest' && 'macos-latest' || 'macos-15' }}
-    timeout-minutes: 25
+    # about 23 minutes, and half as long again on a day on which GitHub is slow
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       max-parallel: 3
@@ -46,7 +52,9 @@ jobs:
       - run: python3 mac/build.py && python3 -m pip install -q --break-system-packages pillow numpy
       - if: matrix.engine == 'older'
         run: npx -y playwright@1.48.2 install webkit && echo "ENGINE=$(echo ~/Library/Caches/ms-playwright/webkit-2*)" >> "$GITHUB_ENV"
-      - run: python3 mac/painted.py ${{ matrix.part }}
+      - run: python3 mac/painted.py ${{ matrix.part }} "$ONLY"
+        env:
+          ONLY: ${{ inputs.only || '.' }}
       - name: Pictures, for tools/pictures.py
         if: always()
         run: for f in out/pictures/*.jpg; do echo "PICTURE $(basename "$f")"; base64 -i "$f" | tr -d '\n' | fold -w 2000; echo; echo "END"; done
