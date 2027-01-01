@@ -23,7 +23,7 @@ body:has(.ti) main{padding:0}
 .ti-felt .cloth{inset:0;border-radius:999px;box-shadow:0 0 0 2px var(--inlay, transparent), 0 0 0 3.2vh var(--rail), 0 0 0 calc(3.2vh + 2px) rgba(255,255,255,.12), inset 0 0 0 2px rgba(255,255,255,.06), inset 0 3vh 9vh rgba(0,0,0,.42), 0 9vh 8vh rgba(0,0,0,.7)}
 .ti-felt .lt{border-radius:999px}
 .ti-cards{position:absolute;left:32%;top:62%;display:flex;gap:calc(var(--u) * 1.2);transform:rotateZ(-7deg)}
-.ti-cards .pc{--w:calc(var(--u) * 9.4)}.ti-theirs .pc{--w:calc(var(--u) * 7.2)}
+.ti-cards .pc{--w:calc(var(--u) * 9.4)}.ti-theirs .pc{--w:calc(var(--u) * 7.2)}.ti-felt{--pip:#ff6a74} /* the edge of the table lies in the dark, and a darker red cannot be read there */
 .ti-cards .pc + .pc{transform:rotate(9deg) translateY(1vh)}
 .ti-theirs{position:absolute;left:41%;top:9%;display:flex;gap:calc(var(--u) * .8)}
 .ti-theirs .pc + .pc{transform:rotate(7deg)}

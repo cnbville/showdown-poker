@@ -81,7 +81,7 @@ html.mac .lesson-side{top:calc(86px + var(--strip))}
 .pot{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:var(--radius-full);background:rgba(0,0,0,.34);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .chip{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle, var(--accent-2) 0 32%, #fff 34% 44%, transparent 45%),repeating-conic-gradient(var(--accent-2) 0 30deg, #fff 30deg 60deg)}
 .made{font-size:14px;color:rgba(255,255,255,.85)}.made b{color:#fff}
-.potrow{display:flex;gap:clamp(28px, 8vw, 72px)}.potrow span{display:grid;gap:4px}.potrow small{color:rgba(255,255,255,.8);font-weight:600}.potrow b{font-stretch:68%;font-weight:800;font-size:clamp(40px, 9vw, 64px);line-height:.95}
+.potrow{display:flex;gap:clamp(28px, 8vw, 72px)}.potrow span{display:grid;gap:4px}.potrow small{color:rgba(255,255,255,.9);font-weight:600}.potrow b{font-stretch:68%;font-weight:800;font-size:clamp(40px, 9vw, 64px);line-height:.95}
 
 /* ---------- heroes ---------- */
 .home-hero,.course-hero{min-height:clamp(440px, 58vh, 620px)}
