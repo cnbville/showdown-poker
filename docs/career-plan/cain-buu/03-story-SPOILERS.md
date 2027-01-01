@@ -27,9 +27,9 @@ Then came the injury. The pain was excruciating. For a while, going two minutes 
 
 People saw the clip. His friends remember the first game they watched together afterward. Cain spent the whole second half calling out what the left tackle was about to do. At the end he took the trash downstairs so they could talk about him.
 
-Cain grew up in Junction in Jackson Heights. LSU got him out. He was supposed to buy his mother a house and move his sister Ren into it. By the time he came back to Queens, Ren was running the gang. He lasted three weeks before he was back in her kitchen splitting money from a game he didn’t know how to play. He drives for Boober because the crew cannot support him. Sam, a night driver, gave him a spare room and helped him rent a car. Cain has $40.
+Cain came up with the 89th Street Crew in Jackson Heights. At home they call it Eight-Nine. LSU got him out. He was supposed to buy his mother a house and move his sister Ren into it. By the time he came back to Queens, Ren was running the gang. He lasted three weeks before he was back in her kitchen splitting money from a game he didn’t know how to play. He drives for Boober because the crew cannot support him. Sam, a night driver, gave him a spare room and helped him rent a car. Cain has $40.
 
-Ren once spent a whole winter getting up at five to take Cain to practice. Now she calls at five because somebody has taken another street. He can leave on the first morning. She will still be his sister and she has people to feed whether he answers or not.
+Ren once spent a whole winter getting up at five to take Cain to practice. Now she calls at five because somebody has taken another street. As a freshman he used to tell the boys in Baton Rouge, “I’m from Queens.” He never once told them, “I’m Eight-Nine.” He can leave on the first morning. She will still be his sister and she has people to feed whether he answers or not.
 
 Cain's name, past and injury are fixed. His sense of humor, willingness to discuss the injury, loyalties, clothes, guests, risk and use of celebrity are the player's. He never goes back to football. The player can watch a game with an old friend without triggering a comeback offer. Let the player skip the memory of the injury. The dates and money stay the same. Never put a business prompt over a live decision.
 
@@ -39,7 +39,7 @@ Cain's name, past and injury are fixed. His sense of humor, willingness to discu
 
 > **Sam**  Don’t move the car. My teeth are under it.
 
-Cain watched Ellis, the head of Southline, hit him twice in the mouth with the butt of a pistol. The second time Sam was already down. Across the street, Ellis is wiping his hand on his jeans. Joy is on the phone with the ambulance dispatcher.
+Cain watched Ellis, the head of Kells Block, hit him twice in the mouth with the butt of a pistol. The second time Sam was already down. Across the street, Ellis is wiping his hand on his jeans. Joy is on the phone with the ambulance dispatcher.
 
 Cain reaches over to kill the engine. Sam grabs his wrist.
 
@@ -51,7 +51,7 @@ Cain reaches over to kill the engine. Sam grabs his wrist.
 
 The envelope in the glove box has a used car listing folded around it. Sam circled the mileage. He left it with Cain before he went inside to get his watch back. He didn’t want Ellis to know he had cash.
 
-The man in the back seat is Rook, head of the Breakers. Cain has driven him to this diner three Fridays in a row. He knows Sam gave Cain a place to live after football. He came to meet Ren about the last piece of Queens still in Junction’s hands. He’d love to see Southline fight over a dead boss.
+The man in the back seat is Rook, head of the Wolcott Boys. Cain has driven him to this diner three Fridays in a row. He knows Sam gave Cain a place to live after football. He came to meet Ren about the last piece of Queens still in Eight-Nine’s hands. He’d love to see Kells Block fight over a dead boss. Sam knows him only as the man from Wolcott.
 
 > **Rook**  Two thousand.
 >
@@ -61,14 +61,14 @@ The man in the back seat is Rook, head of the Breakers. Cain has driven him to t
 >
 > **Sam**  Cain. I need that car.
 
-Rook wants the drivers who feed Ellis’s Friday game. If Cain would sooner work for Ellis, Rook will pay him for Sam’s weekend schedule. Ellis can collect another “unpaid” shift. The ambulance crew lifts Sam onto the stretcher. Rook stays in the car.
+Rook wants the drivers who feed Ellis’s Friday game. Ellis has left a different offer with him. Kells Block will pay $15 for Ren’s weekend dispatch sheet. Sam’s hours are on it. If Cain sells it, Ellis can collect another “unpaid” shift. The ambulance crew lifts Sam onto the stretcher. Rook stays in the car.
 
 **First input after starting the career.** Leave all four lines on screen until the player answers. The envelope belongs to Sam. Cain has $40. No countdown, default selection, lesson, character creator or earlier dialogue wheel. This is the first decision even with help turned on.
 
 | Say it | What the player knowingly does |
 |---|---|
 | “Kill him.” | Give Rook Sam’s $2,000 to have Ellis murdered. A second press on **Pay with Sam’s money and order the killing** commits it. Rook takes the envelope. Cain owes Sam every dollar. Add two attention. |
-| “Fifteen. You can have his hours.” | Give Rook Sam’s schedule so Ellis can force him to work for free. Take $15. Give the envelope back. Ellis will come for the shift unless somebody covers it. Taking the money adds one attention. |
+| “Fifteen. You can have her list.” | Sell Ren’s dispatch sheet including Sam’s hours. Kells Block pays $15 through Rook. Ren cuts Cain out of Eight-Nine. Return Sam’s sealed envelope. Ellis will come for the shift unless somebody covers it. Add one attention. |
 | “I saw the whole thing.” | Return the cash and give the responding officer a statement in Cain’s own name. Ellis stays alive. His people know who put a name to the assault. |
 | “Get the fuck out of my car.” | Hand Sam the envelope and leave Rook at the curb. No deal, no statement. Ellis stays alive. The drivers know Cain was there. |
 
@@ -86,7 +86,17 @@ Ren calls as soon as Rook gets out. She can barely hear him over the train.
 >
 > **Ren**  I asked you for fourteen hundred last week. You had that?
 
-She has $45 left and needs $60 to keep the last crew on. Southline has made its move. Control of the rank is decided at the second close. Answer **I’m in**, **I’ll see**, or **I’m out**. The first opens a contribution, the second leaves it open and the third lets Cain walk out of Junction and meet Sam’s drivers. He can help them organize an independent stand or go his own way. If Ellis died, Val takes over the same people and cash. She wants to take the rank intact. If he lived, he wants the drivers to see him do it.
+She has $45 left and needs $60 to keep the last crew on. Kells Block has made its move. Control of the rank is decided at the second close. If he sold her list, Ren calls back after she checks the roster. “I was asking my brother.” She hangs up. Only the public response stays open. Otherwise answer **I’m in**, **I’ll see**, or **I’m out**. The first opens a contribution, the second leaves it open and the third lets Cain walk out of Eight-Nine and meet Sam’s drivers. He can help them organize an independent stand or go his own way. If Ellis died, Val takes over the same people and cash. She wants to take the rank intact. If he lived, he wants the drivers to see him do it.
+
+**How the neighborhood names him.** Only after a decision. If Cain agrees to back the crew, Ren calls the dispatcher while he’s still on the line.
+
+> **Ren**  Put my brother down.
+>
+> **Dispatcher**  You want me to put down LSU?
+>
+> **Ren**  Put down Eight-Nine. He knows what he said.
+
+If he gave up the list, skip that exchange. Let him hear the dispatcher ask Ren if it was her brother. Ren says, “He had my keys.” If he walked, the dispatcher writes down one driver short. Keep the pause.
 
 ## The first hand
 
@@ -98,7 +108,7 @@ She has $45 left and needs $60 to keep the last crew on. Southline has made its 
 >
 > **Joy**  Five bucks, Cain.
 
-Cain, Nico and four strangers sit down. Ellis’s older sister Inez takes the seventh seat opposite Cain with the dispatch phone. She books the Friday players. Her brother took care of the money. If he’s dead, she doesn’t know it yet. Joy tells Cain who she is **before** he buys chips. Inez gives the first pick of the runs home to whichever driver wins the first pot. If a non-driver wins, Nico keeps his place at the front of the line. Lose and get the last run. Both pay $5. The passenger changes who will stand up for Cain at Walt’s.
+Cain, Nico and three strangers sit down. Ellis’s older sister Inez takes the sixth seat opposite Cain with the dispatch phone. She books the Friday players. Her brother took care of the money. If he’s dead, she doesn’t know it yet. Joy tells Cain who she is **before** he buys chips. Inez gives the first pick of the runs home to whichever driver wins the first pot. If a non-driver wins, Nico keeps his place at the front of the line. Lose and get the last run. Both pay $5. The passenger changes who will stand up for Cain at Walt’s.
 
 Give the player a live decision immediately. “Put in this much to stay. Give up and keep the rest. Put in more and make them decide.” Show only actions legal at the actual price. Introduce their poker names after the plain words. A beginner can open a completed example beside the table. No preset cards. Inez has no obligation to bet, stay or lose. Her phone rings **after the first hand settles**, even if Cain folded or went broke. On a counter shift, play the first staff hand for the same choice of runs with house practice chips. No cash prize.
 
@@ -118,20 +128,20 @@ The first hand and the phone call occur inside the first outing. The player can 
 | Guided minutes | What I do | What changes |
 |---|---|---|
 | 0–1 | Home → Cain Buu. Sam at the open door. Rook names the price. Choose and confirm. | Ren needs $15. Settle the envelope and deal once. Rook’s $5 net fare leaves $45 free, or $60 if I sold the schedule. |
-| 1–3 | Next morning at Joy’s. Sit across from Inez for $5 and 200 chips or take the no-cash staff version. Read my two private cards. Decide whether to match, increase or give up if facing a price. | Explain forced opening payments before calling them blinds. Show all the legal options. $40 stays outside the normal paid entry, $55 if I took Rook’s $15. |
+| 1–3 | Next morning at Joy’s. Sit across from Inez for $5 and 200 chips or take the no-cash staff version. Read my two private cards. Decide whether to match, increase or give up if facing a price. | Explain forced opening payments before calling them blinds. Show all the legal options. $40 stays outside the normal paid entry, $55 if I took Kells Block’s $15. |
 | 3–6 | Play three shared cards, one, then one if the hand lasts. Build the best five. Inez gets the call after settlement. | Explain checking, betting and the names of the rounds as they occur. If it ends early, hold the missing lesson for the next finished example. First pick of the runs goes to the actual winner among eligible drivers. |
 | 6–10 | Answer Inez. Choose who takes her if she asks. Joy tells me about the $60 breakfast share and its one guest seat. | I see the person who got first pick, the fare I have left and exactly how far I am from $60. No second fare yet. |
 | 10–14 | In a finished example compare two equal hands and split the pot. Move the marker that decides who acts last after the first betting round. | Explain the button and position. Review what the first hand showed. Nobody sees a folded hand. |
 | 14–18 | Follow a finished example where someone risks everything and can win only what the others match. | Explain all-in, showdown and when a player can win without showing. A busted player has left. |
-| 18–23 | Join the other drivers’ game or a fresh sponsored contest. Ask Joy why Sam was there at four. | Sam pawned his watch for a $40 game and drove off the debt last Friday. Ellis wanted a second shift. Joy kept the watch in her safe. |
-| 23–30 | Choose the $20 arcade or Joy’s lower game. Play strangers who can raise back. Joy hates giving up a pair. Hear Sam’s message from the ward between hands. | “Did you buy it?” If I spent his savings, choose whether to admit it. That answer belongs to Sam. Decide whether to fund the rank from settled cash. |
+| 18–23 | Join the drivers for a finished example. If I cannot buy in, take a fresh staff challenge. Ask Joy why Sam was there at four. | Sam pawned his watch for a $40 game and drove off the debt last Friday. Ellis wanted a second shift. Joy kept the watch in her safe. |
+| 23–30 | Choose the $20 arcade or a cheaper public game. Play strangers who can raise back. Joy hates giving up a pair. Hear Sam’s message from the ward between hands. | “Did you buy it?” If I spent his savings, choose whether to admit it. That answer belongs to Sam. Decide whether to fund the rank from settled cash. |
 | 30–42 | Finish the pickup earned at the first table. Linn takes the preferred ride, a late cook the other. Meet both at the drop. Linn says she had me going first. | Second $5 net fare unless I gave it up for Sam. Speak about LSU or set a boundary. A caption makes clear the excruciating injury ended football permanently. |
 | 42–52 | Try making a better hand give up in a finished example. Face a guest who may refuse. | Explain a bluff. A witness can act on a shown bluff. An unshown win remains a mystery. |
 | 52–60 | Dre sends Sunday’s team photo. At the diner Joy turns over the breakfast pad. Someone crossed out “paid” on Sam’s Friday. | His card debt and the missing cab money are two different things. P01, B01 and U01 open now, before the first guest decision. Main carries the death or the living Ellis without them. |
 | 60–73 | Drive Vera, a night nurse who plays after work. She wants a seat on a shift she can actually make. Compare two chips due against six in the middle. | Third $5 fare. With no further betting I need to win two in eight to break even. Explain pot odds. |
 | 73–90 | Try a bigger bet with a strong hand against someone who calls too often. Learn what that person could have seen me do. | Name betting for value and table image. Vera asks whether I will put her in the empty chair. I can promise to try without pretending I own it. |
 | 90–104 | Drop a bar worker in Harlem. Walt needs six regulars for a dawn game there. He offers me an introduction if I bring a table together. | Fourth ride. Week one brings $20 in fares or $15 after covering Sam. The $15 for selling him is listed separately. |
-| 104–115 | Face Walt's regulars at an affordable table or help the person who just busted get home. | My result changes who will vouch for me. I can get back to Queens either way. |
+| 104–115 | Face Walt's regulars in the remaining regular slot or help the person who just busted get home. | My result changes who will vouch for me. I can get back to Queens either way. |
 | 115–120 | First close. Joy offers the share. Nessa will put up $30 for a guest and half my next two positive payments. | Buy, take help, wait or decline. The uncommitted example gives $66, or $51 after giving Ren $15. See the street forecast. |
 | 120–133 | Come in before dawn. Set a mug at my guest's seat, face Nessa's nominee or watch Joy choose. | An outright buyer can choose Vera or Nico. Nessa sends Rook. Joy offers Sam a place. He sends a driver from the ward if he cannot attend. Record the person who actually sits. |
 | 133–145 | Play the guest or work the counter with less than $5. A sponsor can enter me in a different contest. | The guest tells me what they can do for the Harlem booking. They can beat me and still need the ride. |
@@ -140,11 +150,15 @@ The first hand and the phone call occur inside the first outing. The player can 
 | 162–174 | Vera offers a roster of night workers. A hotel buyer wants the same morning and asks if he can use my LSU photo. | Give a private introduction, request written terms or put Vera's roster first. No public use without a separate agreement. |
 | 174–180 | Compare the six available names with their hours. Sam sends his own choice of relief driver, or puts the vacancy on the union list. | Main reads “Get six people to Walt's after shift change.” The pickup is marked private, contested or public according to my first decision. |
 
-**Hour four.** Complete two more paid rides and two distinct contests. One decides who gets the last available shift. The other is Joy's test of whether I can handle a player who remembers me. Let the actual result stand. At the close pay the first eligible breakfast dividend. A late buyer tries the guest right in a short scene without another wage or week. Keep Joy's earlier introduction on the roster and let the new guest fill the next vacancy. Pass and keep driving the group. In all four cases someone expects me in Harlem. Settle Cab Rank at the second close. Show the drivers adapting to the winner. If Junction loses its last site, Ren calls from her kitchen instead of the rank. The gang can regroup using a new host’s invitation and money actually raised.
+**Hour four.** Complete two more paid rides and the remaining regular visits and the Fares Open, or its sponsored equivalent. A late field decides who gets the last available shift. Joy uses the event as a test of whether I can handle a player who remembers me. Let the actual result stand. At the close pay the first eligible breakfast dividend. A late buyer tries the guest right in a short scene without another wage or week. Keep Joy's earlier introduction on the roster and let the new guest fill the next vacancy. Pass and keep driving the group. In all four cases someone expects me in Harlem. Settle Cab Rank at the second close. Show the drivers adapting to the winner. If Eight-Nine loses its last site, Ren calls from her kitchen instead of the rank. The gang can regroup using a new host’s invitation and money actually raised.
 
 ## How to read the casebook
 
 A level is one Main appointment, marked M, with four hours of proposed first-time play across two compressed working weeks. The first three hours above sit **inside M01**. The first trial is the direct route through M01. Side time pauses the main schedule. None of these time estimates set a timer or a minimum number of hands.
+
+**Follow the [actual itinerary](05-hours-and-build-order.md#the-56-week-calendar).** The street is where the obligation lives. The featured neighborhood is where the player can answer it. A call from the Bronx can arrive at a Queens table. An invitation to meet someone never silently starts a second paid game. Read the week paragraphs below as consequences of the host’s two actual map offers. Show the promise on choosing and apply it when settled. A late letter changes the next unpaid booking or return, never a finished scene. If unplayed, keep the current host and the advertised terms. A district met early remembers, even if Cain chose a different room later.
+
+**First two weeks on one save.** Week 1 starts with Joy’s six seats. A second ordinary game can use Behind the Arcade early. Use the other two opportunities for Vera’s field and Walt’s regulars, replacing the travel suggestions if needed. W02 lets the guest play at Tin Whistle in Woodside after breakfast. The next open game, the shift contest and the late visit use at most three more regular tickets. The Fares Open has its own one-use ticket. Joy can sponsor the test there. A broke player still gets an eligible public field. Put Bess’s promise before the close. A paid ride costs one shift. The four named rides in either week leave room for a public choice.
 
 Each level opens one personal story P, one business job B and one underworld dispute U. Twelve also have a short After Hours story W. Each row is a separate playable assignment. All can be completed in the same visit, before committing to the level's deciding table. Walk away before finishing and the invitation remains open until the clearly marked cutoff. Start the deciding game and the people left waiting make their own choices. List those missed opportunities before confirmation.
 
@@ -158,13 +172,31 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **Reading the street.** Every level has a Main street event below. These are pressures and opportunities, never guaranteed changes of ownership. Resolve the map in [02](02-progression-and-economy.md) using the actual holder, treasury, available crews and supporters. A displaced gang can bargain, seek a host or try to return. If it has dissolved, the group that absorbed it inherits the open dispute. In a quiet district the fight can be over a new booking instead of an attack. A venue owner can stay in business under hostile street control. A public player can fund the workers, contest the terms or let the factions fight.
 
+**Bring people back before the player forgets.** Every completed job leaves its actual promise, debt or refusal by the relevant person’s name. If the second use lies more than two levels ahead, bring it back every second level at a matching door, roster or bid until used. No repeated speech or extra minutes. At M12, M14, M16 and M18 update Dre’s Sunday booking from P10 with the current room, payer, capacity and last confirmation. By M19 a buyer can have taken the room. Dre still controls his guest list. A reminder can carry a refusal. Never silently upgrade a loss to a win.
+
+**The two clocks.** Week one of each level lets Cain intervene before the first close. Week two exposes who actually arrived. Let all jobs finish before the last Main lock, even after an early street loss. When an earlier side benefit concerned a door that is already closed, offer the same shift or witness at the replacement game. If the particular right has expired, use the record to contest the next invoice or change the next invitation. Never resurrect a sale or a victim.
+
+## Five borough stories that come home
+
+Use the map’s four linked decisions in each row. Read one of the original three intervening passages after each of the first three settlements. On the fourth, carry the selected ending into the next relevant scene. The weeks below are featured visits. The actual order can differ. If they never reach four, use the last known local terms and leave the borough unresolved. No substitute ending, extra vote or mandatory tour.
+
+| Borough, story and lead | Weeks | Three or four public | Split two each | Three or four commercial |
+|---|---|---|---|---|
+| Queens • The morning line • Ren Buu | 1, 2, 14, 33 | The drivers own the line and can decline Ren’s charter. Bring the M19 audience by agreement. | One desk books the hotel, the other carries the people working in it. Ask which trip gets the last car. | The airport company pays Ren a salary. Hire the bus or lose the early shift. This job is separate from gang command. |
+| Brooklyn • What a shift costs • Cora Knell | 3, 13, 22, 24 | The cooks elect the dishwasher. Ask him about moving a shift before offering a protected club night at M14. | Half the shifts are secure. Put the rest on the open board and show the queue at six. | The chain moves the dishwasher each day. Find him at his current job or use his written hours at the hearing. |
+| Bronx • The field at night • Theo and Cain | 7, 11, 45, 51 | The benefit funds rides to rehabilitation. Bring a family to the cheap seats without a speech. | The sponsor gets the scoreboard. A mother names the cost of therapy to the assembled guests. | A sold-out dinner takes the hotel wall. Use only a signed photo. A refusal leaves a plaque with the beneficiaries’ names. |
+| Manhattan • The names on the bill • Ari Park | 23, 42, 49, 55 | The staff take a share of the door. Give the cook a seat beside Cain at the final breakfast. | One night’s naming fee clears the arrears. Keep the following year outside the agreement. | The investor takes the room and strips the wall. Keep Cain’s photo only with current permission. Otherwise show the empty hook. |
+| Staten Island • Seats on the last boat • Jo Venn | 8, 35, 54, 56 | Jo rents the hall. Show the dealers asleep after the first boat leaves. | The inn keeps the ground floor for staff. Two finalists bring in cots while their backers wait upstairs. | The last bed is sold. The cleaners are on the deck in borrowed coats. Ask the new operator who pays for the next shift. |
+
+**Consent and timing.** Never override Cain’s veto for a poster, a worker’s refusal, an old injury boundary or a fact already settled. Where the map’s commercial ending assumes a photograph, change the wall dressing only. Jo’s week 56 seating promise sets the audience before the draw. Her settled letter reaches breakfast after the last close. If already resolved on a previous visit, honor it once. Effects on future work stay in the closing receipt even when the campaign is over.
+
 ## Chapter 1
 
 **Five bucks, Cain • 4 h direct • 8 h with side stories**
 
-**Queens · M01.** Cain has $40, a rented car and Sam’s spare key. Junction is down to one block. The car, the first game, the chance to bankroll Ren and the night’s outcome are Main. The optional stories give him leverage. A fifth of breakfast costs $60. Joy teaches the difference between paying to see a hand and paying because you are embarrassed to fold.
+**Queens · M01.** Cain has $40, a rented car and Sam’s spare key. Eight-Nine is down to one block. The car, the first game, the chance to bankroll Ren and the night’s outcome are Main. The optional stories give him leverage. A fifth of breakfast costs $60. Joy teaches the difference between paying to see a hand and paying because you are embarrassed to fold.
 
-**What starts it.** Friday’s beating was over a second collection. Rook gets a cut from whichever crew hires the Breakers. He can make more taking it than he makes working for Ellis. When Sam took Cain in, he turned down rent for six months. Cain knows how long it took him to set aside $2,000. The player can still spend it in seconds.
+**What starts it.** Friday’s beating was over a second collection. Rook gets a cut from whichever crew hires the Wolcott Boys. He can make more taking it than he makes working for Ellis. When Sam took Cain in, he turned down rent for six months. Cain knows how long it took him to set aside $2,000. The player can still spend it in seconds.
 
 **What stays.** After asking Cain about the cab, Sam texts the seller. On the murder route he learns Cain never came for the cab. Admit what happened or tell him the money is gone. A lie can buy time but never his car. On the other routes he keeps the cash and can buy it through the seller while he recovers. Inez needs a driver who can win a seat at Walt’s. She can hire the man who paid for her brother’s murder. The guest who actually sits at breakfast returns in P25.
 
@@ -172,7 +204,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 4 h optional.** Choose what happens to Ellis. Learn at Joy’s opposite his sister. Answer the call. Tell Sam what happened to his money. Back the breakfast game or keep driving. Play for the first six passengers to Harlem.
 
-**On the street • Cab Rank.** Ren’s last $45 is up against Southline. Hold, leave, or put Sam’s drivers behind an independent rank. The winner controls pickups at the rank. Inez can still arrange a private car elsewhere.
+**On the street • Cab Rank.** Ren’s last $45 is up against Kells Block. Hold, leave, or put Sam’s drivers behind an independent rank. The winner controls pickups at the rank. Inez can still arrange a private car elsewhere.
+
+**Week 1 • Jackson Heights • The empty booth.** Joy Park offers “Give her the morning” or “Keep the cash game”. Give the dead driver’s daughter the morning and she runs the counter. Ren pays full price, even if Cain saves the rank. Keep the game and the daughter takes work in Flushing. At M13 she can introduce the interpreter there. Joy still owes a shareholder one guest at the next sitting.
+
+**Week 2 • Woodside • The wrong fare.** Bess Lim offers “Start a drivers’ pool” or “Sell the route”. Pool the route and Bess can seat two late riders for Walt. Sell and she gets her deposit back but waits for a job. Let her bid against Nico for the M02 run. She will remember who sold.
+
+**What the side jobs can save.** If the rank changes hands, put the actual winner on the next dispatch slip. The cook’s passenger can leave by the staffed door. A release of Sam’s shift is separate from Ren’s $15.
 
 - **Player.** Beat Joy in a short cash game for a direct introduction.
 - **Crew.** Take the workers’ list to a sponsored table and cover the last ride.
@@ -182,11 +220,11 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 | Job | Hours | What I do | What changes at M01 even if I lose | What a good result adds |
 |---|---:|---|---|---|
-| **P01** · What did you tell him? | 1 | Sam needs a ride home from the hospital. Hear him tell his sister why Cain has his cash. Play his sister at their kitchen table. She can tell when he is covering for somebody. Give her an answer. | She identifies the rider who sat with Sam all last Friday. Bring that witness to Joy before picking a guest. | The rider comes in person and disputes the second shift in front of Rook or Joy, even if Sam has cut Cain off. |
-| **B01** · Next of kin | 1 | Inez has six drivers expecting a payout. The Friday money is gone. Play the cook who saw Ellis empty the till. Take the vacant run for yourself or keep it with the drivers. | The cook opens a sponsored staff game. A broke Cain can still compete for the last introduction. | The cook lets Cain choose which of two dispatchers will bring the sixth passenger, even if he already has a seat. |
-| **U01** · His mother’s kitchen | 2 | Sit in the kitchen where Ellis paid his men. His mother is feeding mourners or serving her son. Find your own game for the money. Back the collector who bought Sam’s shift or help the drivers push him out. | Learn who bought the shifts. Bar him from handling the breakfast cash and give the drivers a different pickup. | The collector releases Sam’s claim. Joy gives back his watch. Sam can still hate Cain. |
+| **P01** · What did you tell him? | 1 | Sam needs a ride home from the hospital. Hear him tell his sister why Cain has his cash. Play his sister at their kitchen table. She can tell when he is covering for somebody. Give her an answer. | She identifies the rider who sat with Sam all last Friday. Ask Joy to hold the disputed shift off the guest sheet pending a hearing. The collector cannot occupy that chair tonight. | The rider comes in person and disputes the second shift in front of Rook or Joy, even if Sam has cut Cain off. |
+| **B01** · Next of kin | 1 | Inez has six drivers expecting a payout. The Friday money is gone. Play the cook who saw Ellis empty the till. Take the vacant run for yourself or keep it with the drivers. | The cook covers a staff entry and lets Cain keep the choice of guest. The standard sponsor picks the guest when covering the guarantee. | The cook lets Cain choose which of two dispatchers will bring the sixth passenger, even if he already has a seat. |
+| **U01** · His mother’s kitchen | 2 | Sit in the kitchen where Ellis paid his men. His mother is feeding mourners or serving her son. Find your own game for the money. Back the collector who bought Sam’s shift or help the drivers push him out. | Learn who bought the shifts. Move the pickup to the staffed door. The collector loses that handover even if Sam still owes the shift. | The collector releases Sam’s claim. Joy gives back his watch. Sam can still hate Cain. |
 
-**Later at M03.** **P01** The rider’s account keeps Sam’s Friday free for work he chooses. **B01** The cook sends a paying passenger. **U01** The drivers can veto the collector as their relief dispatcher. None of these requires Sam to work for Cain.
+**Later at M03.** **P01** The rider can challenge a deduction or recommend a relief driver. Only a signed release frees Sam outright. **B01** The cook offers a named passenger at the posted fare. Count it only on pickup. **U01** The drivers can require a second dispatcher. A release lets them veto the collector. None of these requires Sam to work for Cain.
 
 ## Chapter 2
 
@@ -194,7 +232,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **Jackson Heights to Harlem · M02–03.** Go from customer to regular, relief driver or employer with a $300 shuttle contract. Nico wants the route. Walt needs six arrivals. Vera cannot leave a patient early for anyone. Poker moves from reading one caller to comparing a careful group with an impatient one.
 
-**What changes.** Nessa’s Office advances entries. Rook’s Breakers collect missed payments in shifts. A driver shows up with gauze stuffed in his cheek. Sam shows him how to get a shift paying cash. Cain can send the man straight back to Rook for a cut. The same people are about to decide who gets a Bronx room.
+**What changes.** Nessa’s crew advances entries. The Wolcott Boys collect missed payments in shifts. A driver shows up with gauze stuffed in his cheek. Sam shows him how to get a shift paying cash. Cain can send the man straight back to Rook for a cut. The same people are about to decide who gets a Bronx room.
 
 **What stays.** Vera brings night workers, Nico a car contact, Rook a private buyer and Sam two drivers through the union. A hostile Sam sends them to the public list. Fill gaps there. If Cain hires relief, the first fare he didn’t drive appears after a hand. In M12 the first driver on the road calls from the back door. If Nico won, it is Nico’s driver.
 
@@ -202,7 +240,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 9 h optional.** Get six people to Walt’s before seven. Win the first $80 booking or watch Nico drive away with it. If Ellis died, Rook can offer the first bid on the Friday passengers, even if Val controls the curb. Take it and play Inez’s regulars as the only bidder. Ask Inez to run it and share the choice of guest. If Ellis lived he contests it personally, except on the witness route where Joy puts up a public shift worth the same $80. No extra contract. Losing either table gives Nico the run.
 
-**On the street • Arcade Row.** Southline offers free rides to anyone who leaves Junction. Bring six regulars and one driver will stand with the side you chose. A thin field sends him to the other line.
+**On the street • Arcade Row.** Kells Block offers free rides to anyone who leaves Eight-Nine. Bring six regulars and one driver will stand with the side you chose. A thin field sends him to the other line.
+
+**Week 3 • Bedford-Stuyvesant • A chair outside.** Dot Lane offers “Build a public bench” or “Rent the terrace”. With the bench, Dot can keep two early passengers together while Vera finishes. With the terrace, the servers want those places after closing. Pick who rides. A sixth passenger still needs a seat.
+
+**Week 4 • Belmont • Mother dough.** Lea Forte offers “Teach the apprentices” or “License the recipe”. The apprentices can supply breakfast on three routes. The chain takes one van for itself. Carry the actual customer mix into the M03 auction. The new label does not mean Lea agreed to work for Cain.
+
+**What the side jobs can save.** If Kells Block takes a driver, use Vera’s real hours and the paired fare to make a smaller run viable. A cleared name gets the last seat. Rita’s van can bring the slowest passenger even after a defection.
 
 - **Player.** Read the careful regulars and win an earlier start.
 - **Crew.** Bring the night crew to a posted low entry and play for them.
@@ -223,7 +267,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 7 h optional.** Sam comes to the shuttle auction. If Cain spent the money, Sam takes the microphone and asks where his cab is. If sold out, he produces the schedule Rook gave Ellis. Neither version will drive privately for Cain. Otherwise he can put his cab up for the first shift. Test the relief drivers, face Walt for twenty hands and assign the keys. A rival can hire the driver Cain lost.
 
-**On the street • Roosevelt Kitchens.** Foundry offers a replacement fleet if Ren gives up the transport connection. Decide whether to send the shuttle through its garages or keep an independent driver on the road.
+**On the street • Roosevelt Kitchens.** East 141st offers a replacement fleet if Ren gives up the transport connection. Decide whether to send the shuttle through its garages or keep an independent driver on the road.
+
+**Week 5 • Corona • Borrowed horns.** Hugo Diaz offers “Work the benefit” or “Sell the banner”. The benefit brings back the old band with its own driver. The sponsor sends new horns and demands the outside panel of the shuttle. Give up the panel or give the morning run to somebody else.
+
+**Week 6 • Flatbush • The balcony.** Lenny Fox offers “Host a family screening” or “Rent the booth”. At the family screening an aunt recognizes the relief driver on an old wedding reel. Rent the booth and Lenny needs the van to move the reels. The driver can take that paid job instead of covering Walt.
+
+**What the side jobs can save.** East 141st can refuse the car Nico flagged. The replacement car keeps the group together and the staffed handover protects the tip envelope. Whoever has those two things can actually take the rival offer.
 
 - **Player.** Take Walt’s featured chair and earn the first interview.
 - **Crew.** Represent the drivers in a capped game for a shared timetable.
@@ -249,13 +299,19 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **What stays.** Cover the guarantee, share it through B06 or let the public organizer sign and keep the fee. Only the signer gets credit. Cleo checks that name at M26. Theo has to ask again at M15. A refusal has no penalty to poker ability.
 
-**M06, the photograph.** If the cab money is gone, put Sam’s seller on hold while Theo waits. With the same earnings as the worked route and no gang contribution Cain has $1,944 before the lease. A $15 contribution leaves $1,929, a $71 gap. Take the $1,944 case. He’s $56 short of replacing Sam’s money. There’s an actual table result in that figure. If his result is $56 better, he can refuse the ad and pay Sam in full. If he signs for $200 he can cover Sam with $144 left. He can also buy the $1,500 lease, keep $644 and let Sam come past the window on the bus. If he has enough to do both, let him. On the other paths Sam pulls up in his cab. He can drive the winning bidder home instead of Cain.
+**M06, the photograph.** If the cab money is gone, Friday’s car has long since been sold. Sam sends a new $2,000 listing. “You can pay me. You don’t get to pick the car.” Let him refuse the ride even after repayment. Show only remaining principal if Cain already paid part. With the same earnings as the worked route and no gang contribution Cain has $1,944 before the lease. A $15 contribution leaves $1,929, a $71 gap. Take the $1,944 case. He’s $56 short of replacing Sam’s money. There’s an actual table result in that figure. If his result is $56 better, he can refuse the ad and pay Sam in full. If he signs for $200 he can cover Sam with $144 left. He can also buy the $1,500 lease, keep $644 and let Sam come past the window on the bus. If he has enough to do both, let him. On the other paths check whether Sam bought the cab. He can drive the winning bidder home instead of Cain or send a driver he trusts.
 
 ### M04 • Downstairs money
 
 **4 h Main + 9 h optional.** Follow the group to a basement poolroom. Inspect its unpaid prize board. Try a short stack against the old tenants. Put down a deposit or arrange a borrowed night.
 
 **On the street • Motor Row.** A mechanic disappears after refusing to strip a stolen car. His wife has his keys. Which gang gets the bay, and can the public game survive there?
+
+**Week 7 • Mott Haven • A mechanic’s tools.** Luis Bell offers “Raise the rent together” or “Sell the set”. Keep the dead apprentice’s tools in the shop and Luis can send help to the basement game. Sell for his mother’s rent and three mechanics share one wrench. Move the overflow table or let the late crew go.
+
+**Week 8 • Stapleton • The dock kitchen.** Mae Boyd offers “Keep evening service” or “Take the new stove”. Keep Mae open at night and the dock shift will eat before the Pier Classic. The caterer’s stove displaces them. Offer the poolroom as a second sitting or give the booking to the private buyer. Jo starts counting beds.
+
+**What the side jobs can save.** If the bay closes, Frank can get the late crew in. Priya’s repair figure and the deposit receipt price a different room. Use the borrowed folding table there instead of paying a second landlord.
 
 - **Player.** Play the old tenant for first refusal on a date.
 - **Crew.** Run a shift game for the displaced team and split the room fee.
@@ -276,7 +332,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 8 h optional.** Interview a dealer who owes the house. Rule on a player out of chips. Watch how the next shift treats her. Play a staff challenge over who gets the keys.
 
-**On the street • Assembly Block.** Foundry is bleeding dealers to pay for a fight with Southline. One has been beaten over the missing tips and names a player who could not have taken them.
+**On the street • Assembly Block.** East 141st is bleeding dealers to pay for a fight with Kells Block. One has been beaten over the missing tips and names a player who could not have taken them. If Eight-Nine has gone under, Tish is here for an interview. “I got one man left who’ll pick up for me. He doesn’t work for free.” Offer the $75 recovery in 02 if the original $45 remains. Use the actual gap otherwise. A player who left can give the same driver the paid public shift without refounding Eight-Nine.
+
+**Week 9 • Sunnyside • The last garden key.** Ina Reed offers “Split the growing beds” or “Offer one lease”. Shared plots keep the porter on the late shift. He can relieve the new dealer. The single tenant brings a paying group but wants the gate locked. Show the unstaffed break on the hiring sheet.
+
+**Week 10 • Bushwick • Paint over it.** Luz Finch offers “Restore the letters” or “Take the commission”. Keep the boy’s name on the wall and his family will host the staff hearing. Accept the gallery fee and use its room under its guest policy. The player blamed for the missing tips can insist on neutral ground.
+
+**What the side jobs can save.** If the owner blacklists the dealer, the real hours and paid break make a second offer possible. Hearing the shortage separately leaves her free to answer Tish, even if the player busted.
 
 - **Player.** Earn a say in the hire in a dealers’ tournament.
 - **Crew.** Represent the crew with a sponsored entry and a published wage.
@@ -296,7 +358,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 10 h optional.** Read Theo’s poster. Negotiate the $100 guarantee. Play a second lineup that knows your old habits. Sign for a room, work for the winner or take a traveling seat.
 
-**On the street • Boiler Court.** Milo wants the next private booking to cover his losses. Keeping the poolroom public costs his help. Taking his deal closes the back room to Sam’s drivers.
+**On the street • Boiler Court.** Milo wants the next private booking to cover his losses. Keeping the poolroom public costs his help. Taking his deal closes the back room to Sam’s drivers. If Tish is still looking, this is the second chance to play for the home introduction. Tell her how much went to Sam first. She will wait for a valid opening on the actual map.
+
+**Week 11 • Concourse • The autograph.** Theo Mann offers “Lend it to the team” or “Let it go”. Theo can lend the jersey to the team or sell it to cover rent. Find it at the benefit or hanging in a hotel bar at M15. Ownership of the cloth never grants permission to use Cain’s face.
+
+**Week 12 • Inwood • Home plate.** Moss Dale offers “Keep pickup games free” or “Book the league”. Free weekends put parents in the field for the public benefit. The league hires the ground and offers a night game under lights. Ask who assumes the guarantee. The kids in the parking lot see whose name goes up.
+
+**What the side jobs can save.** If Milo withdraws, the workers’ guarantee can keep the public date. The veto and dated denial let Cain keep the meeting without giving the fundraiser a photograph. Print the remaining gap to Sam beside the lease.
 
 - **Player.** Put up your own guarantee and play for the room.
 - **Crew.** Play for a public organizer who takes the fee and the liability.
@@ -310,7 +378,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 | **B06** · A hundred short | 4 | Find the unpaid finalist. Compare two offers to cover the prize. Play for the smaller stack first. Put the payer’s name on the poster and give the original winner an answer. | Unlock a joint guarantee with the workers. Reserve only $50 and share the commercial credit. | The workers supply the entire reserve and let Cain choose the public host. |
 | **U06** · The house photographer | 4 | A photographer has sold the injury picture to people advertising a gang fundraiser. Play a fast private game or the public benefit, then sell a date or pull the image. | Secure a dated denial. Theo cannot treat the fake booking as consent. | Recover the buyer’s deposit and keep the room free for the regulars. |
 
-**Later at M15.** **P06** Dre supplies the approved proof. **B06** The guarantee identifies the honest payer. **U06** The denial stops Theo billing Cain for an earlier appearance.
+**Later at M15.** **P06** Dre brings the signed proof if one exists. A veto instead secures the meeting without that image. **B06** The guarantee identifies the honest payer. **U06** The denial stops Theo billing Cain for an earlier appearance.
 
 ## Chapter 4
 
@@ -326,7 +394,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 11 h optional.** Price the hall interest. Inspect a payroll claim secured against it. Play a borrower who cannot risk a second raise. Decide who sits beside Cain at the lender’s desk.
 
-**On the street • Assembly Block.** The Office buys debts in the building. A borrower sleeps behind the stage to keep his place. A gang taking the street can collect on him while somebody else owns the hall.
+**On the street • Assembly Block.** The Marchesi crew buys debts in the building. A borrower sleeps behind the stage to keep his place. A gang taking the street can collect on him while somebody else owns the hall.
+
+**Week 13 • East New York • Final punch.** Clive Dean offers “Split the remaining shifts” or “Bring in the operator”. Split the shifts and all five mechanics can speak about the missing severance. With the operator only two are on payroll. Give one of the other three the visitor chair at the lender’s meeting.
+
+**Week 14 • Jamaica • The last van.** Cal Weston offers “Repair the van” or “Take the sedan”. Fix the van and Cal can get the second signer there late. The sedan makes the airport job but cannot carry that passenger. Delay the meeting or let the lender propose a different signer.
+
+**What the side jobs can save.** When the Marchesi crew takes the borrower’s claim, separate the cook’s wages, the installment reserve and the occupied room from what can be sold. The inspection keeps the tenant at the hearing.
 
 - **Player.** Take the open qualifier for the best appointment.
 - **Crew.** Play under the crew’s name for a pooled bid.
@@ -347,7 +421,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 9 h optional.** Bring two rival crews into a cold hall. Set the rising forced bets. Decide who gets the warm floor. Play the last qualifying flight and close the list of bidders.
 
-**On the street • Boiler Court.** Southline wants a new drug market. A dealer is using the cold room to sleep off a binge. Ren offers Cain a cut while the workers demand heat.
+**On the street • Boiler Court.** Kells Block wants a new drug market. A dealer is using the cold room to sleep off a binge. Ren offers Cain a cut while the workers demand heat.
+
+**Week 15 • Port Richmond • The heavy box.** Tom Pyle offers “Keep two people on call” or “Accept the weight limits”. Two people on call can bring the heating equipment upstairs. Under the weight limit it stays below. Choose which floor opens first and who gets to play before the forced bets rise.
+
+**Week 16 • Hunts Point • Cold room.** Ruth Lima offers “Run a night market” or “Take the buyer’s terms”. The night market feeds the line and brings staff to the cold hall. The freight buyer covers Ruth’s bill and takes half the load. Give the kitchen a paid order or watch its workers leave the second flight.
+
+**What the side jobs can save.** If Kells Block takes the basement booking, Gus’s room and the worker seats can move together. The written notice keeps the upper floor open. Show who now has to pay for heat.
 
 - **Player.** Qualify on your own stack for a floor choice.
 - **Crew.** Represent the cold-room workers in the last public heat.
@@ -359,7 +439,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 |---|---:|---|---|---|
 | **P08** · Borrowed gloves | 2 | Gus cannot hold a cup steady after the night run. Let him choose another guest. Play the pair who never surrender a forced bet. | Gus opens a heated waiting room for the first group out. | He covers transport for the second flight as well. |
 | **B08** · Forty folding chairs | 3 | Count chairs after two hirers claim the same stock. Scout a field where six players compete for three paid places. Offer the extra space to one crew. | Guarantee seats for the workers who were about to lose their entry. | A second supplier seats both crews without a surcharge. |
-| **U08** · Cold notice | 4 | Raise or refuse $900 for Southline’s offer. In the public version use the game to reopen the warm room for the workers. The caretaker names who controlled the heat. | Get an itemized demand. Only the disputed floor can be closed. | The caretaker reopens the other floor in time for the last flight. |
+| **U08** · Cold notice | 4 | Raise or refuse $900 for Kells Block’s offer. In the public version use the game to reopen the warm room for the workers. The caretaker names who controlled the heat. | Get an itemized demand. Only the disputed floor can be closed. | The caretaker reopens the other floor in time for the last flight. |
 
 **Later at M11.** **P08** Gus brings a guest who was present. **B08** Seated workers recognize a prior guest. **U08** The itemized demand identifies which room the collector saw.
 
@@ -368,6 +448,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 **4 h Main + 11 h optional.** A tenant game burns out overnight. Attend the displaced game. Compare the owner’s and the workers’ accounts. Play for space and decide whose claim to back before the sale.
 
 **On the street • Assembly Block.** The fire kills a dealer. Mal comes to her wake with the man who wanted the room empty. Ren asks Cain to pay for the burial before the dealer’s son has to ask.
+
+**Week 17 • Astoria • Names in small print.** Nora Voss offers “Screen it in the yard” or “Take the distribution deal”. The yard screening names the electrician who can examine the boarded stairwell. Distribution pays the director and leaves the crew chasing overtime. Hire the electrician independently or accept the landlord’s report.
+
+**Week 18 • Greenpoint • Corrections.** Alice Finch offers “Stop the press” or “Keep the print run”. Stop the press and the husband gets the right name on the obituary. The dealer’s family now needs a place to print the wake notice. Keep the run and they can use the press but ask Cain to read every name aloud first.
+
+**What the side jobs can save.** If the buyer clears the surviving floor, move Marta’s regulars at the quoted rate. The second inspection can block that buyer’s fallback. A preserved seat gives the burned-out winner a say at the relief game.
 
 - **Player.** Play the displaced champion for the replacement date.
 - **Crew.** Host a relief table and play for a place on the tenant panel.
@@ -380,7 +466,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 | **P09** · Marta’s coat check | 3 | Marta cannot find a regular after the fire. Return the tagged coats. Play a crowded game where the best clue comes after folding. Take her to meet the person who left first. | Confirm the regular moved his game. Offer his vacant table to displaced dealers. | He agrees to share the new room with the whole night shift. |
 | **B09** · The blackened rail | 3 | Price salvage with the foreman. Choose between two short leases. Play deep against the buyer who hurried you last time. Decide which crew gets the first rebuilt table. | Get a real replacement quote before choosing whether to surrender the deposit. | The foreman holds the second date without a second deposit. |
 | **U09** · Two fires | 4 | Two burned venues had the same buyer. Take the family’s request to a game that survived the fire. Pay the survivors or back the buyer trying to push them out. | Place the second address on the inspection record. The room cannot be declared empty without a visit. | Earn independent corroboration against the person making the demands. |
-| **W09** · Half a wake | 1 | A regular holds a wake for the old room in a shuttered bar. Play the two hosts who both claim its last tournament. | Preserve a seat for the displaced winner in the relief game. | Both hosts recognize the same result and bring their lists. |
+| **W09** · Half a wake | 1 | At the dealer’s wake her son learns the hosts are taking bets on who gets her night. He wants her tips before the burial. Move their dispute to the shuttered bar and play them for the old booking. | Preserve a seat for the displaced winner in the relief game. | Both hosts recognize the same result and bring their lists. |
 
 **Later at M14.** **P09** Marta’s contact provides a fallback host. **B09** The quote caps relocation costs. **U09** The second address forces an inspection. **W09** The old winner gets heard.
 
@@ -388,7 +474,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 11 h optional.** Compare the rent rolls. Confront a bidder who wants to lose. Set a limit at auction. Face the returning hall workers and deliver the keys to whoever actually paid.
 
-**On the street • Motor Row.** Junction can change hands here. Mal promises the Bronx to his own people. If Cain challenges Ren, let her hear him campaigning behind the kitchen door.
+**On the street • Motor Row.** Eight-Nine can change hands here. Mal promises the Bronx to his own people. If Cain challenges Ren, let her hear him campaigning behind the kitchen door. If there is no gang, Mal offers the family name to a rival. Tish can insist on wages and a new hire before anybody gets that name. A player outside the gang can keep the drivers out of the deal.
+
+**Week 19 • Fordham • Late fees.** Uma Blake offers “Open a loan shelf” or “Sell the lot”. Keep the loan shelf and the students can run a Sunday table with Dre. Sell and Uma can keep the shop open as a paying tenant. Bring the actual offer to the floor auction.
+
+**Week 20 • Washington Heights • Dead air.** Ana Canto offers “Give them the air” or “Run the sponsor spot”. Give callers the ten minutes and the dealer’s son can speak if he wants. The sponsor repairs the transmitter and asks for a closed auction. Put the son on the floor or send his written objection. Mal hears it either way.
+
+**What the side jobs can save.** Mal wants the auction money pledged to the Bronx. Compare his request with the payroll limit, the real second bid and the value of Dre’s Sunday. An unfunded promise wins no family support.
 
 - **Player.** Play for the right to make the first binding offer.
 - **Crew.** Carry the workers’ sealed bid and contest the cheap-night lease.
@@ -400,9 +492,9 @@ Only the smaller result is needed for a later use. A credential can be presented
 |---|---:|---|---|---|
 | **P10** · A room for Sunday | 3 | Dre comes upstairs with two paper plates. Play behind the teammate everyone watches. Move to a table where neither of you is recognized. Ask who he would bring back. | Dre books one quiet Sunday. Show the buyer a customer who needs no publicity. | He brings a second group willing to share the workers’ rent. |
 | **B10** · Last number on the board | 4 | Inspect the rent cap. Play a rival who bets just enough to keep you in. Compare the bank’s quote with a shared purchase. Give Priya a hard ceiling. | Set a maximum bid that preserves next payroll. A rival must show their funding before taking the floor. | Get a tenant counteroffer if the original buyer goes over the limit. |
-| **U10** · The losing bidder | 4 | A losing bidder has been paid to leave Foundry in charge. Put up an honest alternative from the night’s profits or join the buyer and watch the displaced host clear out. | Expose a second offer from the same buyer. Make them choose one funded bid. | Remove the sham offer and restore the displaced independent bidder. |
+| **U10** · The losing bidder | 4 | A losing bidder has been paid to leave East 141st in charge. Put up an honest alternative from the night’s profits or join the buyer and watch the displaced host clear out. | Expose a second offer from the same buyer. Make them choose one funded bid. | Remove the sham offer and restore the displaced independent bidder. |
 
-**Later at M19.** **P10** Dre offers the quiet group a room. **B10** The unused bid limit shows the safe rental ceiling. **U10** The surviving bidder offers an independent field.
+**Later at M19.** **P10** Dre offers the quiet group. Keep the Sunday room only with the current owner’s consent. **B10** The unused bid limit shows the safe rental ceiling. **U10** The surviving bidder offers an independent field.
 
 ## Chapter 5
 
@@ -419,6 +511,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 **4 h Main + 13 h optional.** At a Harlem club a masked guest predicts Cain’s bets. Find who actually saw him play. Challenge the guest under the same stakes. Decide who can run the visitor list.
 
 **On the street • Brass Row.** Sabine has been selling entry under dead members’ names. She wants Cain’s picture on the door. Give it to her and she can move her regulars from Midtown.
+
+**Week 21 • Ridgewood • The night edition.** Rita Glass offers “Print the tenants’ paper” or “Run the catalog”. The tenants’ paper shows a rent change the visitor list conceals. The catalog sells a perfect building without a basement. Have the spectator walk Cain downstairs before he signs away the list.
+
+**Week 22 • Sunset Park • A stitch in time.** Sol Yu offers “Cover her shift” or “Sublet the line”. Protect the machinist’s place and she can vouch for a worker using a borrowed coat. Sublet and the buyer wants the visitor slot for a customer. Decide which name the club will actually admit.
+
+**What the side jobs can save.** If West Side Money sells the same invitation twice, the pupil can identify the spectator and a paid player can use the second door. Use the worker check and corrected invitation to put the charge on the actual buyer.
 
 - **Player.** Test the masked player against two different bet sizes.
 - **Crew.** Play an open staff game and identify the public witness.
@@ -441,6 +539,23 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **On the street • The Cellar.** The driver from the first shuttle calls. Somebody has put a gun in his mouth over a door payment. Send him out of town with his pay or take the collection yourself.
 
+**Week 23 • Harlem • Last note.** Ada Kerr offers “Back a public listening room” or “Sign with Sabine”. Ada’s public listening room gives the driver a door the collector cannot staff. Sabine’s contract brings paying guests and gives her the list. At Lowlight Cain can play six strangers to fund the Brooklyn call before the close.
+
+**Week 24 • Red Hook • The second sitting.** Cora Knell offers “Share the hours” or “Give them the room”. Share the work and Cora keeps eleven people on short hours. Sell the sitting and eight make a month of tips. Ask one of the three whose lockers are open to bring a claim to the club hearing. Read the actual waterfront result first.
+
+**What the side jobs can save.** When a collector tries to bar the driver, Rita can clear the other door, Walt can name what is owed and the relief shift sends him home. Choose whether to honor that wage before asking for Cora’s backing.
+
+**The call from Cora, week 23.** “I count eleven coats. There’s eight hooks now. Which three do you want me to throw in the street?” The driver’s name is on one. Cora can lend Eight-Nine a single date if Tish has a paid crew and Cain keeps the driver’s wage intact. Ask for the actual price of that promise before playing. At Lowlight Ada wants $400. Nobody at the table has to know the driver. Pay after cashing out or tell Cora who is taking the booking.
+
+| What the city actually says | What Cain can change | What week 24 and M19 remember |
+|---|---|---|
+| Independent with the announced challenge from Wolcott | Fill the actual bid gap, organize the workers, negotiate or let it go. In the example $740 completes $2,000. | A funded two-crew invitation can win 3–2–1. Mark the changed door and the host who lost the date. |
+| Wolcott Boys or another rival already there | Pay for a genuine connected counterbid if eligible. Otherwise buy or decline the private booking from the present host. | A booking moves guests only. If the private sitting is pulled, see the displaced driver at Booth Seven. |
+| Eight-Nine already holds it | Pay a live defense or decide whether to cover the short shifts while the street pays. | A paid crew will take a call at M19. A driver owed money can take the whole group elsewhere. |
+| Eight-Nine gone, another dispute pending or access blocked | Give Cora a public guarantee, release the date or reserve a future challenge if actually eligible. | The job resolves now. The street waits its turn. A lost bid can never be collected again. |
+
+Week 24’s Harbor Supper Room can be closed by week 23. Booth Seven costs $200 and the Harbor Cup has a separate $250 seat. Keep the working meeting at the kitchen even after a loss. The choice of eleven short shifts or eight lucrative ones belongs to Cora’s local story. It does not silently convert either side into a gang claim.
+
 - **Player.** Challenge the collector’s player over the late booking.
 - **Crew.** Stand behind the dealer and play for a public guarantee.
 - **Private.** Work the private room or sit with its crew to contest the split.
@@ -461,6 +576,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **On the street • Uptown Steps.** Mal knew about the robbery before the porter got shot. Ask him where he got the money for his new car. He says to ask Ren.
 
+**Week 25 • Crown Heights • The spare crown.** Mara Dean offers “Give her the lead” or “Sell the lead spot”. The seamstress leads at her own pace or the sponsor takes her place. One brings the families to the replacement game. The other offers publicity in exchange for picking the person interviewed about the shooting.
+
+**Week 26 • Flushing • The translation.** Min Shore offers “Staff a translation desk” or “Take a broker’s option”. A staffed desk lets the porter read his own statement before signing. With the broker’s option the host offers his translation. Cain can delay the payout for an independent reading. No one can sign for the porter.
+
+**What the side jobs can save.** Mal wants the disputed winner blamed. The interview, liability ceiling and hearsay finding can protect three different people. They never restore the missing cash. Show which prize still needs poker money.
+
 - **Player.** Play the legitimate replacement final under a published payout.
 - **Crew.** Take the workers’ entry and defend the posted guarantee.
 - **Private.** Accept an interest in the disputed proceeds or force its holder to a public contest.
@@ -479,11 +600,17 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 10 h optional.** Convene the club partners. Separate the robbery complaint from payroll. Play for the future of the public qualifier. Buy the interest, accept a job or back a private room.
 
-**On the street • The Cellar.** An inspector wants a cut of every table under the club. The street can belong to Velvet while the club is Cain’s. A new host can change the next private booking.
+**On the street • The Cellar.** An inspector wants a cut of every table under the club. The street can belong to West Side Money while the club is Cain’s. A new host can change the next private booking.
+
+**Week 27 • Chinatown • Two ledgers.** Nell Fong offers “Save the kitchen” or “Keep the tearoom”. Keep the kitchen and the retirees bring their own cups to the qualifier. Keeping the tearoom draws the licensed bidder. Put the displaced group’s offer beside the public-night clause before the vote.
+
+**Week 28 • Soundview • The backbeat.** Isa Lake offers “Find a public room” or “Sell the session”. The public group can play the reopening under its own name. The studio covers rent and demands anonymity. Make the club show who it pays before Cain sells his own name in M15.
+
+**What the side jobs can save.** If the inspector tries to close the meeting, Lou can hold a shift while the complaint moves. Keep the public night priced in the sale. Honor completed hands when the lights go.
 
 - **Player.** Play Cleo’s public field for a buying appointment.
 - **Crew.** Represent the dealer partnership in a low-entry challenge.
-- **Private.** Defend the cellar’s lease or challenge the Office nominee for the downstairs date.
+- **Private.** Defend the cellar’s lease or challenge the Marchesi nominee for the downstairs date.
 
 **If it goes wrong.** Cleo or another funded buyer holds the keys. A displaced group still needs a Midtown host.
 
@@ -512,6 +639,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **On the street • West Stage.** Sabine has a room full of paying guests waiting for Cain to describe the injury. She has also sold the evening to his old rivals. Give up the appearance or take her money.
 
+**Week 29 • Mariners Harbor • The last weld.** Tess Hyde offers “Build the training bench” or “Rent the bay”. The training bench gives the old welder a place to teach. A fleet lease instead fills every bay. Offer the apprentices seats at the sponsor night or let the fleet ask to put Cain on its vans.
+
+**Week 30 • Canarsie • Heron hour.** Jude Cherry offers “Keep the ramp open” or “Lease the sunset”. The open ramp lets a family attend without using Cain’s name. The evening lease pays for lighting but shuts them out at sunset. Keep the date or move the personal appearance to daylight.
+
+**What the side jobs can save.** If the club sells the injury clip, use Dre’s introduction, the alternative room rate and the list of authorized dates to put on a smaller evening. Turn down Sabine without losing the meeting.
+
 - **Player.** Play for top billing on the public card.
 - **Crew.** Organize a staff-backed field without an appearance fee.
 - **Private.** Accept the buyer who owns the unofficial poster or play for a rival launch under your own terms.
@@ -532,6 +665,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **On the street • Hotel Strip.** An ex-lover of Sabine’s has locked herself in a suite. Men from her old club are waiting in the lobby. Whoever owns the hotel has to decide who gets a key.
 
+**Week 31 • St. Albans • Sunday best.** Imani Poe offers “Keep the organ here” or “Find a buyer”. Keep the organ and the tuner can bring the threatened guest to dinner away from the hotel. Sell it and the repaired hall can host a public table instead. Neither choice publishes a guest’s location.
+
+**Week 32 • East Village • One good ear.** Drew Hart offers “Move him to the desk” or “Sign the agency”. At the desk Drew’s engineer can take the clerk’s call himself. The agency insists on its own representative. Give the guest a separate check-in or let the group leave before the next hotel count.
+
+**What the side jobs can save.** If someone demands the key, the escort can leave with the guest. The recovered room, named payer and overflow space let the visitors stay under a different host. No entry on the public list identifies the guest.
+
 - **Player.** Win a placement contest against another hotel captain.
 - **Crew.** Take the clerks’ public table and allocate rooms by the posted list.
 - **Private.** Use the broker’s reserve list or represent the guest who wants off it.
@@ -542,7 +681,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 |---|---:|---|---|---|
 | **P16** · The night porter | 3 | Omar has lost a week of tips after helping a guest. Walk the empty corridor with him. Play a quiet opponent whose omissions matter. Let Omar choose who gets his account. | A porter can escort a threatened guest without publishing a room number. | Omar identifies a second safe meeting place and a willing colleague. |
 | **B16** · No vacancy | 3 | Two groups want the same suite. Eliminate impossible bookings with Priya. Play a three-way contest against two buyers. Offer one group a split stay. | Restore one room to inventory before pricing the final group. | The other buyer accepts the annex at the original rate. |
-| **U16** · The knock at four | 4 | A clerk has been selling guest access. Raise the price of an alternative room under the guest’s control or let Velvet buy the debt. The clerk can confirm who paid. | Establish a single payer at reception so a guest cannot be charged twice. | Get a second signed bill that can support the clerk’s complaint. |
+| **U16** · The knock at four | 4 | A clerk has been selling guest access. Raise the price of an alternative room under the guest’s control or let West Side Money buy the debt. The clerk can confirm who paid. | Establish a single payer at reception so a guest cannot be charged twice. | Get a second signed bill that can support the clerk’s complaint. |
 | **W16** · The linen cart | 2 | A banquet staff walkout strands a table in a loading bay. Play a short game with the night crew. Negotiate a move without crossing their line. | The crew points out a public room that can take the overflow. | A second shift agrees to staff it at the published rate. |
 
 **Later at M21.** **P16** The porter escorts the reserve. **B16** The restored room hosts a private meeting. **U16** The named payer rebuts a second entry charge. **W16** The crew preserves its original public seating list.
@@ -552,6 +691,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 **4 h Main + 11 h optional.** A visiting team’s travel advance never arrives. Negotiate a $2,000 guarantee. Play a worker with less to risk than his sponsor. Choose who signs and whether the field travels.
 
 **On the street • Ferry Yard.** Rook threatens to close the route on a visiting crew. The crossing stays open to the public. Lose this connection and a distant move will need a host.
+
+**Week 33 • Far Rockaway • Salt in the walls.** Maris West offers “Repair the shutters” or “Take the summer money”. Repair the shutters and the ferry workers get a hot breakfast before departure. The summer company leaves them buying food on the boat. Show whose travel advance has to stretch. Read the Queens route owner aloud.
+
+**Week 34 • Coney Island • Winter lights.** Lita Frost offers “Open through winter” or “Lease the machines”. Winter opening lets stranded visitors wait indoors until Gus calls. The collector buys the machines and closes early. Hold the last boat or put a replacement night on the travel guarantee.
+
+**What the side jobs can save.** If Rook takes the booking, Ivy’s substitute and Gus’s crossing can move the group. Remove unsigned debts before asking a driver to carry the risk. An ally cannot promise an already sold berth.
 
 - **Player.** Risk personal capital on a qualifying team and play your own heat.
 - **Crew.** Play for the workers while their organizer guarantees the trip.
@@ -573,6 +718,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **On the street • Basin Row.** A finalist’s brother has been taken over a debt. The collector wants the finalist’s share. Refuse the split, bankroll an independent settlement or buy the claim.
 
+**Week 35 • New Dorp • Storm shutters.** Jan Brooke offers “Keep the tables clear” or “Let the chain move in”. Keep the tables free and the finalist can speak without the collector in the room. When the chain stores boxes there, offer a public interview before the split. Never let the man on the rail speak for the player.
+
+**Week 36 • Sheepshead Bay • Captain’s share.** Dean Paley offers “Fix the engine” or “Sell the berth”. Repair the engine and the deckhand can take a paid crossing. Selling the berth returns his savings in envelopes. He can show the cashier what he actually received before the finalist signs a share away.
+
+**What the side jobs can save.** If the collector takes the finalist’s share, insist on the real exposure, second cash count, private response and correct field size before signing. Someone still owes the brother an answer.
+
 - **Player.** Compete independently and decide whether to accept the offer.
 - **Crew.** Represent a backed player in negotiations and play a separate qualifying table.
 - **Private.** Hear the collector’s terms or speak for the finalist. A live result is never for sale.
@@ -592,11 +743,17 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 11 h optional.** The sponsor pulls the celebrity date. Build the attendance list again from real relationships. Play the championship with the crowd that actually shows. Buy hotel control or sign on as a visiting promoter.
 
-**On the street • Supper Block.** The Breakers move on the supper room. An anonymous game in Harlem can pay for an entire change of control in Brooklyn. Junction can change leaders tonight.
+**On the street • Supper Block.** Cora brings the week 23 booking and week 24 shift list. She remembers the driver whose mouth was bleeding. If he stayed paid, he can bring guests to the unadvertised ballroom. If he was dropped, he is driving for the bidder across the street. Ask what it costs to bring his people back or play the short field. If no meeting happened, Cora offers her current public roster on ordinary terms. Honor the actual host, wage record and any later transfer. No second scripted $740 bid. Eight-Nine can change leaders tonight.
+
+**Week 37 • South Ozone Park • A jacket for luck.** Anil Bell offers “Hold a benefit race night” or “License the colors”. At the benefit the silks come home in a grocery bag. Licensed copies fill the ballroom instead. Ask the sister about the jackets before letting the hotel sell Cain’s likeness at the door.
+
+**Week 38 • Throgs Neck • A tow at dawn.** Ian Ross offers “Honor the old spaces” or “Take the contract”. Reserve the old parking spaces and the regulars can fill the smaller room. The towing contract pays for a truck but strands the drivers. Ask the actual Supper Block host for a replacement audience at their price.
+
+**What the side jobs can save.** If the driver brings nobody, Joy can fill a table and the smaller quote can save a flight. Check the real attendance against Sabine’s list before selling her the next date.
 
 - **Player.** Qualify without using a famous name.
 - **Crew.** Host a public employee flight and play its winner.
-- **Private.** Accept an Office-backed crowd or compete for the private clients it wants to keep.
+- **Private.** Accept a Marchesi-backed crowd or compete for the private clients it wants to keep.
 
 **If it goes wrong.** See another player’s photograph in the lobby. The service crew introduces the company behind the series.
 
@@ -614,7 +771,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **Midtown, Red Hook and the waterfront · M20–24.** From an invitation to zero, one or two funded blocks of Meridian Events at $200,000 each. Face someone who has studied Cain’s actual bets. Play both strong and weak hands for the same price against a rival who changes course. Theo, Nessa and the union want a voice at the same sale.
 
-**What changes.** The doctored recording is pressure to throw a qualifier. The Office can make more money owning the person who wins than winning itself. Two hotel orders resolve before each sale. A buyer can lose the first block and still contest the second. Between them the two rooms vote on who will speak. A qualified Cain can take Nessa’s chair. An outsider can free a room from collection without taking over.
+**What changes.** The doctored recording is pressure to throw a qualifier. The Marchesi crew can make more money owning the person who wins than winning itself. Two hotel orders resolve before each sale. A buyer can lose the first block and still contest the second. Between them the two rooms vote on who will speak. A qualified Cain can take Nessa’s chair. An outsider can free a room from collection without taking over.
 
 **What stays.** The owner of each debt, the actual controller of the rooms and the identity of the frightened player are visible at the next sale. Theo reveals his own share is available to the winner of the founders’ game at a fixed price. He expects to win it himself. He can lose it to another real contestant.
 
@@ -622,7 +779,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 11 h optional.** Linn is offered a cut of a damaging story. Find who actually witnessed the hand in it. Play a crowd that thinks it knows everything about Cain. Decide whether to speak before the first buyers meet.
 
-**On the street • Crown Rooms.** Linn asks Cain why he drove Rook there that morning. If he ordered the murder, he can tell Inez or keep quiet. If she was working with him, admitting it costs him her bookings. Sam knows only what he heard and what Cain told him.
+**On the street • Crown Rooms.** Linn asks Cain why he drove Rook there that morning. If he ordered the murder, he can tell Inez or keep quiet. If she was working with him, admitting it costs him her bookings. Sam knows only what he heard and what Cain told him. Let the recorder run only with agreement. Rook received the money. Sam heard the offer. Inez heard the news, not the exchange. Ask each what they will put on record. If two independent accounts support the order, show the hearing and the caretaker before anyone solicits votes. A single allegation follows Cain to breakfast without becoming a conviction.
+
+**Week 39 • Arden Heights • Soap money.** Gale Mills offers “Keep the free night” or “Take the linen order”. Keep the free night and Gale can introduce a family displaced by the sale. Take the linen contract and the hotel will speak as a customer. Linn needs permission from either party before using a name.
+
+**Week 40 • Bay Ridge • Bridge money.** Sal Penn offers “Keep the tab open” or “Sign breakfast over”. Keep Sal’s tab open and a worker can sit down with Linn before payday. The hotel hires a cook and closes the account. Bring the worker in through the public meeting or run only the buyer’s version.
+
+**What the side jobs can save.** If a patron threatens to pull every room, isolate the confirmed bookings. Put the verified quotation beside the public record of the hand. It can disprove a poker accusation without disproving a murder.
 
 - **Player.** Challenge the columnist’s favorite at a public game.
 - **Crew.** Ask a dealer to present the completed hand and play its public review table.
@@ -634,7 +797,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 |---|---:|---|---|---|
 | **P20** · Off the record | 2 | Ride with Linn past the diner. Play the passenger who remembers Cain’s first answer differently. Set a boundary for the interview. | Read the quotation attributed to Cain before deciding to speak. | Get a correction printed before the buyers receive their copies. |
 | **B20** · No comment | 4 | A sponsor freezes a booking after reading a rumor. Present the signed order. Play guests who doubt every bet. Ask who will travel without publicity. Settle the first real room count. | Protect the confirmed rooms from cancellation by the publicity buyer. | Recover a second customer who had only seen the headline. |
-| **U20** · Negative space | 5 | Velvet is selling a cut of a recording to discredit the dealer. Fund a replacement event or take the exclusive. Either way the full public hand can be shown. | The hearing admits a complete public hand record. No private cards appear. | A second source identifies who commissioned the false edit and protects the accused dealer. |
+| **U20** · Negative space | 5 | West Side Money is selling a cut of a recording to discredit the dealer. Fund a replacement event or take the exclusive. Either way the full public hand can be shown. | The hearing admits a complete public hand record. No private cards appear. | A second source identifies who commissioned the false edit and protects the accused dealer. |
 
 **Later at M26.** **P20** Linn’s quotation shows who originally gave consent. **B20** The confirmed rooms count as real wages. **U20** The full hand clears a dealer to testify.
 
@@ -643,6 +806,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 **4 h Main + 12 h optional.** A contender is told to throw a qualifier. Offer him another patron. Face the player who copies Cain’s public betting patterns. Judge a complaint without forcing a fold or inventing a winner.
 
 **On the street • West Stage.** A syndicate has money on a fixed fight and now wants a poker player to lose. Walk from the $2,000 advance or take it and own the consequences. No card is forced.
+
+**Week 41 • Long Island City • Thirty floors up.** Reed Cole offers “Back the lift repair” or “Lease the floor”. Repair the lift and the forewoman can get downstairs to relieve a threatened entrant. Take the storage lease and her group is packing. Offer the player another patron before the qualifier.
+
+**Week 42 • Chelsea • The sitter.** Mae Cole offers “Give her a veto” or “Accept the sale”. The sitter can stop the portrait sale. If the gallery sells anyway, the estranged sister can dispute its use on the broadcast. The sponsor can pull the feed. Keep the actual hand and referee.
+
+**What the side jobs can save.** If the syndicate owns the reserve’s backer too, pair the substitute with the clean entry. Bring the referee. Moving off camera protects the new entrant without awarding a pot.
 
 - **Player.** Take the qualifier yourself and play through the pressure.
 - **Crew.** Play as the public reserve when another entrant withdraws.
@@ -663,7 +832,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 10 h optional.** Close two traveling orders. Check rival funds. Play the returning opponent who remembers Queens. Resolve the first $200,000 block and its independent trustee.
 
-**On the street • Hotel Strip.** The wife of a dead partner recognizes his signature on a sale dated after the funeral. Taking the hotel away from Velvet’s buyers may cost Cain a Meridian block.
+**On the street • Hotel Strip.** The wife of a dead partner recognizes his signature on a sale dated after the funeral. Taking the hotel away from West Side Money’s buyers may cost Cain a Meridian block.
+
+**Week 43 • Williamsburg • Soundcheck.** Oz Levin offers “Give the band a set” or “Take the guarantee”. Give the local band a set and the studio owner in the crowd can bid on one traveling order. The tour covers wages but insists on its own opener. Disclose the excluded group at the first sale.
+
+**Week 44 • Bayside • A place in the boat.** Adele Yuen offers “Keep the free lesson” or “Book the team”. Free lessons keep a local instructor at the dock to meet a late party. The private team pays the bill and owns the mornings. Negotiate a second window before risking the first block.
+
+**What the side jobs can save.** If the widow disputes the signature, hear the drivers, move the delivery deadline and ask the seller directly. Delay only the disputed offer. Never spend the same traveling order twice.
 
 - **Player.** Play the buyers’ challenge and bid with actual cash.
 - **Crew.** Speak for workers in a sponsored game and petition an unsold trustee.
@@ -673,17 +848,23 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 | Job | Hours | What I do | What changes at M22 even if I lose | What a good result adds |
 |---|---:|---|---|---|
-| **P22** · His best suit | 3 | Sam borrows a jacket for the auction. Sit with him at a table that treats drivers as staff. Play the host who thinks a title makes a bet stronger. Ask who will speak. | Sam gets a speaking slot before the first sale. | A second driver verifies the shift list and backs his request. |
+| **P22** · His best suit | 3 | Sam borrows a jacket for the auction. Sit with him at a table that treats drivers as staff. If he refuses Cain’s company, send the elected driver to play and leave Sam his own microphone. Play the host who thinks a title makes a bet stronger. Ask who will speak. | Sam gets a speaking slot before the first sale. | A second driver verifies the shift list and backs his request. |
 | **B22** · Two hundred keys | 3 | Review two visiting orders with conflicting arrivals. Play a buyer who stays quiet until another bidder commits. Choose which buyer gets the staffed floor. Negotiate a fallback. | Get one revised delivery window before signing. It can save a delayed order. | Move the second buyer to the overflow floor without surrendering the fee. |
 | **U22** · A widow’s bid | 4 | Play for the room deposit the widow needs to stay independent. Buy her interest cheaply or stop the false proxy before the auction. | Require the seller’s own confirmation before counting the bid. | Invalidate the unauthorized offer. Every other bidder must still pay. |
 
-**Later at M26.** **P22** Sam gets the union’s first question. **B22** The revised arrival protects a payroll date. **U22** The seller’s instruction disqualifies a false proxy.
+**Later at M26.** **P22** Sam or the elected driver asks first. Neither restores a lost proxy. **B22** The revised arrival protects a payroll date. **U22** The seller’s instruction disqualifies a false proxy.
 
 ### M23 • Who takes the chair
 
-**4 h Main + 12 h optional.** Bring together the two threatened districts. Test the senior dealer’s loyalty. Play a match over who speaks for the rooms. Record whether the Office, the workers or an independent host represents their business.
+**4 h Main + 12 h optional.** Bring together the two threatened districts. Test the senior dealer’s loyalty. Play a match over who speaks for the rooms. Record whether the Marchesi crew, the workers or an independent host represents their business.
 
-**On the street • The Cellar.** Settle Junction’s last scheduled leadership challenge separately from Nessa’s chair. Ren can control the gang while Cain controls the Office or he can own neither.
+**On the street • The Cellar.** Settle Eight-Nine’s last scheduled leadership challenge separately from Nessa’s chair. Ren can control the gang while Cain controls the Marchesi crew or he can own neither.
+
+**Week 45 • Wakefield • The extra stop.** Vera Price offers “Add the clinic stop” or “Keep the express”. The clinic stop brings nurses to the dealer hearing. The express leaves them hailing cabs. Vera can arrange a witness by phone if the driver agrees. A statement cannot stand in for a vote.
+
+**Week 46 • Park Slope • First editions.** Etta Sun offers “Save the reading room” or “Take the dealer’s offer”. Keep the reading room and six workers can hear the challenger together. If the dealer rents it, hold the meeting at a kitchen table. Choose who comes inside. The omitted host can still refuse a mandate.
+
+**What the side jobs can save.** If the boss has locked out the dealers, the senior worker and takeover proposal can bring both claimants to the meeting. A signed statement earns a hearing, never a fourth vote.
 
 - **Player.** Play for an independent host’s place in the negotiations.
 - **Crew.** Defend the workers’ right to withdraw a room in a public match.
@@ -694,7 +875,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 | Job | Hours | What I do | What changes at M23 even if I lose | What a good result adds |
 |---|---:|---|---|---|
 | **P23** · One good reference | 3 | Edda is being asked to vouch for a man who cut her pay. Play his star employee. Hear the last dealer who quit. Let Edda give her own reference. | Identify the actual senior dealer and see which unpaid shift matters to that vote. | The substitute accepts the meeting even if the original dealer walks. |
-| **B23** · The other key | 4 | Inspect a room the Office wants to abandon. Play three locals who hide their strongest hands. Calculate the cost of reopening. Offer the workers the lease. Decide who signs for upkeep. | Put a worker takeover on the agenda even if the boss refuses a sale. | A host agrees to run the room publicly if the transfer wins approval. |
+| **B23** · The other key | 4 | Inspect a room the Marchesi crew wants to abandon. Play three locals who hide their strongest hands. Calculate the cost of reopening. Offer the workers the lease. Decide who signs for upkeep. | Put a worker takeover on the agenda even if the boss refuses a sale. | A host agrees to run the room publicly if the transfer wins approval. |
 | **U23** · Last collection | 4 | Two collectors both threaten the same host. Take an outside stake, pay for his release or buy his claim. Put them in the same room and decide whose side the gang takes. | Force both claimants to appear at the leadership table. Neither can claim an absent worker’s vote. | Return a signed release to the crew or secure a disclosed concession from one collector. Fear never supplies a vote. |
 | **W23** · The spare microphone | 1 | The hotel cancels the private supper. Take the speakers to a union hall and play the person who insists on speaking last. | An absent host can send a signed statement to the main meeting. | The hall stays open long enough for an independent rebuttal. |
 
@@ -706,6 +887,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **On the street • North Landing.** Rook offers to end the war for the ferry and a seat at the next private date. He can ask for territory Cain fought to give to his own cousin.
 
+**Week 47 • Great Kills • The blind slip.** Pete Ray offers “Give her the summer” or “Fill the slip”. Let the widow keep the slip and she can decide whether to take a late crossing. Fill it and the incoming owner wants the whole booking. Put that condition on the second order before selling the block.
+
+**Week 48 • Downtown Brooklyn • The missing box.** Dale Rios offers “Catalog the files” or “Clear the basement”. Catalog the boxes and a widow finds her paid deposit. Clear the basement and the records move across the river. Reserve the disputed amount or let the new tenant carry the claim. Her proof concerns this deposit alone.
+
+**What the side jobs can save.** If the ferry contract goes to Rook, Vera’s other date and the split arrival can rescue the order. The trustee’s personal debt stays off the price. State which party actually has cash left.
+
 - **Player.** Play the returning buyer in a deep game and enter a funded bid.
 - **Crew.** Represent the displaced host in the public bidding field.
 - **Private.** Join the private buyers’ table or expose a threat behind their offer.
@@ -716,7 +903,7 @@ Only the smaller result is needed for a later use. A credential can be presented
 |---|---:|---|---|---|
 | **P24** · A promise to Vera | 3 | Vera asks for one night nobody can buy out from under her. Play a regular who once believed every bluff. Price a public promise. Choose whether to sign it. | Reserve an alternative public date if the buyer cancels Vera’s current one. | Vera brings her night crew to the sale as a paying group. |
 | **B24** · Last two groups | 4 | A promoter wants tomorrow’s rooms tonight. Scout the rival offer. Play for a staged arrival with one client. Decide how much unfilled space to protect. Show the real margin before bidding. | The buyer accepts a split arrival. Keep the order open until the main contest resolves. | Secure a second checkout window that lets both groups attend. |
-| **U24** · The price of silence | 5 | A trustee’s partner owes Southline. Play away from the sale for the money to release them, or buy the claim and face the seller as a creditor. | Remove the personal debt from the purchase agreement. The asset must be priced separately. | Have the second trustee acknowledge the coercion and require fresh proof of funds. |
+| **U24** · The price of silence | 5 | A trustee’s partner works the ferry and owes Kells Block. Play away from the sale for the money to release them, or buy the claim and face the seller as a creditor. | Remove the personal debt from the purchase agreement. The asset must be priced separately. | Have the second trustee acknowledge the coercion and require fresh proof of funds. |
 
 **Later at M27.** **P24** Vera has a reserve date. **B24** The split arrival seats a late qualifier. **U24** The protected worker can enter without surrendering the prize.
 
@@ -734,7 +921,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 12 h optional.** Cross to St. George. Compare an exclusive floor with the cheap qualifier. Play for the first available date. Decide what to promise before the votes are spoken.
 
-**On the street • Theater Rise.** Gang money is on every ticket to the cheap game. Let Junction squeeze the guests or open the public floor and invite the people who lost their shifts.
+**On the street • Theater Rise.** Gang money is on every ticket to the cheap game. Let the current collector squeeze the guests or open the public floor and invite the people who lost their shifts. At the Gild, Ari lays out six pay envelopes totaling $600. Check the actual owner, controller and host. Keeping staff protects the next invitation even if Cain opposes the Marchesi crew at the public date. Missing payroll costs that payout and next date, never the cheap qualifier. Resolve the simultaneous Bronx pressure only if it exists.
+
+**Week 49 • Midtown • Turn down service.** Ari Park offers “Guarantee their hours” or “Reserve the floor”. Ari can guarantee hours or sell the empty floor to the investor. That changes who staffs the cheap date. Settle the separate $600 emergency once. Look up who holds the hotel, street and private date before anyone speaks.
+
+**Week 50 • Upper West Side • Second chairs.** Noel Gold offers “Share the bill” or “Pay the star”. Share the bill and the players stay for the public game. Pay the headliner and seats sell out, but the orchestra leaves through the side door. Offer a second sitting or face the union with that list.
+
+**What the side jobs can save.** If the collector sets a surcharge, compare the real guest’s limit with the costed floor and published total. The morning option can keep the workers in even after the private date goes.
 
 - **Player.** Qualify for a personal date and set a public price.
 - **Crew.** Play for the union’s dawn slot with a sponsored seat.
@@ -755,11 +948,17 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 9 h optional.** Audit the actual shareholders. Hear the union and the club terms. Face a player who knows exactly when Cain stops defending. Record who may speak for each block under the contest rules.
 
-**On the street • Meridian Quay.** An official wants $8,000 and the name of the union delegate. A threatened witness may speak anyway. Sam decides whether Cain ever gets his proxy.
+**On the street • Meridian Quay.** An official wants $8,000 and the name of the union delegate. A threatened witness may speak anyway. Sam can consider Cain only if he kept the savings and roster safe. The union can still support a worker proposal when it will never give Cain a proxy.
+
+**Week 51 • Riverdale • The guest wing.** Ward Lin offers “Give staff rest rooms” or “Book the conference”. Give the laundry workers the guest wing and they can hear their own delegation terms. At a full conference the manager sleeps under the desk. Offer a relief speaker, subject to the actual holder’s consent.
+
+**Week 52 • Forest Hills • Unsold tickets.** Ruby Stern offers “Give seats to the ushers” or “Put them up for sale”. Seat the ushers and they hear the wage pledge. A sale clears the estate’s bills but leaves half the section empty. Read the pledge back before accepting a proxy. Empty seats cast no votes.
+
+**What the side jobs can save.** If an official buys the wrong signature, return the credential, expose the delegation and name the wage co-guarantor. Recount the same five blocks with the actual speakers.
 
 - **Player.** Present a funded nominee after an open challenge.
 - **Crew.** Play as the public advocate and earn a hearing for the union slate.
-- **Private.** Carry the Office proposal or defend a host resisting it. Each real delegate must consent.
+- **Private.** Carry the Marchesi proposal or defend a host resisting it. Each real delegate must consent.
 
 **If it goes wrong.** Lose a proxy or a nomination. Keep the right to address the owners and compete for the title.
 
@@ -776,6 +975,12 @@ Only the smaller result is needed for a later use. A credential can be presented
 **4 h Main + 10 h optional.** Verify backing. Play the opening qualifier. Adjust to the last paid place as the field shrinks. Qualify or take an observer’s position with a live responsibility for the final.
 
 **On the street • North Landing.** Someone is selling a knocked-out player’s seat. He needs the money for a funeral. Cain can pay the family or walk away. The final field still has to qualify.
+
+**Week 53 • Upper East Side • The donor wall.** Fay Ives offers “Credit the guards” or “Keep the patron”. Credit the guards and their families can watch the qualifier. The donor keeps the wing open but insists on the service entrance. Let the reserve player reject the donor’s backing without losing the public route.
+
+**Week 54 • Tottenville • End of the line.** Clara Moon offers “Hold back two rooms” or “Sell the season”. Two held rooms let Clara put the drivers to bed before the draw. Sell the season and the roof gets fixed. The driver sleeping in his car now needs relief before either group travels.
+
+**What the side jobs can save.** If a seat is offered twice, bring the actual claimant, check their stake agreement and verify the draw. The delayed group can still check in. No family payment reinstates an eliminated player.
 
 - **Player.** Enter an independent qualifying flight.
 - **Crew.** Take the public sponsor’s stack and split only positive winnings.
@@ -796,7 +1001,13 @@ Only the smaller result is needed for a later use. A credential can be presented
 
 **4 h Main + 10 h optional.** Play the founders’ final or serve the eliminated field at a separate live settlement table. Resolve the winner’s purchase. Count the votes. Go back to Joy’s and answer the person standing at the door.
 
-**On the street • Cab Rank.** Read the actual street map after the final hand. Ren either offers the family a way out, demands a share or asks for work. If Cain took command he can stand her down, share the rooms or keep collecting. Nobody gets the original street back for free.
+**On the street • Cab Rank.** Read the actual street map after the final hand. Ren either offers the family a way out, demands a share or asks for work. If Cain took command he can stand her down, share the rooms or keep collecting. Nobody gets the original street back for free. If a supported murder case reaches judgment, show the result after the count. For a conviction give the final breakfast a different chair. Joy reads Cain’s answer over the phone. Inez can walk out before the call. The deputy takes the keys and the sentence lasts past the credits.
+
+**Week 55 • Financial District • After the bell.** Alma Gray offers “Open the books” or “Renew the contract”. Open the books and the staff split the missing tips before the final field sits. Renewal keeps the jobs but leaves them counting tables. Bring the unresolved claim to breakfast even if the board changes hands.
+
+**Week 56 • St. George • The first ferry home.** Jo Venn offers “Save a family row” or “Keep the sponsor seats”. Keep a family row and the finalist’s mother sits with binoculars trained on his face. Sell it and she watches the delayed feed on the boat. Show the sponsor’s extra prize before entry, separate from the ordinary prize pool. Carry Jo’s last letter to breakfast.
+
+**What the side jobs can save.** If the collector still owns Friday, take the personal claim off payroll, keep the relief shift in the proposal and ask the real host about the newcomer’s seat. He can say no.
 
 - **Player.** Choose an independent plan against the final field or play its eliminated captains for settlement priority.
 - **Crew.** Represent the workers at the final or at their separate dispute table. Protect a public night.
@@ -818,7 +1029,7 @@ Use these as direction for the rooms already counted above. They add zero hours.
 
 ### U01 • His mother’s kitchen
 
-**First hour.** If Ellis died, his mother is feeding people after the funeral. A Southline man takes an envelope out of a condolence card and pockets the cash. Inez sees it. “Leave her the fucking card.” If Ellis lived he is at that table himself counting money while his mother eats standing up. He passes her a plate to wash. Both paths show who now collects Sam’s Friday. Choose a table across town for a $15 shortfall on a driver’s relief shift. The price is independent of Ren’s defense. Play strangers at an arcade or sit in a sponsored public game.
+**First hour.** If Ellis died, his mother is feeding people after the funeral. One of Ellis’s men takes an envelope out of a condolence card and pockets the cash. Inez sees it. “Leave her the fucking card.” If Ellis lived he is at that table himself counting money while his mother eats standing up. He passes her a plate to wash. Both paths show who now collects Sam’s Friday. Choose a table across town for a $15 shortfall on a driver’s relief shift. The price is independent of Ren’s defense. Play strangers at an arcade or sit in a sponsored public game.
 
 **Second hour.** A second short game pits a player who bets into every hesitation against a stubborn caller. No story opponent. Cash out before going back. Back the replacement driver for $15 or send a collector to demand the contested shift for a $15 cut and one attention. With no cash or willingness, bring the drivers to the public meeting. Winning the last contest earns the host’s support for a release even on that route. The collector can no longer claim Sam’s shift after a release. Joy gives the watch back. The collector’s name gives the smaller benefit even if Cain lost. The cab money, the war and Sam’s old debt are three separate accounts.
 
@@ -849,17 +1060,17 @@ Choose a smaller room, ask for a personal favor or accept a private crowd with a
 
 ### M23 to M28 • The view from the desk
 
-If Cain wins the Office, the first visitor asks for the watch back. It belongs to somebody he has never met. He recognizes the numbers on the ticket before the man finishes talking. If Cain lost, give him the chair on the other side of the desk. In the lawful route he has come to speak for that man.
+If Cain takes over the Marchesi book, the first visitor asks for the watch back. It belongs to somebody he has never met. He recognizes the numbers on the ticket before the man finishes talking. If Cain lost, give him the chair on the other side of the desk. In the lawful route he has come to speak for that man.
 
 On the inside, take one consequential order at each remaining level. **24** assigns the threatened contract to a buyer or releases the worker. **25** sets the door charge or abolishes it. **26** decides whether a frightened delegate gets a protected appearance. **27** accepts or rejects a claim on a qualifier’s cash. **28** sells, enforces or ends the remaining book. Outside, answer the same five orders for the people who must live with them. Use the existing M decisions. Each order changes the guest, speaker or payee printed on that job. Nothing changes the deal itself.
 
-End on the coffee and the five dollars at Joy’s. When the newcomer asks for a game, let Cain put the money down for them. If he has become the collector, give him the option to reach for the pad. If he has $1, let him turn to the person whose Friday he saved.
+End on the coffee and the five dollars at Joy’s. When the newcomer asks for a game, let Cain put the money down for them. If he has become the collector, give him the option to reach for the pad. If he has $1, let him turn to the person whose Friday he saved. If nobody will vouch for him, have Joy decide for herself. His answer still belongs to him.
 
 ## Before the last count
 
 Cain cannot buy back into a game he lost. If he busts in M27, play an independent side dispute among the eliminated captains during the final. It has no title, no right to change the final deck and no hidden information from the ongoing game. If he busts during M28, give him only the remaining settlement decisions and public rail. Watching can be skipped. Print the actual shorter duration for that run.
 
-The workers can still win the board with a different champion. The Office can lose the board while retaining two rooms. Cain can own three shares and lose every friend who agreed to work off a bill. Show the fourth result that nobody can read from the share count. Who is still being charged for Friday?
+The workers can still win the board with a different champion. The Marchesi crew can lose the board while retaining two rooms. Cain can own three shares and lose every friend who agreed to work off a bill. Show the fourth result that nobody can read from the share count. Who is still being charged for Friday?
 
 ## Exactly five votes
 
@@ -879,7 +1090,7 @@ All five vote. Three votes elect. With three candidates the only split requiring
 - **Independent or minority holder.** Somebody else runs the place. Keep legitimate winnings, property and any valid distribution. A champion who passes on Theo's offer can still walk home rich.
 - **Back at work.** With no ownership, operating job or affordable independent seat, return to a Boober shift and a sponsored opportunity. This takes priority over an independent finish if all three are missing. A wealthy independent can choose a drive for old times' sake. Nobody's cash is reset.
 
-Record the champion, company, gang leader, territories, the Office and who answers the phone independently. If Cain spent the cab money, Sam can drive past him in a car Cain finally paid for and keep going. If Inez learned who paid, let her decide to give her account even if the room now belongs to Cain. No automatic arrest or forgiveness. If Ellis lived, show who he still employs. A death never rolls back for the postscript. No profitable week after the credits inflates the story hours.
+Record the champion, company, gang leader, territories, the Marchesi crew and who answers the phone independently. If Cain spent the cab money, Sam can drive past him in a car Cain finally paid for and keep going. If Inez learned who paid, let her decide to give her account even if the room now belongs to Cain. No automatic arrest or forgiveness. If Ellis lived, show who he still employs. A death never rolls back for the postscript. No profitable week after the credits inflates the story hours.
 
 ## Twelve recurring people
 
@@ -887,22 +1098,32 @@ Record the champion, company, gang leader, territories, the Office and who answe
 |---|---|---|---|
 | Joy, diner owner | One affordable place to start | Pays to see a pair through | Gives me a chair, then holds four fifths of breakfast and can outvote me |
 | Sam, driver and organizer | His own cab and a fair shift | Keeps small bets hard to read | Roommate or opposition. Selling him or stealing the savings costs his private work and his proxy even after restitution. |
-| Vera, nurse | A serious game after her shift | Adjusts to what worked against her | Passenger, regular and possible rival finalist |
-| Nico, garage hustler | A commission and an audience | Big bets with real strength or very little | Sells me a car or poaches the best route |
+| Vera Price, nurse and night-bus organizer | A serious game after her shift | Adjusts to what worked against her | Passenger, regular and possible rival finalist |
+| Nico Wells, garage hustler and West Side Money lieutenant | A commission and an audience | Big bets with real strength or very little | Sells me a car or poaches the best route |
 | Dre, former LSU teammate | One Sunday with his friend | Competes for every small pot, then hates losing a big one | Stops bringing up the old days or finds we can finally joke about them |
 | Walt, bar owner | Six arrivals before his staff clock out | Fights for abandoned pots | First host, later a tenant or a supporter I need |
 | Priya, accounts clerk | Prices people can check | Tracks whether the bets tell a consistent story | Explains a guarantee, then audits mine |
 | Cleo, club operator | A series that survives public scrutiny | Patient, changes pace late | Rival host or supporter with real conditions |
-| Theo, promoter | Exclusive rights to the most marketable player | Pays to the last card, bets big himself | Wants to sell my past, then competes to buy my business |
-| Nessa, head of the Office | Hosts dependent on her | Lets somebody else set a price before raising | Patron, rival or the person I replace |
-| Rook, security boss | A cut of every late room | Pushes early and loses discipline when challenged | A frightening visitor, lieutenant or witness against me |
+| Theo Mann, promoter | Exclusive rights to the most marketable player | Pays to the last card, bets big himself | Wants to sell my past, then competes to buy my business |
+| Nessa Marchesi, keeper of the book | Hosts dependent on her | Lets somebody else set a price before raising | Patron, rival or the person I replace |
+| Rook, security boss | A cut of every late room | Pushes early and loses discipline when challenged | A rival leader, temporary ally or witness against me |
 | Linn, reporter | A line her editor hasn't heard before | Passes on a close price until a story changes | The second ride or its destination sets the boundary for her later story |
 
 ## The people who run the streets
 
-**Ren Buu** raised her brother as much as she raised herself. She wants him rich enough to cover the next crisis and loyal enough to hand the money over. In a game she rarely risks the last of her stack. She can keep command, turn against him or accept a split. **Mal**, their cousin, wants an expansion even if somebody dies. **Tish**, the host who once took them both in, will walk out with the dealers if their pay disappears. Their votes decide Junction.
+**Ren Buu** raised her brother as much as she raised herself. She wants him rich enough to cover the next crisis and loyal enough to hand the money over. In a game she rarely risks the last of her stack. She can keep command, turn against him or accept a split. **Mal Buu**, their cousin, wants an expansion even if somebody dies. **Tish Boone**, the host who once took them both in, will walk out with the dealers if their pay disappears. Their votes decide Eight-Nine.
 
 **Ellis and Val** want the same street. He wants people scared to cross it and she wants people lined up to rent it. **Inez**, his sister, wants her family out of his business and needs the money it brings. She can hire the man who paid for his murder without knowing it. **Milo** wants the vehicles that carry every other gang’s customers. **Sabine** wants the customers’ secrets. She can empty a full hotel without owning a single room there. None need to sit down for a poker game to change Cain’s night.
+
+**Keep the street names straight.** Joy Park runs the diner. Ari Park runs the Gild unless a sale changes it. Ada Kerr hosts Lowlight. The Marchesi crew’s Ira Crane and Jo Venn can disagree about a debt. Jo books the last ferry seats even when she refuses a job under Cain. Cora Knell owns the kitchen and hosts the Harbor dates until an actual booking changes hands. Rita Glass has a press in Ridgewood and brings her band to Harlem. Show these connections the first time somebody crosses roles. No implied kinship from a shared surname.
+
+### When the names cost something
+
+At M03, if Ellis is dead, Val brings his mother the envelope meant for Kells’s mother. She makes Val read the name on it. “You see my son’s name anywhere on there?” Val has to pay both households out of real free reserves or admit she stopped one payment. Price each envelope at $60. Reserve the existing one first. The second costs another $60. With Ellis alive, he tells Val she can pay the second family out of her cut. That money cannot reinforce the next bid. If neither can afford it, the waiting family refuses an introduction.
+
+At M09, ask Dee for the old time card before Mal promises the dead dealer’s son a job. If it proves a shift is owed, price the arrears before asking the garage for help. If she has no card for that worker, let her say so. At M12, Cora points to one of the eleven coats. It belongs to the daughter of the man who never came home from the Wolcott case. She can lose a month of tips and still refuse to work for Rook. If she leaves, ask a relief worker. Put the substitute’s real name on the wage sheet.
+
+At M19 Sabine offers Cain a tour photograph. She asks him to name the woman who took it. If he remembers the framed picture, he can ask who got left off the new payroll before he agrees. At M23 Nessa slides a receipt across the desk with her uncle’s initials on it. It is the second payment on the same watch. If Cain asks about the first, she tells him exactly whose rent the second one paid. Carry the genuine receipt into the first visitor’s hearing. A new boss can still decide to collect twice.
 
 ## Keep the choices writable
 

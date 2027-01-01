@@ -7,13 +7,61 @@ Cain Buu is the only player character. He was a star NCAA edge rusher for LSU an
 ## Choices made for this draft
 
 - I put the injury before the draft. Cain never receives a professional contract. I left his age, exact injury, year, jersey number, financial history and medical details open. He is an adult. The $40 is spendable game cash at the opening. It says nothing about his lifetime earnings.
-- Sam provides a spare room in Jackson Heights. The car is rented. Early rides are short, authored opportunities. Boober has no online account, live location, real fare rates or customer data. The six areas describe the fictional play space. No claim about real New York business rules or prices is intended.
-- I made the gang Junction and its leader his older sister Ren. The drive with Rook, Sam’s savings, $15 shortage, territorial borders, colors, prices and weekly budgets are proposals. No player has tested the timing. A lawful player starts with a past and can walk away before committing a crime.
-- The private club, fictional event company and Office preserve the ambition of the earlier proposal. Football never becomes a second sport to master. The public route, the hired player and the criminal boss can all reach the same finale. Those routes still need playtesting.
+- Sam provides a spare room in Jackson Heights. The car is rented. Early rides are short, authored opportunities. Boober has no online account, live location, real fare rates or customer data. I used the 56 neighborhoods and 99 routes of the completed Boroughs prototype. Its streets support fictional conflicts. No claim about real New York business rules or prices is intended.
+- The six fictional crews use the [names and naming references in 01](01-diagnosis-and-directions.md#what-people-call-them). Real examples informed the names. No claims about real control of these streets are intended. No clearance or exhaustive name-collision check has been done. The map prototype retains its own original labels and data keys. Keep those stable when translating its records. The public plan contains no prototype assets or executable changes.
+- Ren runs Eight-Nine when the career starts. The opening $5 fare, duty to Sam, hospital, threat and $15 response are career choices. A lawful player starts with a past and can walk away before committing a crime. The public player, independent owner and criminal boss can all reach the finale. These choices need actual players.
 
 ## Test the structure before commissioning it
 
-The [Bellwater review](../reviews/bellwater-gap-test.md) identified gaps in a different story. This revision attacks the specific ways Cain’s career could disappoint a player. These are document checks, arithmetic and proposed playtests. There is no playable First Pick build.
+The [Bellwater review](../reviews/bellwater-gap-test.md) and [earlier gap test](../reviews/first-pick-gap-test.md) are historical. The latter used the smaller map. Here is what I checked against **First Pick • Boroughs** and what still needs an integrated game.
+
+### What the completed map actually did
+
+I ran the map’s existing `tests/simulation.cjs`. Its deterministic season, accounting, succession, route, duplicate-result, 252 scheduled stop, 56 local choice and 15 borough ending checks passed. Its full-route example pays $20 back at Joy’s and twice the entry everywhere else. It tests that the stops work when funded. The map does not deal real hands.
+
+I also followed its unmodified `src/simulation.js` from the default opening, seed 83021, closing once per week. In the first three rows try all four regular offers in order and the even-week event. Skip a blocked seat. Spend no driver shifts on fares. Choose the featured public story if eligible, except on the first row which alternates public and commercial. In the last three rows travel to the selected local door, drive six shifts before entry and use the seventh for the public decision if available. Ignore all optional investments. Dollar figures are simulated wallet balances. These runs use the demo rules, before the career changes.
+
+| Inputs over 56 closes | Seats entered | Local cases reached | Named events entered | Cash left |
+|---|---:|---:|---:|---:|
+| Full-route example above | 252 | 56 | 28 | $130,369 |
+| Return exactly the entry every time | 78 | 52 | 1 | $40 |
+| Lose every entry | 4 | 4 | 0 | $0 |
+| First local public offer only, six fares, break even | 56 | 56 | 0 | $2,080 |
+| First local public offer only, six fares, lose every game | 55 | 55 | 0 | $880 |
+| Cheapest local public offer only, six fares, lose every game | 56 | 56 | 0 | $330 |
+
+**The failure in week 49.** The player who always lost at the first public door arrived at the $1,800 ballroom with $860. Selecting the cheapest door every week left $1,010 before Apron Lights at $700. The last row proves access to 56 local choices in this narrow exercise. It proves nothing about the cost of 28 championship events. Make the [fallback for every week](05-hours-and-build-order.md#the-56-week-calendar) and the separate public sponsor visible. Requiring six rides every week would be a grind. No career route should require that exercise.
+
+**Two ways to leave the map alone.** With no inputs beyond closing, Eight-Nine lost Cab Rank and its one crew to Kells Block at close two. It ended with $45, no one on staff and no block. The map recorded 55 contests and 44 changes of holder. Contributing just $15 at the start and then closing produced 55 contests, 43 transfers and five Eight-Nine sites with two groups and $358 at the end. On both runs the Wolcott Boys took Supper Block in week 3 and kept it through week 56. This is a counterexample to a fixed takeover script. It is one seed, not a balance forecast.
+
+**Weak points the demo exposed.** Nessa finished the unattended run with $301,934. In the all-winning route the raw attention counter hit 112. Each personal visit cannot automatically become an investigation or cripple the last half of the game. Keep operating costs, treasury limits, named evidence and the ability to contest missing pay. Require a finite result for every hearing. Run ordinary cash games after a cleared case with no new evidence and check that a repeated visit cannot reopen the same complaint. Test uncapped and capped finances side by side.
+
+### Which rules are proposals
+
+| Issue | What carries across | What the career adds or changes |
+|---|---|---|
+| Calendar | One map, 56 closes, four regular opportunities plus a separate event on even weeks | Eight chapters, hand-by-hand poker and side work inside the same calendar. Checkpoints 1, 23 and 49 cannot replace the ongoing ledger. |
+| Sale of the list | $15 from Kells, immediate exit and one attention | Return the sealed envelope immediately. The demo would keep it sealed until returned or the end of week two. |
+| Leadership | A funded bid, actual settlement and two different successes | Require meaningful poker funding, a host and two named supporters. Validate fare-only, $1 token, inherited debt, coup and paid return after losing the last crew. |
+| Street and business | Changes to doors, actual payroll, local effects, lease prices, linked decisions | Charge retainers, keep customers finite and remove double income on the hotel upgrade. Show the real impact of the $600 shortfall twice on consecutive statements. |
+| Crime | Entry and location pressure are separate | Evidence and hearings, a separate permanent homicide record and an ending that can cost Cain his freedom. No treatment of allegations as established facts. |
+| Poker | A single valid outstanding ticket returns a stack once | The demonstration awards a title on a positive final stack. Only an actual championship winner earns it here. A positive runner-up payout never suffices. |
+| Control | The map provides six gang keys and a civilian key | The two leadership struggles, company votes, story aliases and human consequences live in the career. Preserve incoming keys and translate any display strings. |
+| Production | The finished prototype can illustrate the brief | No changes to the game, map, save format, art or table experiment. No production path depends on a separate viewer. |
+
+### What the two clocks can hide
+
+The eight regular outings of a level leave little slack for side trips. Check the first five-hour job against the actual number of unique decisions and tables. Reject the hour estimate if the player is redoing a previous situation. At each level test a late optional result after the local close, an early local choice made out of order, a pulled private date, an eliminated player and an unchanged block. In any run with no street transfer, advancing the guest, worker or creditor is still necessary.
+
+Before accepting the full season, check the following transitions on a continuous save.
+
+1. Complete a featured case early in a traveling slot. Play a second room before settlement. Require zero tip. Play a different local room afterward and confirm a single $5 bonus on the next local fare that week.
+2. Spend seven shifts before a public decision. Keep it open for later, warn on the last week and award no invented fourth vote. Reverse the order of the four linked cases in every borough. Preserve the actual outcome and every veto.
+3. Enter week 23 with the street independent, already taken, already held, inaccessible and under truce. Add one active fight elsewhere. Require at most one actual contest and a real booking decision in every case. Revisit the payer in level 19.
+4. Arrive in week 49 as manager, small lessee or outsider, on allied and hostile turf. Lose the next private date. Still reach the public event. Check no overlapping dividends or double wages.
+5. Win no tournament and decline every crime. Then try the two leadership bids on a second run with no P or B jobs. Four $300 host substitutes require four distinct wins and terms, alongside the two $3,000 rooms, two leads and majority. No one can buy the title or an extra company vote.
+6. Close week 56 with a late local letter, an unresolved case and a player eliminated in the final. Resolve all three once. Restore that save. There must be no second board count, additional close, ghost champion or repeated dividend.
+
 
 ### What can be checked on paper
 
@@ -29,9 +77,9 @@ The [Bellwater review](../reviews/bellwater-gap-test.md) identified gaps in a di
 
 | At the car | After the first fare | What survives a loss at Joy’s |
 |---|---|---|
-| Pay for Ellis’s murder | $45 cash, $2,000 owed to Sam. Val succeeds Ellis. | Inez still gets the news, Southline still moves, Sam can refuse a job and his proxy. |
-| Sell Sam’s hours | $60, envelope returned. Covering the next shift gives up the next $5 fare. | $55 after losing the entry. A shift correction cannot erase the sale. |
-| Give a statement | $45. The private pickup goes to Nico. | Public game, Sam’s driver coalition and the chance to leave Junction remain. |
+| Pay for Ellis’s murder | $45 cash, $2,000 owed to Sam. Val succeeds Ellis. | Inez still gets the news, Kells Block still moves, Sam can refuse a job and his proxy. |
+| Sell Ren’s list with Sam’s hours | $60, envelope returned. Cain is out. Covering the next shift gives up the next $5 fare. | $55 after losing the entry. A shift correction cannot erase the sale. |
+| Give a statement | $45. The private pickup goes to Nico. | Public game, Sam’s driver coalition and the chance to leave Eight-Nine remain. |
 | Walk away | $45. Ellis remains in charge. | The call comes through Inez. No payment or statement has been invented. |
 
 Check these separately from the 1,920 scheduling combinations. In every case skip the first three jobs, then try all eight subsets. A staffed ride, the released watch and the cab debt cannot stand in for one another. A witness who heard the price before the ambulance left cannot know that Cain paid unless they learned it separately.
@@ -40,9 +88,9 @@ Check these separately from the 1,920 scheduling combinations. In every case ski
 
 - **Take every name off the table.** Cash out of a strangers’ game. Ask what the money could buy, which gang has the street and what happens if I decline. If the answer requires meeting a particular opponent, move the story beat to the phone or the destination.
 - **Count the cash.** In the waterfront trial test a $400 entry returning $0, $400, $1,139, $1,140 and $1,160. Preserving $500 of starting wealth needs $740 profit, so the exact gross threshold is $1,140. At $1,139 I can still pay $740 if I dip into principal. Never silently force that transfer. Send $740 twice from the same receipt and require the second request to fail.
-- **Do nothing.** Run two closes with the same seed. At Cab Rank a funded one-crew tie belongs to Junction. Refusal permits Southline to take it unless the residents have support. In a separate Bronx trial remove every player intervention. Foundry must still be able to take Boiler Court. Publish both sides’ initial cash, committed crews, spent amounts and resulting access.
+- **Do nothing.** Run two closes with the same seed. At Cab Rank a funded one-crew tie belongs to Eight-Nine. Refusal permits Kells Block to take it unless the residents have support. In a separate Bronx trial remove every player intervention. East 141st must still be able to take Boiler Court. Publish both sides’ initial cash, committed crews, spent amounts and resulting access.
 - **A city that eats itself.** Run 56 closes with a passive player. Check how soon one faction can own every door. A broken connection blocks expansion. A displaced group needs a real host or an ally. If one faction always sweeps, adjust income or commitments and rerun. No automatic resets, infinite payroll or handouts.
-- **A boss without a street.** Keep a business lease after losing the block. Defeat a gang without erasing its contracts. Pay Sam back, then ask for his proxy. Elect separate Junction and Office leaders. Test no private route and zero paid extra games through the same 28 public levels. No lawful route requires joining a crime at the first screen.
+- **A boss without a street.** Keep a business lease after losing the block. Defeat a gang without erasing its contracts. Pay Sam back, then ask for his proxy. Elect separate Eight-Nine and Marchesi leaders. Test no private route and zero paid extra games through the same 28 public levels. No lawful route requires joining a crime at the first screen.
 - **An irreversible decision in the first minute.** Ask what the confirmation buys and whose money leaves. If either is unclear rewrite it before proceeding. Show the real loss early. No compulsory act, lucky reprieve, police fine that clears a murder or cash reward just for killing a rival.
 
 ### Stress the economy
@@ -55,7 +103,7 @@ Check these separately from the 1,920 scheduling combinations. In every case ski
 
 ### Try to own the underworld
 
-**One financially possible entrance.** Keep the regular owner route until the $8,000 hall decision. Refuse that purchase. Free cash at that point is $10,244, enough to fund two $3,000 rooms with $4,244 left before later costs. The player still needs separate wins, two willing leads, four host commitments and a crew majority. The new cash flow loses $640 a week from the hall and only gains a room’s net after actually opening it. This covers the purchase price. Both wins and the agreements remain uncertain.
+**One financially possible entrance.** Keep the regular owner route until the $8,000 hall decision. Refuse that purchase. Free cash at that point is $10,244, enough to fund two $3,000 rooms with $4,244 left before later costs. The player still needs separate wins, two willing leads, four host commitments and a crew majority. The new cash flow loses $640 a week from the hall and only gains a room’s net after actually opening it. This covers the purchase price. Both wins and the agreements remain uncertain. Reserve $1,200 more for four fallback shifts on the fast route, leaving $3,044 of that initial cushion. This example prices commitments only. Test the actual order of wins, leadership dates and payroll. If the second lead refuses, the money stays with the player and the chair remains out of reach.
 
 **Power without a friendly staff.** Fire a lead after winning a district. Fear alone cannot appoint their replacement. A promised hearing can supply a path back to a game. Nobody supplies a guaranteed vote. Win the succession contest with one supporter and lose the chair. Win with two and spend a week experiencing the financial cost of ending a collection. If there is no change on screen outside a number, stop and rewrite that choice.
 
