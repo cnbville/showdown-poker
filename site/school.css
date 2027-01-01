@@ -173,8 +173,10 @@ a.courserow:hover{transform:translateY(-4px)}
 .st a.daily{color:#fff}
 .daily .fan{--fw:62px;padding:26px 34px 0;margin-bottom:-14px}
 .drillgrid{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 210px), 1fr));gap:var(--space-5)}
-.drillgrid .drillcard{width:auto;aspect-ratio:auto;min-height:206px}
-@media (max-width:760px){.daily{grid-template-columns:1fr;padding:0 0 20px;gap:4px}.daily .fan{order:-1;padding:30px 0 0;margin-bottom:14px}.daily .st-btn{margin-inline:24px}.drillgrid{grid-template-columns:1fr 1fr;gap:12px}.drillcard .fan{--fw:46px;right:4px;top:16px}.drillcard small{font-size:12px}.drillcard b{font-size:17px;line-height:1.15}.drillcard,.drillgrid .drillcard{aspect-ratio:auto;min-height:196px}.st-rail .drillcard{width:176px}}
+.drillgrid .drillcard{width:auto;aspect-ratio:auto;min-height:206px}.drillgrid .drillcard .fan:has(> .fan-c:nth-child(3)){--fw:46px;right:2px} /* so that 3 cards fit beside the label */
+@media (max-width:760px){.daily{grid-template-columns:1fr;padding:0 0 20px;gap:4px}.daily .fan{order:-1;padding:30px 0 0;margin-bottom:14px}.daily .st-btn{margin-inline:24px}.drillgrid{grid-template-columns:1fr 1fr;gap:12px}.drillcard .fan{--fw:46px;right:4px;top:16px}.drillcard small{font-size:12px}.drillcard b{font-size:17px;line-height:1.15}.drillcard,.drillgrid .drillcard{aspect-ratio:auto;min-height:196px}.st-rail .drillcard{width:176px}.drillcard:not(#rail-news *) .fan:has(> .fan-c:nth-child(3)){top:44px}} /* 3 cards are too wide to lie beside the label */
+@media (max-width:380px){.drillcard:not(#rail-news *) .fan{--fw:34px;top:14px}.drillcard:not(#rail-news *) .fan:has(> .fan-c:nth-child(3)){--fw:28px;top:43px}}
+@media (max-width:340px){.drillcard:not(#rail-news *) .fan:not(:has(> .fan-c:nth-child(3))){--fw:29px}}
 
 /* ---------- rooms: lessons and drills ---------- */
 /* clip, so that moving to a question scrolls the page and never the inside of the room */
