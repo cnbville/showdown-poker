@@ -5,7 +5,7 @@ const { chromium } = require("playwright"), fs = require("fs"), path = require("
 let bad = 0; const ok = (c, t, x) => { if (!c && bad++ < 30) console.log("BAD ", t, x === undefined ? "" : JSON.stringify(x).slice(0, 400)); };
 const ALL = [..."shdc"].flatMap(s => [..."23456789TJQKA"].map(r => r + s)).concat("back");
 (async () => {
-  const site = await require("../serve.js")(dir), b = await chromium.launch(), cx = await b.newContext({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await cx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
+  const site = await require("../serve.js")(dir), b = await chromium.launch({ args: ["--font-render-hinting=none"] /* letters as a Mac draws them. The browser at GitHub pulls them to whole pixels */ }), cx = await b.newContext({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: 2, reducedMotion: "reduce" }), p = await cx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
   await p.goto(site.url + "index.html#library-hands"); await p.waitForSelector("h1");
   const lay = (w, own, more = "") => p.evaluate(async ([list, w, own, more]) => {
     document.querySelectorAll("#two").forEach(e => e.remove()); const box = document.createElement("div"); box.id = "two"; box.className = "st"; box.style.cssText = "position:fixed;inset:0;z-index:99999;background:#1f6b45;overflow:hidden";
