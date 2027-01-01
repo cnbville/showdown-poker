@@ -1,6 +1,15 @@
-# What fits on one save
+# How much to write and what to prove first
 
-**398 proposed hours. Zero measured hours of Cain’s career.** There are 28 Main problems and 96 named optional stories. The detailed jobs and the two uses of each result live in [03, with spoilers](03-story-SPOILERS.md). This is a scope and feasibility estimate. It is not a forecast of the time a typical player will spend. Only finished, distinct encounters can earn measured minutes.
+**There is no required playtime.** The current design has a written campaign, eight conditional follow-ups and an ongoing city. The old 398-hour calculation remains below so changes can be costed against it. It is not a forecast or a release condition. No Cain playtime has been measured. A shorter campaign can be the better game.
+
+[Production trials](#prove-the-continuing-game) · [Written campaign](#mission-ledger-without-plot-details) · [Borough calendar](#the-56-week-calendar) · [Offline saves](#original-saves-and-offline-play)
+
+| What the player chooses | What to measure | What to exclude |
+|---|---|---|
+| Finish the written career | Actual first visits through one ending, including the personal scenes chosen | Alternate branches, forced waiting, rerolls and every unplayed invitation |
+| Follow people after breakfast | Each of eight conditional stories actually encountered once | Untriggered stories and inherited facts already heard |
+| Keep playing poker and running the city | Sessions enjoyed, different decisions and voluntary returns after four weeks, a quarter and a year | All such play from the first-time campaign total |
+| Retire | Whether the last account and people match the save | Later hypothetical income, unrelated completion percentages and time away |
 
 ## Existing game, measured separately
 
@@ -13,14 +22,16 @@ On the 4.9 baseline (VERSION, a532c58) I reran `node tools/hours.js 3 .6`. The c
 | Modes, embedded items and reference material | 193 | 0 additional | Preserve in original game or adapt as described |
 | **Original total** | **400** | **238.2 rounded** | Two methods combined for context only |
 
-The [source inventory](04-existing-content.csv) preserves all 400 original IDs, titles, files and times. The 400 rows have no connection to the target length. In the first 201 rows, 192 have one destination each in the mission list below. Nine stay in the original career, including the deck finale and five formats that would feel like novelty diversions. They total 11.179 source hours when rounded. Keep neither the conductor’s collectible-card lines nor any automatic assumption that Cain has completed the old trip.
+The [source inventory](04-existing-content.csv) preserves all 400 original IDs, titles, files and times. The 400 rows have no connection to the target length. In the first 201 rows, 192 have one destination each in the mission list below. Nine stay in the original career, including the deck finale and five formats that would feel like novelty diversions. They total 11.179 source hours when rounded. Keep neither the conductor’s collectible-card lines nor any automatic assumption that Cain has completed the old trip. The first mapped row for each of 114 job codes now identifies the fact to carry forward. The ten other jobs have no directly assigned source row. All 124 have explicit records in [03, with spoilers](03-story-SPOILERS.md#what-the-city-can-remember). Source rows describe a reuse opportunity. A job that has no source still gets an original scene.
 
-## One route, one count
+## Historical allocation for comparison
 
-- **Direct.** Choose one entrance at each of 28 levels, decline all optional invitations and resolve the main contest once. Budget 112 hours.
-- **A crime-focused run.** Play Main and each U dispute once, whether collecting or resisting. Budget 216 hours. Choosing every criminal act is unnecessary.
-- **Working and playing.** Main plus People and Business gives 278 hours. The criminal consequences in Main are still there.
-- **Everything offered.** In each level, take P, B, U and W where available before accepting the main lock. Choose one Main route. Leave Eight-Nine at the opening and use the public or defending version of each U case to stay lawful. No visit to an illegal game is compulsory. This count works without owning the subject property. A visitor acts for the tenant, player, worker or public host. A boss can work from inside when qualified. At M23 take only one of delegate, public defense or personal challenge. At M28 take either the founders’ game or the eliminated captains’ dispute. The target is 398 hours. The measured duration can differ by route.
+The figures from here through the job ledger preserve the previous outline. Read every number as an earlier allowance. Trim scenes without replacing the time. The new family beats are woven into these existing appointments. Later stories have a separate scope and no time estimate.
+
+- **Direct.** Choose one entrance at each of 28 levels, decline all optional invitations and resolve the main contest once. Previously budgeted at 112 hours.
+- **A crime-focused run.** Play Main and each U dispute once, whether collecting or resisting. Previously budgeted at 216 hours. Choosing every criminal act is unnecessary.
+- **Working and playing.** Main plus People and Business was provisionally assigned 278 hours. The criminal consequences in Main are still there.
+- **Everything offered.** In each level, take P, B, U and W where available before accepting the main lock. Choose one Main route. Leave Eight-Nine at the opening and use the public or defending version of each U case to stay lawful. No visit to an illegal game is compulsory. This count works without owning the subject property. A visitor acts for the tenant, player, worker or public host. A boss can work from inside when qualified. At M23 take only one of delegate, public defense or personal challenge. At M28 take either the founders’ game or the eliminated captains’ dispute. The previous sum was 398 hours. The measured duration can differ by route.
 
 All 96 jobs become available from their own Main opening. No side job requires another side result, a win, an owned business, an unpaid favor or criminal rank. Where someone is absent, use the displaced worker or surviving customer with the original paperwork. If no claim was created, hear a different victim of the same practice. Keep the table, choice and customer at risk. Never invent testimony. The final Main table waits for the optional window to close. Earlier commitments, including the first minute and the pre-robbery choice, remain settled on every branch. Passing a side story saves its whole time. No postscript cleanup is counted.
 
@@ -44,11 +55,11 @@ All 96 jobs become available from their own Main opening. No side job requires a
 
 There is no unchanged story time in this estimate. A usable poker situation still needs new people, stakes and consequences, even when its old rules survive. Only the original 201 timed rows can supply adapted time. A source may appear against one job only. Zero-hour mode links are references to implementation or existing requests.
 
-For each mission, sum its assigned source times, **round down to a quarter hour** and cap reuse at three quarters of its target. The remaining quarter or more must cover Cain-specific play. This is a deliberately conservative planning convention, not a result of tools/hours.js. If the old game only inspires dialogue or is incompatible, remove its credit and increase the new-work requirement, leaving the target unchanged until measured.
+The earlier estimate summed each job’s assigned source time, rounded down to a quarter hour and capped reuse at three quarters of its old allowance. This estimates possible reuse, not a result of tools/hours.js. If the old game only inspires dialogue or the rule is incompatible, discard its credit. Re-estimate what a satisfying scene actually takes.
 
-For instance M01 draws on the first kitchen book and Joy’s host match. Their source pool is about 0.73 hours. It can supply up to half an adapted hour in this budget. The other 3.5 hours of M01 need new material. A short source can still inspire a job while rounding down to zero reusable hours.
+For instance M01 draws on the first kitchen book and Joy’s host match. Their source pool is about 0.73 hours. It can supply up to half an adapted hour in this budget. The old allocation left 3.5 hours to author from scratch. A short source can still inspire a job while rounding down to zero reusable hours.
 
-| Thread | Jobs | Assigned 4.9 source h | Unchanged h | Reworked h | New h | Target h |
+| Thread | Jobs | Assigned 4.9 source h | Unchanged h | Reworked h | New h | Old total h |
 |---|---:|---:|---:|---:|---:|---:|
 | Main | 28 | 43.596 | 0 | 41 | 71 | 112 |
 | People | 28 | 48.390 | 0 | 38.25 | 34.75 | 73 |
@@ -59,7 +70,7 @@ For instance M01 draws on the first kitchen book and Joy’s host match. Their s
 
 ## Mission ledger without plot details
 
-The first figure in each cell is the job’s total hours. The second is the adapted allowance already included. Subtract the second from the first for new time. Read row 10 under U as U10 in 03 or search U10 in 04. A dash means no invitation. The last column gives the second use for each side story. The first is always its own M row.
+The first figure in each cell is the job’s old time estimate. The second is the adapted allowance already included. Subtract the second from the first for new time. Read row 10 under U as U10 in 03 or search U10 in 04. A dash means no invitation. The last column gives the second use for each side story. The first is always its own M row.
 
 | Level | M | P | B | U | W | All hours | Next use |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -202,42 +213,66 @@ The finished map has **seven eight-week acts**. Cain has **eight chapters**. The
 | 55 · M28 | Financial District · $10000 / $454 | `mn01010a` $20 · `bx08031a` $150 · `boxtwo` $4500 · `mn01010b` $2000 † | — | Bond House `mn01010a` $20 |
 | 56 · M28 | St. George · $12000 / $1800 | `sea` $140 · `crane` $650 † · `pent` $12000 † · `wake` $2400 † | Meridian Championship `final` $30000 | Sea Legs `sea` $140 |
 
-### What fits inside 398
+### Separate the calendar from playing time
 
-The map’s DESIGN.md offers a long scenario of 224 × 90 minutes plus 28 × 135 minutes, or **399 hours**. At 45 and 90 minutes it gives **210 hours**. Those are two assumptions about the same slots. The 398-hour career budget also includes the stories surrounding those slots. None of the three figures can be added together. The 84 unscheduled rooms are alternatives. Seeing a new address, letter, policy, death or ending never earns a flat allowance.
+The map’s DESIGN.md multiplied 224 ordinary sessions and 28 events by assumed durations and got either 399 or 210 hours. The old career outline came to 398 by a different method. All three cover overlapping play. The 84 other rooms are alternatives. None of these numbers sets a length requirement.
 
-| Work to time once | Hours | Count against |
-|---|---:|---|
-| 28 two-week Main stories, including local meetings and deciding fields | 112 | 28 × 4 hours. Per level 120 minutes, then 90 + 10 + 20 on the direct pacing example. |
-| 28 underworld disputes | 104 | One public or private response to each, including its distinct table decisions |
-| 28 personal and 28 business stories | 166 | Staff, hosts, wages, ownership and competing claims that can alter the same Main problem |
-| 12 After Hours stories | 16 | Unexpected consequences at real shifts |
-| **Total** | **398** | **23,880 minutes of distinct play to prove** |
-
-**Test the density.** Aim to spend at least 70% of the full route in meaningful poker decisions and play, about 279 hours. A ninety-minute cash session can earn ten minutes if eighty repeat a solved situation. Sample the quietest level, the busiest and a losing late run as well as the opening. In a long optional stretch, pay off one visible change by the next break in play. A local story cannot supply a missing five-hour job by itself.
+The remaining unit of work is the decision. Remove any visit whose only purpose is using a slot. If a scheduled offer has already moved to another room, keep the same booking identity. A closed private event and the resulting public replacement cannot both earn the same minutes. A change of operator or cash balance can make another visit worthwhile without becoming an additional written story.
 
 ## Count real play before accepting an hour
 
-**Why the risk is large.** The 4.9 journey has 1,272 evenings including matches across 197.362 modeled hours ([earlier breakdown](../05-hours-and-build-order.md)). At its average density of 9.31 minutes, 398 hours would need about 2,565 comparable encounters and the 221.25 new hours alone about 1,426. Four hours would need about 26. A four-hour job here is an outline for several linked sessions. A few errands and a single short match cannot earn that budget.
+**Scale check.** The 4.9 journey has 1,272 evenings across 197.362 modeled hours ([earlier breakdown](../05-hours-and-build-order.md)). At its average density of 9.31 minutes, a nominal four-hour job would need about 26 comparable encounters. If a job is good after three, finish it there.
 
-For each hour of a longer job plan two playable appointments. Each must change the decision, the opponent’s incentives or the table structure. Record the actual opening, stakes, decisions, reading, hands, opponent delay and consequence in a future encounter ledger. Repeated ordinary hands to meet a clock earn nothing. An opponent’s new coat, a different random deal and a larger buy-in add nothing. If the story earns only 75% of the optional budget, the route is 112 + 214.5 = **326.5 hours**. If only half survives it is **255 hours**. Report the measured figure.
+Record the actual opening, stakes, decisions, reading, hands, opponent delay and consequence in a future encounter ledger. Repeated hands to meet a clock earn nothing. An opponent’s new coat, a different random deal and a larger buy-in add nothing. Sample the quietest level, the busiest and a losing late run. Report how much time went into poker, immediate review, story, travel and management. Look for accounting that crowds out the table.
 
-**Cash games with strangers.** One choice of room in each of 56 Main weeks plus one in each of 28 U jobs gives 84 opportunities inside the existing budget. Do not assign each a flat half-hour of new content. A new deal or district skin alone adds nothing. Track actual distinct decisions, different field structures and the conflict outside. Test by removing the routine play from all 84 windows. If 20 minutes in each proves interchangeable, deduct 28 hours and report **370**, holding everything else constant. Extra cash games have zero target time. Never use a war loop to pad the total.
+**Cash games with strangers.** One choice of room in each of 56 Main weeks plus one in each of 28 U jobs gives 84 possible windows. Check that the player understands what is at stake with all opponent names hidden. A player can spend the whole evening in a favorite cash room for the pleasure of playing. Extra ordinary sessions do not increase the first-time estimate.
 
 **The existing method.** Use tools/hours.js lines 1–39, site/js/talk.js and the same normal table speed. Sample each distinct eligible job three times with the coach policy at 60%. Count its average once. Read 200 words a minute, four seconds per early decision and nine after the flop, four seconds reviewing a fold and eleven after playing. Use the runner’s chair, question, report, board, deal and thinking allowances. Its helper constructs eligible states for jobs. Those isolated results cannot prove a continuous save.
 
-**The added check.** Follow the player’s actual saved branch. Give every contest one identity, source rows, actor, first visit, decision and next use. If a later scene replays a finished hand, charge only a genuinely new decision and its new text. A required scene taking a different payer or witness never adds a second copy. Folded rail time can be skipped. Omit repeated cash sessions, collection, routine receipts, waiting, menu time, other endings and any postscript. Compare direct, all-lawful, inside, broke and 30% and 85% coach policies separately. Publish the distinct hours of each route. If there is no compatible route near 400, label the shorter one.
+**The added check.** Follow the player’s actual saved branch. Give every contest one identity, source rows, actor, first visit, decision and next use. If a later scene replays a finished hand, charge only a genuinely new decision and its new text. A required scene taking a different payer or witness never adds a second copy. Folded rail time can be skipped. Omit repeated cash sessions, collection, routine receipts, waiting, menu time, other endings and any postscript. Compare direct, all-lawful, inside, broke and 30% and 85% coach policies separately. Publish the distinct hours of each route. Report the observed spread and the share that came from optional work.
+
+## Prove the continuing game
+
+The first production decision comes after two small experiences on the same proposed rules. The first is the beginning at Joy’s. The second uses a prepared late save to play one week with enough money to go anywhere and two incompatible promises. Take the second through four closes before commissioning 56 neighborhoods of bespoke performances. Neither a checkpoint nor an alternate result creates extra story hours.
+
+| Trial in order | Playable question | Depends on and likely touches if authorized | Pass condition |
+|---|---|---|---|
+| A · Two closes in Queens | Does a stranger’s poker game have stakes after a painful family choice? | M01 scope below, two local decisions and one change of controller | A beginner who busts can explain the $15 gap and return to a legal table. An expert can decline the lesson. |
+| B · Four weeks beyond breakfast | Does the player want another night once the championship is decided? | Prepared end positions, proposed firstpick.js and city.js, store.js, tables.js and a tiny set of named hosts | A broke driver, a wealthy shareholder and a jailed owner each have a different real action. Play to 60. Do not write to the original career or map demo. |
+| C · The street without Cain | Can a gap, a defection and a guest booking change one another? | M05 and M12 examples, employment, promises, route map and one contest at a time | Try the same cash-out against three different holders. One host can refuse. A crew with no staff still needs to pay for a return. |
+| D · A quarter of poker | Does a regular adapt for a reason I can see? | Room variants, public result history, bots.js, schemes.js, sight.js, coach.js and tournament settlement | Play the four heats and a cash-only route. Hidden cards never affect an opponent’s response. A qualifier can decline. An unknown player can remain unknown. |
+| E · The person behind the job | Does missing dinner matter without a monetary penalty? | M03, M10, M14, M19 and the corresponding household facts, people.js and story.js | Compare friend, lover, former partner and deliberate solitude. A refusal remains a refusal. A supplier can win the contract on every branch. |
+| F · An absent owner | Can the world replace a leader without stealing the player’s history? | Creditor records, custody and mandate limits, purse.js and store.js | A 156-week absence executed in parts and as an advance to the same decisions yields the same books, vacancies and commitments. |
+| G · First contiguous release | Can a new player stay on one save, decline all optional jobs and reach each required choice? | Expand A in level order using the table below. Fold B–F into the earliest applicable level. | Reach breakfast, restore the save, enter 57, finish a quarter and retire. Compare with a second route that took optional work. |
+
+Trials B–F are production checks, never side missions the player must complete. Do not spend the opening release building a separate management interface for every borough. Cover one relevant decision from the existing phone, with a searchable record for people who want the details.
+
+### Authoring order for each visit
+
+1. Name the person waiting, what they need and what they will do without Cain. Write the refusal first.
+2. Name the poker decision. Pick field size, amount at risk, source of entry, opponent tendency and a legal fallback. A routine cash game can be anonymous. Only a genuinely new decision contributes new content.
+3. Give the losing player a different next action. Give the winner something useful to choose between. Write what the owner does after Cain passes. A change to a relationship alone can be enough.
+4. Name one consequence at this level and the existing later use. Record the fact that survives in the [story table](03-story-SPOILERS.md#what-the-city-can-remember). Use the actual actor, amount, term and consent. Then stop. Do not require a separate scene every time a fact is consulted.
+5. Play the shortest route first. If two jobs would have the same payer, decision, opposition and consequence with the names removed, merge the scenes or change the problem. Keep the two useful consequences if they still matter. Publish the revised count.
+
+### How to know when to release
+
+- A player can complete the entire campaign with a legal funding route, a criminal financing route or a mixture, preserving genuine losses. Winning the trophy and taking power can each fail.
+- Home opens offline. A ten-minute stop, a suspended tournament, a late hearing and a skipped quarter all resume on the actual decision. Quick games never borrow Cain’s bankroll or calendar.
+- A player can choose to end at breakfast, continue as the same Cain across an annual field and retire later. No mandatory daily chores, online clock or repeat of the opening.
+- Ask returning players why they want the next game. Record their answer before showing a task list. If the reasons are all completion marks or daily payments, change what their choices do. If somebody says the first ending felt complete, honor it.
+- Publish observed first-story times by route with a separate count of continuing sessions, unique later stories actually seen and repeat play. Never claim unlimited authored content.
 
 ## Build in playable order
 
-Everything here is design work. Keep proposed development off main. Each M number is a separate four-hour main package. The corresponding side jobs in the ledger are separate one-to-five-hour packages. A package ends on a played result, a visible consequence and a valid offline save. Once the opening works, ship internally by level, with its jobs present before asking players to commit to its finish. Never require reloading an old choice to discover a newly inserted side story.
+Everything here is design work. Keep proposed development off main. Each M number is a separate main package. The corresponding side jobs in the ledger have their own acceptance checks. A package ends on a played result, a visible consequence and a valid offline save. Once the opening works, ship internally by level, with its jobs present before asking players to commit to its finish. Never require reloading an old choice to discover a newly inserted side story.
 
 Use proposed site/js/firstpick.js for state, site/js/city.js for the 2D views and site/firstpick/ for future story material. Check site/index.html, local asset packaging and tools/hours.js in every release. Other paths below are under site/js/ unless specified. Keep original IDs and load order intact. Package the map’s canonical district, route, door and host data locally only when implementation is approved. Use an offline 2D list and map with identical controls. The map demo’s wallet, checkpoint saves, demo result picker and optional portrait experiments do not enter the career.
 
 | Order | Playable scope and dependency | Other likely files | Acceptance decision |
 |---|---|---|---|
-| M01 alone | Four direct hours. Start in the car, play at Joy’s or the arcade and settle Cab Rank. Needs isolated saves and two closes. | app.js, title.js, lobby.js, store.js, tables.js, oval.js, bots.js, sight.js, coach.js, people.js, site/street.css | Verify Jackson Heights and Woodside, six seats, succession, first event and both closes after a bust |
-| P01, B01, U01 | Four more hours from the same first fare. Needs M01 before the guest choice. | missions.js, people.js, story.js, tables.js | All eight subsets of the three invitations work whether Ellis is alive or dead. |
+| M01 alone | Roughly four direct hours in the original proposal. Start in the car, play at Joy’s or the arcade and settle Cab Rank. Needs isolated saves and two closes. | app.js, title.js, lobby.js, store.js, tables.js, oval.js, bots.js, sight.js, coach.js, people.js, site/street.css | Verify Jackson Heights and Woodside, six seats, succession, first event and both closes after a bust |
+| P01, B01, U01 | Three independent jobs from the same first fare. Needs M01 before the guest choice. | missions.js, people.js, story.js, tables.js | All eight subsets of the three invitations work whether Ellis is alive or dead. |
 | M02–03 and jobs | Arrivals, the early booking, first employer, transport connection. Needs the actual first guest. | missions.js, nights.js, schemes.js, talk.js | Deliver all three first-level returns. Let a rival hire a driver who refuses Cain. |
 | M04–06 and jobs | Deposit, dealer trial, guarantee and lease. Needs a buyer and an alternative host. | places.js, floor.js, tables.js, store.js | Test the $56 gap and the $71 variant. Check the ten-hour detour gives no extra close. |
 | M07–10 and jobs | Finance, qualifiers, displacement, sale and first Eight-Nine challenge. | field.js, places.js, journey.js, looks.js | Force two missed installments. Test Ren, a breakaway and an outsider. |
@@ -253,13 +288,15 @@ For every P release require its speaker or substitute in the follow-up. For B re
 Make the car, the first two poker rooms, Sam’s home and Cab Rank’s four possible states. Give the crews real accounts. Keep the optional full map prototype isolated from game saves. In the first internal trial show two competing sites and the rank with one changed street view. Prepare a second checkpoint for the Supper Block takeover before authorizing a city. Test a skipped patron payment and an early buyout. That checkpoint earns zero hours.
 
 1. Recruit five beginners and five experienced players. Check that the first decision concerns Sam and Ellis before any lesson. At 30 minutes ask what happened to Cain at LSU, whose money is in each account, what Ren needs and what the diner share buys. Require four of five in each group to describe both opportunities without a map tutorial.
-2. Run a direct purchase, patron deal, deliberate refusal, total loss and expert skip. Four hours is an estimate. Require three to five guided hours by the existing timing method, then compare actual human time. Make the guest choice observable on the trial table and let all five paths continue.
+2. Run a direct purchase, patron deal, deliberate refusal, total loss and expert skip. Four hours is an estimate. Compare a three-to-five-hour prototype estimate with actual human time. Keep a shorter complete version if it plays better. Make the guest choice observable on the trial table and let all five paths continue.
 3. Check identical visible histories with hidden cards exchanged, a folded spectator, an all-in before the last community card, advice disabled, sound off and keyboard navigation. Require zero hidden information leaks. Any busted player leaves after settlement.
 4. Force a quit before and after the car choice, a hand, a transfer, a rival takeover and a buyout. Restore the exact wallet, cards, acting seat, people alive, treasury, asset owner and controller. Replaying a receipt must do nothing.
-5. Before a full production decision, extend the trial through level 6. Play its two-hour personal job, four-hour business job and four-hour criminal dispute. Return to the same decision with three earned changes and no automatic extra week. If coming back feels like starting a different game, fix the city before expanding.
+5. Before a full production decision, extend the trial through level 6. Play its personal job, business job and criminal dispute. Return to the same decision with three earned changes and no automatic extra week. If coming back feels like starting a different game, fix the city before expanding.
 
 ### Original saves and offline play
 
 site/js/store.js uses showdown-school, a career run and trip, and a separate climb. site/js/tables.js uses showdown-table and kind-specific keys. The existing ordering dependencies are described in README.md, site/js/nights.js and site/js/circuit.js. Preserve those values and the original career entry. A new player can start Cain's story independently. A returning player can choose either save on Home. No other proposal needs to be built.
+
+Give the ending, the active career and voluntary retirement different records. Restore the exact close number, next quarter, remaining term, decisions already shown, authority limits, open contracts and public field history. Compact settled weeks into balances and named facts that still matter. Retain the source of every live debt, personal agreement, hearing and outstanding ticket. A lost contact’s remembered facts cannot become public on reload. Never flatten the historical ending into the active city.
 
 Use a separate versioned local slot with the live hand, turn, deal state, event history, assets, reservations, employment, evidence, votes, obligations and receipt ids together. Write a new snapshot, check readback, then point to it. Keep the previous valid copy. A matching receipt can settle only once. Never reset old progress, leak to shared play or overwrite a future-version slot. On failure stop advancing and offer retry or a local export. Preserve an optional backup before the first write. Verify a fresh install, an old in-progress game, a finished story, a suspended train stop, storage exhaustion, corruption, interruption and rollback in the packaged offline Mac app. Launch Home and quick play on every path. Keep the separate map demo save untouched. No Rive, 3D, online authorization or outside content service is required.

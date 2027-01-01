@@ -53,7 +53,40 @@ Run C and B side by side from the first minute. The option to order a killing ex
 | B • Build the game | 5 | 5 | 5 | 4 | High |
 | C • The Marchesi crew | 4 | 4 | 4 | 3 | Very high |
 
-These are design judgments. The [398-hour plan](05-hours-and-build-order.md) counts a shared dispute once. A is the life of an independent player. B supplies the city and the money. C supplies an active city with an independent fight over who controls it. Test all three against the same poker economy.
+These are design judgments. The [original scope estimate](05-hours-and-build-order.md) counts a shared dispute once. A is the life of an independent player. B supplies the city and the money. C supplies an active city with an independent fight over who controls it. Test all three against the same poker economy.
+
+## What makes a complete career
+
+The player can finish Cain’s story, keep living in that New York, or stop with an ending they chose. A player with a spare half hour can follow one person, enter a game and leave knowing what changed. A player returning after a month sees the last hand, who was waiting outside and which decision is still theirs. Nothing advances in real time.
+
+**The test of a good night.** An unknown player can beat me for money I needed. The person waiting for that money can find another way to get it. The next time I meet either of them I have a different decision. Sometimes the stranger is gone forever. Sometimes the person who stayed was the one I should have worried about.
+
+| Stage | What Cain is trying to do | What puts him under pressure | What the player can eventually change |
+|---|---|---|---|
+| Survival · M01–03 | Keep enough for a seat and a roof, answer Sam and Ren | He can pay a debt with cash that belongs to somebody else | Who works the line, who still has his key, who remembers his first answer |
+| Hustling · M04–06 | Win the right to put on a game | A bad night can cost a dealer a shift. A picture of his worst day can pay the deposit. | The host, price, wage guarantee and use of his name |
+| Establishment · M07–10 | Put somebody else on payroll | A creditor and a frightened tenant want different uses for the same floor | Sell, bargain, hold a cheap night or take a job under the winner |
+| Expansion · M11–19 | Bring a crowd across boroughs | A crew can want the proceeds while a worker wants the night canceled | Who bears the loss, who signs the next date and whether Cain can draw without his name on the poster |
+| Power · M20–28 | Decide what the people around him can count on | The best player, largest owner and most feared person can be three different people | Contest a seat, run a business, back workers, stay independent or relinquish control |
+| Living with the result · after breakfast | Set a personal ambition and live with the last year | New players learn, relatives move, partners demand decisions and old claims come due | Keep playing, rebuild, hand over a job, leave crime, sell up or retire |
+
+### How much game is enough
+
+The original 400-hour figure expressed the desire for a game worth living in. Retire the runtime requirement. The [old estimates](05-hours-and-build-order.md) remain for cost comparison and coverage checks. A sharp ten-minute job that changes a decision can replace an estimated four-hour one. Delete its unused allowance. A repeatable cash room can support years of play while contributing only one first encounter to that audit.
+
+Keep three kinds of material distinct.
+
+- **Written events** need a specific person and an irreversible answer. Sam’s savings, family discoveries, relationship decisions and the first championship happen once.
+- **Consequences of play** follow the people and assets that actually exist. A landlord selling to the dealer Cain fired is interesting because both of them can afford to say no. Show where the buyer got the offer. Never manufacture a betrayal just because the calendar is quiet.
+- **Open play** needs no pretext. Sit down, profit or lose, go home. A regular can spend the night chasing a better game without clearing an inbox.
+
+### Decisions to protect when cutting scope
+
+Keep the first poker decision, the first person who refuses Cain, the first paid employee, a hostile takeover that can fail, one real season of rivals changing their games and a working week after the ending. Build a small circle of convincing people before expanding the number of people the player can date, recruit or fight. Cut a second venue skin, a duplicate travel sequence and extra notifications before cutting the consequences of a choice.
+
+Cain remains the only playable character. Other people can inherit jobs, rivalries and property. Their children do not inherit culpability, trust or a seat. A lifetime can be left open indefinitely in game turns. Advance years by choosing to play or to pass time. No daily login, forced retirement birthday or hereditary second campaign.
+
+[How an ordinary week works](02-progression-and-economy.md#the-week-after-breakfast) · [The people and their later stories, with spoilers](03-story-SPOILERS.md#the-life-cain-came-home-to) · [Proof before expansion](05-hours-and-build-order.md#prove-the-continuing-game)
 
 ## What belongs to Cain
 

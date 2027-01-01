@@ -2,22 +2,24 @@
 
 All businesses, contests, dollar amounts, organizations and employment arrangements below are fictional game designs. Boober is Cain's rideshare job. Quick play and the original career keep their own rules. No purchases, cash-out, advertising, outside account or real-money gambling.
 
-[Three ways through](#every-level-offers-three-ways-through) · [Ranks](#achievements-and-current-power) · [A normal evening](#play-for-half-an-hour-or-an-evening) · [Properties](#what-i-can-actually-buy) · [Gang map and money](#eight-nine-and-the-city) · [The underworld](#the-criminal-city)
+[Three ways through](#every-level-offers-three-ways-through) · [Ranks](#achievements-and-current-power) · [A normal evening](#play-for-half-an-hour-or-an-evening) · [Properties](#what-i-can-actually-buy) · [Gang map and money](#eight-nine-and-the-city) · [The underworld](#the-criminal-city) · [After breakfast](#the-week-after-breakfast) · [Running the company](#when-money-stops-being-scarce) · [Independent crews](#what-the-other-crews-do-in-my-absence)
+
+**Read in two parts.** Weeks 1–56 tell one story. Each week offers games, personal decisions and one close. Week 57 and beyond use the same balances, people and streets with a player-chosen calendar. The story is allowed to end. A continuing save can last as long as the player wants. All hour figures here are earlier estimates for authoring or sample sessions. No duration is required.
 
 ## What I'm working toward
 
 After Home → Cain Buu the first screen is the confrontation at the car. Under it, “Queens • $40 mine • $2,000 held for Sam • Eight-Nine $45 of $60”. When the scene settles show the $5 fare once, the cost of a seat, the gap to a $60 breakfast share and the deadline for the rank. I can pin either goal. A loss leaves a paid alternative.
 
-| Main hours | My next opportunity | What changes while I play |
+| Chapter | My next opportunity | What changes while I play |
 |---|---|---|
-| 0–4 | Risk $5, consider $15 for Eight-Nine and $60 for a fifth of breakfast | Help determine who controls the rank. An owner chooses one guest. Joy keeps four fifths and hiring rights. |
-| 4–12 | Put $300 into the night shuttle | A relief driver takes a regular group across town. I can join the game instead of waiting at the curb. |
-| 12–24 | Post $1,500 to lease a poolroom | Give a dealer a shift, set the price and answer for a promised prize. |
-| 24–40 | Buy an $8,000 voting interest in the hall | Decide what to charge a tenant. Lose the floor and meet the displaced regulars somewhere cheaper. |
-| 40–56 | Take a $35,000 club stake or run an underground room | Choose a public qualifier, a sponsor or a guest I would never invite myself. |
-| 56–76 | Buy a $120,000 managing interest in a Midtown hotel | Promise rooms to visiting players or sell the dates to someone else. |
-| 76–96 | Bid for two $200,000 shares in Meridian Events | Present a rival plan for the championship or represent someone else's bid. |
-| 96–112 | Compete for a final purchase opportunity | Play for a title, then live with the actual owners and staff. |
+| 1 | Risk $5, consider $15 for Eight-Nine and $60 for a fifth of breakfast | Help determine who controls the rank. An owner chooses one guest. Joy keeps four fifths and hiring rights. |
+| 2 | Put $300 into the night shuttle | A relief driver takes a regular group across town. I can join the game instead of waiting at the curb. |
+| 3 | Post $1,500 to lease a poolroom | Give a dealer a shift, set the price and answer for a promised prize. |
+| 4 | Buy an $8,000 voting interest in the hall | Decide what to charge a tenant. Lose the floor and meet the displaced regulars somewhere cheaper. |
+| 5 | Take a $35,000 club stake or run an underground room | Choose a public qualifier, a sponsor or a guest I would never invite myself. |
+| 6 | Buy a $120,000 managing interest in a Midtown hotel | Promise rooms to visiting players or sell the dates to someone else. |
+| 7 | Bid for two $200,000 shares in Meridian Events | Present a rival plan for the championship or represent someone else's bid. |
+| 8 | Compete for a final purchase opportunity | Play for a title, then live with the actual owners and staff. |
 
 The schedule describes a successful run. No automatic purchases. Every chapter has a paid role or a sponsor if the deal falls through. The main question on the phone follows the person expecting me. Go straight to it or open only the people who can change this decision. Under it I can pin an independent ambition such as “Own my car”, “Get a game without the LSU introductions” or “Take the Harlem room”.
 
@@ -45,20 +47,20 @@ Before entry show my opponent, maximum personal loss, who pays, what I can win a
 
 **When two promises collide.** When two favors offer the same chair, show both people and let me choose. Give the other a later introduction or independent confirmation, recorded on the receipt. An agreement cannot refund the same fee twice. If a buyer loses a venue, move its meeting to the replacement room with the same payer. A service can transfer. A witness’s personal knowledge cannot.
 
-### Where the hours go
+### What each story does
 
-| Thread | Stories | Target hours | Share | Function |
-|---|---:|---:|---:|---|
-| Main | 28 | 112 | 28.1% | Make a choice about a real game, job, debt or property |
-| People | 28 | 73 | 18.3% | Bring a returning person with a reason to answer my call |
-| Business | 28 | 93 | 23.4% | Secure a place, a better contract or a smaller exposure |
-| Underworld | 28 | 104 | 26.1% | Profit from a criminal demand, oppose it or protect someone at a cost |
-| After Hours | 12 | 16 | 4.0% | Handle an unscheduled interruption with a practical benefit |
-| **Total** | **124** | **398** | **100%** | One compatible route. Shares rounded individually. |
+| Thread | Stories | Function |
+|---|---:|---|
+| Main | 28 | Make a choice about a real game, job, debt or property |
+| People | 28 | Bring a returning person with a reason to answer my call |
+| Business | 28 | Secure a place, a better contract or a smaller exposure |
+| Underworld | 28 | Profit from a criminal demand, oppose it or protect someone at a cost |
+| After Hours | 12 | Handle an unscheduled interruption with a practical benefit |
+| **Total** | **124** | Every optional story can be passed. A finished story changes the current decision and a later one. |
 
 **After Hours • Optional** replaces the old comic Wild invitations. One appears at levels 2, 4, 7, 9, 11, 14, 16, 18, 21, 23, 25 and 27. That averages about one per nine Main hours. A band stranded by a canceled bus can become the transport for a difficult pickup. A stalled freight lift turns a full room into a three-player game and earns an overflow table. A walkout can save an overbooked floor. An interrupted broadcast can protect a frightened player. The full list is in the story file. Ordinary cards, ordinary stakes, no costumes, magical events, collection bonus or compulsory joke.
 
-A **four-hour trial** proves the direct opening. Its full first level has another four hours across three optional jobs. A player who takes one entire Underworld dispute at each level sees a proposed 216 hours including Main. The full 398 requires all 96 optional stories before their cutoffs. The [hours audit](05-hours-and-build-order.md) separates old measurements from these estimates.
+Try the opening over roughly four hours and allow a shorter route if it plays better. The [hours audit](05-hours-and-build-order.md) keeps the original allocation as a reference. There is no target length for the finished game. The reason to stay is the next person, ambition or game.
 
 ## Who people think I am
 
@@ -150,7 +152,9 @@ The first choice can cost somebody his life. The first poker payout can decide w
 
 ## When the city moves
 
-Each level covers two working weeks. Make four Main outings per week. The [calendar](05-hours-and-build-order.md#the-56-week-calendar) suggests four regular rooms. The even week also offers a named event on its own ticket. On the direct route budget four half hours in week one, then three half hours, a ten-minute fourth visit and twenty minutes for the event. A real game can take longer or end sooner. Reserve the last decision for the actual result. A title field can start earlier within that budget. No player has to visit every address.
+The following two-week structure governs the written story. Later weeks use [the continuing calendar](#a-week-i-control).
+
+Each level covers two working weeks. The [calendar](05-hours-and-build-order.md#the-56-week-calendar) suggests four regular outings in each. The even week also offers a named event on its own ticket. Resolve the required decision and let the player pass unused opportunities after seeing the cost. A chosen entrance always has a poker decision. No minimum hands, fixed duration or obligation to visit every address. Do not strand an essential fact or a still-open invitation behind a skipped trip.
 
 **One ticket at a time.** One regular opportunity per outing, up to four per week. The even event uses its separate ticket once. A return visit costs a regular opportunity. An invitation can substitute another room or change the terms in that slot. A side story can extend an outing with its own decision, a backed challenge, a staff contest or a separate stage of that field. Only a paid map entry consumes a room ticket. A job-specific contest has its own one-shot, disclosed contract and result. Never charge the same chips twice. No extra open cash sessions while the clock stands still.
 
@@ -160,7 +164,7 @@ Each level covers two working weeks. Make four Main outings per week. The [calen
 
 **Closing order.** Finish all live tickets. Lock the bids from money already available, including confirmed advances. Pay completed work, called guarantees, wages, operating costs and personal upkeep. Take the patron’s cut from its own service only, then settle installments. Post the prior week’s eligible street income, charge bids, resolve changes and staff, then settle local letters and borough endings. Forecast the next contest. A new holding or local reward starts paying next week. Keep the two closes separate even on the short route.
 
-**Absence.** A venue sanction can cost one working week. Use the existing week, its scheduled payroll and an available deputy. Replace an affected regular outing with the hearing. Move a protected personal contest into the next free slot before the same level’s lock. At the last week resolve the absence before the event, carrying the financial loss. Never add a 57th close, reverse a bust or award a title by proxy.
+**Absence.** A venue sanction can cost one working week. Use the existing week, its scheduled payroll and an available deputy. Replace an affected regular outing with the hearing. Move a protected personal contest into the next free slot before the same level’s lock. At the last week resolve the absence before the event, carrying the financial loss. Never insert an extra campaign close, reverse a bust or award a title by proxy. Week 57 starts only on choosing to continue after the completed ending.
 
 ### What the neighborhood remembers
 
@@ -210,7 +214,7 @@ Opening offers before a rival changes them. “Gross” is receipts to my intere
 | Midtown hotel managing interest | 120,000 | 20,000 | 12,000 | 8,000 | Sign visiting players, appoint a manager, evict or retain the house game |
 | One fifth of Meridian Events | 200,000 | 0 | 0 | 0 pending vote | Attend the board, make a bid, receive a fifth of later distributions |
 
-The shuttle contract is a private group booking outside Boober. Its $300 price covers the deposit and first payroll. It buys no car. The poolroom lease and the hall floor vote are separate interests. The hotel is independent of Meridian Events, which stages the waterfront series and has five equal blocks. Its ordinary distributions after the vote are $50,000 a week across all five, or $10,000 a block, before any policy the controlling group adopts. No dividend on a proxy, which is permission to cast somebody else's vote.
+The shuttle contract is a private group booking outside Boober. Its $300 price covers the deposit and first payroll. It buys no car. The poolroom lease and the hall floor vote are separate interests. The hotel is independent of Meridian Events, which stages the waterfront series and has five equal blocks. On a fully booked standard week after the vote its distributions are $50,000 a week across all five, or $10,000 a block, before any policy the controlling group adopts. No dividend on a proxy, which is permission to cast somebody else's vote.
 
 ### What the 168 businesses buy
 
@@ -232,7 +236,7 @@ Two competing rooms that target the same crowd cannot both be crowded. Moving th
 
 **A ten-hour detour.** A driver with a breakfast share and shuttle takes ten hours of calls between the main appointments. There is no $150 windfall for five fictional weeks. If my side results secure a full shuttle at the next close, I collect $75 less $36 = $39 there and $6 at breakfast. The ordinary pair would pay $30. The trip made $15 extra on that booking, plus whatever I actually won or lost at the tables. A $90 upgrade needs six such crowded weeks to pay back. No guaranteed string of six.
 
-**A rival can win.** Unencumbered operating assets have a standing sale offer of 70% of opening price, 90% with a named competing bidder, 50% if closed. Round only the final quote. Improvements count only if the offer says so. A facility under a legal hold cannot be sold until the hearing. The club, shuttle and Meridian shares can be lost separately. A rival can buy one, and their name, policies and players replace mine. The leaseholder's resale is a transfer of the remaining operating rights. Personal deposits return on surrender. The five Meridian blocks follow their signed offer prices and voting rules instead of this resale table.
+**A rival can win.** Unencumbered operating assets have a standing sale offer of 70% of opening price for career properties or the lower of paid and list for map leases, 90% with a named competing bidder, 50% if closed. Round only the final quote. Improvements count only if the offer says so. A facility under a legal hold cannot be sold until the hearing. The club, shuttle and Meridian shares can be lost separately. A rival can buy one, and their name, policies and players replace mine. The leaseholder's resale is a transfer of the remaining operating rights. Personal deposits return on surrender. The five Meridian blocks follow their signed offer prices and voting rules instead of this resale table.
 
 ## A possible rise from $40
 
@@ -291,7 +295,7 @@ For the owner example, pay the eight named fares as completed. In chapter two pa
 
 Offer the first listed job in each chapter before the first usual entry comes due. Pay for completed work only. If the fee depends on a later contest, never credit it in advance. While the fee is pending, preview the sponsor, a smaller public table and any fee the host keeps. In chapter seven the first sale follows two paid or lost orders, half the ten trading weeks and the opening contest series. On the example run with half the chapter's poker profit and half the spending by then, Cain has $26,864 + $56,950 + $75,000 + $104,000 − $10,000 = $252,814 before the first bid. A missed order leaves just $200,814. Losing both puts that sale out of reach without other funding. A second auction uses the money actually left. No automatic loan on voting shares.
 
-## Three lives after twelve main hours
+## Three lives after the shuttle decision
 
 1. **Owner.** Buy breakfast at the end of chapter one and the shuttle at the end of two. Hold $124 cash. A driver can get me a guest.
 2. **Player.** On identical work and poker results, skip both purchases and lose the $24 of breakfast payments. Hold $460. Choose a bigger table or back someone. I need Joy's permission for a guest.
@@ -359,7 +363,7 @@ Use the 99 links in the map’s route list. The drivers’ line, garage agreemen
 
 ### An active week
 
-1. **One contested street.** Keep the map’s seeded order of initiative, priorities, accessible routes, truces and one live contest. A valid command order gets first consideration at the next vacancy. Give an attack on Eight-Nine or a player property two closes of warning, other fights a visible week. No late attack that cannot be heard by week 56. A Main phone call concerns a specific job, lease or guest even if the contested street is elsewhere. Never fabricate a second map fight.
+1. **One contested street.** Keep the map’s seeded order of initiative, priorities, accessible routes, truces and one live contest. A valid command order gets first consideration at the next vacancy. Give an attack on Eight-Nine or a player property two closes of warning, other fights a visible week. Before the first ending, defer any new attack that cannot be heard by week 56. Once the player continues, recheck access and issue a fresh warning. Later seasons have no artificial freeze at year end. A Main phone call concerns a specific job, lease or guest even if the contested street is elsewhere. Never fabricate a second map fight.
 2. **Make an offer.** Show fee, free cash, staff, host, deadline and likely result if Cain walks. Reserve earlier commitments first. Hold the full bid once funded. A contribution becomes Eight-Nine cash even on withdrawal. A promise of next week’s dividend helps today only with a signed, funded advance. Otherwise route 25%, 50% or 100% of future positive surplus after costs and prior claims, rounded down to cents. Stop future transfers freely.
 3. **Claims.** Money for the whole posted price and one crew earns one. A second free group adds one. A specific, willing host who gave this side the date can add one. Cap at three. The first rank fight has one group each and no host. Map defenses after it can use a second Eight-Nine group or a second local holding for rivals. In the career allow either side to secure a second group through a paid ally on the same terms. Show where that group is missing. No free host for being the protagonist.
 4. **Residents and peace.** An independent block starts at one. Organize residents for $10 to put two claims on the board, including on an occupied street. Apply the local bonus once if eligible. A different $10 choice pays lost wages and withdraws both bids. Never both responses on one contest. A funded incumbent wins ties, then the residents, then the original attacker. With no valid score or a settlement the incumbent stays. A neutral holder pays no tribute.
@@ -490,7 +494,7 @@ Only the relevant human consequence is shown on the street. Open a file to see t
 
 Record the victim, who gave the order, the person paid, who was present, what each person knows and who actually agreed to speak. A raid, repaid loan, quiet month or change of boss cannot close that record. One direct account opens an inquiry. A separate supporting record or independent direct account puts a hearing on the calendar. Show the testimony and contradictions. Never infer a murder from poker winnings or treat a reporter’s question as a charge.
 
-For this fictional story the player can answer, dispute the record or decline to speak. Resolve a contested fact only from recorded events. A substantiated finding removes a paid appointment and access to the relevant host. A pending case puts an independent caretaker in that seat. Carry the family’s response, remaining debt and hearing to the ending. A conviction can end the career in prison after the final vote, with the business under its successor. No one-week reset for a death. If the proof fails, leave the civil loss and the survivor’s own decision intact. Keep this a character story with fictional outcomes. No simulation of real legal procedure.
+For this fictional story the player can answer, dispute the record or decline to speak. Resolve a contested fact only from recorded events. A substantiated finding removes a paid appointment and access to the relevant host. A pending case puts an independent caretaker in that seat. Carry the family’s response, remaining debt and hearing to the ending. A conviction can end the written story in prison after the final vote, with the business under its successor. Continuing starts inside. No one-week reset for a death. If the proof fails, leave the civil loss and the survivor’s own decision intact. Keep this a character story with fictional outcomes. No simulation of real legal procedure.
 
 ### When I choose to be the one who profits
 
@@ -513,7 +517,7 @@ A death stays in the city after the money is spent. Give the porter a say in bei
 
 ### What running the Marchesi crew actually buys
 
-Give me a desk at the old weighbridge. Put three requests on it each settlement and let my lieutenant handle routine business. I can intervene in one. A rival can acquire a room I neglected. No story-critical deadline ever hides in the pile.
+Give me a desk at the old weighbridge. Put up to three real requests on it each settlement and let my lieutenant handle routine business within a signed mandate. I can intervene in one. If nothing happened, leave it empty. A rival can acquire a room I neglected. No story-critical deadline ever hides in the pile.
 
 - **Appoint someone.** Ira can call in an alliance with the Wolcott Boys to hold a frightened room for one strike at the cost of another witness. A trusted former dealer can instead reopen one closed room as a public game for $1,500. It then uses the poolroom economics and loses the criminal margin. An unresolved hold must clear first.
 - **Decide a claim.** One indebted host offers half the next two positive payments for their keys. Take them, forgive the debt or return the keys in exchange for breaking with a rival. They can challenge me at their own table and take the district's customers away.
@@ -527,3 +531,178 @@ Explain a term in ordinary words before showing its poker name. A cautious oppon
 Only opponents who witnessed a move remember it. An unshown win is an unanswered bet. A shown bluff can make a later honest bet more profitable. Keep a rolling memory of 30 observed hands for immediate reactions and one witnessed story fact for longer encounters. The host can know my debts. They cannot infer my actual cards from a debt flag. Serious late players compare the sizes and order of my bets with hands I could plausibly hold.
 
 Opponents receive their private cards, public history and legal choices only. Never pass another live hand to a backer, adviser, hint, face, sound, replay, caption or accessibility label. Keep opponents covered until the whole hand is settled even when I have folded or risked every chip. At zero after settlement, anyone leaves. No refill, paid peek, dealer's favor, special deck or criminal power can save a busted seat. These are design requirements for all paths.
+
+## The week after breakfast
+
+**Finish the story once.** When week 56 has closed, save the hand, the company vote, the street map and the last breakfast together. Home offers **Continue Cain**, **View ending** and **Quick Game** alongside the original career. Viewing the ending reads a photograph of the result. Continuing opens week 57 on the same ledger. A player can stop at breakfast and have a complete story. No secret last chapter.
+
+The first 56 weeks are the written campaign. The continuing calendar below is a proposed extension beyond the Boroughs demo, which stops at 56. One game week means one set of accounts. The first 52 weeks after breakfast run from 57 through 108. Mark quarters at 69, 82, 95 and 108. Then roll the same intervals forward. Give people dates and histories. Never reset a neighborhood, an injury, an employment contract or a death at the turn of a year.
+
+### The first thing I see
+
+Open on the last place Cain can actually sleep. If he is serving time, open on his bunk. Give him one message from somebody with a decision of their own, the next promised date and a game he can afford. An example in Queens reads “Sam took his name off the van. Vera needs a driver Friday. $40 free • $5 at Joy’s • next payment Friday.” Press the message for who did what, the consequence of ignoring it and one action. Always let me go directly to a table.
+
+| When I come back | What I can actually do |
+|---|---|
+| Ten minutes | Resume the suspended hand with the exact bets and acting player. Finish it, cash out if the format allows or save at the next decision. Nothing ages because I closed the lid. |
+| An evening | Answer a personal call, choose a field for its price, decide what to do with the result, handle one consequential business or street decision and see who moved. |
+| After a month away | Read the last three changes that affect me. See the promise in the speaker’s words, why a door is closed and when I can try again. Old fallout stays in a searchable history. |
+| A year of game time | Compare the people at my first table with this year’s field. Ask who owns my old place, why the game moved and who took the job I left. Choose another ambition or put the career down. |
+
+### A week I control
+
+Use four regular game opportunities, one additional posted event when available and the existing seven driver shifts. Unused seats expire. A cash game lasts until I leave or bust. A tournament is one entry right through elimination or victory. A returning player can choose one cash game and close the week. No required number of hands, rides, outings or errands.
+
+1. **Look.** Show one urgent commitment, one optional personal invitation and one reason to play. Collapse routine operations. A manager can handle ordinary business. A player who owns nothing gets the same access to the city.
+2. **Book.** Put people and places on actual nights. Cain can be in one place at a time. Two bookings can collide even when both are affordable. Move one by agreement, assign a willing deputy with the posted fee, or accept a loss. Travel is free. Never apply a time penalty for thinking at a table.
+3. **Play or pass.** The weekly list suggests a familiar room, an affordable public alternative, a different field and a high-risk invitation if one actually exists. Search all 336 rooms. A closed door shows its reason and a replacement. A date at home takes time only if it overlaps a real booking. If I pass every game, rivals can still play, bills still arrive and no poker credit is issued.
+4. **Settle.** Use the close order above. List the next known loss before I confirm. An unanswered optional offer lapses according to its terms. A missed commitment uses the last visible fallback. No automatic criminal act, sale of a personal share, private disclosure, romantic consent or spending of unpledged personal cash.
+5. **See the consequence.** Show the person affected first. “Lou took the other job. The late room lost its dealer.” Show the amount and new address on demand. Leave quiet weeks quiet.
+
+**Passing time.** Advance one week, to the next booked date or up to the end of the current quarter. Run each close in order. Never skip a live ticket. Stop before a personal hearing, threatened holding, uncovered payroll, involuntary default, leadership vote, relationship commitment or a requested stop. Preview the earliest possible stop and the first bill. A standing mandate can cover wages from its own business at an agreed limit. A caretaker has no right to borrow against Cain’s apartment or accept a threat for him. No income for an unplayed game, unperformed shift or unfilled event. The player can watch a quiet quarter pass without working as a clerk. An advance during long custody can chain quarters until the next personal decision or release, with a summary at each quarter and an option to stop. Deadlines only the acting manager can answer resolve under that mandate. No forced wait for a sealed or unavailable decision.
+
+**What reopens.** A missed campaign invitation stays missed. An unresolved local host can still meet Cain at a later game. Existing choices and borough letters settle once. A late fourth decision can affect work going forward. It never rewrites breakfast or the old board. A closed public location can move its game. A sponsor always offers a fresh, disclosed entry in a different public field. An insolvent player needs no relationship, application fee or repeated drive to get there.
+
+### One Friday that belongs to the player
+
+Suppose the first campaign ended with the shuttle still in service and Vera still speaking to Cain. On a later Friday he has $500 in free cash and promised to pick her up after a double shift. A dispatcher offers $40 to give the van to a private buyer. The player can take their own car, if they still have one, or ask a consenting replacement to cover the pickup for $20. The request to use the van is new. Ordinary shuttle income still depends on whether the regular passengers ride.
+
+The same night an unrelated $400 game is open in Harlem. The planned reason to play is the $740 still needed on a posted waterfront bid, **only** if there is that actual gap on a live bid. Otherwise show the real offer or let it be a cash game. This example starts at the table with the full $500, before any driver deal.
+
+- **Play.** A winning return of $1,160 leaves $1,260. A $740 personal transfer leaves $520. Pay $20 for the agreed relief shift and finish with $500 before ordinary operations. Vera knows who picked her up. If the substitute refuses when asked, warn Cain before play. No hidden charge or magically present driver.
+- **Work.** Take Vera himself. Keep the $500, decline the conflicting table and let the other bidders use their real money. She can tell him why she is offering her route to someone else. If there is a separate late table he can still enter it.
+- **Sell the date.** Take the $40 if the van is available. If he neither arranged relief nor came himself, Vera can sign with the private buyer. A later apology cannot move a signed group. Credit the fee only on actual delivery and show the lost regulars on the shuttle statement.
+- **Lose.** On a $400 bust he has $100 before other actions. The confirmed relief shift leaves $80. He can still pick up the phone and tell Ren that the money is gone. Passing on the takeover does not cancel the driver’s wage.
+
+Remove Vera from the save. Without a real substitute with a reason to call, omit the personal conflict. Remove the bid instead. Vera and the game can carry the evening alone. Remove both. Six strangers still have $400 each and want to play. This is how the same room stays useful without repeating a script.
+
+### A life outside the game
+
+Every continuing person needs a livelihood, a current allegiance, one person they would choose over Cain and one thing they will refuse even when offered money. Record the event they witnessed, whether a rumor reached them, what they believe and whether they chose to act. A former employee can remain a friend. Somebody who loves Cain can tell the truth about him.
+
+| Situation | What I choose | What the other person controls |
+|---|---|---|
+| Friendship | Show up, decline honestly, pay for someone else to go or break a promise | Whether to invite me privately again. A ticket is no substitute for showing up. |
+| Adult relationship | Ask for a date, stay friends, propose a shared home, discuss exclusivity, tell a difficult truth or end it | Consent, work, money, contacts and the right to leave. No romance grants a poker read, an alibi, housing or business power. |
+| Infidelity | Keep or break an explicit commitment. Tell the partner or leave the truth in the hands of actual witnesses. | Whether to separate, refuse a public appearance, reconcile later or never answer. Unagreed assumptions cannot trigger betrayal. |
+| Family | Accept a meal, make a personal loan with written terms, help with the house or respect a refusal | They can refuse a gift or money tied to violence. A refusal leaves the money with its owner. No cash price for forgiveness. |
+| Fame | Speak, stay private, license one appearance or decline | The promoter may book an old teammate. A signed date expires. A previous article or witnessed event stays public. |
+| Pain and compulsive play | Skip the memory, speak to somebody, set a personal session limit, leave early or seek support | No hidden health roll, forced bet or altered deal. A chosen loss limit closes new entries until the next week. Protect wages and the voluntary reserve. A genuine bust ends the seat even with the limit turned off. |
+
+Promises follow **the actual agreement**. A polite no costs the specific invitation. A broken yes gives the other person a claim and a reason to stop relying on Cain. One specific repair can reopen a conversation. A person can still refuse. Keep private life playable through friendship and family on a single route. A partner’s separate rent, wages and savings never enter the bankroll. At separation return possessions and named contributions once. Cain always has the protected Queens room or an equivalent independent room if Sam has moved on.
+
+Give me one keepable evening. Have the other people remember an ordinary dinner even if nobody died, made money or opened a new game there.
+
+### Poker as a career in its own right
+
+The city keeps an independent public results page. Enter under a personal name or a permitted table name. A cash session remains private unless somebody actually saw it. No omniscient bankroll rankings. Being a big cash winner, a tournament winner, a reliable host and a celebrity are four different reputations.
+
+| Game worth finding | Decision at the felt | Why a different life cares |
+|---|---|---|
+| Apartment game after work | Five seats. Price a last-card call against someone who almost never bets small without a hand. | Very small risk and a ride afterward. The host can move the game if a landlord sells. |
+| Chairs behind the barber | Three seats. Forced bets come round quickly. Choose whether to defend more hands against two very different players. | The barber closes at a posted break. Leave for a family obligation with the stack actually left. |
+| Chinatown association room | A deep game where two regulars keep each other honest. Distinguish a bet aimed at one player from a bet against the whole table. | The host can relocate when rent rises. He never needs to know Cain’s family. |
+| Warehouse after shift change | Short stacks. Compare risking everything with keeping a second, cheaper opportunity open later. | An anonymous cash-out can pay for a disputed date. The new controller can cancel the next sitting. |
+| Visiting professional’s private game | A deep opponent changes bet size after seeing Cain show a weak hand. Work out what they saw and whether they adjusted. | Take backing or risk personal capital. Backers see receipts after play. |
+| Celebrity charity field | A loose early table becomes a tight last paid place. Choose chip risk against the value of surviving. | The sponsor can insist on publicity only by prior agreement. The charity’s receipts never become Cain’s winnings. |
+| Harbor charter | A short-handed game moves to heads-up, meaning just two players. Decide when a modest hand is strong enough against one opponent. | The invitation uses a harbor room’s existing date. Weather moves the sitting ashore without touching committed chips. |
+| Finance partners’ game | Four private cards and exactly two must be used. Teach that before the first Omaha deal. Compare a strong-looking draw with the best possible higher hand. | An investor can lose to Cain and still turn him down the next day. |
+| Visitor exchange | A public qualifying field sends the winner to a visiting international lineup. Survive new opponent styles with no private history. | Visitors can come to New York or an away date can use a 2D guest room. No second open-world map required. |
+| Custody common room | No money, small stacks, people who remember a bluff for months. A completed hand can start a conversation. | Time, company and an invitation to play again are at stake. Never bet release, safety or testimony. |
+
+These are lineups and bookings within the existing doors. The custody game is a separate no-stakes scene. Show the posted door price or identify a separate contracted field before entry. A character can decline recognition. A short stack or unfamiliar rule always has a plain-language explanation.
+
+**Who changes.** Track up to twelve current circuit regulars in detail alongside the written cast. At a quarter boundary, let one adult newcomer take an actual vacancy or a qualifying place, and let an incumbent move up, take backing, step down or leave according to results and money. A dealer can enter on a different shift. A former regular can return after finding work. Players seen once can stay strangers. No replacement duplicates an old person’s memories. Retain the identity of anyone who still owes, owns, witnessed or promised something.
+
+**What they learn.** After a quarter, let a rival who saw at least three examples of the same public action adjust one response, such as calling Cain’s small closing bets more often. They can overadjust. Allow the player to exploit it or observe a correction. Advice from a coach may affect a rival’s general play independently. Only the rival’s real observations can teach them about Cain. Do not raise everyone’s strength or change cards when the player starts winning. An off-screen result has an entrant, price and payout. Never invent a showdown or private-card history for a match nobody played.
+
+**A new competitive goal.** Offer four public heats each quarter, in its second, fifth, eighth and eleventh weeks. Each is a separate eight-player event with an advertised $20 entry. A host can provide the usual split stake. First, second and third receive $80, $50 and $30. Award 5, 3 and 1 circuit points respectively. Keep the best two finishes per quarter. Ties use wins among the two scoring results, then the best finish in the most recent heat played by everyone still tied, then an announced public draw. Skip the shared result if there was no common heat. A player can ignore the points entirely. No points for cash play, criminal power or owning a venue.
+
+The top two distinct players per quarter earn invitations to the next annual Meridian event. Fill a duplicate from the same quarter’s next eligible finisher. Weighted standings require one actual start. Fill any empty place from the annual list of remaining starters, then additional finishers in the last-chance field. Exclude anyone already invited from that field. One open last-chance field in the final week supplies the ninth invitation. It uses a regular opportunity before the event. Give it the same $20 entry, eight seats, backing access and $80/$50/$30 prizes as a heat, with no carryover points. Leave it available to a player who never entered a heat. If a qualifier declines or cannot fund entry, offer a published backer, then use the next eligible finisher. A signed backer recovers up to the entry from the payout and half the positive profit, never the trophy. If the purse returns less than the stake the backer bears the shortfall. Advertise the $30,000 championship seat and full nine-seat payout only when funded. With a short field postpone and keep invitations or stage a separately named smaller event with its own prize pool. Do not invent entrants. A postponed championship gets one make-up date in the following quarter. Release any unplayed entries immediately. If still short, publish that year without a winner. Offer a separate smaller game to willing entrants. The new year’s places remain open. No annual result reopens a founder’s purchase right. Keep the first champion in the book forever.
+
+### When Cain is the employer
+
+At the end of the written story the same price list and paid staff carry across. Put a worker, a customer and the next open date on every property card. Each job has a wage, a decision the worker can make without me, a personal reason to stay and an exit condition. I can set ordinary policy and intervene when an actual conflict arises. Appoint a deputy once. Never require approving every wage again each week.
+
+| Authority | What the person can do | What can go wrong |
+|---|---|---|
+| Driver or dealer | Cover one named shift, bring one group or refuse a double booking | Taking a rival’s better offer can move the group. Replacing the worker does not recover the customer. |
+| Floor lead | Solve a seating dispute, honor a posted price, agree a replacement room within budget | An ignored grievance can become a walkout. Somebody else has to cover the next date. |
+| General manager | Run an assigned property, bid for customers up to its mandate and recommend a hire | A rival may offer them a stake. Match the terms, let them leave or offer a different job. |
+| Partner | Vote an actual interest, supply a signed guarantee or buy out a consenting seller | A minority owner keeps their own vote and can block a deal requiring their consent. |
+| Operator | Propose the schedule and distribute the business’s actual surplus | The owners can replace them without changing who holds the shares. |
+| Gang lieutenant | Handle an existing promise with available crew money, suggest a move or refuse an order | They may take another mandate. A gang appointment carries no right to personal savings or company votes. |
+
+**A reason to own the second business.** Pair the shuttle with the hall for a late group. Under normal contracts the two pay $24 + $640 = $664. Bring a genuinely additional crowd and the hall can gross $1,750 less $760, or $990. If the shuttle abandons its own paying route to bring them, its thin result is $39 less $36 = $3. Combined $993. Extra $329 this week. The former passengers can sign elsewhere next week. Hiring a relief driver only works if an unassigned vehicle and the posted wage are available. If this is my own restaurant’s crowd, its lost contribution belongs on the same offer. Never count them twice.
+
+**Give somebody a future.** Offer a trusted floor lead a quarter of the hall’s future operating surplus for a $2,000 purchase or a signed gift. At $640 normal net the lead gets $160 and Cain $480. Remove that quarter of the operating rights from the next resale quote. A 70% full sale quote of $5,600 now yields Cain $4,200 and the partner $1,400 if both sell. They may keep their fraction under a new operator. Losses follow the signed operating agreement. Do not silently charge employees a loan or turn a hall stake into a Meridian vote.
+
+**Reinvestment and loss.** On a contract’s expiry, advertise the incoming buyer’s funded terms and who wants to go with them. A standing contract lasts through its named term. At most one ordinary customer group per owner comes up for negotiation in a week. Every fourth open week still challenges an underground date. A delegated group can renew at ordinary rates if staff were paid and there is no opposing claim. A manager can miss a buyer. They cannot sell the property. At a vacancy the contracted substitute covers one shift at their disclosed wage, then the room runs thin or closes. Staff can take the lease themselves with actual financing.
+
+**Close a loophole before testing.** For a discounted map lease, calculate the standing buyback on the lower of actual price paid and list. A quoted competitive bid still needs a funded buyer. Apply any outstanding upgrade credit only on surrender of that exact lease. A contract ended by sale, gift or forfeiture cannot be surrendered again. No simultaneous income from a full operating contract and the same smaller lease.
+
+### When money stops being scarce
+
+The company offers a four-week operator term. The first starts in week 57. At the end of weeks 60, 64 and each later term, offer renewal, challenge, resignation or a caretaker. A reliable standing majority can renew a willing operator automatically. An active challenge uses the five existing shares and fresh, revocable mandates. A signed term cannot be undone by changing yesterday’s vote. A proxy expires after its named meeting. An absent shareholder can give written instructions or abstain. Require three votes to replace an operator. Without a majority a caretaker can honor wages and existing dates only. No caretaker salary to Cain and no transfer of title.
+
+| Operating week | Net distributable after a fully booked date and all costs | Per owned block | Who could leave |
+|---|---:|---:|---|
+| Affordable public program | $40,000 | $8,000 | Exclusive buyer wanting the entire room |
+| Standard calendar | $50,000 | $10,000 | A smaller organizer priced out of the remaining dates |
+| Exclusive contract | $55,000 | $11,000 | The public group denied its night |
+| Unfilled, shut or without a signed guarantee | $0 | $0 | A promoter can take next term’s contract elsewhere |
+
+These are separate event operations. The Gild’s room bookings, a player’s entry and the championship purse never fund those distributions. The operator’s $2,000 weekly salary is budgeted before the listed surplus. A paid term requires a company reserve of $8,000 for four weeks of salary, from a real promoter deposit or approved prior retention. Pay the operator from the reserve even on an empty week. Replenish the reserve before calculating the next surplus. Count that salary once. Unpaid costs use company funds and then trigger a restructuring meeting. No personal bailout by default.
+
+**A four-week decision.** A three-block owner appoints somebody else. Four standard weeks pay $120,000 to Cain. Four exclusive weeks pay $132,000. If the crew walking out costs the fourth booking, the exclusive choice pays $99,000. Show the dissatisfied lead and an offer to keep them before committing. A personally appointed Cain who completes the term can separately earn $8,000. A repeat promotion cannot be sold to two incompatible buyers.
+
+**Limit the promise of forever.** Quote $200,000 only on the campaign offers. Later trades need one willing owner, one funded buyer, a posted price and a fresh agreement. Show the last four actual distributions next to that price, including zero weeks. A dominant owner can fund projects, give up a stake, underwrite a public field or simply stay wealthy. A player with $10 million can pay any listed bill. They still cannot buy a particular person’s consent, enter two simultaneous finals or recover a night missed at home.
+
+**Make the field scarce.** An event contract specifies the audience, floor and operator for up to four dates. A signed renewal has an actual buyer, staff and expiry. A rival that lost a booking must win it back with a different offer or find another audience. When all the dates are safely staffed, let the profits stand. Stop requiring a fresh personal poker win to keep a business that can run itself. High-stakes skill remains valuable for entry into limited fields, backing terms and who earns a championship seat.
+
+### What the other crews do in my absence
+
+Each group keeps its actual membership, payroll, home, open cases, promised dates and agreements. At a close, fulfill valid commitments first. If free, choose one initiative in this order. Cover a threatened position, address a vacancy or unpaid obligation, act on the group’s current ambition, then consider a profitable move. A territorial initiative enters the existing single contest queue. Other groups can still negotiate, hire, release a claim or walk away. The active target and reserved people cannot also make another independent move.
+
+| Group | Who pulls in another direction | What actually happens when Cain ignores it | Where poker matters |
+|---|---|---|---|
+| Eight-Nine | Ren wants a paid home line. Mal wants the next block. Tish wants everyone home. | Two missed promises to the same supporter trigger the existing review. A paid dissenter can leave with the one crew that agreed to follow. | A driver’s completed game can fund an honest wage or a contested expansion. Show the shortfall before entry. |
+| Kells Block | Val wants the hosts on salary. Mel wants to keep the collectors who worked for Ellis. | A funded recruiting offer can take a free group. A disputed family payment can cost Val the host she counted on. | Move the high-volume game to the host who signed. An unknown lineup can make the new date valuable immediately. |
+| Wolcott Boys | Kit wants the men who were left behind paid. Orla wants a steady waterfront contract. | A signed booking can pull Rook out of a bid. If he takes it and skips the promised payroll, Kit can challenge his authority. | A player can win a contract for Cora, take Rook’s higher offer or play elsewhere and live with the staffing decision. |
+| East 141st | Dee wants old wages recognized. Luis wants work for the next apprentice. | An unpaid garage takes its vans to a rival’s existing route. An apprentice can take a vacant shift only with a paid post. | The field gets shorter or moves. A fleet loss changes actual income in other districts. |
+| West Side Money | Greer wants the musicians paid. Nico wants the highest bid for the list. | A club can fill its room while putting an allied restaurant out of business. A public breach costs Nico that client. | A visiting professional follows the paying buyer. The alternative late game may now be easier or harder. |
+| Marchesi crew | Ira wants to keep collecting. Jo wants the written claims examined. | A settled claim can end tribute. An unresolved duplicate can bring the actual claimant to the next hearing and split the votes. | A host with receipts can afford an independent field. The book can change hands separately from a street. |
+
+**Independent rivalries.** Log a pair’s signed alliance, debt, truce or feud with the event behind it and the earliest day it can change. One crew can be friendly with Cain and at war with his employer. If a promised group is poached, the injured employer can withdraw its next uncommitted date or fund a challenge. If a direct agreement prohibited that hire, show the breach before accepting. A truce still bars an attack. Answer a broken promise with a cost the injured party can actually impose. A rival with no access and no cash can refuse a future deal, never conjure a crew.
+
+**Theft and informants.** A custodian can be offered a competing contract. Diverting a specific unpaid booking sends that receipt to exactly one claimant and creates a shortfall at its original owner. Show the missing wages before the loss settles. Only a person with relevant knowledge can cooperate, lie, stay silent or retract an account. Show what they personally put at risk. No anonymous police roll tied to a winning streak. Evidence follows the separate case rules. A new allegation can cost a host’s confidence even if a hearing later clears the player. A supported charge does not give a rival knowledge of anyone’s cards.
+
+**Who takes over.** When a leader dies, is imprisoned, resigns or loses the required votes, freeze their unaccepted offers. Honor signed debts and active bids. Use the named successor for an established transfer, including Val’s. Otherwise the available deputies submit one affordable plan each. The deciding group consists of the senior paid worker, a still-consenting host and the remaining eligible member with longest service. Exclude candidates, duplicates and the unavailable. Use the group’s specific rules for Eight-Nine and Marchesi. Else require two supporters for a permanent replacement. Without two, a caretaker covers payroll and cannot expand. Revisit at the next quarter or when a vacancy is legitimately filled.
+
+**Life after command.** The three campaign reviews are fixed. In continuing play use a quarter review or a warned vacancy. Preserving a valid past qualification gives Cain the right to stand again. A new candidate still needs the two credible pledges and host. A player expelled over the list cannot erase the breach. Only an explicit later invitation from a willing successor can reopen membership, with the original opposition intact. A voluntary exit stands until the player actively asks to return. A defunct group requires staffed, funded reorganization. If nobody wants it back, let the name disappear from current control and remain in history. A quiet city can stay quiet.
+
+### What a war looks like when Cain can afford it
+
+A crew that controls a neighborhood can offer a room one of three terms for its next four booked weeks. Sign for a share, work independently under a public host, or take an exclusive date that sends the competing group elsewhere. Use only a host who can consent. A coercive demand follows the existing $300 tribute rule, including refusal, a witness and the risk of losing a shift. A boss who takes no money can keep a local game coming back. None of these terms sells a building or transfers control of another street.
+
+**One paid war, three possible endings.** Suppose Eight-Nine holds Cab Rank and Roosevelt Kitchens, has $70 free and two groups, and the rank is under a warned challenge from Kells. The rank pays nothing while contested. The kitchens still earn $10. The extra group costs $6 at this close. An opposing host is prepared to sign with Kells, giving it three claims. Tish will stand with the defense only if Cain honors a $40 relief wage he promised from his own wallet. There is no new wage every time this street is contested. This one belongs to an actual earlier shift.
+
+- **Back Tish.** Cain has $60 free. Risk $20 against five strangers and return $60. He has $100 before the wage and $60 after it. Use both groups and the consenting host. A 3–3 tie holds the rank. Street cash ends at $70 + $10 − $6 − $60 = $14. The next attack will require new money.
+- **Take a different deal.** A $10 settlement from Cain covers lost wages for this contest. No bid is charged. The gang ends at $74. The earlier $40 is still owed. If Tish was promised payment that night, she can walk even though the block is safe. A truce changes who the crews can fight, never who the worker can sue.
+- **Let it go.** Withdraw the bid. Kells takes the rank if its three claims still lead. The same $74 can keep the smaller operation alive, but the cabs stop feeding the private room. A buyer can take the driver whose shift Cain broke. Pay the debt later to clear the account. The driver can keep the new job.
+
+A bust at that $20 game would leave exactly $40, enough to keep Tish’s promise and nothing for the next seat. An honest refusal to play leaves the original $60. Never make a voluntary wager the only way through a bill already covered. The question is whether to risk tomorrow’s money before tonight’s promise comes due.
+
+**Running two organizations.** A player who commands Eight-Nine and holds the Marchesi book must declare which purse is backing a contested booking. Keep the two memberships, agendas and votes separate. A person acting on one side cannot represent the other in the same hearing. If both have a claim, one goes to its senior eligible deputy with a published objective. Cain can sacrifice a date, resign one appointment or accept that one of his own organizations can beat the other. He cannot create a dummy bid to win leadership credit.
+
+**Leaving well.** Choose what happens to each signed job, receivable and debt. Offer a public transfer, a sale to a qualified operator or closure with earned wages due. A lawful successor can decline a tainted claim. Resignation stops decisions and draws immediately. Record unpaid wages against their actual debtor and preserve the case history. A former boss can spend the rest of the save playing poker without the game re-enlisting him.
+
+### What can change over years
+
+Mark time by birthdays, seasons of work and annual results. Leave Cain’s exact birth year open. During each quarterly review show one person about to change roles and the offer that could still affect them. A driver can train a replacement, a dealer can retire, a former opponent can turn promoter, an estranged relative can take a paid position elsewhere. Only adults can take any playing or criminal role. Authored deaths persist. Never kill a contact at random just to refresh a cast.
+
+For each replacement record the predecessor, sponsor, actual vacancy, wage and a different personal ambition. Contracts pass only where signed. Memories stay with the witness. A junior dealer taught by Edda can know a disputed date from the books and still have no opinion of Cain’s poker. A person leaving prison may find the rooms occupied and has to negotiate. A person who became an ally while Cain was absent may never meet him.
+
+**In custody.** A venue-level sanction uses the short rule above. A serious conviction uses a separate, stated narrative term and an ending of its own. If the player continues, support a visit, a letter, a common-room game or passing to the next hearing or release. No outside personal entry, driver shifts, gang orders or command draw inside. An acting manager can fulfill existing agreements. Wages, ownership, seizures and household costs still settle. A new charge needs new evidence. Stop at decisions Cain can legally and personally make within the fiction. Otherwise show the caretaker’s decision. No playable wait requirement. Use a fictional three-year term in the example in 03. Nobody can win an outside title by proxy.
+
+**Three ways out.** Leave a crew and Cain can keep playing. Hand over a business and he can still own the shares explicitly retained. Choose retirement and see a final accounting, the people who came, absent names and the fate of the last table. Confirm before sealing that retirement record. Preserve the last active save as a separate return point. A voluntary ending is complete even with unresolved debts or relationships. Never sell access to another turn.

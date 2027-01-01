@@ -6,6 +6,10 @@ Cain Buu is the only player character. He was a star NCAA edge rusher for LSU an
 
 ## Choices made for this draft
 
+**What changed.** Length is open. The 56 weeks are the first written career. I treated a complete ending, continuing as Cain and voluntary retirement as compatible choices. I chose 13-week quarters, a 52-week competitive cycle, a four-week operator review, eight conditional later stories and a separate branch of play for serious custody. These are design proposals. The earlier gang and business numbers remain starting points for balance checks. No real person’s involvement or real legal outcome is asserted.
+
+I added Yvonne’s household, Dre’s professional success and two independent adult relationship possibilities. An exclusive commitment must be chosen by both people. A single life has the same access to poker, ownership and the ending. The retirement record keeps a separate last active save. Expect to revise the number of active rivals, review frequency and pace of time after observing players.
+
 - I put the injury before the draft. Cain never receives a professional contract. I left his age, exact injury, year, jersey number, financial history and medical details open. He is an adult. The $40 is spendable game cash at the opening. It says nothing about his lifetime earnings.
 - Sam provides a spare room in Jackson Heights. The car is rented. Early rides are short, authored opportunities. Boober has no online account, live location, real fare rates or customer data. I used the 56 neighborhoods and 99 routes of the completed Boroughs prototype. Its streets support fictional conflicts. No claim about real New York business rules or prices is intended.
 - The six fictional crews use the [names and naming references in 01](01-diagnosis-and-directions.md#what-people-call-them). Real examples informed the names. No claims about real control of these streets are intended. No clearance or exhaustive name-collision check has been done. The map prototype retains its own original labels and data keys. Keep those stable when translating its records. The public plan contains no prototype assets or executable changes.
@@ -40,7 +44,7 @@ I also followed its unmodified `src/simulation.js` from the default opening, see
 
 | Issue | What carries across | What the career adds or changes |
 |---|---|---|
-| Calendar | One map, 56 closes, four regular opportunities plus a separate event on even weeks | Eight chapters, hand-by-hand poker and side work inside the same calendar. Checkpoints 1, 23 and 49 cannot replace the ongoing ledger. |
+| Calendar | One map, 56 closes, four regular opportunities plus a separate event on even weeks | Eight chapters, hand-by-hand poker, then an optional continuing calendar beyond the demo. Checkpoints 1, 23 and 49 cannot replace the ongoing ledger. |
 | Sale of the list | $15 from Kells, immediate exit and one attention | Return the sealed envelope immediately. The demo would keep it sealed until returned or the end of week two. |
 | Leadership | A funded bid, actual settlement and two different successes | Require meaningful poker funding, a host and two named supporters. Validate fare-only, $1 token, inherited debt, coup and paid return after losing the last crew. |
 | Street and business | Changes to doors, actual payroll, local effects, lease prices, linked decisions | Charge retainers, keep customers finite and remove double income on the hotel upgrade. Show the real impact of the $600 shortfall twice on consecutive statements. |
@@ -60,7 +64,7 @@ Before accepting the full season, check the following transitions on a continuou
 3. Enter week 23 with the street independent, already taken, already held, inaccessible and under truce. Add one active fight elsewhere. Require at most one actual contest and a real booking decision in every case. Revisit the payer in level 19.
 4. Arrive in week 49 as manager, small lessee or outsider, on allied and hostile turf. Lose the next private date. Still reach the public event. Check no overlapping dividends or double wages.
 5. Win no tournament and decline every crime. Then try the two leadership bids on a second run with no P or B jobs. Four $300 host substitutes require four distinct wins and terms, alongside the two $3,000 rooms, two leads and majority. No one can buy the title or an extra company vote.
-6. Close week 56 with a late local letter, an unresolved case and a player eliminated in the final. Resolve all three once. Restore that save. There must be no second board count, additional close, ghost champion or repeated dividend.
+6. Close week 56 with a late local letter, an unresolved case and a player eliminated in the final. Resolve all three once. Restore that save. There must be no second board count, unrequested close, ghost champion or repeated dividend.
 
 
 ### What can be checked on paper
@@ -69,9 +73,11 @@ Before accepting the full season, check the following transitions on a continuou
 - **96 jobs, 96 immediate uses, 96 returns.** Each entry names a practical result from completing it even after a loss, a stronger possible outcome and the appointment that can use it again. The first 93 return in a later level. The last three return at the board or the final breakfast. No level requires an unseen later result.
 - **Choice coverage.** Sixteen levels have three optional jobs, twelve have four. That gives 16 × 8 + 12 × 16 = 320 local subsets. Pair them with three entrances and a win or loss for 1,920 local combinations. The schedule allows each set before the main contest. This does not prove that every staff member, cash state or branch of dialogue works. The riskiest cases are zero free cash, an unavailable ally, a seized property and a pending hearing at the same time.
 - **Alternative order.** Playing all jobs in every possible order gives 16 × 6 + 12 × 24 = 384 local orders. Test whether the same benefits find their appointment. If order changes a result, it must come from an announced conflict, a paid fee or a visible choice. Completing a job last must never overwrite an earlier signed agreement.
-- **Hours.** 112 Main + 73 People + 93 Business + 104 Underworld + 16 After Hours = 398. No time for second approaches. The first four hours and the worked nights in 03 are part of existing rows. The new-work estimate is 221.25 hours even if all assigned adaptations work. The inventory, chapter sums, route sums and individual source allowances can be checked against [05](05-hours-and-build-order.md). Scope remains the largest risk.
+- **Historical estimate.** 112 Main + 73 People + 93 Business + 104 Underworld + 16 After Hours = 398. The old ledger allocated 176.75 hours of adaptation and 221.25 new. Preserve these figures to audit assumptions. They are neither required nor measured. No later story or ordinary continuing week is included. Time the actual routes separately.
 
-**What I verified.** I enumerated the local subsets and orders against the written level IDs, target durations and return destinations. I checked the first 201 source rows against each mission’s rework allowance and the larger 400-row list against the parent inventory. This checks references and sums. There is no runtime simulation of a live guest list, a bankroll, a police case or an actual win rate for this story.
+**Checks for the continuing design.** I matched the campaign’s 124 job codes to 124 continuing facts, 114 of them also attached to an existing source assignment. All 28 levels have a personal beat. The eight later stories have separate conditions. I checked every scheduled door, listed price, legality flag, weekly fallback and linked borough against the handoff data. I calculated 90 distribution cases across six possible ownership counts, five possible counts of paid dates and three program prices. The first quarter’s heat weeks are 58, 61, 64 and 67. Annual dates 108, 160 and 212 do not collide with those quarterly heats or their later equivalents. These are document and arithmetic checks. They say nothing about whether a particular customer would sign, a hand would be won or a person would enjoy returning.
+
+**Earlier checks.** I enumerated the local subsets and orders against the written level IDs, previous estimates and return destinations. I checked the first 201 source rows against each mission’s rework allowance and the larger 400-row list against the parent inventory. This checks references and sums. There is no runtime simulation of a live guest list, a bankroll, a police case or an actual win rate for this story.
 
 ### Try the first four answers
 
@@ -124,12 +130,61 @@ Check these separately from the 1,920 scheduling combinations. In every case ski
 | Cain’s football career is decoration | Decline every appearance. Compare a former teammate’s visit, someone else trading on his name and the empty second ballroom. | Rewrite any scene that still assumes consent or grants a magical read. Never force a replay of the injury. |
 | The city forgets | Visit the diner as driver, partner, employer and former owner, with sound off. | Change the person in the booth, the car at the curb and the next offer. A signed refusal survives a sale. |
 
+## Can the continuing game break?
+
+### Reconciliations possible on paper
+
+These examples use selected inputs to expose design errors. None is a measured win rate, a forecast of ordinary income or a substitute for a playable save.
+
+| Example | Check | Result and design consequence |
+|---|---|---|
+| A player loses every public heat | A sponsor pays the $20 entry. An eighth-place result returns zero. | Sponsor loses $20. The player gets no prize or points but can play a different public field. No forced Boober loop. |
+| A backed winner | $80 first prize less $20 principal leaves $60 shared equally. | Cain gets $30 and the backer gets $50. The 5 points belong to the entrant. |
+| Eight funded entrants | 8 × $20 = $160. $80 + $50 + $30 = $160. | No extra contribution from the host or a salary from a prize pot. Two firsts cap a quarter at 10 points. |
+| Familiar name wins every quarter | Four pairs of invitations, with a different eligible player replacing each duplicate, plus the open place. | Nine distinct people or a disclosed shortfall. No qualification based on wealth. No tenth seat by ownership. |
+| A paid defense after a loss | At $60 free, a $20 bust leaves $40. Honoring the $40 wage leaves zero. | At 3–3 the incumbent stays. The treasury closes on $14. Cain still has a sponsored way back. |
+| Conditional peace | Withdraw both $60 bids for $10 of personal settlement money. Keep the $40 promise separate. | Treasury ends on $74, not $134. The same truce cannot be bought twice. |
+| One hall, one partner | A $2,000 purchase gives the lead 25% of a $640 surplus. | $160 + $480 = $640. A complete $5,600 sale splits $1,400 + $4,200. A minority stake survives a sale of the other fraction. |
+| Missing revenue | A three-block owner has three exclusive dates and one empty date. | 3 × $55,000 × 3/5 = $99,000. Four standard dates would give $120,000. The separate operator wage is payable exactly once. |
+| Perpetual rich player | Assume every standard date sells for 52 weeks and Cain owns three blocks. | $1,560,000 before other holdings. That sensitivity is intentionally visible. Test whether meaningful opposition survives that income. Do not silently tax a successful player back to zero. |
+| A long absence | Count 156 closes from 57 through 212 inclusive. | Release at 213, after 12 quarters and 39 possible four-week terms. No wages for Cain as operator. No events charged while the app was closed. |
+
+### Stress routes for a future build
+
+| Start and deliberate pressure | Pass only if |
+|---|---|
+| $0, no member status, all private doors hostile, all seven shifts used | A different sponsored field is visible without requiring a new ride or a criminal favor. A self-imposed no-play limit still stands until the next close. |
+| Keep the original $5 game as a favorite for two years | It remains affordable. Newcomers, local work and witnessed habits change specific encounters. No artificial boost to opposing cards. |
+| Buy all available legal assets and accept every outside sponsorship | No person, seat, customer or pledged dollar serves two mutually exclusive contracts. An employee can still leave. |
+| Take command of both organizations and demand the same room | One party delegates. One award, one actual payee. Nobody votes on both sides or earns a pledge for a contrived loss. |
+| Retire without a trophy, property or surviving supporters | The player can finish with an honest record. Restoring the active point cannot sell the same asset twice or change the sealed historical ending. |
+| Give the weekly accounts to a manager, then pass time | Compare explicit closes with advancing to identical decision points. Same money, wages, unresolved cases, staff, bids and elapsed weeks. A manager cannot buy a personal vote. |
+| Serve time with no household contact or eligible lieutenant | A public custodian honors existing instructions only. No new criminal act. No random witness. No indefinite wait for a letter or a place to live on release. |
+| Keep a partner completely outside the business | No forced disclosure, investment, affair or poker advantage. Test honest refusals, a signed boundary, a witnessed breach and an allegation with no evidence separately. |
+| End a relationship while the other adult owns a business interest | Return only actual property and deposits. A share stays with its owner. No duplicate key or invented heir. |
+| Revisit all 56 local hosts across several years | Resolve choices once. Rewards never stack. A fourth borough decision made late affects the future only. No replay of a dead host. |
+| Shut the room during an outstanding ticket, quit and relaunch | Complete the exact hand and ticket first. Apply the closure afterward. A receipt can pay, move a date or advance a week only once. |
+| Skip all eight later stories, then return after a long break | A player can find the last result, next credible offer, unfulfilled promise and personal relationship in two actions from Home. |
+| Keep playing after the eight are finished | No renamed copies of old stories. A live booking, genuine rival objective, ordinary table or quiet week is enough. An autonomous change can be traced to an actual cause. |
+
+### The most important risks still open
+
+**Success can hollow out the economy.** Sample identical saves as a passive three-block owner, a staffed owner and a cash player. Count funded dates, empty weeks, disputes the player cared about and any poker sessions they chose for reasons beyond paying costs. If guaranteed orders make this automatic, shorten the offer term or make the customer actually contestable. If a healthy paid company can never enjoy peace, reduce intervention frequency.
+
+**Twenty people can feel like a telephone directory.** On a return visit, ask the player to name the last two people they disappointed. Put the most relevant message first. Keep other consequences visible in the venue instead of forcing five calls in a row. A player should sometimes get to play a full table without a single plot interruption.
+
+**Time can erase agency.** Let people try time advance during a labor dispute and a period of incarceration. If they cannot explain why a room changed hands, add the missing warning and stop. If quarter advance stops for every trivial renewal, improve the mandate. A forced absence cannot become 156 administrative screens.
+
+**Fiction can overpromise freedom.** Eight follow-ups are finite and some will never appear on a given save. The game still needs actual opponent behavior, a survivable economy and voluntary replay value when the writing ends. Give players a complete stopping point. An empty to-do list is acceptable.
+
+**Storage can grow forever.** Compare an ordinary save, 520 closes and 2,600 closes. Preserve identities, funded transactions, witnesses, active contracts, the original ending and recent hands. Summarize old weekly statements only after checking balances and all open references. Test recovery from an interrupted save during an advance and version mismatch without touching older game keys.
+
 ## Checks still needed
 
 The published 4.9 code has room-based memory in site/js/career.js and accumulated image in site/js/bots.js. Cain needs personal witnesses. The display checks hand completion in site/js/tables.js and site/js/sight.js. Inspect the opponent decision inputs, coach, accessibility text and replay separately. A risk of sharing too much state is no evidence that opponents cheat.
 
 The old title preference in site/js/title.js and fallback storage key in site/js/tables.js need explicit treatment. Verify Home, immediate quick play through site/js/lobby.js, and separate saves including site/js/store.js. The first release needs a packaged offline Mac check with the old preference, old career, train trip and a suspended hand. A failed save must leave a usable prior copy.
 
-I reran the original 4.9 timing model. I have not implemented new content, run a continuous Cain save, measured a new hand, converted a save or observed players. Counting the 398-hour outline is not evidence that every hour will survive. The planned use of source material is provisional. For example, a ten-minute source conflict may require a completely new table when moved to New York.
+The earlier 4.9 measurements and standalone Boroughs probes are evidence about those two sources. The integrated game has no build. I have not played a continuous Cain save, measured a new hand or observed a player returning after the credits. A ten-minute source conflict may require a completely new table when moved to New York.
 
-**First decision.** Test the first hand, Cab Rank’s two closes, three optional jobs and a takeover involving anonymous players before commissioning the rest. The map prototype is separate work. Verify integration, save behavior, geography and the balance of a full run before treating any of it as part of the game.
+**First decision.** Test the first hand, Cab Rank’s two closes, three optional jobs and a takeover involving anonymous players. Test a separate completed save with money, authority and an appointment Cain cannot buy back. If a rich player has no interesting decision, fix that before expanding the city.
