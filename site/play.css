@@ -327,7 +327,7 @@ dialog.ask.sheet[open]{animation:st-fade .25s both}
 .w-start span{display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#fff;color:#0b0c10;box-shadow:0 24px 60px rgba(0,0,0,.55);transition:transform .35s var(--ease)}.w-start svg{width:56px;height:56px}.w-start:hover span{transform:scale(1.06)}
 .w-start b{font-size:16px;font-weight:700;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.5)}
 /* at a low table and on a phone it is one white button in the middle, so that nothing lies over your cards */
-@media (max-width:760px), (max-height:860px){.w-start{display:flex;justify-content:center;align-items:center;gap:0;padding-bottom:26px}.w-start span{width:58px;height:58px;padding-left:12px;border-radius:29px 0 0 29px;box-shadow:none}.w-start svg{width:30px;height:30px}.w-start:hover span{transform:none}
+@media (max-width:760px), (max-height:1080px){.w-start{display:flex;justify-content:center;align-items:center;gap:0;padding-bottom:26px}.w-start span{width:58px;height:58px;padding-left:12px;border-radius:29px 0 0 29px;box-shadow:none}.w-start svg{width:30px;height:30px}.w-start:hover span{transform:none}
   .w-start b{display:grid;align-items:center;height:58px;margin-left:-1px;padding:0 24px 0 6px;border-radius:0 29px 29px 0;background:#fff;color:#0b0c10}}
 .begun .w-start{display:none}
 .watch-room:not(.begun) .w-bar{opacity:.6}

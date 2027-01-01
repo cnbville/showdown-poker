@@ -13,7 +13,7 @@
 .jo-dot::after{content:"";position:relative;width:12px;height:12px;border-radius:50%;background:var(--jo-off, #3a3d48);box-shadow:inset 0 0 0 2px var(--fg3, #8d919c)}
 .jo-stop.got .jo-dot::after{background:var(--gold);box-shadow:none}.jo-stop.on .jo-dot::after{width:14px;height:14px;background:#53dd77;box-shadow:0 0 0 4px rgba(83,221,119,.24)}
 .jo-stop b{font-size:12.500px;line-height:1.2;font-weight:700;overflow-wrap:anywhere}.jo-stop small{font-size:11.500px;line-height:1.25;color:var(--fg2)}
-.jo-stop.on .tl-hole{box-shadow:inset 0 0 0 2px #53dd77;color:var(--fg)}.jo-stop.none .tl-hole,.jo-stop.shut .tl-hole{opacity:.62}
+.jo-stop.on .tl-hole{box-shadow:inset 0 0 0 2px #53dd77;color:var(--fg)}.jo-stop.none .tl-hole,.jo-stop.shut .tl-hole{opacity:.62}.jo-stop.none .tl-hole i,.jo-stop.shut .tl-hole i{opacity:.9}
 
 /* ---------- a place ---------- */
 .jo-track{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}.jo-track li{display:grid;place-items:center}
