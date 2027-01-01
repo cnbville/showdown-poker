@@ -1,6 +1,6 @@
 # Why Cain's next game matters
 
-This is the current career direction. The Friday Book and Bellwater are earlier design studies. The driver, the permanent end of his football career and his new life in New York are fixed. The business and criminal systems below belong to that same life.
+This is the current career direction. The Friday Book and Bellwater are earlier design studies. The driver, the permanent end of his football career and his new life in New York are fixed. He grew up with Junction, got clear at LSU and fell back in when he came home. His sister runs the gang. He can walk out on the first night.
 
 ## What to carry forward from 4.9
 
@@ -14,18 +14,24 @@ The [earlier diagnosis](../01-diagnosis-and-directions.md) records the source au
 
 The earlier First Pick draft at 5a82df7 gave a 112-hour climb and budgeted the rest mainly by category (its 05, “Distinct optional stories”). You could read an entry in the source inventory and still be unable to say which decision it changed. A run through the main game could miss almost the entire criminal career. A wheel, a costume and a seat trick could all be skipped without anyone in Queens noticing.
 
-This revision replaces those assumptions.
+The next draft at 5d907e7 connected the jobs but still opened with a passenger recognizing a football player. The first crime was a crossed-out payment almost an hour later. Cain could spend most of the opening reacting to things done to other people. That misses the point of giving the player control of him.
 
-- **A city that follows a debt.** Start with a $40 tab and a Friday that a driver has already worked. Cain can recognize the pattern later because he has been a driver, a player and an employer. A patron who once paid half his breakfast share can end up working for him.
+- **A city that follows two debts.** A $40 game cost Sam his teeth. The first decision can cost him the $2,000 he trusted Cain with. Ellis can die. Southline survives him. Its new boss has her own plans for the street.
 - **A side story earns its place twice.** It changes the pending game, then comes back at another named appointment. A genuine loss can expose a false charge without recovering the money. Arriving empty-handed should mean someone else sets the terms.
-- **One choice can outlive a property.** Keep the name of the person who covered a shift. After a sale, have them offer work to their old boss, refuse it or ask him to make good. The same room needs a different occupant, line and action.
+- **A choice that outlives a property.** A driver can recover his money and still refuse to work for Cain. Keep the buyer, the worker and the witness separate. What a person saw has to survive a sale.
 - **No unrelated comedy circuit.** The odd interruption should feel like something a driver might bring up over breakfast. The stranded band can get the workers across town. The publicist’s stand-in can make a fraudulent booking visible. Each involves a consequential game with normal rules.
+
+### When a game should just be a game
+
+The outline also asked too many opponents to double as witnesses, informants and future employees. That makes every room feel prearranged. Keep the people Cain is doing this for in the story. Put strangers in the seats. He might enter a second-floor cash game because the week’s payroll is short. At the end he can steal the profit from his own gang, pay everyone or risk his own share elsewhere. The men he played have already gone home.
+
+Let the opposition live outside the room too. If Cain spends the evening playing, Southline can lose a Bronx floor to the Breakers without ever meeting him. An invitation disappears, a new boss changes the price and the people put out of work turn up in Queens. A map that only moves when Cain wins is a list of levels in disguise.
 
 ## Three ways to use the same opening
 
 ### A. The touring player
 
-A passenger remembers LSU and offers a small entry in exchange for half the upside. Cain reaches bigger games by playing well against opponents who remember him. His first big purchase buys his way out of the deal. Every return to Queens puts his rising stakes beside an old friend's weekly earnings.
+After the ride outside Joy’s, a regular offers a small entry in exchange for half the upside. Cain reaches bigger games by playing well against opponents who remember him. His first big purchase buys his way out of the deal. Every return to Queens puts his rising stakes beside an old friend's weekly earnings.
 
 The draw is the table. The weakness is what money can buy after freedom. A second entry and a more expensive hotel room do little to change another person's day. Use this as a complete property-free route.
 
@@ -33,13 +39,13 @@ The draw is the table. The weakness is what money can buy after freedom. A secon
 
 A driver fills an empty chair. He can buy the right to fill it tomorrow. When his regulars need transport, a bigger room, protection and a place in a major tournament, each opportunity grows out of the last. An investor wants to advertise the player who should have gone first. An underground patron wants the chair.
 
-Make this the economic climb. From the first unpaid shift, the people running the private rooms are buying obligations created at the table. The city gets to know Cain through what he does about them. The player can refuse the spotlight, sell an appearance, hire an old opponent, lose the room or run it from the back. A friend can stop speaking to him and still be the best person at his table. His private ambition is to fill a room on a night he isn't advertised to appear.
+Make this the economic climb. The first fare puts Cain in business with a man who can get somebody killed if Cain says yes. One decision buys a murder with a friend’s savings. Another lets Cain sell the same friend for the $15 he needs to make his first investment. At the tables that follow, the money comes from people who can still call his bluff. His private ambition is to fill a room on a night he isn't advertised to appear.
 
 ### C. The Office
 
-A private host offers Cain a seat because famous company makes a risky game look respectable. The price is introductions. A useful guest can become an insider, own a room, take a district and eventually face the boss. The most frightening person in the room remembers when Cain could barely afford breakfast.
+Cain already belongs to Junction. Ren controls its last patch in Queens. His first poker profit can keep people from defecting. As a financier, he can take the gang from her, capture rivals’ territory or bankroll both sides of a split. The Office sells access to the private rooms. Its boss has to negotiate with whoever controls the street outside.
 
-Make C the conflict inside B. Everybody encounters the collection, the coerced worker, the rigged offer and the struggle for control. Choosing to collect, protect, expose, buy a room or try for the boss’s chair is up to Cain. A player can live by poker alone while opposing those deals at the same tables.
+Run C and B side by side from the first minute. The option to order a killing exists before the player learns what a pair is. Owning a room still takes money and a real victory. A player can live by poker alone while opposing those deals at the same tables.
 
 | Direction | Clear progress /5 | Money and ownership /5 | Poker /5 | Reuse /5 | Work required |
 |---|---:|---:|---:|---:|---|
@@ -47,7 +53,7 @@ Make C the conflict inside B. Everybody encounters the collection, the coerced w
 | B • Build the game | 5 | 5 | 5 | 4 | High |
 | C • The Office | 4 | 4 | 4 | 3 | Very high |
 
-These are design judgments. The [398-hour plan](05-hours-and-build-order.md) counts a shared dispute once. A is the life of an independent player. B supplies the city and the money. C supplies the opposition, the attraction of quick profit and a possible destination.
+These are design judgments. The [398-hour plan](05-hours-and-build-order.md) counts a shared dispute once. A is the life of an independent player. B supplies the city and the money. C supplies an active city with an independent fight over who controls it. Test all three against the same poker economy.
 
 ## What belongs to Cain
 

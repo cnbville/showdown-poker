@@ -1,33 +1,41 @@
 # First Pick • Cain Buu
 
-Cain Buu was LSU’s star edge rusher and the projected first overall pick in the NFL Draft until an excruciating injury ended his football career. Now he drives for Boober in New York City, where a $5 diner game reveals that his roommate Sam is being charged for a poker debt he’s already worked off. The better Cain gets at poker, the closer he gets to the people buying those debts and the chance to run the business himself.
+Cain Buu was LSU’s star edge rusher and the projected first overall pick until an excruciating injury ended his football career. Back in Queens, he drives for Boober and has fallen back in with Junction, the gang he grew up in. He learns poker in a $5 diner game because his sister needs money to keep their last piece of New York.
+
+## The first minute
+
+“Don’t move the car. My teeth are under it.”
+
+Sam is on the pavement. He gave Cain a room when he came home. Ellis from Southline just beat him with a pistol in front of every driver at the cab stand that Junction still controls.
+
+Cain’s passenger, Rook, runs a rival gang. He offers to have Ellis killed for $2,000. Cain has $40. Sam’s $2,000 is in the glove box. He was buying a cab at eight.
+
+You can spend it on the murder before you play a hand. Southline has a second in command. She wants the cab stand too.
+
+## A night in the life
+
+Your sister Ren calls. Junction has $1,260 toward a $2,000 takeover. The Breakers move on a Brooklyn supper room at dawn.
+
+You leave $100 at home and take $400 to an illegal game above a closed social club in Harlem. Six people you’ve never met. Nobody asks about LSU. One guy has paid to see your cards twice with a weak pair. You finally have a hand and he’s reaching for his chips.
+
+Say you cash out $1,160. That’s $760 profit. Give Ren $740 and go home with $520. Keep it and buy into your own business. Lose the $400 and decide what to give up. The people at the table can disappear forever. Whoever takes that Brooklyn block gets the next private booking.
 
 ## The climb
 
-1. Drive the dawn shift in Queens. Start with $40 and learn who you can bluff.
-2. Buy into breakfast, choose a guest and hire a driver to cover your run.
-3. Lease a Bronx poolroom. When a dealer’s pay goes missing, decide who makes it right.
-4. Buy into the building or fight the new landlord from the tenants’ table.
-5. Run a private club, protect an underground game or collect from it.
-6. Bring a championship to Midtown. See who comes when your name comes off the poster.
-7. Compete for control of the rooms, the crew and the company behind the biggest game in town.
+1. Hold a cab rank in Queens or help the drivers take it away from every gang, including yours.
+2. Hire drivers, lease a Bronx poolroom and decide how much of your poker money the gang gets.
+3. Finance robberies, drug turf, extortion, corrupt deals or a war over the rooms. Rivals recruit, retaliate and fight each other.
+4. Take command of Junction, split with your sister or walk out. Run clubs, buy a hotel interest and fight for control of the championship.
+5. Find out who owns the company, who runs the streets and who still comes home. These can be three different answers.
 
-## One night
+## Scope and decisions
 
-Sam pawned his watch for a seat. He drove all Friday to settle up. Someone has crossed out “paid” on Joy’s breakfast pad.
+All 28 levels have three ways through and at least three side stories. Each of the 96 side stories helps with a main decision and comes back later. You can leave gang life at the first choice and finish lawfully.
 
-Go straight to the game, sit with Sam, cover Joy’s counter or meet the collector. You can do all three jobs. Lose to Sam and you still get his shift record. Win a signed correction from the collector and Sam keeps his next fare. Later, when you need a driver in Harlem, that Friday matters again.
+The targets are **112 hours for Main**, **216 with every underworld story** and **398 with all optional stories**. Repeat games add no hours to those estimates. This is a plan. The offline game, saves, Home, quick games and 2D tables are unchanged.
 
-## What changes
+- Start with an active gang war and a choice Cain can never undo.
+- Let players choose a game for its stakes, location and risk. Save recurring opponents for nights when the relationship matters.
+- Test the first four hours and a contested takeover before funding the full city.
 
-All **28 levels** have three ways through and at least three side stories. All **96 side stories** help with a main decision and come back later. You can stay lawful all the way. You still face the debt collectors, robbery fallout, protection demands and pressure to throw games.
-
-The plan budgets **112 hours for Main**, **216 with every underworld dispute** and **398 with all optional stories**. Those are design targets. No new gameplay has been measured. The original game, saves, offline 2D tables, Home and quick games stay intact.
-
-## My recommendations
-
-- Keep crime in the main story and let the player choose how far Cain goes.
-- Count a side job only when the player can see what changed at a later table.
-- Prove the first four hours and the three diner jobs before committing to the full city.
-
-[Why the old structure felt disconnected](01-diagnosis-and-directions.md) · [Progression and money](02-progression-and-economy.md) · [Full story and missions — spoilers](03-story-SPOILERS.md) · [Inventory](04-existing-content.csv) · [Hours and build order](05-hours-and-build-order.md) · [Stress tests](06-weak-spots.md)
+[Diagnosis](01-diagnosis-and-directions.md) · [Money, gangs and turf](02-progression-and-economy.md) · [Story and missions — spoilers](03-story-SPOILERS.md) · [Inventory](04-existing-content.csv) · [Hours](05-hours-and-build-order.md) · [Stress tests](06-weak-spots.md)

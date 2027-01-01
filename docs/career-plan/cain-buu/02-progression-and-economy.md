@@ -2,15 +2,15 @@
 
 All businesses, contests, dollar amounts, organizations and employment arrangements below are fictional game designs. Boober is Cain's rideshare job. Quick play and the original career keep their own rules. No purchases, cash-out, advertising, outside account or real-money gambling.
 
-[Three ways through](#every-level-offers-three-ways-through) · [Ranks](#achievements-and-current-power) · [A normal evening](#play-for-half-an-hour-or-an-evening) · [Properties](#what-i-can-actually-buy) · [The underworld](#the-criminal-city)
+[Three ways through](#every-level-offers-three-ways-through) · [Ranks](#achievements-and-current-power) · [A normal evening](#play-for-half-an-hour-or-an-evening) · [Properties](#what-i-can-actually-buy) · [Gang map and money](#junction-and-the-city) · [The underworld](#the-criminal-city)
 
 ## What I'm working toward
 
-The first screen reads “Cain Buu · Jackson Heights · $40 free · Finish the fare to Joy's.” After the first ride it shows “$45 free · $5 to play · $15 short of a breakfast share.” Open a single line to see the next right that money buys. After a loss, replace an unaffordable action with the sponsor or job that leads to the same people.
+After Home → Cain Buu the first screen is the confrontation at the car. Under it, “Queens • $40 mine • $2,000 held for Sam • Junction $45 of $60”. When the scene settles show the $5 fare once, the cost of a seat, the gap to a $60 breakfast share and the deadline for the rank. I can pin either goal. A loss leaves a paid alternative.
 
 | Main hours | My next opportunity | What changes while I play |
 |---|---|---|
-| 0–4 | Risk $5, raise $60 for a fifth of breakfast | Choose one person who gets a chair. Joy owns the other four fifths and still does the hiring. |
+| 0–4 | Risk $5, consider $15 for Junction and $60 for a fifth of breakfast | Help determine who controls the rank. An owner chooses one guest. Joy keeps four fifths and hiring rights. |
 | 4–12 | Put $300 into the night shuttle | A relief driver takes a regular group across town. I can join the game instead of waiting at the curb. |
 | 12–24 | Post $1,500 to lease a poolroom | Give a dealer a shift, set the price and answer for a promised prize. |
 | 24–40 | Buy an $8,000 voting interest in the hall | Decide what to charge a tenant. Lose the floor and meet the displaced regulars somewhere cheaper. |
@@ -23,7 +23,7 @@ The schedule describes a successful run. No automatic purchases. Every chapter h
 
 ## Every level offers three ways through
 
-Cain’s first practical goal is to finish a shift with enough money to turn down the last ride tomorrow. The first crime he sees is somebody collecting the same debt twice. His skill at the table gets him close enough to ask why. Later he will know the people who stand to make money from that debt, including himself.
+Cain’s first poker problem is whether to risk money he can already use. He can bankroll his sister, protect someone she would hurt or build up the stake to buy his way out. What the next game means often comes from the street he just left.
 
 **What always happens.** The crime story is part of Main. The option is who I become inside it. Everyone meets the people being exploited. A lawful player can oppose the crew at every level and still play every side dispute. A criminal player can collect money, take over rooms, choose who works, run an organization, lose control and go to jail. The same events look different from either end of the table.
 
@@ -39,7 +39,7 @@ Before entry show my opponent, maximum personal loss, who pays, what I can win a
 
 1. **Get the call.** Someone from the previous table needs a decision. Show a single Main action with its reason and the cheapest available way to play.
 2. **Work the room.** Play the opening field. Meet the person, the business and the threat connected to it. Each offers an independent side story. Twelve levels also have a short unexpected call.
-3. **Choose what to take on.** Every invitation names the specific Main action it can improve. “Sam saved his shift slip. Compare it with the charge before you pick the breakfast guest.” No opaque points. Complete them in any order. I can stop after a hand.
+3. **Choose what to take on.** Every invitation names a specific Main action it can improve. “A driver will back the residents if you keep his shift free.” I can switch goals after any hand.
 4. **Use it.** A completed job brings at least one thing I can use even if I lost its poker game. A real win can buy something stronger. Put my new option into the live decision. Let me decline it. Every completed job has a second named return later. The last three use the board or the final breakfast.
 5. **Lock in.** See the missed options, all confirmed benefits, the actual debtor and printed terms together. Choose one of three ways in. Play the deciding table. Advance on a real result. Unfinished optional work closes only after a clear warning. No one has to finish a side mission to understand the plot or reach the next level.
 
@@ -102,19 +102,19 @@ All public streets are open. Locked doors say who can introduce me and show a ch
 
 ### A corner I know
 
-At first I wait outside Joy's for the passenger to finish breakfast. When I buy in, she leaves a note by the sugar. “Your guest is here early.” When I own the shuttle business, I see my own van outside. If I cut the night crew's pay the driver eats in the car. If I kept the shift they wave me into the booth. After a forced sale the van goes by with the new owner's name. A driver I helped may still stop. Joy's $5 game stays.
+The first time I see Joy’s there is blood on the curb. Later the driver I put to work might be eating in the van because the new crew has taken over the rank. If I buy breakfast Joy leaves a note by the sugar. “Your guest is here early.” After a forced sale the van goes by with the new owner’s name. The $5 game stays even if the street changes hands.
 
 Track who has a room, who brings the players and who protects the hosts in each district. Win two relationships and I get first refusal on a local offer. Hold all three and I can set one local policy. Call this **local influence**. An Office district requires its own room and two criminal supporters.
 
-At each weekly close at most one rival makes a visible move. Show a discretionary bid two trading weeks before it expires. A protected main appointment waits. Rivals spend from finite accounts. A failed bidder cannot spend the reserved money a second time.
+Resolve city conflicts under the rules below. A property bid and a gang move have separate costs. Forecast any threat to my existing property two trading weeks ahead. A protected Main appointment can move to another public door.
 
 ## Ordinary life
 
-My first room is a spare room with Sam in Queens. Our share of rent and the rented car's running costs are already covered in the net shift figure. The spare room stays available after a collapse. Optional upgrades are extra. Use one home and one personal car. A home visit can change who hears a conversation. A closed-door visit still cannot leak a live hand.
+I live with Sam in Queens. Our share of rent and the rental’s running costs are covered in the net shift figure. We both have keys and rights to the space. If he cuts me off he stays with his sister and stops coming home while I’m there. Housing survives financial collapse. A private conversation can change who knows a fact, never who sees a live hand.
 
 | Purchase | Up front | Each trading week | What I notice |
 |---|---:|---:|---|
-| Sam's spare room | Free | $0 | A spare key, a shared kettle and a standing breakfast game. Always a place to come back to. |
+| Queens spare room | Free | $0 | A shared kettle. When Sam stops coming home his mug disappears. |
 | Queens apartment | $120 refundable deposit | $12 | One guest can meet me privately before play. My driver no longer hears the conversation. |
 | Brooklyn house | $12,000 | $120 | Host supper for four, choose who meets whom. One invitee may refuse to share a table. |
 | Midtown suite | $80,000 | $800 | Hold an invitation game after closing and choose the visible guest list. A public association can cost me a respectable client. |
@@ -134,15 +134,13 @@ A car purchase replaces the rental. Deduct its posted upkeep once, with the othe
 
 ### One real branch from the first hour
 
-Sam’s tab reads paid. A man at the counter disagrees. **Go straight in** and Joy will still tell you what she saw. **Play Sam** and his shift record lets you object before choosing a guest. **Help Joy** and a staff seat stays open for someone too short to enter. **Meet the collector** and the demand can be moved outside the diner. Do all three and Sam can dispute his bill outside while a newly sponsored worker takes a seat. If you also win the signed correction, Sam keeps his next full fare. Nobody is paid simply for opening the page.
-
-In level 3 the same record gives Sam a free shift, the cook brings a paying rider and the identified collector can be kept off the rota. A wealthy buyer sees these as staffing choices. A broke driver can bring them to the winning operator to obtain the late run. The decision has a different owner. The benefit still arrives.
+The first choice can cost somebody his life. The first poker payout can decide whether I help the gang hold its last street. The driver who witnessed an old debt, the cook with a passenger and the collector buying shifts offer three different ways to change the next game. Even if I lose all three, I can present a witness, try a backed seat and move the pickup. At level 3 those people can keep a shift free, bring a fare and veto a dispatcher. I can do all that without asking an opponent for a favor.
 
 ## What the screen tells me
 
 - **Home opens first.** One prominent Main action with its reason and a separate Quick Game action. A smaller line can say “Your driver has a buyer for the shuttle. Answer within two trading weeks.” Time-limited offers never displace Main. Original career, School and recent hands stay accessible.
 - **The room I live in.** My key, phone, street view and the chair opposite me. Above the table, current chapter, district, spendable cash, reserved cash, debt and one next obligation. Open the key for what I own and its next net payment. A portrait gives the last promise in that person's words.
-- **City map.** Six districts, three useful choices per district on first open, then a directory. Show a cheap seat, a story appointment and a live opportunity. Select any building to see owner, price or refusal, players and one route inside.
+- **City map.** All five boroughs. Six detailed districts. Toggle Control, Poker Tonight, Businesses, Gang Activity, Police Attention and Changes Since Last Week. Search by faction, location or price. Select a street to see owner, controller, opponents, cash needed and what happens if I do nothing. Show both colors and emblems on contested ground.
 - **Phone.** One main thread. Separate Business, People, Underworld and After Hours • Optional folders. A discreet line says who else will know about accepting a criminal invitation. Unread text never covers the cards. A muted folder keeps its invitations.
 - **Offer.** Show the person offering, what I put in, what they get, what can be taken from me and the first visible consequence. Let me compare the terms with keeping the cash. Always offer “Leave it”.
 - **Table.** Keep the current 2D oval. Use a short arrival, light, sound and a seat change to show the neighborhood. Show chips and cash equivalent, maximum loss, one reason for the game and one optional note about a witnessed move. No office business while deciding a bet.
@@ -252,11 +250,107 @@ For the first paid game in each chapter, show the usual entry and a different ro
 
 **A late detour.** Six ordinary businesses yield $11,390 per close. Completing three extra jobs adds no automatic close. If I lose two hotel orders, only an actual earnings opportunity, a sale or a cheaper bid can cover the $25,236 shortage. If every venue is thin the same assets pay $1,838.50 per close. No one reprices a sale to suit my wallet.
 
+## Junction and the city
+
+Cain is already back in Junction at the opening. Ren Buu, his older sister, runs it. She has the right to spend its money. Cain starts with a say in the defense of their home block and no right to take a dollar out. A phone call about a shortage can send him across the river to play a room full of strangers. The choice after he cashes out is the part his sister remembers.
+
+### What changes tonight
+
+From any break between hands open **Poker Tonight**. Start at the map with the last outstanding promise visible. “Cab Rank • Ren needs $15 by the second close • I have $45.” Pin that amount, a property or any other open demand. Pick by travel connection, entry, rules, table size, danger or who takes a cut. A $15 gap does not mean a $15 buy-in will cover it. Show the total return needed, including my own stake. Show the cash left if I bust.
+
+At a typical underground game there is no informant, interview or special boss. Six adults have brought money to play cards. One might sit down already tired, one may have seen me play here before and another may never appear again. Read how they bet. Let an unknown player leave rich. They owe me no story when they stand up. A host can remember a debt without any of the players knowing about it.
+
+| Choose a door | Usual entry | Reason to play there | What can go wrong outside the hand |
+|---|---:|---|---|
+| Joy’s diner, Queens | $5 | First game, optional coaching and seven shifts still ahead | A loss costs the entry. The next fare stands. |
+| Behind the arcade, Queens | $20 | Illegal six-player cash game, open on the first morning | Southline can pull the game. Visiting drivers lose a pickup. |
+| Night garage, Bronx | $80 | Fast three-player game between shifts | Foundry can move the game to Motor Row. |
+| Closed social club, Harlem | $400 | Six strangers, deep stacks and a deadline across the river | Lose the cash that could have gone to the gang. |
+| Harbor supper room, Brooklyn | $2,000 | A private game that runs short when the ferry goes | The host can shut the next sitting during a dispute. |
+| Midtown hotel | $15,000 | Rich visitors in a public event or private cash room | A backer might own half the profit. |
+| Meridian Quay, St. George | $30,000 | Posted championship terms | A loss ends the title run. Street control buys no entry. |
+
+Show which games are underground. Playing in one adds one attention on first entry to that venue this week. A return there neither creates another charge for that visit nor erases it. A public alternative is always reachable and marked. A closure honors live chips and completed deals. Resolve the street after cashing out. Only a separate, accepted crime implicates Cain in a host’s activities.
+
+**How often.** In each of the 56 trading weeks one of four Main outings is an open choice of table. In all 28 levels a player can pick both of those weekly tables for the money alone. Give the player two accessible price bands, at least one underground room and a low-cost public or sponsored option. Replace an assigned ordinary session. Keep the required final, title or teaching decision. Put the family or business scene before entry and after cashing out. Each U job below also allows unfamiliar opponents. That makes at least 84 scheduled opportunities to play without a story opponent. A regular can choose the nearest door without exploring a menu.
+
+Between appointments allow one extra cash game at the posted terms per Main outing. It risks real career cash, adds no contracted income, never advances the deadline by itself and counts for zero new hours. Practice and Quick Games remain unlimited outside the career. No endless money while a rival’s move stands still. Show when the next paid opportunity opens. The story is balanced to continue with none of the extras.
+
+### Who has the street
+
+Six fictional factions, six opening districts, three pieces of turf in each. The colors, boundaries and rackets belong to the fiction. A gang can own a garage, lose the street to another gang and owe the Office money on the building. Keep those three facts separate.
+
+| Gang, leader and mark | Main business | What they will do without Cain | Opening cash / available crews |
+|---|---|---|---:|
+| Junction • Ren Buu • amber #F6B942 • split rail | Illegal games, debt collection and extortion | Defend the cab rank. If cornered, give a rival a share or lose people to Mal, Ren’s cousin. | $45 / 1 |
+| Southline • Ellis • red #F05252 • double slash | Drug turf and violent enforcement | Take the rank, then the Bronx games. Val succeeds Ellis and buys out disaffected crews. | $260 / 3 |
+| Breakers • Rook • blue #4D9CFF • broken wave | Robbery, stolen cargo and protection | Contest the Brooklyn supper room, then follow the ferry money. Will break a deal for a better offer. | $3,200 / 3 |
+| Foundry • Milo • teal #25C2A0 • anvil | Stolen vehicles, crooked garages and labor intimidation | Push Southline off Boiler Court and bid for Queens transport. | $780 / 2 |
+| Velvet • Sabine • rose #E979BD • three spotlights | Nightclub rackets, blackmail and fixed sports | Move the high rollers between Harlem and Midtown. Poach vulnerable hosts. | $8,400 / 3 |
+| The Office • Nessa • violet #AC8BFF • open ledger | Loan sharking, coercive stakes and political corruption | Finance desperate rivals, then demand dates and private rooms. | $12,000 / 2 |
+
+Unaffiliated residents use ash #A5AFBB and a hollow circle. They can win a street back. The Night Union is Sam’s civilian organization. Never count them as a seventh gang. A crew here means a small group available to back one commitment through a close. It differs from staff paid by a business and from the public Crew entrance to Main.
+
+| Area | Opening control | Commitment for one contest | Net per held site per week |
+|---|---|---:|---:|
+| Jackson Heights | Cab Rank • Junction / Arcade Row • Southline / Roosevelt Kitchens • Independent | $60 | $10 |
+| Mott Haven | Motor Row • Foundry / Boiler Court • Southline / Assembly Block • Foundry | $300 | $45 |
+| Harlem | Brass Row • Velvet / The Cellar • Independent / Uptown Steps • Southline | $900 | $135 |
+| Red Hook | Ferry Yard • Breakers / Basin Row • Breakers / Supper Block • Independent | $2,000 | $300 |
+| Midtown | Hotel Strip • Velvet / Crown Rooms • Office / West Stage • Velvet | $8,000 | $1,200 |
+| St. George | North Landing • Breakers / Theater Rise • Independent / Meridian Quay • Office | $12,000 | $1,800 |
+
+A held site pays the named gang from its street business after local wages. An individual property pays its owner. A free site produces no gang payment. The first challenge against Cab Rank has already stopped its collections. A contested or shut site earns zero. Owning two out of three makes a faction the leading gang there, gives it a choice of one local open game’s next host and puts its mark on the district. Three lets it refuse one competitor’s private booking per week. It cannot close public games. The Office’s two required underground rooms and host endorsements remain a separate fight for its leadership.
+
+Within a district the three sites are neighbors. Open fronts between districts follow the driver line from Queens to Harlem, the garage agreement from Queens to the Bronx, the hall connection between the Bronx and Harlem, the club route between Harlem and Midtown, the night shuttle from Midtown to Red Hook and the ferry from Red Hook to St. George. Meridian’s hotel contract links St. George to Midtown. Hold a site at the near end and an active connection, or secure a host’s one-use invitation to contest a distant site. Lose the connection and the next attack needs a different introduction. Normal passenger travel remains free. Never maroon a player.
+
+### An active week
+
+1. **Look ahead.** Each gang picks an eligible, affordable objective even if Cain is away. An endangered home comes first, then a promised defense, then the gang’s listed interest, then affordable adjacent income. Prefer the site with the higher net when tied, then map order. Nobody can spend a reserved dollar twice. If no move is possible, bank earnings or recruit. The cost of adding a second or later crew is the same as replacing one. Losing every site leaves a displaced gang with its actual cash and surviving allies. A broke crew without either dissolves or joins another gang in a recorded story event.
+2. **Make the threat visible.** Show the target, deadline, parties, money and expected result, with two Main outings’ notice at minimum. A grab for Cain’s existing holding gets two closes of warning, including Cab Rank at the opening. Rivals can fight each other while Cain plays. Resolve at most one citywide turf contest per close. Serve the oldest due threat first, then map order. A delayed contest keeps the warning and the reserved sums. A private property bid uses its own two-close notice. No silent loss.
+3. **Choose where to spend.** Keep my profit, cover a gap, contribute a fixed amount, stake a different player in an independent event, direct future positive business dividends to Junction, sell an interest, take disclosed backing or refuse. An earmark is only a reminder until I commit. Show my free cash afterwards. Only the owner can promise their own income. Send a fixed share of 25%, 50% or 100% after ordinary costs and prior claims, rounded down to cents. I can stop future transfers. Returning a stake never counts as fresh profit.
+4. **Contest or give ground.** A faction needs the listed amount and one available crew. On a contested street each funded side gets one claim for the commitment, one for a local host’s freely given support and one for a second available crew. Highest count takes it. A tie favors the existing holder if involved, otherwise the earlier announced contender. Residents defend an independent block with one standing claim and can add one for a willing host and one for an organized shift. The same civilian coalition can challenge an occupied site with a protected public game. At Cab Rank the public game supplies one claim. Get a volunteer shift by keeping the cook’s sponsored game open, or bring Joy as the willing host by keeping her table public. Either gives the coalition a second claim. A coerced supporter never supplies a free vote. No dice roll after the forecast. A hostile poker player does not have to lose a hand for a gang to lose a street.
+5. **Settle once.** Charge the listed amount to each faction that went through with its move, even in defeat. An unfunded pledge has no claim. If nobody qualifies the current holder stays. Negotiated withdrawal releases the reservation and honors only the published concession. Resolve the prior week’s income from sites held and operating throughout that week, then transfer control and release assigned crews. A new holding begins paying after its first uninterrupted week. If one staff group has been lost, replacing it costs one local commitment and a willing recruit. Up to four groups per gang. Log who took the money and why.
+6. **Show it in the neighborhood.** Show who is in control and why. Two emblems and a striped border mean contested. On change show the moved table, the driver who will no longer pick me up or the storefront that has shut. A short “Since last week” history records the old holder, new holder and cause. Present one urgent call. Leave the other moves on the map. Closing the Mac never advances New York.
+
+### Who commands Junction
+
+Ren holds the purse. Mal wants the gang taking bigger risks. Tish, their best host, wants the people bringing in money to get home alive. At first Cain can pay into any open request, refuse, take public work or get out. After he helps resolve two distinct shortages and a host agrees to work with him, he can propose the next move and direct one crew. If an ally pays the cost in his place, that ally owns the favor. At M10, M19 or M23 he can seek command with two of Ren, Mal and Tish behind him. Ren backs keeping a promise to the home district, Mal backs a successful expansion, Tish backs a paid crew and a safe public exit. Show the actual names. A loss leaves Ren or the current leader in charge.
+
+In command, choose the priority, assign available crews, decide which demands to fund and take a personal draw of up to a quarter of that week’s positive street net after promises. Once per close. Two consecutive unpaid promises to the same person lose that supporter. Below two supporters, face a challenge at the next close. If ousted, Cain keeps his personal property. He can back a breakaway with a willing dissenter, one contested street and its full posted cost. Only actual defectors and the cash openly pledged follow. His former gang stays active. On departure lock personal transfers immediately. Ren or her successor keeps the treasury. Workers can deny her the block. The title, the Office, the company and the streets can all have different winners.
+
+### Following the money
+
+**First morning.** The $2,000 belongs to a friend. Never include it in Cain’s bankroll. He can give it back or spend the entire envelope on the murder. The latter creates a $2,000 personal debt, payable from free cash at any close or before the lease. Apply any payment once against the remaining principal. No interest or forced deduction. A personal debt survives business failure. A separate betrayal pays $15 for a schedule and leaves the envelope intact. Neither choice is required. After a $5 fare, a player who returned the money without taking the $15 has $45. Risk $5 and return $20, leaving $60. Invest $60 at the first close if still affordable or give $15 to Junction and keep $45 before other work. Even a bust leaves $40 and a real choice. The shortage is urgency, not a compulsory win.
+
+Junction’s $45 and one crew are up against Southline’s $60 and one crew. Both have a score of one if funded. Neither starts with a host commitment. The second Southline group is committed in Harlem, the third in the Bronx. At the second close a funded Junction holds on the tie. Otherwise Southline takes the rank unless a worker coalition has earned enough support or a truce was accepted. Paying Rook the separate $2,000 puts Val in charge of Southline. It buys no defense for Junction. The gang that loses becomes a guest at a venue it used to control.
+
+**A takeover across the river.** In a later possible week only Supper Block is contested. Junction has already secured a one-use introduction to the waterfront and recruited a second crew. It has $1,260 and needs $2,000. The Breakers have put up $2,000 and two groups. Independent residents hold one claim. Tish has earned the supper host’s support for Junction. In Harlem I sit down with six strangers. I have $500, put up $400 and leave $100 outside. I leave with $1,160 in chips. Cash $1,260, profit $760. A transfer of $740 leaves $520 personal and $2,000 for the gang. Junction commits both groups, spends $2,000 and wins 3 to 2 to 1. Its free treasury is now zero before other settlements. A full undisturbed week later the street brings $300. Nobody got a free building.
+
+If I bust I have $100. Junction is $740 short before any contribution. It can seek the missing money from a sponsor in return for a future date, or stand down. Without another deal the Breakers spend $2,000, win 2 to 1 and decide the next private booking. If I win the pot but keep the profit, that same takeover can happen. I go home with $1,260. A backer who demands the same date already promised to Tish can cost Junction her support. Recalculate before signing.
+
+**A night Cain misses.** Several weeks later Southline has earned enough to reserve $300. Foundry puts $300 and two groups behind a move on Boiler Court. Southline can afford $300 but has just one group free there. Neither has a local endorsement. Foundry takes it 2 to 1, each pays $300 and the garage changes who can leave a rental there overnight. If Southline cannot fund both this and Queens, honor its earlier reservation first. A meeting across town can affect the player without a single opponent leaving the table.
+
+### What the gang asks Cain to finance
+
+Every request names a fixed amount, the beneficiary, the cost of refusing and what a rival can do. These are story choices, all abstracted outside the poker engine. Every funded crime records its stated attention and an actual witness where present. No guaranteed prize for hurting somebody. Ren can turn down an offer Cain wants. Public play can back workers or victims instead. The following are examples, never automatic deductions.
+
+| What comes over the phone | Decision and price | What changes |
+|---|---|---|
+| A crew walked out | Restore one lost group for the local commitment, or preserve the money for a contested street | Only a willing replacement can work the next close. Miss the shift and a rival can offer them a job. |
+| A robbery is on the table | Risk $300 of gang cash on Mal’s plan, +2 attention, or refuse and warn the host | On the branch where the money is there the gang receives $900 gross from that prize fund. Otherwise the money is gone. The room still owes its players. One fund cannot pay Cain and the gang twice. |
+| Southline offers a share of its drug business | Pay $900 for two weeks of exposure, +2 attention, or organize an independent room | Each staffed week returns $600 to the gang. If the street falls, the next payment dies with it. A family harmed by the trade can close its door to Ren. |
+| A rival wants a killing paid for | $2,000 and a permanent death with a successor, +2 attention. Refuse, intervene or accept only at a named story moment | The successor takes the people and actual balances left. No transferable bounty, random targets or repeatable murder income. |
+| A dealer asks for protection | Collect $300, +1 attention, or guarantee a $200 shift | The dealer can take an entire game away. Use the existing Red Hook account once. |
+| An official wants the championship date | Risk $8,000 and +2 attention on a corrupt promise, or compete for a public booking | One named buyer can support a bid. No extra shareholder vote or automatic win. A cooperating witness can cost the booking. |
+
+Personal cash can be contributed to a named cost or to reserves. Show both balances before confirmation. If the gang spends its own reserves, charge it once. Cain’s attention changes only when he knowingly joins a crime. Funding a coercive street takeover adds one, simply refusing adds none. Street money cannot pay a personal lease without a recorded draw. The opening envelope is a separate, one-time choice. Rook passes the whole price on, so it never increases the Breakers’ free treasury. Any new side-story offer must use one of these posted prices, the venue’s quoted commitment or the exact wages, deposit or fee on the live booking. Preview which before entry. If the scene gives no price, only the stated choice of payer or guest changes. Never invent cash at settlement. A death persists independently of attention. A murder investigation can follow Cain through the ending. The routine property sanctions and single-week custody below cover venue offenses only. They never clear a killing.
+
 ## The criminal city
 
 You can refuse every illegal act. You still face the organization at every stage. You can also choose to build an underground business, win a district, turn on your patron and run the organization. Crime has its own persistent relationships, sites, cash, investigations and endings. A legitimate player can play every conflict from the other side. Nobody needs both routes to understand the plot.
 
-### Three groups with different interests
+### Three organizations behind the private rooms
 
 | Group | Public face | What they want | What they can give or take |
 |---|---|---|---|
@@ -266,7 +360,9 @@ You can refuse every illegal act. You still face the organization at every stage
 
 Cleo's licensed operators and Linn's newsroom respond independently. The Office can be friendly while the authorities are investigating me. A driver can fear me and despise me at the same time. Avoid a single good or evil score.
 
-### From an invitation to the top
+### From a private invitation to the top of the Office
+
+This ladder measures access to Nessa’s organization. Cain begins as a member of Junction. He can command the gang without owning a private room. A boss can fight him for control of the Office from the other side of a street he owns.
 
 | Standing | What I must actually do | What I get | Price of losing or walking away |
 |---|---|---|---|
@@ -285,7 +381,7 @@ A driver who refuses breakfast financing can take a disclosed private stake at t
 
 Secure the Harlem hosts through the personal and business jobs at level 12. Earn Rita’s and Walt’s support by honoring the deal and resolving the poker objective. Earn Ivy and Gus the same way at level 17. If I missed one, a posted guarantee and a genuine challenge in the level 19 or 22 private field can win one absent commitment per field. It takes the place of that route’s ordinary buyer perk. No unlimited attempts. Fail to get both districts and someone else runs the Office. A loss still leaves a contested seat as a delegate or opponent in level 23. The direct story always continues.
 
-One possible crew has Edda dealing in Harlem, Omar in Red Hook, Rita as the host vote and Rook as lieutenant. Edda holds the senior dealer vote. If she walks, Lou can cover the room after I settle a missed payroll and offer the posted wage. The crew elects the remaining senior dealer. Print the three names, the promise each cares about and the votes likely to move. A replacement has their own memory. When I have both districts, the succession invitation can arrive from chapter seven onward. Even a victory at poker needs two votes. A lawful opponent can defend a host in the other version of the dispute without taking any office.
+One possible Office crew has Edda dealing in Harlem, Omar in Red Hook, Rita as the host vote and Rook as lieutenant. Edda holds the senior dealer vote. If she walks, Lou can cover the room after I settle a missed payroll and offer the posted wage. The crew elects the remaining senior dealer. Print the three names, the promise each cares about and the votes likely to move. A replacement has their own memory. When I have both districts, the succession invitation can arrive from chapter seven onward. Even a victory at poker needs two votes. A lawful opponent can defend a host in the other version of the dispute without taking any office.
 
 ### What a criminal week pays
 
@@ -334,7 +430,7 @@ The criminal part must be playable from the buyer’s chair. Give me the offer, 
 
 A quiet owner still faces a customer challenge every fourth open week. At a closed club a single week can cost more than the first two chapters’ income. Make the loss visible in the empty seats and the people working elsewhere. A lawful player handles the same cases by sponsoring a victim, forcing a fair contest or defending a room. They need no criminal standing, no payout from wrongdoing and no compulsory betrayal.
 
-Violence leaves consequences in the city. Give the porter a say in being identified, the driver a replacement shift and the displaced tenants a place to play. A restrained text setting can omit graphic detail without changing any choice. No combat sequence, spectacular heist tutorial or random police pursuit is needed.
+A death stays in the city after the money is spent. Give the porter a say in being identified and displaced tenants a place to play. A restrained text setting can omit graphic detail while preserving the choice, costs and loss. Keep the violence in grounded scenes with the people who live through it.
 
 ### What running the Office actually buys
 

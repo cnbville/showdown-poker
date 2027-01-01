@@ -2,13 +2,13 @@
 
 ## Fixed by the brief
 
-Cain Buu is the only player character. He was a star NCAA edge rusher for LSU and the projected No. 1 overall pick. An excruciating injury ended his playing career permanently. He now drives for Boober in New York City. Keep that spelling. The injury, rideshare job and move into poker are the progression line in this version. All the named people and business arrangements in the story are fictional. No actual player, team official or real injury is being portrayed.
+Cain Buu is the only player character. He was a star NCAA edge rusher for LSU and the projected No. 1 overall pick. An excruciating injury ended his playing career permanently. He now drives for Boober in New York City. Keep that spelling. He has fallen back into gang life by the first moment. He can use poker against strangers to fund crime and take territory. Other gangs remain active on their own. All the named people and business arrangements in the story are fictional. No actual player, team official or real injury is being portrayed.
 
 ## Choices made for this draft
 
 - I put the injury before the draft. Cain never receives a professional contract. I left his age, exact injury, year, jersey number, financial history and medical details open. He is an adult. The $40 is spendable game cash at the opening. It says nothing about his lifetime earnings.
 - Sam provides a spare room in Jackson Heights. The car is rented. Early rides are short, authored opportunities. Boober has no online account, live location, real fare rates or customer data. The six areas describe the fictional play space. No claim about real New York business rules or prices is intended.
-- I retired the missing-driver plot. Cain wants enough money to choose his hours. An already-paid shift appears on the bill twice. Following it brings Cain into a business he can profit from, challenge or ultimately run. The city still needs a poker game at every turn.
+- I made the gang Junction and its leader his older sister Ren. The drive with Rook, Sam’s savings, $15 shortage, territorial borders, colors, prices and weekly budgets are proposals. No player has tested the timing. A lawful player starts with a past and can walk away before committing a crime.
 - The private club, fictional event company and Office preserve the ambition of the earlier proposal. Football never becomes a second sport to master. The public route, the hired player and the criminal boss can all reach the same finale. Those routes still need playtesting.
 
 ## Test the structure before commissioning it
@@ -25,14 +25,25 @@ The [Bellwater review](../reviews/bellwater-gap-test.md) identified gaps in a di
 
 **What I verified.** I enumerated the local subsets and orders against the written level IDs, target durations and return destinations. I checked the first 201 source rows against each mission’s rework allowance and the larger 400-row list against the parent inventory. This checks references and sums. There is no runtime simulation of a live guest list, a bankroll, a police case or an actual win rate for this story.
 
-### Try four different versions of the same first night
+### Try the first four answers
 
-| Cain’s decision | What changes before breakfast | What to look for at level 3 |
+| At the car | After the first fare | What survives a loss at Joy’s |
 |---|---|---|
-| Go straight in, lose the $5 | Leave the table. Joy gives the basic facts. The next paid shift is still available. | A driver can introduce the group. No correction, extra passenger or staffing preference is invented. |
-| Play Sam and lose | Sam’s shift mark still lets Cain object. A collector can dispute it. | The operator can offer Sam a shift he would otherwise have worked for free. |
-| Finish all three jobs but lose their contests | Put the record on the table, meet the collector outside, make a staff contest available. Nobody promises a refund. | The roster contains a real rider and a named worker. Cain can object to putting the collector in charge of them. |
-| Take the patron deal and win the correction | Nessa still owns her promised guest choice even after the bill is corrected. | The protected driver keeps his shift. The private buyer still expects the contracted guest. Neither agreement cancels the other. |
+| Pay for Ellis’s murder | $45 cash, $2,000 owed to Sam. Val succeeds Ellis. | Inez still gets the news, Southline still moves, Sam can refuse a job and his proxy. |
+| Sell Sam’s hours | $60, envelope returned. Covering the next shift gives up the next $5 fare. | $55 after losing the entry. A shift correction cannot erase the sale. |
+| Give a statement | $45. The private pickup goes to Nico. | Public game, Sam’s driver coalition and the chance to leave Junction remain. |
+| Walk away | $45. Ellis remains in charge. | The call comes through Inez. No payment or statement has been invented. |
+
+Check these separately from the 1,920 scheduling combinations. In every case skip the first three jobs, then try all eight subsets. A staffed ride, the released watch and the cab debt cannot stand in for one another. A witness who heard the price before the ambulance left cannot know that Cain paid unless they learned it separately.
+
+### Try to break the territory rules
+
+- **Take every name off the table.** Cash out of a strangers’ game. Ask what the money could buy, which gang has the street and what happens if I decline. If the answer requires meeting a particular opponent, move the story beat to the phone or the destination.
+- **Count the cash.** In the waterfront trial test a $400 entry returning $0, $400, $1,139, $1,140 and $1,160. Preserving $500 of starting wealth needs $740 profit, so the exact gross threshold is $1,140. At $1,139 I can still pay $740 if I dip into principal. Never silently force that transfer. Send $740 twice from the same receipt and require the second request to fail.
+- **Do nothing.** Run two closes with the same seed. At Cab Rank a funded one-crew tie belongs to Junction. Refusal permits Southline to take it unless the residents have support. In a separate Bronx trial remove every player intervention. Foundry must still be able to take Boiler Court. Publish both sides’ initial cash, committed crews, spent amounts and resulting access.
+- **A city that eats itself.** Run 56 closes with a passive player. Check how soon one faction can own every door. A broken connection blocks expansion. A displaced group needs a real host or an ally. If one faction always sweeps, adjust income or commitments and rerun. No automatic resets, infinite payroll or handouts.
+- **A boss without a street.** Keep a business lease after losing the block. Defeat a gang without erasing its contracts. Pay Sam back, then ask for his proxy. Elect separate Junction and Office leaders. Test no private route and zero paid extra games through the same 28 public levels. No lawful route requires joining a crime at the first screen.
+- **An irreversible decision in the first minute.** Ask what the confirmation buys and whose money leaves. If either is unclear rewrite it before proceeding. Show the real loss early. No compulsory act, lucky reprieve, police fine that clears a murder or cash reward just for killing a rival.
 
 ### Stress the economy
 
@@ -73,4 +84,4 @@ The old title preference in site/js/title.js and fallback storage key in site/js
 
 I reran the original 4.9 timing model. I have not implemented new content, run a continuous Cain save, measured a new hand, converted a save or observed players. Counting the 398-hour outline is not evidence that every hour will survive. The planned use of source material is provisional. For example, a ten-minute source conflict may require a completely new table when moved to New York.
 
-**First decision.** Fund only the direct four-hour opening, then its three connected jobs and the visible returns at the shuttle decision. If players cannot explain how their choice helped them in Harlem, revise that link before commissioning the Bronx. Cut duplicate encounters rather than extend a shift to meet a target.
+**First decision.** Test the first hand, Cab Rank’s two closes, three optional jobs and a takeover involving anonymous players before commissioning the rest. The map prototype is separate work. Verify integration, save behavior, geography and the balance of a full run before treating any of it as part of the game.
